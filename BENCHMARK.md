@@ -1,43 +1,128 @@
 # Benchmarks
 
-Status: initial bridge-level baseline only. These are not app-release quality claims and not a comparison against other ASR systems.
+Status: reproducible bridge-level baseline on a legal synthetic speech corpus. These are not release-quality claims, not natural-human-speech claims, and not comparisons against other ASR systems.
 
-## Fixed baseline
+## Fixed upstream/runtime pins
 
 - TinyASR upstream commit: `c2e03f26442ab2e4b9e14c3919a85eede2f86d84`
 - Runtime model: `en-ru-uk.tzf`, SHA256 `78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69`
 - VAD: `silero_vad.onnx`, SHA256 `f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31`
 - tinypar: `tinypar.tpar`, SHA256 `0a1d94dd4580a67ba3a38946ff66681e2640bf02e411604410a12b6103896ac9`
-- Host: Linux x86_64 development VM, exact CPU not yet captured in this table
-- Bridge: 4 inference threads, pristine upstream model/pipeline, no weight modification
+- Model weights: unchanged; no training, fine-tuning, QAT, quantization, or repacking
+- Bridge inference threads: 4
 
-## Smoke measurement
+## Host and tools for the initial 720-row dev runs
 
-Command:
+- Linux x86_64 VM, kernel `6.8.0-1060-aws`
+- CPU reported by `/proc/cpuinfo`: `Intel(R) Xeon(R) Processor`, 8 logical CPUs exposed to the VM
+- Rust `1.100.0`; ffmpeg `4.4.2-0ubuntu0.22.04.1`; Blood `0.0.26`
+- Date: 2026-12-29
+- Exact raw outputs: `benchmark/results/*.jsonl` and `*-summary.json`
+
+## Synthetic corpus
+
+Default generator output used here: 900 rows total, 720 dev rows measured below. Rows cover RU/EN/UK, digits, money, dates, names, acronyms/brands, code-switch, fillers, pauses, short/long utterances, and variants clean 16 kHz mono, 32 kbps Opus, deterministic white noise, and 44.1 kHz stereo. Manifest SHA256 for the generated local corpus: `b095bb7f3a3163ede516328e52614de83e4f8af5f5d4233923fb86151353005d`.
+
+TTS is synthetic Piper speech, not human speech. Licenses and regeneration commands are in `benchmark/README.md`. Every fifth base utterance is held out; held-out rows were not used for beam/EOU iteration.
+
+Primary normalization: lowercase, `ё→е`, punctuation stripped. A punctuation-aware secondary metric is also written. Raw digit accuracy intentionally compares digit substrings exactly, so number-word versus digit formatting differences remain visible instead of being normalized away.
+
+## Dev-split results, beam comparison
+
+| configuration | rows | WER | CER | punct-aware WER | exact digit accuracy | RTF p50 | RTF p95 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| beam 1 | 720 | 0.177744 | 0.144539 | see raw summary | 0.7852 | 41.94x | 93.27x |
+| beam 4 baseline | 720 | 0.168631 | 0.136107 | 0.165273 | 0.7923 | 36.52x | 66.56x |
+| beam 8 | 720 | 0.167514 | 0.135835 | see raw summary | 0.7946 | 28.51x | 46.80x |
+
+Paired bootstrap, candidate WER minus beam-4 baseline WER:
+
+| candidate | mean delta | 95% CI | decision |
+|---|---:|---:|---|
+| beam 1 | +0.009112 | [+0.003827, +0.014712] | rejected: significantly worse |
+| beam 8 | -0.001117 | [-0.003266, +0.000805] | not adopted: no significant quality gain, materially slower |
+
+Beam 4 remains the default.
+
+## EOU pause-start experiment
+
+The reverse-engineering experiment `(ws.len(), if eou { b.saturating_sub(12) } else { b }, 0)` was applied alone and measured on the same dev rows, then rolled back.
+
+| configuration | WER | CER | exact digit accuracy | RTF p50 |
+|---|---:|---:|---:|---:|
+| beam 4 baseline | 0.168631 | 0.136107 | 0.7923 | 36.52x |
+| EOU pause-start experiment | 0.171082 | 0.137742 | 0.7899 | 33.03x |
+
+Paired candidate-minus-baseline WER delta: `+0.002450`, 95% CI `[+0.000588, +0.004408]`; positive here means worse. The patch did improve some date buckets, but regressed several Opus/name/pause/code buckets and overall WER. It is therefore rejected in this project state. Alignment-based first/last deletion counts postprocessed from raw rows were 56/64 baseline and 57/64 with the experiment, so the synthetic corpus does not confirm a first/last-word deletion improvement.
+
+The earlier reverse-pack numbers (`synthetic WER 6.73→5.80`, `FLEURS100 5.33→5.11`) remain preliminary small-sample diagnostics and are not used as claims here.
+
+
+
+## Final dev validation after adopted context patches
+
+The adopted hotword/context patches should be unreachable for these rows because the benchmark sends no hotwords. The full dev split was nevertheless rerun after adoption.
+
+| rows | WER | CER | exact digit accuracy | alignment first/last deletion rows | duplicate pairs | timestamp violations | RTF p50/p95 | bridge peak RSS / peak threads |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 720 | 0.168939 | 0.136457 | 0.7876 | 50 / 64 | 0 | 0 | 12.48x / 28.71x | 104,572 KiB / 6 |
+
+Paired final-minus-original-baseline WER delta: `+0.000307`, 95% CI `[-0.000886,+0.001582]`; this is not a statistically significant quality regression. RTF differences across benchmark runs are host-load dependent and are not used as a speed claim.
+
+Raw output: `benchmark/results/dev-beam4-final-results.jsonl`, `dev-beam4-final-summary.json`, and `compare-final-vs-baseline.json`.
+
+## Fixed held-out result, final beam-4 pipeline
+
+Held-out rows were reserved during generator construction and were not used for beam/EOU iteration. The final beam-4 pipeline was then run once on all 180 held-out rows. The reviewed hotword/context patches documented in `docs/UPSTREAM_PATCHES.md` do not execute for these rows because the benchmark sends no hotwords.
+
+| rows | WER | CER | exact digit accuracy | alignment first/last deletion rows | duplicate pairs | timestamp violations | RTF p50/p95 | bridge peak RSS / peak threads |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 180 | 0.153347 | 0.109986 | 0.8167 | 4 / 0 | 0 | 0 | 22.90x / 41.39x | 95,012 KiB / 6 |
+
+By language: EN WER 0.031845 (n=60), RU WER 0.164444 (n=60), UK WER 0.263750 (n=60). These are synthetic Piper voices; Ukrainian is the weakest bucket in this corpus and should not be generalized to natural speech.
+
+Raw output: `benchmark/results/heldout-beam4-final-results.jsonl` and `heldout-beam4-final-summary.json`.
+
+## Long-form bounded-memory check
+
+Generated input: the tiny CC0 RU synthetic fixture repeated continuously to approximately 30 minutes of 32 kbps Opus audio. It is a stress input, not a meaningful WER corpus; the single reference intentionally does not match the repeated hypothesis, so WER is meaningless and omitted.
+
+| workload | audio processed | elapsed | RTF | bridge RSS end | bridge RSS peak | threads end/peak | errors |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| one 30 min file | 1805.6 s | 33.889 s | 53.28x | 82,488 KiB | 95,296 KiB | 4 / 6 | 0 |
+| same file twice sequentially in one bridge process | ~3611 s | 89.790 s total | 43.46x mean row | 83,848 KiB | 99,480 KiB | 4 / 6 | 0 |
+
+End RSS differs from peak by allocator/model-cache behavior; the important result is no runaway growth across approximately 60 minutes of audio in one process. Raw output: `benchmark/results/long30-*.json` and `long60-two-pass-*.json`.
+
+## Stress findings already fixed
+
+1. Opus-in-Ogg was whitelisted but Symphonia 0.6 has no Opus decoder. A controlled ffmpeg subprocess fallback now streams PCM without shell interpolation, with stdin closed, byte caps, cancellation propagation, and bounded runtime. Before the fix all Opus rows errored; after it the eight-row sample matched clean-row WER.
+2. Cancellation during ffmpeg fallback decode returned a wrapped error and no terminal `done` event. Cancellation is now preserved as a terminal cancelled result. `scripts/bridge_stress.py` passes 9/9 checks: silence and white noise produce zero words; garbage/unknown/truncated files error clearly; corrupt model hash is rejected; queued cancellation works and the other job survives; repeated file sessions complete; an unrelated hotword boost is not hallucinated. Raw output: `benchmark/results/bridge-stress-final.json`.
+3. Streaming file decode/inference now feeds upstream `tinyasr::Transcription` incrementally instead of materializing decoded audio and pushing it in one call. This is required for bounded long-form memory behavior; exact 30-minute measurements are recorded below when present.
+
+## Raw artifacts
+
+- `benchmark/results/dev-beam4-baseline-results.jsonl`
+- `benchmark/results/dev-beam1-results.jsonl`
+- `benchmark/results/dev-beam8-results.jsonl`
+- `benchmark/results/dev-beam4-eou-experiment-results.jsonl`
+- `benchmark/results/compare-*.json`
+
+## Reproduce
 
 ```bash
-python3 scripts/bridge_smoke.py --audio /tmp/tinyasr-russian-reverse/data/examples/fleurs-1609.wav
+python3 scripts/download_models.py --dir models
+python3 -m pip install --user piper-tts
+python3 scripts/download_tts_voices.py --out benchmark/tts-voices
+PATH="$HOME/.local/bin:$PATH" python3 scripts/generate_synth_corpus.py \
+  --out /tmp/tiny-corpus-900 --voice-dir benchmark/tts-voices --workers 8
+python3 scripts/benchmark_file.py /tmp/tiny-corpus-900/manifest.jsonl \
+  --out /tmp/tiny-bench-dev --split dev --beam 4
+python3 scripts/compare_benchmarks.py BASELINE/results.jsonl CANDIDATE/results.jsonl
 ```
 
-Observed on 2026-12-29 in this VM:
+## Remaining measurement gaps
 
-| mode | audio seconds | elapsed seconds | realtime factor | notes |
-|---|---:|---:|---:|---|
-| file | 12.06 | 0.201 | 60.04x | one Russian FLEURS-derived local diagnostic WAV |
-| live injected | 8.384 | 3.229 | n/a | injected-file fixture after 3 s manual stop; **not a microphone test** |
-
-The file result is a single short sample and must not be generalized. Earlier reverse-engineering EOU patch measurements (`synthetic WER 6.73→5.80`, `FLEURS100 5.33→5.11`) were preliminary, used a patched pipeline, and are not claims about this pristine baseline.
-
-## Planned fixed corpus
-
-Target held-out corpus requirements are tracked in `TEST_MATRIX.md`: 500–1000+ legal varied RU/EN/UK samples, licensed FLEURS/Common Voice splits where available, synthetic spoken scripts for digits/money/dates/acronyms/names/code-switch/pauses/noise/reencoding/sample-rate/channel variation, and 30–60 minute stress sessions. Evaluation examples must never be used for training; no training is in scope at all.
-
-## Iteration protocol
-
-1. Measure pristine baseline on fixed dev split.
-2. Change exactly one pipeline behavior.
-3. Measure same audio with same normalization.
-4. Compare paired bootstrap confidence intervals and bucket regressions.
-5. Roll back regressions; document unresolved limitations.
-
-No metric may be reported without exact host, command, model hash, corpus hash/manifest, and raw JSON output.
+- Natural speech FLEURS/Common Voice full splits are not yet downloaded/evaluated in this public project.
+- No macOS or Windows measurements are claimed.
+- Synthetic TTS errors must not be generalized to human speech.

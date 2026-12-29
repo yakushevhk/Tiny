@@ -71,7 +71,7 @@ pub fn render_events(events: Vec<EventJ>) -> (str, str, bool) {
 }
 
 pub fn cli_help() -> str {
-    "Tiny offline transcription\nusage: tiny transcribe INPUT [--format txt|srt|vtt|json] [--out PATH] [--lang en|ru|uk] [--beam N] [--model-dir DIR] [--bridge PATH] [--overwrite]\n       tiny --help"
+    "Tiny offline transcription\nusage: tiny transcribe INPUT [--format txt|srt|vtt|json] [--out PATH] [--lang en|ru|uk] [--beam N] [--hotwords a,b] [--model-dir DIR] [--bridge PATH] [--overwrite]\n       tiny --help"
 }
 
 pub fn collect_args() -> Vec<str> needs { std.sys.Env } {
@@ -105,6 +105,7 @@ pub fn cli_main() -> u8 needs { std.sys.Env, std.sys.Stdio, std.sys.Process, std
     let out = ""
     let lang = "ru"
     let beam = 4u64
+    let hotwords: Vec<str> = []
     let model_dir = model_dir_default()
     let bridge = bridge_default()
     let overwrite = false
@@ -119,6 +120,7 @@ pub fn cli_main() -> u8 needs { std.sys.Env, std.sys.Stdio, std.sys.Process, std
             i += 2u64
             continue(i)
         }
+        if a == "--hotwords" && i + 1u64 < args.len() { hotwords = parse_hotwords(args[i + 1u64]); i += 2u64; continue(i) }
         if a == "--model-dir" && i + 1u64 < args.len() { model_dir = args[i + 1u64].clone(); i += 2u64; continue(i) }
         if a == "--bridge" && i + 1u64 < args.len() { bridge = args[i + 1u64].clone(); i += 2u64; continue(i) }
         if a == "--overwrite" { overwrite = true; i += 1u64; continue(i) }
@@ -130,7 +132,7 @@ pub fn cli_main() -> u8 needs { std.sys.Env, std.sys.Stdio, std.sys.Process, std
         return 2u8
     }
     let events = try {
-        batch_file(bridge, model_dir, input, lang, beam, [])?
+        batch_file(bridge, model_dir, input, lang, beam, hotwords)?
     } catch {
         BatchError { message } => {
             errln(message)

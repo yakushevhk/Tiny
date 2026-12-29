@@ -1,34 +1,61 @@
 # Test matrix
 
-Legend: PASS = verified in this VM, PARTIAL = implemented but not sufficiently validated, BLOCKED = environment/upstream limitation, TODO = not implemented yet.
+Legend: PASS = verified in this Linux VM, PARTIAL = implemented but not sufficiently validated, BLOCKED = environment/upstream limitation, TODO = not implemented yet.
 
 | area | case | status | evidence / blocker |
 |---|---|---|---|
-| build | Blood `check` | PASS | `blood check` rc=0 on Linux x86_64 |
-| build | Blood `lint` | PASS | rc=0; one advisory for CLI argument grouping remains |
-| unit | transcript/export/protocol tests | PASS | `blood test transcript_tests.blood`, 4/4 |
-| unit | Rust bridge tests | PARTIAL | `cargo test` runs but currently has no bridge-specific unit tests; smoke covers integration |
-| file | Russian WAV transcription | PASS | GUI and CLI transcribed diagnostic `fleurs-1609.wav` |
-| file | export TXT/SRT/VTT/JSON | PASS CLI/PARTIAL UI | CLI verified TXT/SRT; exporters unit-tested; UI export path not click-tested yet |
-| file | unknown extension rejection | TODO | bridge implements explicit rejection; automated fixture missing |
-| file | invalid/corrupt decode | TODO | bridge errors exist; automated fixture missing |
-| file | cancellation | TODO | protocol support exists; no deterministic long-file cancellation test yet |
+| build | Blood `check` | PASS | rc=0 on Linux x86_64 after queue/shortcut/timestamp edits |
+| build | Blood `lint` | PASS | previously rc=0; rerun required before final PR update |
+| build | Blood native executable | PASS | `blood build -o /tmp/tiny-testbuild` produced a 2.0 MiB Linux executable |
+| unit | transcript/export/protocol Blood tests | PASS | `blood test transcript_tests.blood`, 4/4 |
+| unit | Rust bridge protocol tests | PASS | `cargo test`, 3/3 |
+| bridge | file + injected-live smoke | PASS | `scripts/bridge_smoke.py` with committed CC0 Opus fixture |
+| bridge | stress malformed/silence/cancel/repeat | PASS | `scripts/bridge_stress.py`, 9/9 after cancellation and hotword checks |
+| file | Russian WAV transcription | PASS | GUI and CLI transcribed diagnostic WAV earlier; committed fixture is Opus |
+| file | Opus-in-Ogg decode | PASS | ffmpeg fallback; benchmark rows transcribe instead of decoder error |
+| file | varied rate/channels | PASS synthetic | 44.1 kHz stereo corpus rows decode/transcribe |
+| file | unknown extension rejection | PASS | stress explicit `.bin` rejection |
+| file | invalid/corrupt/truncated decode | PASS | stress garbage/truncated WAV errors clearly |
+| file | cancellation | PASS | stress cancellation passes; GUI cancel on 30 min Opus job reaches terminal `Cancelled` state |
+| file | multi-file queue | PARTIAL | sequential semicolon-separated queue implemented in Blood UI; not click-tested |
+| file | retry invalid files | TODO | no explicit retry button/queue item state yet |
 | file | drag/drop | BLOCKED | official Blood UI v0.0.26 has no implemented drop API found; no substitute used |
 | file | file picker | BLOCKED | official Blood UI v0.0.26 has no cross-platform picker API found; native path field used |
-| live | injected fixture start/stop/final flush | PASS | `scripts/bridge_smoke.py`; clearly labelled `simulated_input:true` |
+| export | TXT/SRT/VTT/JSON schema | PASS | CLI JSON verified; exporters unit-tested; UI TXT button clicked and unique file verified on disk |
+| export | no unexpected overwrite | PARTIAL | UI unique suffix; CLI requires `--overwrite`; automated overwrite matrix pending |
+| live | injected fixture start/stop/final flush | PASS | smoke; clearly labelled `simulated_input:true` |
 | live | real microphone capture | BLOCKED | no microphone available in this VM |
 | live | permissions/denial | BLOCKED | requires real OS microphone hardware/permission state |
-| live | no devices | TODO | cpal error path exists; no controlled fixture yet |
+| live | device list/select | PARTIAL | Devices click opened native select and showed `(default)` in VM; real microphone still unavailable |
 | live | hot-unplug | BLOCKED | requires hardware |
-| live | bounded queue/backpressure | PARTIAL | bounded `sync_channel(64)` plus `overflow` event implemented; stress test pending |
-| live | pause/resume | PARTIAL | controls exist; protocol test pending; paused audio is dropped by design |
+| live | bounded queue/backpressure | PARTIAL | bounded `sync_channel(64)` plus overflow event implemented; no forced overload capture test yet |
+| live | pause/resume | PARTIAL | controls exist; paused audio is dropped by design; deterministic protocol test pending |
 | UI | native Blood rendered window | PASS | real Linux window screenshot, no HTML/Electron substitute |
-| UI | black/white themes | PARTIAL | toggle implemented; screenshot matrix pending |
-| UI | editable/selectable transcript | PARTIAL/BLOCKED | raw text visible/searchable; full editor integration limited by public SharedDocument streaming API |
-| security | model checksum validation | PASS | script + bridge verification; mismatch negative test pending |
-| security | no unexpected overwrite | PARTIAL | UI unique suffix; CLI requires `--overwrite`; tests pending |
-| reliability | corrupt model | TODO | hash path expected to reject before load; automated negative test pending |
-| reliability | memory growth 30–60min | TODO | stress harness not yet written |
+| UI | black/white themes | PASS | real native screenshots committed for empty/completed states in both themes |
+| UI | timestamps in transcript | PASS | commit lines prefixed with `[hh:mm:ss.mmm]`; visible in committed screenshots |
+| UI | keyboard shortcuts and search | PARTIAL | Ctrl+Enter/Ctrl+T/Ctrl+X compile; pointer click matrix covered file/live/theme/cancel/export; search typed manually and counted matches |
+| UI | editable/selectable transcript | PARTIAL/BLOCKED | raw timestamped text visible/searchable; full editor integration limited by public SharedDocument streaming API |
+| privacy | silence hallucination | PASS fixture | 3 s digital silence produced zero words in stress test |
+| privacy | white-noise hallucination | PASS fixture | 3 s white noise produced zero words in stress test |
+| security | model checksum validation | PASS | valid load + corrupt hash rejection in stress |
+| security | no shell injection | PASS/PARTIAL | decode paths passed as argv without shell; static review, no fuzz corpus yet |
+| reliability | memory growth 30–60min | PASS stress | two sequential ~30 min Opus files in one bridge: end RSS 83,848 KiB, peak 99,480 KiB, no runaway growth |
+| benchmark | 500–1000+ synthetic rows | PASS | 900-row generated corpus; 720-row dev split measured |
+| benchmark | fixed held-out split | PASS | 180 rows measured once after iteration decisions; artifacts committed |
+| benchmark | natural FLEURS/CV full splits | TODO | legal download/manifest not yet integrated in this repo |
 | platform | Linux x86_64 | PASS/PARTIAL | development VM only |
 | platform | macOS arm64 | TODO | not claimed |
 | platform | Windows x86_64 | TODO | not claimed |
+
+## Final pre-push verification
+
+Final Linux x86_64 run before the benchmark/bugfix commit:
+
+- `blood check`: pass.
+- `blood lint`: pass with one advisory about adjacent `str` parameters in the internal CLI batch helper.
+- `blood test transcript_tests.blood`: 5/5 pass, including transcript export/monotonicity, bridge JSON decoding, hotword parsing, and semicolon queue parsing.
+- `blood build`: pass.
+- `cargo fmt --check`: pass for bridge-owned sources.
+- `cargo test` / release build: 3/3 pass / pass.
+- `scripts/bridge_smoke.py`: pass; fixture file RTF 12.55x, injected live EOF finished, `simulated_input: true`.
+- `scripts/bridge_stress.py`: 9/9 pass.

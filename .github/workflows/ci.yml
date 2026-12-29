@@ -17,7 +17,7 @@ jobs:
       - name: Install native dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld pkg-config curl unzip libwayland-dev libfreetype-dev libharfbuzz-dev libfontconfig-dev libxkbcommon-dev libxcb1-dev libxcb-randr0-dev mesa-vulkan-drivers
+          sudo apt-get install -y clang lld pkg-config curl unzip libwayland-dev libfreetype-dev libharfbuzz-dev libfontconfig-dev libxkbcommon-dev libxcb1-dev libxcb-randr0-dev mesa-vulkan-drivers ffmpeg python3
 
       - name: Install pinned Blood 0.0.26
         run: |
@@ -46,6 +46,9 @@ jobs:
           cargo test
           cargo build --release
 
+      - name: Download pinned TinyASR runtime models
+        run: python3 scripts/download_models.py --dir models
+
       - name: Blood checks
         env:
           BLOOD_CC: clang
@@ -54,6 +57,11 @@ jobs:
           blood lint
           blood test transcript_tests.blood
           blood build -o tiny
+
+      - name: Bridge end-to-end smoke and stress
+        run: |
+          python3 scripts/bridge_smoke.py --audio fixtures/piper-ru-digits.opus --live-seconds 1
+          python3 scripts/bridge_stress.py --speech fixtures/piper-ru-digits.opus --work /tmp/tiny-stress-ci
 
       - name: Smoke artifact inventory
         run: |

@@ -1,0 +1,64 @@
+{
+  "pass": true,
+  "passed": 9,
+  "total": 9,
+  "checks": {
+    "silence": {
+      "pass": true,
+      "words": 0,
+      "done": true
+    },
+    "white_noise": {
+      "pass": true,
+      "words": 0,
+      "done": true
+    },
+    "garbage_wav": {
+      "pass": true,
+      "terminal": {
+        "type": "error",
+        "request": 10,
+        "message": "cannot recognize audio container /tmp/tiny-stress-final/garbage.wav: unsupported feature: core (probe): no suitable format reader found"
+      }
+    },
+    "unknown_extension": {
+      "pass": true,
+      "terminal": {
+        "type": "error",
+        "request": 11,
+        "message": "unsupported or unknown audio format extension '.bin' for /tmp/tiny-stress-final/audio.bin"
+      }
+    },
+    "truncated_wav": {
+      "pass": true,
+      "terminal": {
+        "type": "error",
+        "request": 12,
+        "message": "demux failed for /tmp/tiny-stress-final/truncated.wav: unexpected end of file"
+      }
+    },
+    "corrupt_model_hash_rejected": {
+      "pass": true,
+      "terminal": {
+        "type": "error",
+        "request": 0,
+        "message": "sha256 mismatch for models/en-ru-uk.tzf: got 78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69, expected 0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    "cancel_queue": {
+      "pass": true,
+      "cancelled": true,
+      "survivor_done": true
+    },
+    "hotword_no_hallucination": {
+      "pass": true,
+      "text": "Морозова сказал, что Nokia работает лучше после обновления."
+    },
+    "repeat_sessions": {
+      "pass": true,
+      "completed": 6,
+      "requested": 6
+    }
+  },
+  "stderr": ""
+}

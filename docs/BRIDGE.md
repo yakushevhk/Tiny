@@ -29,4 +29,6 @@
 
 ## Bridge implementation notes
 
-The vendored TinyASR tree is pristine upstream at `c2e03f26442ab2e4b9e14c3919a85eede2f86d84`. Pipeline experiments from the reverse-engineering harness are not applied to the vendored baseline.
+File audio is decoded and fed to upstream `tinyasr::Transcription` incrementally; decoded audio is not materialized as one large buffer. Symphonia handles supported codecs directly. Opus and other containers unsupported by the pinned Symphonia build use a controlled local ffmpeg subprocess fallback: argv array without shell interpolation, stdin closed, stdout streamed in bounded chunks, decoded-output cap enforced, stderr bounded by ffmpeg error mode, and cancellation/kill paths explicit.
+
+The vendored TinyASR base is `c2e03f26442ab2e4b9e14c3919a85eede2f86d84` plus the reviewed source-only hotword/context patches documented in `docs/UPSTREAM_PATCHES.md`. The reverse-pack EOU segmentation experiment was benchmarked and rolled back; model weights and runtime packages remain unchanged.

@@ -78,6 +78,7 @@ impl<'m> Transcription<'m> {
     }
 
     /// Bias beam search toward explicit hotword phrases. Pass empty `phrases` to clear biasing.
+    /// Phrases that encode to a single BPE token (short acronyms, fillers) are kept as given.
     pub fn set_context_phrases(&mut self, phrases: &[&str], score: f32) {
         if phrases.is_empty() {
             self.ctx_graph = None;

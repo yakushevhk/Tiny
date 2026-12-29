@@ -11,7 +11,12 @@ pub struct WordOut {
 
 impl From<&tinyasr::Word> for WordOut {
     fn from(w: &tinyasr::Word) -> Self {
-        Self { text: w.text.clone(), start: w.start, end: w.end, join: w.join }
+        Self {
+            text: w.text.clone(),
+            start: w.start,
+            end: w.end,
+            join: w.join,
+        }
     }
 }
 
@@ -32,7 +37,9 @@ pub enum Command {
         #[serde(default = "default_threads")]
         threads: usize,
     },
-    Devices { request: u64 },
+    Devices {
+        request: u64,
+    },
     File {
         request: u64,
         path: String,
@@ -56,34 +63,108 @@ pub enum Command {
         #[serde(default = "default_context_score")]
         context_score: f32,
     },
-    LivePause { request: u64 },
-    LiveResume { request: u64 },
-    LiveStop { request: u64 },
-    Cancel { request: u64 },
+    LivePause {
+        request: u64,
+    },
+    LiveResume {
+        request: u64,
+    },
+    LiveStop {
+        request: u64,
+    },
+    Cancel {
+        request: u64,
+    },
     Shutdown,
 }
 
-fn default_beam() -> usize { 4 }
-fn default_threads() -> usize { 4 }
-fn default_device() -> String { "default".into() }
-fn default_context_score() -> f32 { tinyasr::DEFAULT_CONTEXT_SCORE }
+fn default_beam() -> usize {
+    4
+}
+fn default_threads() -> usize {
+    4
+}
+fn default_device() -> String {
+    "default".into()
+}
+fn default_context_score() -> f32 {
+    tinyasr::DEFAULT_CONTEXT_SCORE
+}
 
 #[derive(Debug, Serialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum EventOut {
-    Ready { bridge: String, tinyasr: u32, protocol: u32 },
-    Loaded { languages: Vec<String>, model_sha256: String, vad_sha256: String, #[serde(skip_serializing_if = "Option::is_none")] para_sha256: Option<String>, threads: usize },
-    Devices { request: u64, devices: Vec<DeviceOut> },
-    Started { request: u64, mode: String, device: String, simulated_input: bool, sample_rate: u32, channels: u16 },
-    Level { request: u64, at: f32, rms: f32, peak: f32 },
-    Overflow { request: u64, dropped: u64, at: f32 },
-    Partial { request: u64, open: Vec<WordOut>, tail: Vec<WordOut> },
-    Commit { request: u64, words: Vec<WordOut> },
-    Replace { request: u64, words: Vec<WordOut> },
-    Eou { request: u64, at: f32, p: f32 },
-    Progress { request: u64, done: f32, total: f32, stage: String },
-    Done { request: u64, audio: f32, elapsed: f32, realtime_factor: f32, cancelled: bool },
-    Error { request: u64, message: String },
+    Ready {
+        bridge: String,
+        tinyasr: u32,
+        protocol: u32,
+    },
+    Loaded {
+        languages: Vec<String>,
+        model_sha256: String,
+        vad_sha256: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        para_sha256: Option<String>,
+        threads: usize,
+    },
+    Devices {
+        request: u64,
+        devices: Vec<DeviceOut>,
+    },
+    Started {
+        request: u64,
+        mode: String,
+        device: String,
+        simulated_input: bool,
+        sample_rate: u32,
+        channels: u16,
+    },
+    Level {
+        request: u64,
+        at: f32,
+        rms: f32,
+        peak: f32,
+    },
+    Overflow {
+        request: u64,
+        dropped: u64,
+        at: f32,
+    },
+    Partial {
+        request: u64,
+        open: Vec<WordOut>,
+        tail: Vec<WordOut>,
+    },
+    Commit {
+        request: u64,
+        words: Vec<WordOut>,
+    },
+    Replace {
+        request: u64,
+        words: Vec<WordOut>,
+    },
+    Eou {
+        request: u64,
+        at: f32,
+        p: f32,
+    },
+    Progress {
+        request: u64,
+        done: f32,
+        total: f32,
+        stage: String,
+    },
+    Done {
+        request: u64,
+        audio: f32,
+        elapsed: f32,
+        realtime_factor: f32,
+        cancelled: bool,
+    },
+    Error {
+        request: u64,
+        message: String,
+    },
     Shutdown,
 }
 
@@ -93,4 +174,68 @@ pub struct DeviceOut {
     pub label: String,
     pub is_default: bool,
     pub input: bool,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn command_snake_case_decode() {
+        let c: Command = serde_json::from_str(
+            r#"{"type":"live_start","request":7,"device":"default","lang":"ru","beam":4}"#,
+        )
+        .expect("decode");
+        match c {
+            Command::LiveStart {
+                request,
+                device,
+                lang,
+                beam,
+                ..
+            } => {
+                assert_eq!(request, 7);
+                assert_eq!(device, "default");
+                assert_eq!(lang, "ru");
+                assert_eq!(beam, 4);
+            }
+            _ => panic!("wrong command"),
+        }
+    }
+
+    #[test]
+    fn event_serializes_as_json_lines_value() {
+        let ev = EventOut::Overflow {
+            request: 3,
+            dropped: 2,
+            at: 1.5,
+        };
+        let v: serde_json::Value =
+            serde_json::from_str(&serde_json::to_string(&ev).unwrap()).unwrap();
+        assert_eq!(v["type"], "overflow");
+        assert_eq!(v["request"], 3);
+        assert_eq!(v["dropped"], 2);
+    }
+
+    #[test]
+    fn join_false_is_omitted_but_true_is_present() {
+        let w0 = WordOut {
+            text: "a".into(),
+            start: 0.0,
+            end: 0.1,
+            join: false,
+        };
+        let w1 = WordOut {
+            text: "b".into(),
+            start: 0.1,
+            end: 0.2,
+            join: true,
+        };
+        assert!(serde_json::to_string(&w0).unwrap().find("join").is_none());
+        assert!(
+            serde_json::to_string(&w1)
+                .unwrap()
+                .contains("\"join\":true")
+        );
+    }
 }

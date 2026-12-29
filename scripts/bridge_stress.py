@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Black-box stress checks for malformed inputs, silence hallucination, cancellation and repeated jobs."""
+import argparse, json, os, re, subprocess, threading, time
+from pathlib import Path
+
+MODEL_SHA = "78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69"
+VAD_SHA = "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31"
+PARA_SHA = "0a1d94dd4580a67ba3a38946ff66681e2640bf02e411604410a12b6103896ac9"
+
+def run(cmd):
+ subprocess.run(cmd,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+
+def make_inputs(d):
+ d=Path(d); d.mkdir(parents=True,exist_ok=True)
+ silence=d/'silence.wav'; noise=d/'noise.wav'; bad=d/'garbage.wav'; unk=d/'audio.bin'; trunc=d/'truncated.wav'
+ if not silence.exists(): run(['ffmpeg','-y','-v','error','-f','lavfi','-i','anullsrc=r=16000:cl=mono','-t','3',str(silence)])
+ if not noise.exists(): run(['ffmpeg','-y','-v','error','-f','lavfi','-i','anoisesrc=color=white:amplitude=0.2:seed=3','-t','3','-ar','16000','-ac','1',str(noise)])
+ bad.write_bytes(os.urandom(8192)); unk.write_bytes(b'not audio')
+ data=silence.read_bytes(); trunc.write_bytes(data[:max(44,len(data)//3)])
+ return silence,noise,bad,unk,trunc
+
+def start(bridge):
+ p=subprocess.Popen([bridge],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,bufsize=1)
+ ev=[]; err=[]
+ def rderr(): err.extend(p.stderr.readlines())
+ threading.Thread(target=rderr,daemon=True).start()
+ def rdout():
+  for line in p.stdout:
+   try: ev.append(json.loads(line))
+   except Exception: pass
+ threading.Thread(target=rdout,daemon=True).start()
+ return p,ev,err
+
+def send(p,x): p.stdin.write(json.dumps(x,separators=(',',':'))+'\n'); p.stdin.flush()
+def wait(ev,pred,timeout=15):
+ end=time.time()+timeout
+ while time.time()<end:
+  got=[e for e in ev if pred(e)]
+  if got: return got[-1]
+  time.sleep(.01)
+ return None
+
+def main():
+ ap=argparse.ArgumentParser(); ap.add_argument('--bridge',default='bridge/target/release/tiny-bridge'); ap.add_argument('--models',default='models'); ap.add_argument('--speech',default='fixtures/piper-ru-digits.opus'); ap.add_argument('--work',default='/tmp/tiny-stress'); a=ap.parse_args()
+ silence,noise,bad,unk,trunc=make_inputs(a.work)
+ longp=Path(a.work)/"long-speech.opus"
+ if not longp.exists():
+  lst=Path(a.work)/"concat.txt"; lst.write_text(("file '"+str(Path(a.speech).resolve())+"'\n" )*30)
+  try: run(["ffmpeg","-y","-v","error","-f","concat","-safe","0","-i",str(lst),"-c","copy",str(longp)])
+  except Exception: longp=Path(a.speech)
+ p,ev,err=start(a.bridge)
+ def req(x): send(p,x)
+ m=Path(a.models)
+ req({'type':'load','model':str(m/'en-ru-uk.tzf'),'vad':str(m/'silero_vad.onnx'),'para':str(m/'tinypar.tpar'),'model_sha256':MODEL_SHA,'vad_sha256':VAD_SHA,'para_sha256':PARA_SHA,'threads':4})
+ if not wait(ev,lambda e:e.get('type')=='loaded'): raise SystemExit('load failed')
+ checks={}
+ # silence/non-speech hallucination
+ for ix,(name,path) in enumerate([('silence',silence),('white_noise',noise)],1):
+  req({'type':'file','request':ix,'path':str(path),'lang':'ru','beam':4})
+  d=wait(ev,lambda e,i=ix:e.get('type')=='done' and e.get('request')==i)
+  commits=[e for e in ev if e.get('type')=='commit' and e.get('request')==ix]
+  nwords=sum(len(e.get('words',[])) for e in commits)
+  checks[name]={'pass':bool(d) and nwords==0,'words':nwords,'done':bool(d)}
+ # malformed and unknown formats
+ for ix,(name,path) in enumerate([('garbage_wav',bad),('unknown_extension',unk),('truncated_wav',trunc)],10):
+  req({'type':'file','request':ix,'path':str(path),'lang':'ru','beam':4})
+  terminal=wait(ev,lambda e,i=ix:(e.get('type') in ('done','error') and e.get('request')==ix))
+  checks[name]={'pass':bool(terminal and terminal.get('type')=='error'),'terminal':terminal}
+ # corrupt model hash must fail before use
+ req({'type':'load','model':str(m/'en-ru-uk.tzf'),'vad':str(m/'silero_vad.onnx'),'para':str(m/'tinypar.tpar'),'model_sha256':'0'*64,'vad_sha256':VAD_SHA,'para_sha256':PARA_SHA,'threads':4})
+ badload=wait(ev,lambda e:e.get('type')=='error' and 'sha256' in e.get('message','').lower(),5)
+ checks['corrupt_model_hash_rejected']={'pass':bool(badload),'terminal':badload}
+ # queue/cancel: cancel one queued job, another must finish
+ for ix in (20,21): req({'type':'file','request':ix,'path':str(longp),'lang':'ru','beam':4})
+ req({'type':'cancel','request':20})
+ d20=wait(ev,lambda e:e.get('type')=='done' and e.get('request')==20)
+ d21=wait(ev,lambda e:e.get('type')=='done' and e.get('request')==21)
+ checks['cancel_queue']={'pass':bool(d20 and d20.get('cancelled')) and bool(d21 and not d21.get('cancelled')),'cancelled':bool(d20 and d20.get('cancelled')),'survivor_done':bool(d21)}
+ # unrelated hotword boost must not hallucinate its exact phrase
+ hot=Path('fixtures/piper-ru-nokia.wav')
+ if hot.exists():
+  phrase='ZebraQuantumXylophone'
+  req({'type':'file','request':40,'path':str(hot),'lang':'ru','beam':4,'hotwords':[phrase],'context_score':1.5})
+  d40=wait(ev,lambda e:e.get('type')=='done' and e.get('request')==40)
+  commits=[e for e in ev if e.get('type')=='commit' and e.get('request')==40]
+  text=''.join(('' if w.get('join') else ' ')+w.get('text','') for e in commits for w in e.get('words',[])).strip()
+  checks['hotword_no_hallucination']={'pass':bool(d40) and phrase not in text and 'Nokia' in text,'text':text}
+ else:
+  checks['hotword_no_hallucination']={'pass':False,'error':'fixture missing'}
+
+ # repeated sessions in one process
+ ok=0
+ for ix in range(30,36):
+  req({'type':'file','request':ix,'path':a.speech,'lang':'ru','beam':4})
+  if wait(ev,lambda e,i=ix:e.get('type')=='done' and e.get('request')==i): ok+=1
+ checks['repeat_sessions']={'pass':ok==6,'completed':ok,'requested':6}
+ try: req({'type':'shutdown'}); p.stdin.close(); p.wait(timeout=5)
+ except Exception: p.kill()
+ passed=sum(1 for x in checks.values() if x['pass']); total=len(checks)
+ print(json.dumps({'pass':passed==total,'passed':passed,'total':total,'checks':checks,'stderr':''.join(err)},ensure_ascii=False,indent=2))
+ raise SystemExit(0 if passed==total else 1)
+if __name__=='__main__': main()

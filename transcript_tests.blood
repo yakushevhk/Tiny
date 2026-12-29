@@ -36,3 +36,11 @@ test "hotword parser trims comma-separated values" {
     assert xs[0] == "WiFi"
     assert xs[1] == "Робин Утхаппа"
 }
+
+test "file queue parser splits semicolon-separated paths" {
+    let xs = parse_paths("/tmp/a.wav; /tmp/b with spaces.flac;;/tmp/c.opus")
+    assert xs.len() == 3u64
+    assert xs[0] == "/tmp/a.wav"
+    assert xs[1] == "/tmp/b with spaces.flac"
+    assert xs[2] == "/tmp/c.opus"
+}

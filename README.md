@@ -13,7 +13,7 @@ Blood app / CLI (UI, application flow, exports)
 tiny-bridge (thin Rust sidecar: audio decode, microphone capture, TinyASR runtime)
         |
         v
-pristine vendored tinyasr @ c2e03f26442ab2e4b9e14c3919a85eede2f86d84
+vendored tinyasr @ c2e03f26442ab2e4b9e14c3919a85eede2f86d84 plus reviewed source-only hotword patches
 ```
 
 The bridge is intentionally a separate local process rather than a broad FFI surface. UI and application flow stay in Blood. The bridge performs only audio container decode, resampling, bounded microphone capture, inference orchestration, and protocol serialization. No speech is sent to a network service; Tiny has no telemetry or cloud mode.
@@ -23,7 +23,7 @@ The bridge is intentionally a separate local process rather than a broad FFI sur
 - Blood compiler/package tag: `v0.0.26` (`toolchain: "0.0.26"` in `package.blood`)
 - Official Blood package commit locked in `package.lock`: `5e39bf1df33b6f948a10ad29dc8060682bf0233d`
 - TinyASR upstream commit: `c2e03f26442ab2e4b9e14c3919a85eede2f86d84` (`vendor/tinyasr/UPSTREAM.txt`)
-- Rust crate versions: `bridge/Cargo.lock`
+- Rust crate versions: `bridge/Cargo.lock`; generated dependency inventory: `SBOM.cyclonedx.json`
 - Model artifacts are not committed. Download them explicitly:
 
 ```bash
@@ -67,6 +67,7 @@ python3 scripts/bridge_smoke.py --audio /path/to/speech.wav
 ./tiny transcribe input.flac --lang uk --format srt --out transcript.srt
 ./tiny transcribe input.mp3 --lang en --format vtt
 ./tiny transcribe input.ogg --format json --out transcript.json
+./tiny transcribe input.wav --hotwords "Nokia,WiFi" --format txt
 ```
 
 Formats: TXT, SRT, WebVTT, and schema-versioned JSON. Export validates monotonic non-negative word timestamps. Existing explicit CLI output files are not overwritten unless `--overwrite` is passed.
@@ -79,7 +80,19 @@ Useful environment variables:
 
 ## Desktop app
 
-Run `./tiny` with no CLI arguments. Current implemented controls include File/Live modes, explicit RU/EN/UK selection, hotword input, file path input, Start/Pause/Resume/Stop/Cancel, microphone level/progress, search, theme toggle, clear, and TXT/SRT/VTT/JSON export. Live audio starts only after Start; there is no background microphone use.
+Run `./tiny` with no CLI arguments. Current implemented controls include File/Live modes, explicit RU/EN/UK selection, hotword input, single- or semicolon-separated multi-file input, sequential file queueing, Start/Pause/Resume/Stop/Cancel, microphone level/progress, search, black/white theme toggle, keyboard shortcuts (Ctrl+Enter start, Ctrl+T theme, Ctrl+X TXT export), clear, timestamped transcript lines, and TXT/SRT/VTT/JSON export. Live audio starts only after Start; there is no background microphone use.
+
+
+## Real Linux UI screenshots
+
+Rendered by the native Blood executable on Linux x86_64; these are not HTML mockups. Live screenshots use the explicitly labelled injected fixture path, not a microphone.
+
+| state | black theme | white theme |
+|---|---|---|
+| empty file mode | ![file empty dark](docs/screenshots/file-empty-dark.png) | ![file empty white](docs/screenshots/file-empty-white.png) |
+| completed file transcription | ![file done black](docs/screenshots/file-done-black.png) | ![file done white](docs/screenshots/file-done-white.png) |
+
+Additional states: [file error](docs/screenshots/file-error-black.png), [file progress with cancel](docs/screenshots/file-progress-black.png), [cancelled file job](docs/screenshots/file-cancelled-black.png), [injected live input running](docs/screenshots/live-injected-running-black.png), [injected live input done](docs/screenshots/live-injected-done-black.png).
 
 ## Security and privacy properties
 
@@ -105,8 +118,9 @@ Current upstream Blood UI gaps affecting Tiny:
 Other current limitations:
 
 - Live pause discards audio while paused and resumes recognition on the same timeline; paused speech is intentionally not transcribed.
-- File decoding currently materializes decoded audio in memory before inference, despite the 90-minute cap. Long-form streaming file decode is planned.
+- File decode/inference is streaming and bounded, but ffmpeg fallback decoding uses a bounded subprocess time limit (currently 120 seconds); very slow machines may need that limit revisited for maximum-length files.
 - Device hot-unplug behavior depends on cpal/OS errors and needs hardware testing.
+- Settings are currently session-local/ephemeral. No transcript history is stored yet; the requested opt-in local history/delete feature is future work rather than a hidden store.
 - Real microphone permissions and denial UX need platform-specific hardware testing.
 
 ## Licensing

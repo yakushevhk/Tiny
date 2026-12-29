@@ -1,45 +1,146 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use crate::{cancelled, done, emit, emit_error, unregister_job, words, App, JobControl};
-use crate::decode::decode_file;
+use crate::decode::decode_file_stream;
 use crate::protocol::EventOut;
+use crate::{App, JobControl, cancelled, done, emit, emit_error, unregister_job, words};
 
-pub fn run_file(app: Arc<App>, request: u64, models: Arc<tinyasr::Models>, ctl: JobControl, path: String, lang: String, beam: usize, hotwords: Vec<String>, context_score: f32) {
+pub fn run_file(
+    app: Arc<App>,
+    request: u64,
+    models: Arc<tinyasr::Models>,
+    ctl: JobControl,
+    path: String,
+    lang: String,
+    beam: usize,
+    hotwords: Vec<String>,
+    context_score: f32,
+) {
     let started = Instant::now();
-    let result = run_file_inner(request, models, &ctl, &path, &lang, beam, &hotwords, context_score, started);
+    let result = run_file_inner(
+        request,
+        models,
+        &ctl,
+        &path,
+        &lang,
+        beam,
+        &hotwords,
+        context_score,
+        started,
+    );
     if let Err(e) = result {
-        if e != "cancelled" { emit_error(Some(request), e); }
+        if e == "cancelled" {
+            // Cancellation can race decode before a duration is known; still finish the
+            // request explicitly so clients never wait forever for a terminal event.
+            done(request, 0.0, started, true);
+        } else {
+            emit_error(Some(request), e);
+        }
     }
     unregister_job(&app, request);
 }
 
-fn run_file_inner(request: u64, models: Arc<tinyasr::Models>, ctl: &JobControl, path: &str, lang: &str, beam: usize, hotwords: &[String], context_score: f32, started: Instant) -> Result<(), String> {
-    if beam == 0 || beam > 16 { return Err(format!("beam must be 1..16, got {beam}")); }
-    emit(&EventOut::Started { request, mode: "file".into(), device: path.into(), simulated_input: false, sample_rate: 0, channels: 0 });
-    let decoded = decode_file(path, ctl, |done, total| {
-        emit(&EventOut::Progress { request, done, total, stage: "decode".into() });
-    })?;
-    if cancelled(ctl) { done(request, decoded.duration, started, true); return Ok(()); }
-    emit(&EventOut::Progress { request, done: 0.0, total: decoded.duration, stage: "inference".into() });
-    let mut tr = tinyasr::Transcription::new(&models, lang, beam).map_err(|e| format!("cannot create transcription: {e}"))?;
+fn run_file_inner(
+    request: u64,
+    models: Arc<tinyasr::Models>,
+    ctl: &JobControl,
+    path: &str,
+    lang: &str,
+    beam: usize,
+    hotwords: &[String],
+    context_score: f32,
+    started: Instant,
+) -> Result<(), String> {
+    if beam == 0 || beam > 16 {
+        return Err(format!("beam must be 1..16, got {beam}"));
+    }
+    emit(&EventOut::Started {
+        request,
+        mode: "file".into(),
+        device: path.into(),
+        simulated_input: false,
+        sample_rate: 0,
+        channels: 0,
+    });
+    let mut tr = tinyasr::Transcription::new(&models, lang, beam)
+        .map_err(|e| format!("cannot create transcription: {e}"))?;
     if !hotwords.is_empty() {
         let refs: Vec<&str> = hotwords.iter().map(|s| s.as_str()).collect();
         tr.set_context_phrases(&refs, context_score);
     }
-    tr.push(&decoded.samples);
-    tr.finish();
+    emit(&EventOut::Progress {
+        request,
+        done: 0.0,
+        total: 1.0,
+        stage: "inference".into(),
+    });
     let mut last_pos = 0.0f32;
-    for piece in &mut tr {
-        if cancelled(ctl) { done(request, decoded.duration, started, true); return Ok(()); }
-        if piece.is_empty() { continue }
-        emit(&EventOut::Commit { request, words: words(&piece) });
-        let end = piece.iter().map(|w| w.end).fold(0.0f32, f32::max);
-        if end > last_pos {
-            last_pos = end;
-            emit(&EventOut::Progress { request, done: end.min(decoded.duration), total: decoded.duration, stage: "inference".into() });
-        }
+    let decoded = decode_file_stream(
+        path,
+        ctl,
+        |done, total| {
+            emit(&EventOut::Progress {
+                request,
+                done,
+                total,
+                stage: "decode".into(),
+            });
+        },
+        &mut |chunk| {
+            if cancelled(ctl) {
+                return Err("cancelled".into());
+            }
+            tr.push(chunk);
+            while let Some(piece) = tr.next() {
+                emit_piece(request, piece, 0.0, &mut last_pos);
+            }
+            Ok(())
+        },
+    )?;
+    if cancelled(ctl) {
+        done(request, decoded.duration, started, true);
+        return Ok(());
     }
+    tr.finish();
+    while let Some(piece) = tr.next() {
+        if cancelled(ctl) {
+            done(request, decoded.duration, started, true);
+            return Ok(());
+        }
+        emit_piece(request, piece, decoded.duration, &mut last_pos);
+    }
+    emit(&EventOut::Progress {
+        request,
+        done: decoded.duration,
+        total: decoded.duration,
+        stage: "inference".into(),
+    });
     done(request, decoded.duration, started, cancelled(ctl));
     Ok(())
+}
+
+fn emit_piece(request: u64, piece: Vec<tinyasr::Word>, duration: f32, last_pos: &mut f32) {
+    if piece.is_empty()
+        || !piece
+            .iter()
+            .any(|w| w.text.chars().any(char::is_alphanumeric))
+    {
+        return;
+    }
+    let end = piece.iter().map(|w| w.end).fold(0.0f32, f32::max);
+    emit(&EventOut::Commit {
+        request,
+        words: words(&piece),
+    });
+    if end > *last_pos {
+        *last_pos = end;
+        if duration > 0.0 {
+            emit(&EventOut::Progress {
+                request,
+                done: end.min(duration),
+                total: duration,
+                stage: "inference".into(),
+            });
+        }
+    }
 }

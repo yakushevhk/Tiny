@@ -38,7 +38,10 @@ fn emit(ev: &EventOut) {
 }
 
 fn emit_error(request: Option<u64>, message: impl Into<String>) {
-    emit(&EventOut::Error { request: request.unwrap_or(0), message: message.into() });
+    emit(&EventOut::Error {
+        request: request.unwrap_or(0),
+        message: message.into(),
+    });
 }
 
 fn sha256_file(path: &str) -> Result<String, String> {
@@ -62,36 +65,61 @@ fn check_hash(path: &str, expected: &Option<String>) -> Result<String, String> {
     let got = sha256_file(path)?;
     if let Some(want) = expected {
         if !want.eq_ignore_ascii_case(&got) {
-            return Err(format!("sha256 mismatch for {path}: got {got}, expected {want}"));
+            return Err(format!(
+                "sha256 mismatch for {path}: got {got}, expected {want}"
+            ));
         }
     }
     Ok(got)
 }
 
-fn nonempty(x: Option<String>) -> Option<String> { x.filter(|s| !s.is_empty()) }
+fn nonempty(x: Option<String>) -> Option<String> {
+    x.filter(|s| !s.is_empty())
+}
 
-fn load_models(app: &App, model: String, vad: String, para: Option<String>, model_sha256: Option<String>, vad_sha256: Option<String>, para_sha256: Option<String>, threads: usize) {
+fn load_models(
+    app: &App,
+    model: String,
+    vad: String,
+    para: Option<String>,
+    model_sha256: Option<String>,
+    vad_sha256: Option<String>,
+    para_sha256: Option<String>,
+    threads: usize,
+) {
     let para = nonempty(para);
     let model_sha256 = nonempty(model_sha256);
     let vad_sha256 = nonempty(vad_sha256);
     let para_sha256 = nonempty(para_sha256);
     let result = (|| -> Result<(Arc<tinyasr::Models>, EventOut), String> {
         let threads = if threads == 0 { 4 } else { threads };
-        if threads > 32 { return Err(format!("threads must be 1..32 (or 0 for default), got {threads}")); }
+        if threads > 32 {
+            return Err(format!(
+                "threads must be 1..32 (or 0 for default), got {threads}"
+            ));
+        }
         let mh = check_hash(&model, &model_sha256)?;
         let vh = check_hash(&vad, &vad_sha256)?;
         let ph = match &para {
             Some(p) if !p.is_empty() => Some(check_hash(p, &para_sha256)?),
             _ => None,
         };
-        let mut m = tinyasr::Models::load_file(&model, &vad).map_err(|e| format!("tinyasr load failed: {e}"))?;
+        let mut m = tinyasr::Models::load_file(&model, &vad)
+            .map_err(|e| format!("tinyasr load failed: {e}"))?;
         if let Some(p) = para.as_ref().filter(|p| !p.is_empty()) {
-            m.set_para_file(Some(std::path::Path::new(p))).map_err(|e| format!("tinypar load failed: {e}"))?;
+            m.set_para_file(Some(std::path::Path::new(p)))
+                .map_err(|e| format!("tinypar load failed: {e}"))?;
         }
         m.set_threads(threads);
         let languages = m.langs().iter().map(|s| s.to_string()).collect::<Vec<_>>();
         let m = Arc::new(m);
-        let ev = EventOut::Loaded { languages, model_sha256: mh, vad_sha256: vh, para_sha256: ph, threads };
+        let ev = EventOut::Loaded {
+            languages,
+            model_sha256: mh,
+            vad_sha256: vh,
+            para_sha256: ph,
+            threads,
+        };
         Ok((m, ev))
     })();
     match result {
@@ -104,12 +132,18 @@ fn load_models(app: &App, model: String, vad: String, para: Option<String>, mode
 }
 
 fn models(app: &App) -> Result<Arc<tinyasr::Models>, String> {
-    app.models.read().expect("models lock").clone().ok_or_else(|| "models are not loaded".to_string())
+    app.models
+        .read()
+        .expect("models lock")
+        .clone()
+        .ok_or_else(|| "models are not loaded".to_string())
 }
 
 fn register_job(app: &App, request: u64) -> Result<JobControl, String> {
     let mut jobs = app.jobs.lock().expect("jobs lock");
-    if jobs.contains_key(&request) { return Err(format!("request {request} is already active")); }
+    if jobs.contains_key(&request) {
+        return Err(format!("request {request} is already active"));
+    }
     let ctl = JobControl::default();
     jobs.insert(request, ctl.clone());
     Ok(ctl)
@@ -120,7 +154,12 @@ fn unregister_job(app: &Arc<App>, request: u64) {
 }
 
 fn job(app: &App, request: u64) -> Result<JobControl, String> {
-    app.jobs.lock().expect("jobs lock").get(&request).cloned().ok_or_else(|| format!("request {request} is not active"))
+    app.jobs
+        .lock()
+        .expect("jobs lock")
+        .get(&request)
+        .cloned()
+        .ok_or_else(|| format!("request {request} is not active"))
 }
 
 fn list_devices(request: u64) {
@@ -129,22 +168,58 @@ fn list_devices(request: u64) {
 }
 
 fn main() {
-    emit(&EventOut::Ready { bridge: env!("CARGO_PKG_VERSION").into(), tinyasr: tinyasr::version(), protocol: 1 });
-    let app = Arc::new(App { models: Arc::new(RwLock::new(None)), jobs: Mutex::new(HashMap::new()) });
+    emit(&EventOut::Ready {
+        bridge: env!("CARGO_PKG_VERSION").into(),
+        tinyasr: tinyasr::version(),
+        protocol: 1,
+    });
+    let app = Arc::new(App {
+        models: Arc::new(RwLock::new(None)),
+        jobs: Mutex::new(HashMap::new()),
+    });
     let stdin = std::io::stdin();
     for line in BufReader::new(stdin.lock()).lines() {
         let Ok(line) = line else { break };
-        if line.trim().is_empty() { continue }
+        if line.trim().is_empty() {
+            continue;
+        }
         let cmd = match serde_json::from_str::<Command>(&line) {
             Ok(c) => c,
-            Err(e) => { emit_error(None, format!("bad command json: {e}")); continue }
+            Err(e) => {
+                emit_error(None, format!("bad command json: {e}"));
+                continue;
+            }
         };
         match cmd {
-            Command::Load { model, vad, para, model_sha256, vad_sha256, para_sha256, threads } => {
-                load_models(&app, model, vad, para, model_sha256, vad_sha256, para_sha256, threads);
+            Command::Load {
+                model,
+                vad,
+                para,
+                model_sha256,
+                vad_sha256,
+                para_sha256,
+                threads,
+            } => {
+                load_models(
+                    &app,
+                    model,
+                    vad,
+                    para,
+                    model_sha256,
+                    vad_sha256,
+                    para_sha256,
+                    threads,
+                );
             }
             Command::Devices { request } => list_devices(request),
-            Command::File { request, path, lang, beam, hotwords, context_score } => {
+            Command::File {
+                request,
+                path,
+                lang,
+                beam,
+                hotwords,
+                context_score,
+            } => {
                 let res: Result<(Arc<tinyasr::Models>, JobControl), String> = (|| {
                     let m = models(&app)?;
                     let ctl = register_job(&app, request)?;
@@ -154,13 +229,30 @@ fn main() {
                     Ok((m, ctl)) => {
                         let app2 = Arc::clone(&app);
                         thread::spawn(move || {
-                            transcribe::run_file(app2, request, m, ctl, path, lang, beam, hotwords, context_score);
+                            transcribe::run_file(
+                                app2,
+                                request,
+                                m,
+                                ctl,
+                                path,
+                                lang,
+                                beam,
+                                hotwords,
+                                context_score,
+                            );
                         });
                     }
                     Err(e) => emit_error(Some(request), e),
                 }
             }
-            Command::LiveStart { request, device, lang, beam, hotwords, context_score } => {
+            Command::LiveStart {
+                request,
+                device,
+                lang,
+                beam,
+                hotwords,
+                context_score,
+            } => {
                 let res: Result<(Arc<tinyasr::Models>, JobControl), String> = (|| {
                     let m = models(&app)?;
                     let ctl = register_job(&app, request)?;
@@ -170,7 +262,17 @@ fn main() {
                     Ok((m, ctl)) => {
                         let app2 = Arc::clone(&app);
                         thread::spawn(move || {
-                            live::run_live(app2, request, m, ctl, device, lang, beam, hotwords, context_score);
+                            live::run_live(
+                                app2,
+                                request,
+                                m,
+                                ctl,
+                                device,
+                                lang,
+                                beam,
+                                hotwords,
+                                context_score,
+                            );
                         });
                     }
                     Err(e) => emit_error(Some(request), e),
@@ -206,7 +308,9 @@ fn main() {
     // killing their worker threads at process exit. Explicit Shutdown remains immediate.
     loop {
         let n = app.jobs.lock().expect("jobs lock").len();
-        if n == 0 { break }
+        if n == 0 {
+            break;
+        }
         std::thread::sleep(std::time::Duration::from_millis(20));
     }
 }
@@ -218,21 +322,43 @@ pub fn words(ws: &[tinyasr::Word]) -> Vec<WordOut> {
 pub fn emit_tiny_events(request: u64, evs: Vec<tinyasr::Event>) {
     for ev in evs {
         match ev {
-            tinyasr::Event::Commit(ws) => emit(&EventOut::Commit { request, words: words(&ws) }),
-            tinyasr::Event::Replace(ws) => emit(&EventOut::Replace { request, words: words(&ws) }),
-            tinyasr::Event::Partial { open, tail } => emit(&EventOut::Partial { request, open: words(&open), tail: words(&tail) }),
+            tinyasr::Event::Commit(ws) => emit(&EventOut::Commit {
+                request,
+                words: words(&ws),
+            }),
+            tinyasr::Event::Replace(ws) => emit(&EventOut::Replace {
+                request,
+                words: words(&ws),
+            }),
+            tinyasr::Event::Partial { open, tail } => emit(&EventOut::Partial {
+                request,
+                open: words(&open),
+                tail: words(&tail),
+            }),
             tinyasr::Event::Eou { at, p } => emit(&EventOut::Eou { request, at, p }),
         }
     }
 }
 
-pub fn cancelled(ctl: &JobControl) -> bool { ctl.cancel.load(Ordering::SeqCst) }
-pub fn stopped(ctl: &JobControl) -> bool { ctl.stop.load(Ordering::SeqCst) }
-pub fn paused(ctl: &JobControl) -> bool { ctl.pause.load(Ordering::SeqCst) }
+pub fn cancelled(ctl: &JobControl) -> bool {
+    ctl.cancel.load(Ordering::SeqCst)
+}
+pub fn stopped(ctl: &JobControl) -> bool {
+    ctl.stop.load(Ordering::SeqCst)
+}
+pub fn paused(ctl: &JobControl) -> bool {
+    ctl.pause.load(Ordering::SeqCst)
+}
 
 pub fn done(request: u64, audio: f32, started: std::time::Instant, cancelled: bool) {
     let elapsed = started.elapsed().as_secs_f32();
-    emit(&EventOut::Done { request, audio, elapsed, realtime_factor: if elapsed > 0.0 { audio / elapsed } else { 0.0 }, cancelled });
+    emit(&EventOut::Done {
+        request,
+        audio,
+        elapsed,
+        realtime_factor: if elapsed > 0.0 { audio / elapsed } else { 0.0 },
+        cancelled,
+    });
 }
 
 pub fn error_json(message: &str) -> String {
