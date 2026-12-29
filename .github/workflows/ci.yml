@@ -68,7 +68,7 @@ jobs:
           ls -lh tiny bridge/target/release/tiny-bridge
 
   macos-arm64:
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
 

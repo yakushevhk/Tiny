@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Run fixed file-mode benchmarks through tiny-bridge and write raw + aggregate artifacts."""
-import argparse, difflib, json, platform, re, statistics, subprocess, sys, threading, time
+import argparse, atexit, difflib, json, platform, re, statistics, subprocess, sys, threading, time
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -112,6 +112,12 @@ def main():
     ap.add_argument("--lang")
     ap.add_argument("--limit",type=int,default=0)
     ap.add_argument("--beam",type=int,default=4)
+    ap.add_argument("--gain-mode",choices=["off","vad"],default="off")
+    ap.add_argument("--vad-on",type=float,default=0)
+    ap.add_argument("--vad-off",type=float,default=0)
+    ap.add_argument("--hotwords",default="")
+    ap.add_argument("--context-score",type=float,default=0.0)
+    ap.add_argument("--vad-dynamic",action="store_true")
     a=ap.parse_args()
     rows=[json.loads(x) for x in open(a.manifest,encoding="utf8")]
     if a.split!="all": rows=[r for r in rows if r.get("split")==a.split]
@@ -120,13 +126,26 @@ def main():
     if not rows: raise SystemExit("no rows selected")
     m=Path(a.models)
     proc=subprocess.Popen([a.bridge],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,bufsize=1)
+    def cleanup_bridge():
+        if proc.poll() is not None: return
+        try:
+            proc.stdin.write('{"type":"shutdown"}\n'); proc.stdin.flush(); proc.stdin.close()
+        except Exception: pass
+        try: proc.wait(timeout=2)
+        except Exception:
+            try: proc.kill(); proc.wait(timeout=2)
+            except Exception: pass
+    atexit.register(cleanup_bridge)
     events=[]; stderr=[]
     threading.Thread(target=read_events,args=(proc,events,stderr),daemon=True).start()
     def send(x): proc.stdin.write(json.dumps(x,ensure_ascii=False,separators=(",",":"))+"\n"); proc.stdin.flush()
     start_stats=proc_stats(proc.pid)
     rss_samples=[]; rss_stop=[False]
     start_rss_sampler(proc.pid,rss_samples,rss_stop)
-    send({"type":"load","model":str(m/"en-ru-uk.tzf"),"vad":str(m/"silero_vad.onnx"),"para":str(m/"tinypar.tpar"),"model_sha256":MODEL_SHA,"vad_sha256":VAD_SHA,"para_sha256":PARA_SHA,"threads":4})
+    load_cmd={"type":"load","model":str(m/"en-ru-uk.tzf"),"vad":str(m/"silero_vad.onnx"),"para":str(m/"tinypar.tpar"),"model_sha256":MODEL_SHA,"vad_sha256":VAD_SHA,"para_sha256":PARA_SHA,"threads":4}
+    if a.vad_on or a.vad_off: load_cmd.update({"vad_on":a.vad_on,"vad_off":a.vad_off})
+    if a.vad_dynamic: load_cmd["vad_dynamic"]=True
+    send(load_cmd)
     deadline=time.time()+10
     while time.time()<deadline and not any(e.get("type")=="loaded" for e in events): time.sleep(.01)
     if not any(e.get("type")=="loaded" for e in events): raise SystemExit("model load failed")
@@ -134,7 +153,7 @@ def main():
     for ix,row in enumerate(rows,1):
         req=1000+ix
         t0=time.time()
-        send({"type":"file","request":req,"path":row["path"],"lang":row["lang"],"beam":a.beam})
+        send({"type":"file","request":req,"path":row["path"],"lang":row["lang"],"beam":a.beam,"gain_mode":a.gain_mode,"hotwords":[x.strip() for x in a.hotwords.split(",") if x.strip()],"context_score":a.context_score})
         deadline=time.time()+max(30,row.get("duration",10)*4+10)
         done=None
         while time.time()<deadline:
@@ -178,7 +197,7 @@ def main():
                 "rtf_p50":pct([r["rtf"] for r in rs],50),"rtf_p95":pct([r["rtf"] for r in rs],95),"elapsed_p50":pct([r["elapsed"] for r in rs],50),"elapsed_p95":pct([r["elapsed"] for r in rs],95)}
     buckets=defaultdict(list)
     for r in valid: buckets[(r["lang"],r["bucket"],r["variant"])].append(r)
-    summary={"manifest":a.manifest,"hardware":hardware_info(),"normalization":"lowercase, ё→е, punctuation stripped for primary WER/CER; punctuation-aware secondary keeps punctuation characters; exact digit metric compares raw digit substrings; first/last deletion alignment normalizes percent sign/word forms","model_sha256":MODEL_SHA,"rows":len(results),"valid":len(valid),"errors":len(results)-len(valid),"overall":agg(valid),
+    summary={"manifest":a.manifest,"hardware":hardware_info(),"normalization":"lowercase, ё→е, punctuation stripped for primary WER/CER; punctuation-aware secondary keeps punctuation characters; exact digit metric compares raw digit substrings; first/last deletion alignment normalizes percent sign/word forms","model_sha256":MODEL_SHA,"gain_mode":a.gain_mode,"hotwords":a.hotwords,"context_score":a.context_score,"vad_on":a.vad_on or None,"vad_off":a.vad_off or None,"vad_dynamic":a.vad_dynamic,"rows":len(results),"valid":len(valid),"errors":len(results)-len(valid),"overall":agg(valid),
              "by_lang":{k:agg([r for r in valid if r["lang"]==k]) for k in sorted({r["lang"] for r in valid})},
              "by_bucket":{"|".join(k):agg(v) for k,v in sorted(buckets.items())},
              "process":{"start":start_stats,"end":end_stats,"rss_delta_kib":end_stats["rss_kib"]-start_stats["rss_kib"],"rss_peak_kib":max([x["rss_kib"] for x in rss_samples] or [end_stats["rss_kib"]]),"threads_peak":max([x["threads"] for x in rss_samples] or [end_stats["threads"]])},

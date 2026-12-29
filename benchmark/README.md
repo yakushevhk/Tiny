@@ -17,12 +17,26 @@ The source utterances are programmatic fictional scripts: numbers, money, dates,
 
 ## TTS voice licenses and attribution
 
-- `ru_RU-dmitri-medium`: dataset license CC0 (Piper model card).
-- `en_US-libritts_r-medium`: dataset license CC BY 4.0; attribution: LibriTTS-R / Piper `libritts_r` voice, see rhasspy/piper-voices model card.
-- `uk_UA-lada-medium`: dataset license Apache 2.0 (OpenTTS Lada), see rhasspy/piper-voices model card.
-- `fixtures/piper-ru-digits.opus` is generated locally from the CC0 Russian Dmitri Piper voice. It is a tiny test fixture, not a corpus asset.
+- `ru_RU-dmitri-medium`: rhasspy/piper-voices Hugging Face repository metadata license MIT; upstream voice-data provenance is not further specified there.
+- `en_US-libritts_r-medium`: rhasspy/piper-voices repository metadata license MIT; source dataset LibriTTS-R is CC BY 4.0, attribution: LibriTTS-R / Piper `libritts_r` voice.
+- `uk_UA-lada-medium`: rhasspy/piper-voices Hugging Face repository metadata license MIT; upstream voice-data provenance is not further specified there.
+- `fixtures/piper-ru-digits.opus` is generated locally from the Russian Dmitri Piper voice. It is a tiny synthetic test fixture, not a corpus asset.
 
 The generator also has an `--engine espeak` fallback. eSpeak-ng is GPLv3 as a tool; its Ukrainian fallback uses a Russian voice proxy and is therefore only a stress fixture, not representative Ukrainian speech. Piper is the default and preferred engine.
+
+## Independent edge-quality corpus generation
+
+```bash
+PATH="$HOME/.local/bin:$PATH" python3 scripts/generate_edge_corpus.py   --out /tmp/tiny-edge-corpus2 --voice-dir benchmark/tts-voices --workers 8
+```
+
+Output used for the final measurements: 576 rows = 72 base scripts/language-variant combinations expanded across conditions, split into 432 dev rows and 144 independent heldout rows. Conditions include clean, synthetic white noise, fast `atempo=1.35`, and gain-reduced `-24/-36/-48 dB` variants. Gain-reduced ordinary synthetic speech is deliberately labelled `quiet`, not whisper; no native whisper corpus was available or claimed. Scripts cover quiet onset, connected speech, tongue twisters, pauses/breaths, code-switch, digits/money, and hotword entities. Rows were generated once and then stratified deterministically; only dev rows guided selection.
+
+Score hotword runs with:
+
+```bash
+python3 scripts/score_hotword_benchmark.py RESULTS/results.jsonl
+```
 
 ## Natural FLEURS validation cache
 

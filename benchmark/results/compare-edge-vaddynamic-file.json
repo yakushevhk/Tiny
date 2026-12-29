@@ -1,0 +1,592 @@
+{
+  "paired_ids": 432,
+  "valid_pairs": 432,
+  "baseline_wer": 0.13857788972436835,
+  "candidate_wer": 0.13350474595637168,
+  "wer_delta_candidate_minus_baseline": -0.005073143767996709,
+  "wer_delta_ci95": [
+    -0.009147589202736261,
+    -0.0012511045599280892
+  ],
+  "better": 23,
+  "worse": 9,
+  "same": 400,
+  "by_bucket": {
+    "en|code_switch|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|code_switch|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|code_switch|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|code_switch|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|code_switch|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|code_switch|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|connected|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|connected|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|connected|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|connected|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|connected|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|connected|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|digits_money|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|digits_money|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|digits_money|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|digits_money|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|digits_money|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|digits_money|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|fast conversational|clean": {
+      "n": 3,
+      "wer_delta": 0.03921568627450981
+    },
+    "en|fast conversational|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|fast conversational|noise20db": {
+      "n": 3,
+      "wer_delta": -0.0588235294117647
+    },
+    "en|fast conversational|quiet24": {
+      "n": 3,
+      "wer_delta": -0.019607843137254905
+    },
+    "en|fast conversational|quiet36": {
+      "n": 3,
+      "wer_delta": 0.019607843137254898
+    },
+    "en|fast conversational|quiet48": {
+      "n": 3,
+      "wer_delta": -0.019607843137254905
+    },
+    "en|hotword|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|hotword|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|hotword|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|hotword|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|hotword|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|hotword|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|pause_breath|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|pause_breath|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|pause_breath|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|pause_breath|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|pause_breath|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|pause_breath|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|quiet_onset|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|quiet_onset|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|quiet_onset|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|quiet_onset|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|quiet_onset|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|quiet_onset|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|tongue_twister|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|tongue_twister|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|tongue_twister|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|tongue_twister|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|tongue_twister|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|tongue_twister|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|code_switch|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|code_switch|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|code_switch|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|code_switch|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|code_switch|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|code_switch|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|connected|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|connected|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|connected|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|connected|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|connected|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|connected|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|digits_money|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|digits_money|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|digits_money|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|digits_money|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|digits_money|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|digits_money|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|fast conversational|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|fast conversational|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|fast conversational|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|fast conversational|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|fast conversational|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|fast conversational|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|hotword|clean": {
+      "n": 3,
+      "wer_delta": -0.025641025641025644
+    },
+    "ru|hotword|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|hotword|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|hotword|quiet24": {
+      "n": 3,
+      "wer_delta": 0.025641025641025644
+    },
+    "ru|hotword|quiet36": {
+      "n": 3,
+      "wer_delta": -0.025641025641025644
+    },
+    "ru|hotword|quiet48": {
+      "n": 3,
+      "wer_delta": -1.850371707708594e-17
+    },
+    "ru|pause_breath|clean": {
+      "n": 3,
+      "wer_delta": -0.06060606060606061
+    },
+    "ru|pause_breath|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|pause_breath|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|pause_breath|quiet24": {
+      "n": 3,
+      "wer_delta": -0.12121212121212122
+    },
+    "ru|pause_breath|quiet36": {
+      "n": 3,
+      "wer_delta": -0.12121212121212122
+    },
+    "ru|pause_breath|quiet48": {
+      "n": 3,
+      "wer_delta": 0.030303030303030304
+    },
+    "ru|quiet_onset|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|quiet_onset|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|quiet_onset|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|quiet_onset|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|quiet_onset|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|quiet_onset|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|tongue_twister|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|tongue_twister|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|tongue_twister|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|tongue_twister|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|tongue_twister|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|tongue_twister|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|code_switch|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|code_switch|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|code_switch|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|code_switch|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|code_switch|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|code_switch|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|connected|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|connected|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|connected|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|connected|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|connected|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|connected|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|digits_money|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|digits_money|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|digits_money|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|digits_money|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|digits_money|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|digits_money|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|fast conversational|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|fast conversational|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|fast conversational|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|fast conversational|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|fast conversational|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|fast conversational|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|hotword|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|hotword|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|hotword|noise20db": {
+      "n": 3,
+      "wer_delta": -0.025641025641025644
+    },
+    "uk|hotword|quiet24": {
+      "n": 3,
+      "wer_delta": -0.025641025641025644
+    },
+    "uk|hotword|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|hotword|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|pause_breath|clean": {
+      "n": 3,
+      "wer_delta": 0.03333333333333333
+    },
+    "uk|pause_breath|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|pause_breath|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|pause_breath|quiet24": {
+      "n": 3,
+      "wer_delta": -0.033333333333333326
+    },
+    "uk|pause_breath|quiet36": {
+      "n": 3,
+      "wer_delta": 9.25185853854297e-18
+    },
+    "uk|pause_breath|quiet48": {
+      "n": 3,
+      "wer_delta": -0.13333333333333333
+    },
+    "uk|quiet_onset|clean": {
+      "n": 3,
+      "wer_delta": -0.041666666666666664
+    },
+    "uk|quiet_onset|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|quiet_onset|noise20db": {
+      "n": 3,
+      "wer_delta": -0.041666666666666664
+    },
+    "uk|quiet_onset|quiet24": {
+      "n": 3,
+      "wer_delta": -0.041666666666666664
+    },
+    "uk|quiet_onset|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|quiet_onset|quiet48": {
+      "n": 3,
+      "wer_delta": -0.08333333333333333
+    },
+    "uk|tongue_twister|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|tongue_twister|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|tongue_twister|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|tongue_twister|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|tongue_twister|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|tongue_twister|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    }
+  }
+}

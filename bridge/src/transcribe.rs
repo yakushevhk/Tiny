@@ -2,6 +2,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use crate::decode::decode_file_stream;
+use crate::gain::GainControl;
 use crate::protocol::EventOut;
 use crate::{App, JobControl, cancelled, done, emit, emit_error, unregister_job, words};
 
@@ -15,6 +16,8 @@ pub fn run_file(
     beam: usize,
     hotwords: Vec<String>,
     context_score: f32,
+    gain_mode: String,
+    vad: std::sync::Arc<tinyasr::Vad>,
 ) {
     let started = Instant::now();
     let result = run_file_inner(
@@ -26,6 +29,8 @@ pub fn run_file(
         beam,
         &hotwords,
         context_score,
+        gain_mode,
+        vad,
         started,
     );
     if let Err(e) = result {
@@ -49,6 +54,8 @@ fn run_file_inner(
     beam: usize,
     hotwords: &[String],
     context_score: f32,
+    gain_mode: String,
+    vad: std::sync::Arc<tinyasr::Vad>,
     started: Instant,
 ) -> Result<(), String> {
     if beam == 0 || beam > 16 {
@@ -74,6 +81,16 @@ fn run_file_inner(
         total: 1.0,
         stage: "inference".into(),
     });
+    if gain_mode != "off" && gain_mode != "vad" {
+        return Err(format!(
+            "unknown gain_mode '{gain_mode}' (expected off or vad)"
+        ));
+    }
+    let mut gain_ctl = if gain_mode == "vad" {
+        Some(GainControl::new(vad))
+    } else {
+        None
+    };
     let mut last_pos = 0.0f32;
     // Incrementally polling upstream file transcription too early can cut a very
     // short initial word into its own premature piece (chunk-size dependent). Give
@@ -96,8 +113,17 @@ fn run_file_inner(
             if cancelled(ctl) {
                 return Err("cancelled".into());
             }
-            tr.push(chunk);
-            fed_samples = fed_samples.saturating_add(chunk.len());
+            let fed = if let Some(g) = gain_ctl.as_mut() {
+                let mut shaped = Vec::new();
+                g.process(chunk, &mut shaped);
+                shaped
+            } else {
+                chunk.to_vec()
+            };
+            if !fed.is_empty() {
+                tr.push(&fed);
+                fed_samples = fed_samples.saturating_add(fed.len());
+            }
             if fed_samples >= FIRST_POLL_MIN_SAMPLES {
                 while let Some(piece) = tr.next() {
                     emit_piece(request, piece, 0.0, &mut last_pos);
@@ -109,6 +135,19 @@ fn run_file_inner(
     if cancelled(ctl) {
         done(request, decoded.duration, started, true);
         return Ok(());
+    }
+    if let Some(g) = gain_ctl.as_mut() {
+        let mut tail = Vec::new();
+        g.finish(&mut tail);
+        if !tail.is_empty() {
+            tr.push(&tail);
+            fed_samples = fed_samples.saturating_add(tail.len());
+        }
+    }
+    if fed_samples >= FIRST_POLL_MIN_SAMPLES {
+        while let Some(piece) = tr.next() {
+            emit_piece(request, piece, 0.0, &mut last_pos);
+        }
     }
     tr.finish();
     while let Some(piece) = tr.next() {

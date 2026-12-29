@@ -36,6 +36,12 @@ pub enum Command {
         para_sha256: Option<String>,
         #[serde(default = "default_threads")]
         threads: usize,
+        #[serde(default)]
+        vad_on: Option<f32>,
+        #[serde(default)]
+        vad_off: Option<f32>,
+        #[serde(default)]
+        vad_dynamic: bool,
     },
     Devices {
         request: u64,
@@ -50,6 +56,8 @@ pub enum Command {
         hotwords: Vec<String>,
         #[serde(default = "default_context_score")]
         context_score: f32,
+        #[serde(default = "default_gain_mode")]
+        gain_mode: String,
     },
     LiveStart {
         request: u64,
@@ -62,6 +70,8 @@ pub enum Command {
         hotwords: Vec<String>,
         #[serde(default = "default_context_score")]
         context_score: f32,
+        #[serde(default = "default_gain_mode")]
+        gain_mode: String,
     },
     LivePause {
         request: u64,
@@ -89,6 +99,9 @@ fn default_device() -> String {
 }
 fn default_context_score() -> f32 {
     tinyasr::DEFAULT_CONTEXT_SCORE
+}
+fn default_gain_mode() -> String {
+    "off".into()
 }
 
 #[derive(Debug, Serialize)]

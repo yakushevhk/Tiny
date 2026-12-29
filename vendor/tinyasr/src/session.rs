@@ -538,9 +538,12 @@ impl<'m> Session<'m> {
             }
         }
         // Silero, 32 ms chunks; speech from p > vad_on until p <= vad_off
-        let (vad_on, vad_off) = (self.m.asr.vad_on, self.m.asr.vad_off);
+        let (base_vad_on, base_vad_off) = (self.m.asr.vad_on, self.m.asr.vad_off);
         self.vbuf.extend_from_slice(&f);
         while self.vbuf.len() >= CHUNK {
+            let chunk_peak = self.vbuf[..CHUNK].iter().map(|v| v.abs()).fold(0.0f32, f32::max);
+            let quiet_frame = self.m.asr.vad_dynamic && chunk_peak < 0.05;
+            let (vad_on, vad_off) = if quiet_frame { (0.10, 0.06) } else { (base_vad_on, base_vad_off) };
             let p = self.m.vad.chunk(&mut self.vst, &self.vbuf[..CHUNK]);
             self.vbuf.drain(..CHUNK);
             self.v_on = p > vad_on || (self.v_on && p > vad_off);

@@ -37,7 +37,9 @@ pub fn main() -> u8 {
             defer r.close()
             let s = load_settings()
             while r.next(mut s,
-                { _state, mut sh => { sh.window(ui.app.MAIN, "Tiny", 760.0, 560.0) } },
+                { _state, mut sh => { sh.window(ui.app.MAIN, "Tiny", 760.0, 560.0)
+                    sh.on_close(.WindowClose)
+                    sh.on_quit(.WindowClose) } },
                 { _win, state, mut v => { draw(state, mut v) } },
                 |mut state, move m, mut cmds| { on(mut state, move m, mut cmds, mut child) }) {
                 apply_clipboard_requests(mut s, r.window_handle(ui.app.MAIN))

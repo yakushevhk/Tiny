@@ -8,13 +8,13 @@ Tiny includes and/or uses:
 - TelegramMessenger/TinyASR runtime model artifacts (https://huggingface.co/TelegramMessenger/TinyASR), Apache-2.0, downloaded separately and verified by SHA256.
 - Silero VAD, MIT licensed upstream, distributed through the TinyASR model artifacts.
 - Blood language and official packages (https://github.com/anomalyco/blood), used as an external pinned toolchain/package dependency.
-- Rust crates pinned in bridge/Cargo.lock, including cpal, symphonia, rubato, serde, serde_json, and sha2. See their respective licenses.
+- Rust crates pinned in bridge/Cargo.lock, including cpal, symphonia, rubato, serde, serde_json, sha2, and libc. See their respective licenses.
 
 Evaluation corpora are not vendored. Any benchmark media must be downloaded separately only when its license permits redistribution/use; see BENCHMARK.md for dataset attribution requirements.
 
 Piper TTS benchmark voices (optional, not vendored):
-- ru_RU-dmitri-medium dataset license CC0.
-- en_US-libritts_r-medium dataset license CC BY 4.0 (LibriTTS-R / Piper voice attribution required).
-- uk_UA-lada-medium dataset license Apache 2.0.
+- ru_RU-dmitri-medium: rhasspy/piper-voices Hugging Face repository metadata license MIT; upstream voice-data provenance is not further specified there.
+- en_US-libritts_r-medium: rhasspy/piper-voices repository metadata license MIT; source dataset LibriTTS-R is CC BY 4.0 and requires attribution.
+- uk_UA-lada-medium: rhasspy/piper-voices Hugging Face repository metadata license MIT; upstream voice-data provenance is not further specified there.
 - Google FLEURS validation utterances used only as external/local benchmark input and benchmark references: CC-BY-SA-4.0.
-fixtures/piper-ru-digits.opus was synthesized locally with the CC0 Russian Dmitri voice for testing.
+fixtures/piper-ru-digits.opus was synthesized locally with the Russian Dmitri Piper voice for testing; the voice artifact is used under the rhasspy/piper-voices repository MIT metadata.

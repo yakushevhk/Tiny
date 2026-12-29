@@ -22,9 +22,9 @@ ACR = {
 }
 
 VOICES = {
-    "ru": {"model":"ru_RU-dmitri-medium.onnx","config":"ru_RU-dmitri-medium.onnx.json","license":"CC0","speaker":"dmitri"},
-    "en": {"model":"en_US-libritts_r-medium.onnx","config":"en_US-libritts_r-medium.onnx.json","license":"CC BY 4.0","speaker":"libritts_r"},
-    "uk": {"model":"uk_UA-lada-medium.onnx","config":"uk_UA-lada-medium.onnx.json","license":"Apache 2.0","speaker":"lada"},
+    "ru": {"model":"ru_RU-dmitri-medium.onnx","config":"ru_RU-dmitri-medium.onnx.json","license":"MIT (rhasspy/piper-voices repository metadata)","speaker":"dmitri"},
+    "en": {"model":"en_US-libritts_r-medium.onnx","config":"en_US-libritts_r-medium.onnx.json","license":"MIT (rhasspy/piper-voices repository metadata); LibriTTS-R source data CC BY 4.0","speaker":"libritts_r"},
+    "uk": {"model":"uk_UA-lada-medium.onnx","config":"uk_UA-lada-medium.onnx.json","license":"MIT (rhasspy/piper-voices repository metadata)","speaker":"lada"},
 }
 ESPEAK_VOICE = {"ru":"ru","en":"en-us","uk":"ru"}
 

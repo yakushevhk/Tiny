@@ -152,7 +152,7 @@ impl<'m> Transcription<'m> {
     /// piece doesn't wait for all of it to be heard.
     fn heard_to(&mut self, to: usize) {
         let to = to.min(self.total_frames());
-        let (vad_on, vad_off) = (self.m.asr.vad_on, self.m.asr.vad_off);
+        let (base_vad_on, base_vad_off) = (self.m.asr.vad_on, self.m.asr.vad_off);
         let base_samp = self.base_frame * FR as usize;
         for f in self.base_frame + self.vf.len()..to {
             let end = (f + 1) * FR as usize;
@@ -161,6 +161,9 @@ impl<'m> Transcription<'m> {
                 let Some(chunk) = self.audio.get(off..off + CHUNK) else {
                     break;
                 };
+                let chunk_peak = chunk.iter().map(|v| v.abs()).fold(0.0f32, f32::max);
+                let quiet_frame = self.m.asr.vad_dynamic && chunk_peak < 0.05;
+                let (vad_on, vad_off) = if quiet_frame { (0.10, 0.06) } else { (base_vad_on, base_vad_off) };
                 let p = self.m.vad.chunk(&mut self.vad, chunk);
                 self.vad_in = p > vad_on || (self.vad_in && p > vad_off);
                 self.vad_done += CHUNK;

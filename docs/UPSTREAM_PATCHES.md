@@ -16,6 +16,8 @@ Pinned-base reproducer: the token-sequence score test from the upstream patch fa
 
 Both patches affect only explicit context/hotword scoring. Rows benchmarked without hotwords do not execute the changed graph-construction path in the bridge.
 
+Hotword score selection was measured on an independent dev subset containing 54 hotword rows plus 162 connected/digits/code-switch control rows, using fixed VAD `0.08/0.04`. Context score `3.0` reduced subset WER from `0.218355` to `0.144078` (paired delta `-0.074278`, 95% CI `[-0.093356,-0.056268]`). All 54 hotword rows improved or stayed same; none worsened. Control-row total WER was unchanged, target false-positive rows in controls were zero, and exact target counts improved substantially (for example `FIC West` 1/54 → 46/54, `Ася Морозова` 15/36 → 36/36, `WiFi` 0/54 → 33/54). Scores `1.0`, `1.5`, and `2.0` were monotonically weaker on this corpus and also had zero target false positives. Score `3.0` is therefore the current default for explicit per-session hotwords; rows without hotwords do not execute the boost path.
+
 
 ## Tiny bridge pipeline mitigations (not upstream source patches)
 
@@ -28,6 +30,18 @@ Pinned-base reproducer (`bridge/examples/transcription_poll_repro.rs`) using `fi
 - polling after each 4096-sample or larger chunk, or delaying first poll until roughly 8192 samples, preserves it
 
 This is a chunk-size-dependent host/iterator interaction in upstream file transcription, not a weight problem. Tiny does not patch vendored upstream source for it. The bridge instead bounds the workaround in its own pipeline: it feeds audio incrementally as before, but does not pull `Transcription::next()` until at least 16,000 samples (1 s) have been fed. At EOF it always flushes. The extra buffering is fixed and small; long-file sliding-window behavior is unchanged after that initial second.
+
+The file/live distinction was checked on nine matched realtime-injected quiet-onset rows (clean, `-24 dB`, and `-48 dB` gain-reduced synthetic speech). Baseline live streaming produced zero first-word deletions even without the file polling mitigation, including the `-48 dB` rows, while baseline file mode lost the first words in the matched Ukrainian `-48 dB` row. Live output was identical with VAD `0.08/0.04`; mean final-after-input latency changed by about `-0.052 s` in a paired comparison (CI crosses zero). Therefore the 1 s lookahead is intentionally file-mode-only and is not applied as a blanket live latency penalty.
+
+### Amplitude-sensitive VAD hysteresis evaluation
+
+An independent synthetic edge corpus (quiet gain-reduced speech explicitly **not** labelled whisper, fast conversational speech, connected speech, tongue twisters, pauses/breaths, synthetic white noise, code-switch, digits/money, and hotwords) was used for dev comparison. On 432 dev rows, fixed upstream thresholds (`0.5/0.35`) gave WER `0.138578`; lowering thresholds to `0.08/0.04` gave WER `0.133273` (paired candidate-minus-baseline delta `-0.005305`, 95% CI approximately `[-0.00923,-0.00148]`), removed the one measured first-word deletion, and produced zero commits on separate 3 s silence/white-noise probes. realtime injected-live output was identical to the amplitude-gated dynamic variant on the measured rows, with no first-word deletions and no meaningful latency penalty.
+
+An amplitude-gated dynamic variant (lower thresholds only for low-level frames) was also implemented and measured. It matched fixed `0.10/0.06` output on the dev corpus and had essentially the same live latency as fixed `0.08/0.04`, but fixed `0.08/0.04` avoided one severe clean fast-speech digit segmentation regression seen with the first dynamic rule. Tiny therefore uses fixed runtime thresholds `0.08/0.04`; the dynamic implementation remains opt-in experimental code, not the default.
+
+### VAD-gated bounded gain experiment
+
+A bounded gain experiment used the standalone Silero VAD to amplify only low-level speech-like input, with gain capped at 32x and peak capped below full scale. It fixed one quiet `-48 dBFS`-style onset row, but overall dev WER moved from `0.138578` to `0.140219` (candidate-minus-baseline `+0.001641`, CI crossing zero), with 37 rows worse versus 23 better and a clear fast-speech regression bucket. It can also clamp peaks by construction. The experiment remains available only as an explicit benchmark/bridge option and is off in the application; it is rejected as a quality improvement.
 
 ### Live event/backpressure hardening
 

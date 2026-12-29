@@ -137,11 +137,28 @@ pub fn unique_path(base: str) -> str needs { std.sys.Fs } {
     }
 }
 
-pub fn write_export(path: str, text: str) -> bool needs { std.sys.Fs } {
-    try {
-        std.sys.write_text(path, text)?
+pub fn write_text_atomic(path: str, text: str, mode: u32) -> bool needs { std.sys.Fs } {
+    let staged = try { std.sys.AtomicFile.create(path, mode)? } catch {
+        std.sys.IoError { .. } => return false,
+    }
+    let wrote = try {
+        std.sys.AtomicFile.write_all(staged, std.bytes.of_str(text))?
         true
     } catch {
         std.sys.IoError { .. } => false,
     }
+    if !wrote {
+        std.sys.AtomicFile.abort(move staged)
+        return false
+    }
+    try {
+        std.sys.AtomicFile.commit(move staged)?
+        true
+    } catch {
+        std.sys.IoError { .. } => false,
+    }
+}
+
+pub fn write_export(path: str, text: str) -> bool needs { std.sys.Fs } {
+    write_text_atomic(path, text, 420u32)
 }

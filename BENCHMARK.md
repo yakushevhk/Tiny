@@ -124,7 +124,7 @@ Raw output: `benchmark/results/fleurs-validation-beam4-results.jsonl` and `fleur
 
 ## Long-form bounded-memory check
 
-Generated input: the tiny CC0 RU synthetic fixture repeated continuously to approximately 30 minutes of 32 kbps Opus audio. It is a stress input, not a meaningful WER corpus; the single reference intentionally does not match the repeated hypothesis, so WER is meaningless and omitted.
+Generated input: the tiny synthetic Piper RU fixture repeated continuously to approximately 30 minutes of 32 kbps Opus audio. It is a stress input, not a meaningful WER corpus; the single reference intentionally does not match the repeated hypothesis, so WER is meaningless and omitted.
 
 | workload | audio processed | elapsed | RTF | bridge RSS end | bridge RSS peak | threads end/peak | errors |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -136,8 +136,70 @@ End RSS differs from peak by allocator/model-cache behavior; the important resul
 ## Stress findings already fixed
 
 1. Opus-in-Ogg was whitelisted but Symphonia 0.6 has no Opus decoder. A controlled ffmpeg subprocess fallback now streams PCM without shell interpolation, with stdin closed, byte caps, cancellation propagation, and bounded runtime. Before the fix all Opus rows errored; after it the eight-row sample matched clean-row WER.
-2. Cancellation during ffmpeg fallback decode returned a wrapped error and no terminal `done` event. Cancellation is now preserved as a terminal cancelled result. `scripts/bridge_stress.py` passes 11/11 checks: silence and white noise produce zero words; garbage/unknown/truncated files error clearly; corrupt model hash is rejected; queued cancellation works and the other job survives; repeated file sessions complete; an unrelated hotword boost is not hallucinated; virtual capture backpressure and injected pause/resume semantics pass. Raw output: `benchmark/results/bridge-stress-final.json`.
+2. Cancellation during ffmpeg fallback decode returned a wrapped error and no terminal `done` event. Cancellation is now preserved as a terminal cancelled result. `scripts/bridge_stress.py` passes 11/11 checks: silence and white noise produce zero words; garbage/unknown/truncated files error clearly; corrupt model hash is rejected; queued cancellation works and the other job survives; repeated file sessions complete; an unrelated hotword boost is not hallucinated; virtual capture backpressure and injected pause/resume semantics pass. Raw output: `benchmark/results/bridge-stress-final-vad08.json`.
 3. Streaming file decode/inference now feeds upstream `tinyasr::Transcription` incrementally instead of materializing decoded audio and pushing it in one call. This is required for bounded long-form memory behavior; exact 30-minute measurements are recorded below when present.
+
+## Independent edge-quality corpus and final pipeline choice
+
+A second synthetic corpus was generated after the first held-out split was closed. It has 576 rows: 432 dev rows used for candidate selection and 144 independent held-out rows used once after the final choice. Corrected manifest SHA256: `b7d7ee34355e5711595c6c6afa20fe5554c3f54a43781788f5abb4dff1809804`. Rows cover quiet gain-reduced speech at `-24/-36/-48 dB` (explicitly **not** labelled whisper), fast conversational speech, connected speech, tongue twisters, quiet onset, pauses/breaths, synthetic nonmusical white noise, code-switch, numbers/money, and hotword entities. No licensed native whisper corpus was available locally, so no whisper claim is made.
+
+### File-mode dev comparison, clean-host rerun
+
+The first fixed-threshold speed measurements were invalidated by two orphaned bridge processes consuming CPU/RSS on the host. They were killed and the baseline/candidate runs below were repeated on the clean host. Quality rows are deterministic; speed rows are still host-specific.
+
+| configuration | rows | WER | CER | punct-aware WER | exact digit accuracy | first/last deletion rows | empty | RTF p50/p95 | bridge peak RSS |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| upstream VAD `0.5/0.35` baseline | 432 | 0.138578 | 0.076368 | 0.135106 | 0.780864 | 1 / 0 | 0 | 40.95x / 73.90x | 99,728 KiB |
+| fixed VAD `0.08/0.04` | 432 | 0.133273 | 0.073293 | 0.129801 | 0.787037 | 0 / 0 | 0 | 39.83x / 49.30x | 99,880 KiB |
+
+Paired fixed-minus-baseline WER delta: `-0.005305`, 95% CI `[-0.009385,-0.001451]`; 24 rows better, 8 worse, 400 same. Fixed thresholds are runtime pipeline settings only; model weights are unchanged. Separate three-second digital-silence and white-noise probes still produced zero committed words.
+
+An amplitude-gated dynamic variant reached WER `0.133505` and also had zero first/last deletions, but it produced one severe clean fast-digit segmentation regression not seen with fixed `0.08/0.04`; in realtime injected-live rows its output was exactly identical to fixed `0.08/0.04`. The dynamic implementation therefore remains opt-in experimental code and is not the application default.
+
+A VAD-gated bounded gain experiment was rejected: WER `0.140219` versus baseline `0.138578` (paired delta `+0.001641`, CI crossing zero), with 37 rows worse versus 23 better and fast-speech regressions. It fixed one quiet-onset row but can clamp peaks and is not enabled by default.
+
+### File-vs-live quiet-onset check
+
+Nine matched rows (EN/RU/UK × clean/`-24 dB`/`-48 dB`) were compared through file mode and realtime-paced injected live input. File baseline lost the initial words in the Ukrainian `-48 dB` row; fixed VAD did not. Live baseline already had zero first-word deletions even without file-mode initial polling, so the one-second lookahead remains file-mode-specific rather than a live latency cost.
+
+| path | quiet subset mean WER | first/last deletion rows | TTFP p50 | mean final-after-input latency |
+|---|---:|---:|---:|---:|
+| live baseline | 0.041667 | 0 / 0 | 0.829 s | 0.184 s |
+| live fixed VAD `0.08/0.04` | 0.041667 | 0 / 0 | 0.829 s | 0.133 s |
+| file baseline | 0.0972 | 1 / 0 | n/a | n/a |
+| file fixed VAD `0.08/0.04` | 0.0417 | 0 / 0 | n/a | n/a |
+
+### Realtime injected-live latency, not a microphone measurement
+
+The wider 36-row realtime-paced `injectrt:` comparison produced no queue overflows. Baseline TTFP p50/p95 was `0.802/1.130 s`; fixed VAD was `0.756/1.163 s`. Final wall-clock p50/p95 was `4.755/8.369 s` baseline versus `4.796/8.317 s` fixed. Paired candidate-minus-baseline mean differences were `+0.012 s` TTFP (95% CI `[-0.042,+0.064]`) and `+0.014 s` final-after-input (95% CI `[-0.011,+0.038]`): no statistically demonstrated latency sacrifice. Fixed-VAD live subset WER was `0.085852`, first/last deletion `0/0`; the baseline run used the older harness before quality reconstruction was added, so its live WER is not compared here.
+
+### Explicit hotword score evaluation
+
+A 216-row dev subset paired 54 hotword rows with 162 connected/digits/code-switch control rows. All runs used fixed VAD `0.08/0.04` and explicit hotwords `Ася Морозова,Nokia,WiFi,FIC West,Amber Vale`.
+
+| context score | subset WER | hotword-bucket mean WER | control-bucket total WER | target false-positive control rows |
+|---:|---:|---:|---:|---:|
+| no boost | 0.218355 | 0.4322 | 23.8241 | 0 |
+| 1.0 | 0.178953 | 0.2746 | 23.8241 | 0 |
+| 1.5 | 0.164657 | 0.2174 | 23.8241 | 0 |
+| 2.0 | 0.160256 | 0.1998 | 23.8241 | 0 |
+| 3.0 | 0.144078 | 0.1351 | 23.8241 | 0 |
+
+Score `3.0` versus no boost: paired subset WER delta `-0.074278`, 95% CI `[-0.093356,-0.056268]`; all 54 hotword rows improved and none worsened. Exact target counts improved, including `FIC West` 1/54 → 46/54, `Ася Морозова` 15/36 → 36/36, and `WiFi` 0/54 → 33/54. Control output was unchanged except for one punctuation-only difference with equal WER. The application default is therefore `3.0` only when the user explicitly enters hotwords; rows without hotwords do not execute the boost path. A stress check with unrelated hotword `ZebraQuantumXylophone` still passes at score 3.0 without hallucinating that phrase.
+
+### Independent edge heldout, run once after final choice
+
+The final choice was fixed VAD `0.08/0.04`, dynamic VAD disabled, no gain, beam 4, explicit-hotword context score 3.0. The heldout split was then run once and not used for further tuning.
+
+| rows | WER | CER | punct-aware WER | exact digit accuracy | first/last deletion rows | empty | duplicate pairs | timestamp violations | RTF p50/p95 | bridge peak RSS |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 144 | 0.127503 | 0.072950 | 0.124031 | 0.898148 | 0 / 0 | 0 | 0 | 0 | 37.09x / 48.75x | 102,684 KiB |
+
+By language: EN `0.123083`, RU `0.131921`, UK `0.127506`. Hotword buckets are poor without explicit hotwords, as expected; this is a baseline transcription measurement, not a claim that hotword terms are recognized without context. Raw output: `benchmark/results/edge-heldout-vad08-results.jsonl` and `edge-heldout-vad08-summary.json`.
+
+### Parent-death/orphan bridge fix
+
+An orphan-process reproduction was found: if the parent UI died while a long inference job was active, the bridge intentionally waited for accepted jobs after stdin EOF and could remain as a multi-CPU, multi-GiB orphan. The bridge now installs a Unix parent-death watchdog (`PR_SET_PDEATHSIG` on Linux plus parent-PID polling). In a direct reproducer, a bridge processing the 30-minute Opus input at about 233% CPU was terminated within one second after `kill -9` of its parent process. Normal Blood CLI batch behavior still passes because the CLI parent waits for the child and does not die early.
 
 ## Raw artifacts
 
@@ -162,6 +224,6 @@ python3 scripts/compare_benchmarks.py BASELINE/results.jsonl CANDIDATE/results.j
 
 ## Remaining measurement gaps
 
-- Natural speech FLEURS/Common Voice full splits are not yet downloaded/evaluated in this public project.
-- No macOS or Windows measurements are claimed.
+- Natural FLEURS validation en/ru/uk is measured above. Common Voice full splits are still not integrated; verify redistribution/attribution terms before any artifact publication.
+- No macOS or Windows measurements are claimed. The long-form check is accelerated file processing, not a 30–60 minute realtime wall-clock injected soak; that soak remains separately required.
 - Synthetic TTS errors must not be generalized to human speech.

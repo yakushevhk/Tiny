@@ -6,6 +6,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use crate::decode::decode_file_stream;
+use crate::gain::GainControl;
 use crate::protocol::{DeviceOut, EventOut};
 use crate::resample::{StreamingResampler, TARGET_RATE, mono_interleaved};
 use crate::{
@@ -67,6 +68,8 @@ pub fn run_live(
     beam: usize,
     hotwords: Vec<String>,
     context_score: f32,
+    gain_mode: String,
+    vad: Arc<tinyasr::Vad>,
 ) {
     let started = Instant::now();
     if let Err(e) = run_live_inner(
@@ -78,6 +81,8 @@ pub fn run_live(
         beam,
         hotwords,
         context_score,
+        gain_mode,
+        vad,
         started,
     ) {
         if e != "cancelled" {
@@ -96,13 +101,20 @@ fn run_live_inner(
     beam: usize,
     hotwords: Vec<String>,
     context_score: f32,
+    gain_mode: String,
+    vad: Arc<tinyasr::Vad>,
     started: Instant,
 ) -> Result<(), String> {
     let (tx, rx) = sync_channel::<AudioChunk>(CAPTURE_QUEUE_CHUNKS);
     let dropped = Arc::new(AtomicU64::new(0));
-    let mut producer = if let Some(path) = device.strip_prefix("inject:") {
+    let injected = device
+        .strip_prefix("injectrt:")
+        .map(|p| (p, true))
+        .or_else(|| device.strip_prefix("inject:").map(|p| (p, false)));
+    let mut producer = if let Some((path, realtime)) = injected {
         Producer::Injection(start_injection(
             path.to_string(),
+            realtime,
             tx.clone(),
             ctl.clone(),
             dropped.clone(),
@@ -135,6 +147,16 @@ fn run_live_inner(
         let refs: Vec<&str> = hotwords.iter().map(|s| s.as_str()).collect();
         session.set_context_phrases(&refs, context_score);
     }
+    if gain_mode != "off" && gain_mode != "vad" {
+        return Err(format!(
+            "unknown gain_mode '{gain_mode}' (expected off or vad)"
+        ));
+    }
+    let mut gain_ctl = if gain_mode == "vad" {
+        Some(GainControl::new(vad))
+    } else {
+        None
+    };
     let mut resampler = StreamingResampler::new(rate)?;
     let mut pcm = Vec::new();
     let mut audio_at = 0.0f32;
@@ -171,9 +193,12 @@ fn run_live_inner(
             resampler.flush(&mut tail)?;
             pcm.extend_from_slice(&tail);
             if !pcm.is_empty() {
-                emit_tiny_events(request, session.push(&pcm));
-                audio_at += pcm.len() as f32 / TARGET_RATE as f32;
+                let n = push_session_audio(request, &mut session, &mut gain_ctl, &pcm, true);
+                audio_at += n as f32 / TARGET_RATE as f32;
                 pcm.clear();
+            } else {
+                let n = push_session_audio(request, &mut session, &mut gain_ctl, &[], true);
+                audio_at += n as f32 / TARGET_RATE as f32;
             }
             emit_tiny_events(request, session.finish());
             done(request, audio_at, started, false);
@@ -197,8 +222,8 @@ fn run_live_inner(
                 }
                 while pcm.len() >= INFER_CHUNK {
                     let part: Vec<f32> = pcm.drain(..INFER_CHUNK).collect();
-                    emit_tiny_events(request, session.push(&part));
-                    audio_at += part.len() as f32 / TARGET_RATE as f32;
+                    let n = push_session_audio(request, &mut session, &mut gain_ctl, &part, false);
+                    audio_at += n as f32 / TARGET_RATE as f32;
                 }
             }
             Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
@@ -207,9 +232,13 @@ fn run_live_inner(
                     resampler.flush(&mut tail)?;
                     pcm.extend_from_slice(&tail);
                     if !pcm.is_empty() {
-                        emit_tiny_events(request, session.push(&pcm));
-                        audio_at += pcm.len() as f32 / TARGET_RATE as f32;
+                        let n =
+                            push_session_audio(request, &mut session, &mut gain_ctl, &pcm, true);
+                        audio_at += n as f32 / TARGET_RATE as f32;
                         pcm.clear();
+                    } else {
+                        let n = push_session_audio(request, &mut session, &mut gain_ctl, &[], true);
+                        audio_at += n as f32 / TARGET_RATE as f32;
                     }
                     emit_tiny_events(request, session.finish());
                     done(request, audio_at, started, false);
@@ -221,9 +250,12 @@ fn run_live_inner(
                 resampler.flush(&mut tail)?;
                 pcm.extend_from_slice(&tail);
                 if !pcm.is_empty() {
-                    emit_tiny_events(request, session.push(&pcm));
-                    audio_at += pcm.len() as f32 / TARGET_RATE as f32;
+                    let n = push_session_audio(request, &mut session, &mut gain_ctl, &pcm, true);
+                    audio_at += n as f32 / TARGET_RATE as f32;
                     pcm.clear();
+                } else {
+                    let n = push_session_audio(request, &mut session, &mut gain_ctl, &[], true);
+                    audio_at += n as f32 / TARGET_RATE as f32;
                 }
                 emit_tiny_events(request, session.finish());
                 done(request, audio_at, started, false);
@@ -231,6 +263,30 @@ fn run_live_inner(
             }
         }
     }
+}
+
+fn push_session_audio(
+    request: u64,
+    session: &mut tinyasr::Session<'_>,
+    gain_ctl: &mut Option<GainControl>,
+    input: &[f32],
+    finish_gain: bool,
+) -> usize {
+    let mut shaped = Vec::new();
+    if let Some(g) = gain_ctl.as_mut() {
+        g.process(input, &mut shaped);
+        if finish_gain {
+            g.finish(&mut shaped);
+        }
+    } else {
+        shaped.extend_from_slice(input);
+    }
+    if shaped.is_empty() {
+        return 0;
+    }
+    let n = shaped.len();
+    emit_tiny_events(request, session.push(&shaped));
+    n
 }
 
 enum Producer {
@@ -421,6 +477,7 @@ impl InjectionProducer {
 
 fn start_injection(
     path: String,
+    realtime: bool,
     tx: SyncSender<AudioChunk>,
     ctl: JobControl,
     dropped: Arc<AtomicU64>,
@@ -433,13 +490,24 @@ fn start_injection(
     let path2 = path.clone();
     let handle = thread::spawn(move || {
         let mut frames_before = 0u64;
+        let playback_started = Instant::now();
         let result = decode_file_stream(&path2, &ctl2, |_, _| {}, &mut |chunk| {
             for part in chunk.chunks(1600) {
                 if cancel2.load(Ordering::SeqCst) || ctl2.cancel.load(Ordering::SeqCst) {
                     return Err("cancelled".into());
                 }
                 send_chunk(&tx, part.to_vec(), 16_000, &mut frames_before, &dropped);
-                thread::sleep(Duration::from_millis(35)); // injected fixture: intentionally near-realtime, not a microphone
+                if realtime {
+                    // Realtime injected soak/latency mode: pace by the amount of
+                    // audio already emitted, not by a fixed decode-dependent sleep.
+                    let target = Duration::from_secs_f64(frames_before as f64 / 16_000.0);
+                    let elapsed = playback_started.elapsed();
+                    if target > elapsed {
+                        thread::sleep(target - elapsed);
+                    }
+                } else {
+                    thread::sleep(Duration::from_millis(35)); // fast injected fixture: intentionally not a microphone
+                }
             }
             Ok(())
         });

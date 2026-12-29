@@ -82,7 +82,7 @@ Useful environment variables:
 
 ## Desktop app
 
-Run `./tiny` with no CLI arguments. Current implemented controls include File/Live modes, explicit RU/EN/UK selection, hotword input, single- or semicolon-separated multi-file input, sequential file queueing, Start/Pause/Resume/Stop/Cancel, microphone level/progress, search, black/white theme toggle, keyboard shortcuts (Ctrl+Enter start, Ctrl+T theme, Ctrl+X TXT export), clear, timestamped raw transcript lines, a single-line editable transcript field, Copy paragraph/Copy all native clipboard actions, optional local-only history with delete, and TXT/SRT/VTT/JSON export. Live audio starts only after Start; there is no background microphone use.
+Run `./tiny` with no CLI arguments. Current implemented controls include File/Live modes, explicit RU/EN/UK selection, hotword input, single- or semicolon-separated multi-file input, sequential file queueing with pending-item reorder/remove and explicit failed-item retry, Start/Pause/Resume/Stop/Cancel, explicit Quit, microphone level/progress, search, black/white theme toggle, keyboard shortcuts (Ctrl+Enter start, Ctrl+T theme, Ctrl+X TXT export), clear, timestamped raw transcript lines, a single-line editable transcript field, Copy paragraph/Copy all native clipboard actions, optional local-only history with delete, and TXT/SRT/VTT/JSON export. Live audio starts only after Start; there is no background microphone use.
 
 
 ## Real Linux UI screenshots
@@ -94,7 +94,11 @@ Rendered by the native Blood executable on Linux x86_64; these are not HTML mock
 | empty file mode | ![file empty dark](docs/screenshots/file-empty-black.png) | ![file empty white](docs/screenshots/file-empty-white.png) |
 | completed file transcription | ![file done black](docs/screenshots/file-done-black.png) | ![file done white](docs/screenshots/file-done-white.png) |
 
-Additional states: [file error](docs/screenshots/file-error-black.png), [file progress with cancel](docs/screenshots/file-progress-black.png), [cancelled file job](docs/screenshots/file-cancelled-black.png), [injected live input running](docs/screenshots/live-injected-running-black.png), [injected live input done](docs/screenshots/live-injected-done-black.png).
+Additional states: [file error](docs/screenshots/file-error-black.png), [file progress with cancel](docs/screenshots/file-progress-black.png), [cancelled file job](docs/screenshots/file-cancelled-black.png), [injected live input running](docs/screenshots/live-injected-running-black.png), [injected live input done](docs/screenshots/live-injected-done-black.png), [active multi-file queue](docs/screenshots/file-queue-active-black.png), [edited pending queue](docs/screenshots/file-queue-edited-black.png), [cancelled queue](docs/screenshots/file-queue-cancelled-black.png), and [symlinked history rejection](docs/screenshots/file-history-symlink-error-black.png).
+
+## Runtime pipeline defaults
+
+The fixed upstream model weights are unchanged. Current measured pipeline defaults are beam 4, file-mode one-second initial polling lookahead, fixed runtime Silero VAD thresholds `0.08/0.04`, no gain normalization, and explicit-hotword context score `3.0` only when the user enters hotwords. The evidence and rejected gain/dynamic alternatives are in `BENCHMARK.md` and `docs/UPSTREAM_PATCHES.md`.
 
 ## Security and privacy properties
 
@@ -104,6 +108,7 @@ Additional states: [file error](docs/screenshots/file-error-black.png), [file pr
 - Compressed input is capped at 1 GiB and decoded output at 90 minutes in the current bridge.
 - Capture queue is bounded; backpressure drops chunks and reports an overflow event instead of growing memory without bound.
 - No shell command is constructed from user audio paths.
+- On Unix the bridge watches parent-process death so a crashed/killed UI does not leave a multi-CPU orphan inference process.
 - No speech, transcript content, credentials, or private recordings are uploaded or logged by design. Automatic transcript persistence is off unless the user explicitly enables local history.
 
 ## Known gaps and honest platform status

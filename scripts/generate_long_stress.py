@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create deterministic long-form stress audio by concatenating the tiny CC0 synthetic fixture."""
+"""Create deterministic long-form stress audio by concatenating the tiny synthetic fixture."""
 import argparse, subprocess
 from pathlib import Path
 

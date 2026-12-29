@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Black-box stress checks for malformed inputs, silence hallucination, cancellation and repeated jobs."""
-import argparse, json, os, re, subprocess, threading, time
+import argparse, atexit, json, os, re, subprocess, threading, time
 from pathlib import Path
 
 MODEL_SHA = "78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69"
@@ -21,6 +21,16 @@ def make_inputs(d):
 
 def start(bridge):
  p=subprocess.Popen([bridge],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,bufsize=1)
+ def cleanup_bridge():
+  if p.poll() is not None: return
+  try:
+   p.stdin.write('{"type":"shutdown"}\n'); p.stdin.flush(); p.stdin.close()
+  except Exception: pass
+  try: p.wait(timeout=2)
+  except Exception:
+   try: p.kill(); p.wait(timeout=2)
+   except Exception: pass
+ atexit.register(cleanup_bridge)
  ev=[]; err=[]
  def rderr(): err.extend(p.stderr.readlines())
  threading.Thread(target=rderr,daemon=True).start()
@@ -51,7 +61,7 @@ def main():
  p,ev,err=start(a.bridge)
  def req(x): send(p,x)
  m=Path(a.models)
- req({'type':'load','model':str(m/'en-ru-uk.tzf'),'vad':str(m/'silero_vad.onnx'),'para':str(m/'tinypar.tpar'),'model_sha256':MODEL_SHA,'vad_sha256':VAD_SHA,'para_sha256':PARA_SHA,'threads':4})
+ req({'type':'load','model':str(m/'en-ru-uk.tzf'),'vad':str(m/'silero_vad.onnx'),'para':str(m/'tinypar.tpar'),'model_sha256':MODEL_SHA,'vad_sha256':VAD_SHA,'para_sha256':PARA_SHA,'threads':4,'vad_on':0.08,'vad_off':0.04})
  if not wait(ev,lambda e:e.get('type')=='loaded'): raise SystemExit('load failed')
  checks={}
  # silence/non-speech hallucination
@@ -67,7 +77,7 @@ def main():
   terminal=wait(ev,lambda e,i=ix:(e.get('type') in ('done','error') and e.get('request')==ix))
   checks[name]={'pass':bool(terminal and terminal.get('type')=='error'),'terminal':terminal}
  # corrupt model hash must fail before use
- req({'type':'load','model':str(m/'en-ru-uk.tzf'),'vad':str(m/'silero_vad.onnx'),'para':str(m/'tinypar.tpar'),'model_sha256':'0'*64,'vad_sha256':VAD_SHA,'para_sha256':PARA_SHA,'threads':4})
+ req({'type':'load','model':str(m/'en-ru-uk.tzf'),'vad':str(m/'silero_vad.onnx'),'para':str(m/'tinypar.tpar'),'model_sha256':'0'*64,'vad_sha256':VAD_SHA,'para_sha256':PARA_SHA,'threads':4,'vad_on':0.08,'vad_off':0.04})
  badload=wait(ev,lambda e:e.get('type')=='error' and 'sha256' in e.get('message','').lower(),5)
  checks['corrupt_model_hash_rejected']={'pass':bool(badload),'terminal':badload}
  # queue/cancel: cancel one queued job, another must finish
@@ -80,7 +90,7 @@ def main():
  hot=Path('fixtures/piper-ru-nokia.wav')
  if hot.exists():
   phrase='ZebraQuantumXylophone'
-  req({'type':'file','request':40,'path':str(hot),'lang':'ru','beam':4,'hotwords':[phrase],'context_score':1.5})
+  req({'type':'file','request':40,'path':str(hot),'lang':'ru','beam':4,'hotwords':[phrase],'context_score':3.0})
   d40=wait(ev,lambda e:e.get('type')=='done' and e.get('request')==40)
   commits=[e for e in ev if e.get('type')=='commit' and e.get('request')==40]
   text=''.join(('' if w.get('join') else ' ')+w.get('text','') for e in commits for w in e.get('words',[])).strip()

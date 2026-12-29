@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex, RwLock};
 use std::thread;
 
 mod decode;
+mod gain;
 mod live;
 mod protocol;
 mod resample;
@@ -25,6 +26,7 @@ pub struct JobControl {
 
 pub struct App {
     models: SharedModels,
+    vad: RwLock<Option<Arc<tinyasr::Vad>>>,
     jobs: Mutex<HashMap<u64, JobControl>>,
 }
 
@@ -86,12 +88,15 @@ fn load_models(
     vad_sha256: Option<String>,
     para_sha256: Option<String>,
     threads: usize,
+    vad_on: Option<f32>,
+    vad_off: Option<f32>,
+    vad_dynamic: bool,
 ) {
     let para = nonempty(para);
     let model_sha256 = nonempty(model_sha256);
     let vad_sha256 = nonempty(vad_sha256);
     let para_sha256 = nonempty(para_sha256);
-    let result = (|| -> Result<(Arc<tinyasr::Models>, EventOut), String> {
+    let result = (|| -> Result<(Arc<tinyasr::Models>, EventOut, Arc<tinyasr::Vad>), String> {
         let threads = if threads == 0 { 4 } else { threads };
         if threads > 32 {
             return Err(format!(
@@ -104,12 +109,23 @@ fn load_models(
             Some(p) if !p.is_empty() => Some(check_hash(p, &para_sha256)?),
             _ => None,
         };
+        let vad_bytes = std::fs::read(&vad).map_err(|e| format!("cannot read vad file: {e}"))?;
+        let standalone_vad = tinyasr::Vad::from_onnx(&vad_bytes)
+            .map_err(|e| format!("standalone vad load failed: {e}"))?;
         let mut m = tinyasr::Models::load_file(&model, &vad)
             .map_err(|e| format!("tinyasr load failed: {e}"))?;
         if let Some(p) = para.as_ref().filter(|p| !p.is_empty()) {
             m.set_para_file(Some(std::path::Path::new(p)))
                 .map_err(|e| format!("tinypar load failed: {e}"))?;
         }
+        match (vad_on, vad_off) {
+            (Some(on), Some(off)) => m
+                .set_vad_thresholds(on, off)
+                .map_err(|e| format!("invalid vad thresholds: {e}"))?,
+            (None, None) => {}
+            _ => return Err("vad_on and vad_off must be supplied together".into()),
+        }
+        m.set_dynamic_vad(vad_dynamic);
         m.set_threads(threads);
         let languages = m.langs().iter().map(|s| s.to_string()).collect::<Vec<_>>();
         let m = Arc::new(m);
@@ -120,23 +136,32 @@ fn load_models(
             para_sha256: ph,
             threads,
         };
-        Ok((m, ev))
+        Ok((m, ev, Arc::new(standalone_vad)))
     })();
     match result {
-        Ok((m, ev)) => {
+        Ok((m, ev, vad)) => {
             *app.models.write().expect("models lock") = Some(m);
+            *app.vad.write().expect("vad lock") = Some(vad);
             emit(&ev);
         }
         Err(e) => emit_error(None, e),
     }
 }
 
-fn models(app: &App) -> Result<Arc<tinyasr::Models>, String> {
-    app.models
+fn models(app: &App) -> Result<(Arc<tinyasr::Models>, Arc<tinyasr::Vad>), String> {
+    let m = app
+        .models
         .read()
         .expect("models lock")
         .clone()
-        .ok_or_else(|| "models are not loaded".to_string())
+        .ok_or_else(|| "models are not loaded".to_string())?;
+    let v = app
+        .vad
+        .read()
+        .expect("vad lock")
+        .clone()
+        .ok_or_else(|| "models are not loaded".to_string())?;
+    Ok((m, v))
 }
 
 fn register_job(app: &App, request: u64) -> Result<JobControl, String> {
@@ -167,6 +192,30 @@ fn list_devices(request: u64) {
     emit(&EventOut::Devices { request, devices });
 }
 
+#[cfg(unix)]
+fn install_parent_watchdog(app: Arc<App>) {
+    let initial_ppid = unsafe { libc::getppid() };
+    #[cfg(target_os = "linux")]
+    unsafe {
+        // If the UI process crashes before its normal shutdown path, do not leave a
+        // CPU/memory-hungry inference worker behind. PR_SET_PDEATHSIG is a fast path;
+        // the ppid poll below also covers reparenting/race cases and other Unix hosts.
+        libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGTERM, 0, 0, 0);
+    }
+    thread::spawn(move || {
+        loop {
+            if unsafe { libc::getppid() } != initial_ppid {
+                for (_, c) in app.jobs.lock().expect("jobs lock").iter() {
+                    c.cancel.store(true, Ordering::SeqCst);
+                    c.stop.store(true, Ordering::SeqCst);
+                }
+                std::process::exit(0);
+            }
+            thread::sleep(std::time::Duration::from_millis(200));
+        }
+    });
+}
+
 fn main() {
     emit(&EventOut::Ready {
         bridge: env!("CARGO_PKG_VERSION").into(),
@@ -175,8 +224,11 @@ fn main() {
     });
     let app = Arc::new(App {
         models: Arc::new(RwLock::new(None)),
+        vad: RwLock::new(None),
         jobs: Mutex::new(HashMap::new()),
     });
+    #[cfg(unix)]
+    install_parent_watchdog(Arc::clone(&app));
     let stdin = std::io::stdin();
     for line in BufReader::new(stdin.lock()).lines() {
         let Ok(line) = line else { break };
@@ -199,6 +251,9 @@ fn main() {
                 vad_sha256,
                 para_sha256,
                 threads,
+                vad_on,
+                vad_off,
+                vad_dynamic,
             } => {
                 load_models(
                     &app,
@@ -209,6 +264,9 @@ fn main() {
                     vad_sha256,
                     para_sha256,
                     threads,
+                    vad_on,
+                    vad_off,
+                    vad_dynamic,
                 );
             }
             Command::Devices { request } => list_devices(request),
@@ -219,14 +277,16 @@ fn main() {
                 beam,
                 hotwords,
                 context_score,
+                gain_mode,
             } => {
-                let res: Result<(Arc<tinyasr::Models>, JobControl), String> = (|| {
-                    let m = models(&app)?;
-                    let ctl = register_job(&app, request)?;
-                    Ok((m, ctl))
-                })();
+                let res: Result<(Arc<tinyasr::Models>, Arc<tinyasr::Vad>, JobControl), String> =
+                    (|| {
+                        let (m, vad) = models(&app)?;
+                        let ctl = register_job(&app, request)?;
+                        Ok((m, vad, ctl))
+                    })();
                 match res {
-                    Ok((m, ctl)) => {
+                    Ok((m, vad, ctl)) => {
                         let app2 = Arc::clone(&app);
                         thread::spawn(move || {
                             transcribe::run_file(
@@ -239,6 +299,8 @@ fn main() {
                                 beam,
                                 hotwords,
                                 context_score,
+                                gain_mode,
+                                vad,
                             );
                         });
                     }
@@ -252,14 +314,16 @@ fn main() {
                 beam,
                 hotwords,
                 context_score,
+                gain_mode,
             } => {
-                let res: Result<(Arc<tinyasr::Models>, JobControl), String> = (|| {
-                    let m = models(&app)?;
-                    let ctl = register_job(&app, request)?;
-                    Ok((m, ctl))
-                })();
+                let res: Result<(Arc<tinyasr::Models>, Arc<tinyasr::Vad>, JobControl), String> =
+                    (|| {
+                        let (m, vad) = models(&app)?;
+                        let ctl = register_job(&app, request)?;
+                        Ok((m, vad, ctl))
+                    })();
                 match res {
-                    Ok((m, ctl)) => {
+                    Ok((m, vad, ctl)) => {
                         let app2 = Arc::clone(&app);
                         thread::spawn(move || {
                             live::run_live(
@@ -272,6 +336,8 @@ fn main() {
                                 beam,
                                 hotwords,
                                 context_score,
+                                gain_mode,
+                                vad,
                             );
                         });
                     }

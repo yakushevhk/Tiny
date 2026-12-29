@@ -177,6 +177,24 @@ impl Models {
         })
     }
 
+    /// Enable/disable amplitude-gated dynamic VAD hysteresis. When enabled, frames
+    /// with peak below 0.05 use thresholds 0.10/0.06 while other frames use the
+    /// model's configured thresholds. Runtime pipeline setting only.
+    pub fn set_dynamic_vad(&mut self, enabled: bool) {
+        self.asr.vad_dynamic = enabled;
+    }
+
+    /// Override the VAD hysteresis thresholds for this loaded model instance.
+    /// This is a runtime pipeline setting only; it does not modify the model file or weights.
+    pub fn set_vad_thresholds(&mut self, on: f32, off: f32) -> Result<(), &'static str> {
+        if !on.is_finite() || !off.is_finite() || !(0.0..=1.0).contains(&on) || !(0.0..=1.0).contains(&off) || off > on {
+            return Err("vad thresholds must be finite probabilities in [0, 1] with vad_off <= vad_on");
+        }
+        self.asr.vad_on = on;
+        self.asr.vad_off = off;
+        Ok(())
+    }
+
     /// Bind an optional `tinypar` paragraph / line-break model (`.tpar`, uncompressed). `None` disables paragraphing.
     pub fn set_para(&mut self, para: Option<&[u8]>) -> Result<(), &'static str> {
         self.para = match para {

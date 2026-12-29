@@ -10,6 +10,9 @@ pub struct LoadCmd {
     pub vad_sha256: str = ""
     pub para_sha256: str = ""
     pub threads: u64 = 0u64
+    pub vad_on: f32 = 0.08
+    pub vad_off: f32 = 0.04
+    pub vad_dynamic: bool = false
 }
 
 @derive(std.Json)
@@ -20,7 +23,7 @@ pub struct FileCmd {
     pub lang: str = "ru"
     pub beam: u64 = 4u64
     pub hotwords: Vec<str> = []
-    pub context_score: f32 = 1.5
+    pub context_score: f32 = 3.0
 }
 
 @derive(std.Json)
@@ -31,7 +34,7 @@ pub struct LiveCmd {
     pub lang: str = "ru"
     pub beam: u64 = 4u64
     pub hotwords: Vec<str> = []
-    pub context_score: f32 = 1.5
+    pub context_score: f32 = 3.0
 }
 
 @derive(std.Json)

@@ -107,7 +107,7 @@
       "licenses": [
         {
           "license": {
-            "name": "CC0"
+            "name": "MIT"
           }
         }
       ],
@@ -125,7 +125,7 @@
       "licenses": [
         {
           "license": {
-            "name": "CC-BY-4.0"
+            "name": "MIT"
           }
         }
       ],
@@ -143,7 +143,7 @@
       "licenses": [
         {
           "license": {
-            "name": "Apache-2.0"
+            "name": "MIT"
           }
         }
       ],

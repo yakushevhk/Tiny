@@ -1350,6 +1350,8 @@ pub struct Model {
     /// "vad_off" text settings; default 0.5 / 0.35).
     pub vad_on: f32,
     pub vad_off: f32,
+    /// Runtime experiment: use lower hysteresis thresholds only for low-level frames.
+    pub vad_dynamic: bool,
 }
 
 /// A language of the model: its code and how its text is written, all from the model file (TZF3: "lang.K" = code,
@@ -1788,6 +1790,7 @@ impl Model {
             langs,
             vad_on,
             vad_off,
+            vad_dynamic: false,
         })
     }
 

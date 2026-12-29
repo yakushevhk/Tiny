@@ -7,6 +7,7 @@ pub enum Msg {
     PickMode { ix: u64 }
     PickLanguage { ix: u64 }
     ToggleTheme
+    WindowClose
     ToggleHistory
     DeleteHistory
     EditText { text: str }
@@ -30,6 +31,10 @@ pub enum Msg {
     ExportSrt
     ExportVtt
     ExportJson
+    QueueRemove { ix: u64 }
+    QueueMoveUp { ix: u64 }
+    QueueMoveDown { ix: u64 }
+    QueueRetry { ix: u64 }
 }
 
 pub struct State {
@@ -60,6 +65,7 @@ pub struct State {
     pub queue_done: u64 = 0u64
     pub queue_active: bool = false
     pub advance_queue: bool = false
+    pub queue_failed: Vec<str> = []
     pub live_started_at: f64 = 0.0
     pub live_simulated: bool = false
     pub history_enabled: bool = false
@@ -132,11 +138,27 @@ pub fn load_settings() -> State needs { std.sys.Env, std.sys.Fs } {
     s
 }
 
+pub fn ensure_private_dir(dir: str) -> bool needs { std.sys.Fs } {
+    if dir.is_empty() { return false }
+    let made = try { std.sys.Fs.make_dir_all(dir)?; true } catch { std.sys.IoError { .. } => false }
+    if !made { return false }
+    let st = try { std.sys.Fs.lstat(dir)? } catch {
+        std.sys.IoError { .. } => return false,
+    }
+    if st.kind is .Symlink { return false }
+    let fd = try { std.sys.Fs.open(dir, .Read)? } catch {
+        std.sys.IoError { .. } => return false,
+    }
+    let chmod = try { std.sys.set_file_mode(fd, 448u32)?; true } catch { std.sys.IoError { .. } => false }
+    let closed = try { std.sys.Fs.close(move fd)?; true } catch { std.sys.IoError { .. } => false }
+    chmod && closed
+}
+
 pub fn save_settings(s: State) needs { std.sys.Env, std.sys.Fs } {
     let dir = settings_dir()
     let path = settings_path()
     if dir.is_empty() || path.is_empty() { return }
-    let _ = try { std.sys.Fs.make_dir_all(dir)?; true } catch { std.sys.IoError { .. } => false }
+    if !ensure_private_dir(dir) { return }
     let text = if s.dark { "dark=1\n" } else { "dark=0\n" }
     text.push("lang=")
     text.push(lang_code(s.lang_choice))
@@ -145,7 +167,7 @@ pub fn save_settings(s: State) needs { std.sys.Env, std.sys.Fs } {
     text.push("\nhistory=")
     text.push(if s.history_enabled { "1" } else { "0" })
     text.push("\n")
-    let _ = try { std.sys.write_text(path, text)?; true } catch { std.sys.IoError { .. } => false }
+    let _ = write_text_atomic(path, text, 384u32)
 }
 
 pub fn history_dir() -> str needs { std.sys.Env } {
@@ -159,10 +181,10 @@ pub fn save_history(s: State) -> bool needs { std.sys.Env, std.sys.Fs } {
     if !s.history_enabled || s.words.is_empty() { return false }
     let dir = history_dir()
     if dir.is_empty() { return false }
-    let _ = try { std.sys.Fs.make_dir_all(dir)?; true } catch { std.sys.IoError { .. } => return false }
+    if !ensure_private_dir(dir) { return false }
     let base = "$dir/transcript-${s.request}"
     let path = unique_path("$base.json")
-    write_export(path, export_json(s.words))
+    write_text_atomic(path, export_json(s.words), 384u32)
 }
 
 pub fn delete_history() -> bool needs { std.sys.Env, std.sys.Fs } {
@@ -237,6 +259,19 @@ pub fn parse_paths(text: str) -> Vec<str> {
     move out
 }
 
+pub fn queue_first_pending(s: State) -> u64 {
+    if s.queue_active { s.queue_pos + 1u64 } else { s.queue_pos }
+}
+
+pub fn sync_queue_input(mut s: State) {
+    let text = ""
+    for i in 0u64..s.queue.len() {
+        if i > 0u64 { text.push("; ") }
+        text.push(s.queue[i])
+    }
+    s.input_path = text
+}
+
 pub fn search_count(text: str, query: str) -> u64 {
     let q = query.trim()
     if q.is_empty() { return 0u64 }
@@ -274,11 +309,13 @@ pub fn draw(s: State, mut v: ui.View<Msg>) {
         v.key(ui.KeyIn.Enter, ui.Mods { cmd: true }, if s.mode is .File { .StartFile } else { .StartLive })
         v.key(ui.KeyIn.Char { ch: 116u32 }, ui.Mods { cmd: true }, .ToggleTheme)
         v.key(ui.KeyIn.Char { ch: 120u32 }, ui.Mods { cmd: true }, .ExportTxt)
+        v.key(ui.KeyIn.Char { ch: 113u32 }, ui.Mods { cmd: true }, .WindowClose)
         v.row("head", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
             v.text("title", "Tiny", title)
-            v.text("subtitle", "offline speech transcription · Ctrl+Enter start · Ctrl+T theme · Ctrl+X TXT", small)
+            v.text("subtitle", "offline speech transcription · Ctrl+Enter start · Ctrl+T theme · Ctrl+X TXT · Ctrl+Q quit", small)
             v.space()
             ui.kit.button(mut v, "theme", if s.dark { "White" } else { "Black" }, ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .ToggleTheme)
+            ui.kit.button(mut v, "quit", "Quit", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .WindowClose)
         }
         v.row("settingsbar", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
             ui.kit.segments(mut v, "modes", ["File", "Live"], mode_index(s), 150.0, tk, |ix| .PickMode { ix })
@@ -292,6 +329,27 @@ pub fn draw(s: State, mut v: ui.View<Msg>) {
                 ui.kit.button(mut v, "cancelfile", "Cancel", ui.kit.ButtonStyle { kind: .Secondary, size: .Md, fill: false, disabled: !s.running }, tk, .CancelJob)
             }
             v.text("formats", "WAV, FLAC, MP3, M4A/AAC, OGG/Opus when decodable. Separate multiple paths with semicolons. No upload.", small)
+            if s.queue.len() > 0u64 {
+                v.text("queuehead", "Queue: ${s.queue_done} finished or skipped / ${s.queue.len()} total. Active rows are locked; pending rows can move or be removed.", small)
+                for ix in 0u64..s.queue.len() {
+                    let item_state = if ix < s.queue_pos { "done" } else if ix == s.queue_pos && s.queue_active { "active" } else { "pending" }
+                    v.row("queueitem${ix}", ui.Box { align: .Center, gap: 5.0 }) { mut v =>
+                        v.text("queuepath${ix}", "${ix + 1u64} · ${item_state} · ${s.queue[ix]}", small)
+                        ui.kit.button(mut v, "qup${ix}", "↑", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: ix <= queue_first_pending(s) }, tk, .QueueMoveUp { ix })
+                        ui.kit.button(mut v, "qdown${ix}", "↓", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: ix < queue_first_pending(s) || ix + 1u64 >= s.queue.len() }, tk, .QueueMoveDown { ix })
+                        ui.kit.button(mut v, "qremove${ix}", "Remove", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: ix < queue_first_pending(s) }, tk, .QueueRemove { ix })
+                    }
+                }
+            }
+            if s.queue_failed.len() > 0u64 {
+                v.text("queuefailedhead", "Failed inputs are kept for explicit retry; they are never retried automatically.", errst)
+                for ix in 0u64..s.queue_failed.len() {
+                    v.row("failedrow${ix}", ui.Box { align: .Center, gap: 5.0 }) { mut v =>
+                        v.text("failedpath${ix}", s.queue_failed[ix], small)
+                        ui.kit.button(mut v, "qretry${ix}", "Retry", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .QueueRetry { ix })
+                    }
+                }
+            }
         } else {
             v.row("devicerow", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
                 ui.kit.button(mut v, "refreshdev", "Devices", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.running }, tk, .RefreshDevices)
@@ -467,6 +525,10 @@ pub fn apply_event(mut s: State, move ev: EventJ) needs { std.sys.Env, std.sys.F
         s.paused = false
         if s.queue_active {
             // A bad queued input must not stall later user-selected files.
+            if s.queue_pos < s.queue.len() {
+                let failed_path = s.queue[s.queue_pos].clone()
+                if !s.queue_failed.contains(failed_path.clone()) { s.queue_failed.push(failed_path) }
+            }
             s.queue_done += 1u64
             s.advance_queue = true
         }
@@ -513,6 +575,7 @@ pub fn start_file_job(mut s: State, mut child: Option<std.sys.IoChild>, mut cmds
     s.queue = parse_paths(s.input_path)
     s.queue_pos = 0u64
     s.queue_done = 0u64
+    s.queue_failed.clear()
     if s.queue.len() == 0u64 {
         s.error = "Choose an audio file first."
         return
@@ -545,7 +608,7 @@ pub fn start_live_job(mut s: State, mut child: Option<std.sys.IoChild>, mut cmds
         s.running = true
         s.paused = false
         s.progress = 0.0
-        s.live_simulated = device.starts_with("inject:")
+        s.live_simulated = device.starts_with("inject:") || device.starts_with("injectrt:")
         s.status = if s.live_simulated { "Injected fixture running; this is not a microphone." } else { "Microphone requested. Speak now." }
         cmds.after(std.time.millis(50), .Tick)
     } else {
@@ -624,6 +687,12 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option
             if control_job(mut s, mut child, "cancel") { s.status = "Cancelling…" }
         }
         .ClearTranscript => { s.transcript = ""; s.partial = ""; s.words.clear(); s.edit_text = ""; s.edit_dirty = false; s.copy_paragraph_request = false; s.copy_all_request = false }
+        .WindowClose => {
+            save_settings(s)
+            shutdown_child(move child)
+            child = .None
+            cmds.quit()
+        }
         .Tick => {
             poll_bridge(mut s, mut child)
             if s.advance_queue {
@@ -648,6 +717,48 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option
         .EditText { text } => { s.edit_text = move text; s.edit_dirty = true }
         .CopyParagraph => { s.copy_paragraph_request = true; s.copy_all_request = false }
         .CopyAll => { s.copy_all_request = true; s.copy_paragraph_request = false }
+        .QueueRemove { ix } => {
+            if ix >= queue_first_pending(s) && ix < s.queue.len() {
+                if s.queue.try_remove(ix) is .Some(_) {
+                    sync_queue_input(mut s)
+                    s.status = "Removed pending queue item."
+                }
+            } else {
+                s.error = "Only pending queue items can be removed; use Cancel for the active item."
+            }
+        }
+        .QueueMoveUp { ix } => {
+            if ix > queue_first_pending(s) && ix < s.queue.len() {
+                s.queue.swap(ix, ix - 1u64)
+                sync_queue_input(mut s)
+                s.status = "Moved pending queue item up."
+            } else {
+                s.error = "Active and already finished queue items cannot be reordered."
+            }
+        }
+        .QueueMoveDown { ix } => {
+            if ix >= queue_first_pending(s) && ix + 1u64 < s.queue.len() {
+                s.queue.swap(ix, ix + 1u64)
+                sync_queue_input(mut s)
+                s.status = "Moved pending queue item down."
+            } else {
+                s.error = "Active and already finished queue items cannot be reordered."
+            }
+        }
+        .QueueRetry { ix } => {
+            if ix < s.queue_failed.len() {
+                let path = s.queue_failed[ix].clone()
+                let _ = s.queue_failed.try_remove(ix)
+                if s.running || s.queue_active {
+                    s.queue.push(path)
+                    sync_queue_input(mut s)
+                    s.status = "Failed file requeued after current queue."
+                } else {
+                    s.input_path = path
+                    start_file_job(mut s, mut child, mut cmds)
+                }
+            }
+        }
         .ExportTxt => export_current(mut s, "txt")
         .ExportSrt => export_current(mut s, "srt")
         .ExportVtt => export_current(mut s, "vtt")

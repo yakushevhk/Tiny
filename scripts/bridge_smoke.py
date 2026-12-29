@@ -3,7 +3,7 @@
 
 Uses an injected audio file for live mode. That is deliberately not represented as a microphone test.
 """
-import argparse, json, subprocess, sys, threading, time
+import argparse, atexit, json, subprocess, sys, threading, time
 from pathlib import Path
 
 MODEL_SHA = "78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69"
@@ -27,6 +27,16 @@ def main():
     a = ap.parse_args()
     m = Path(a.models)
     proc = subprocess.Popen([a.bridge], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1)
+    def cleanup_bridge():
+        if proc.poll() is not None: return
+        try:
+            proc.stdin.write('{"type":"shutdown"}\n'); proc.stdin.flush(); proc.stdin.close()
+        except Exception: pass
+        try: proc.wait(timeout=2)
+        except Exception:
+            try: proc.kill(); proc.wait(timeout=2)
+            except Exception: pass
+    atexit.register(cleanup_bridge)
     events, stderr = [], []
     reader = threading.Thread(target=read_events, args=(proc, events, stderr), daemon=True)
     reader.start()
