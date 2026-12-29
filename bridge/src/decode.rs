@@ -116,8 +116,8 @@ pub fn decode_file_stream(
         Err(e) => {
             // Symphonia does not currently provide an Opus decoder. Use ffmpeg only as a
             // controlled subprocess fallback: argv is passed without a shell, input is a
-            // local path already validated by extension/size, stdin is closed, PCM output
-            // is byte-capped, and ffmpeg runtime is bounded.
+            // local path already validated by extension/size, ffmpeg is restricted to the file
+            // protocol, stdin is closed, PCM output is byte-capped, and runtime is bounded.
             return decode_with_ffmpeg_stream(path, ctl, progress, sink).map_err(|fe| {
                 if fe == "cancelled" {
                     fe
@@ -230,6 +230,10 @@ fn decode_with_ffmpeg_stream(
         return Err("cancelled".into());
     }
     progress(0.05, 1.0);
+    let local_path = std::fs::canonicalize(path)
+        .map_err(|e| format!("cannot resolve local audio path {path}: {e}"))?
+        .to_string_lossy()
+        .into_owned();
     let mut child = Command::new("ffmpeg")
         .args([
             "-nostdin",
@@ -237,8 +241,10 @@ fn decode_with_ffmpeg_stream(
             "error",
             "-timelimit",
             "120",
+            "-protocol_whitelist",
+            "file",
             "-i",
-            path,
+            local_path.as_str(),
             "-map",
             "0:a:0",
             "-ac",

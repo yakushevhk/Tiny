@@ -1,8 +1,13 @@
 {
+  "source": "benchmark/results/fleurs-validation-beam4-results.jsonl",
+  "rows": 1075,
+  "valid": 1075,
   "worst_rows": [
     {
       "id": "uk-0291-1601",
       "lang": "uk",
+      "bucket": "fleurs_validation",
+      "variant": "natural",
       "wer": 1.0,
       "cer": 1.0,
       "ref": "Учені вважають, що оцелоти переслідують і вистежують тварин, на яких полюють, за запахом, шукаючи їх запах на землі.",
@@ -11,6 +16,8 @@
     {
       "id": "en-0003-1578",
       "lang": "en",
+      "bucket": "fleurs_validation",
+      "variant": "natural",
       "wer": 0.7,
       "cer": 0.3333333333333333,
       "ref": "Then, Lakkha Singh took the lead in singing the bhajans.",
@@ -19,6 +26,8 @@
     {
       "id": "uk-0105-1645",
       "lang": "uk",
+      "bucket": "fleurs_validation",
+      "variant": "natural",
       "wer": 0.6363636363636364,
       "cer": 0.16923076923076924,
       "ref": "Його всюдисуща сила мала вплив на всіх: від короля до простолюдина.",
@@ -27,6 +36,8 @@
     {
       "id": "en-0185-1554",
       "lang": "en",
+      "bucket": "fleurs_validation",
+      "variant": "natural",
       "wer": 0.625,
       "cer": 0.15151515151515152,
       "ref": "He built a WiFi door bell, he said.",
@@ -35,6 +46,8 @@
     {
       "id": "uk-0194-1630",
       "lang": "uk",
+      "bucket": "fleurs_validation",
+      "variant": "natural",
       "wer": 0.5357142857142857,
       "cer": 0.4883720930232558,
       "ref": "Арлі Веласкес з Мексики фінішував п'ятнадцятим в чоловічому сидячому заїзді з супергігантського слалому. Новозеландський спортсмен Адам Холл фінішував дев'ятим в чоловічому стоячому заїзді з супергігантського слалому.",
@@ -43,6 +56,8 @@
     {
       "id": "en-0254-1578",
       "lang": "en",
+      "bucket": "fleurs_validation",
+      "variant": "natural",
       "wer": 0.5,
       "cer": 0.2037037037037037,
       "ref": "Then, Lakkha Singh took the lead in singing the bhajans.",
@@ -51,6 +66,8 @@
     {
       "id": "en-0124-1543",
       "lang": "en",
+      "bucket": "fleurs_validation",
+      "variant": "natural",
       "wer": 0.4666666666666667,
       "cer": 0.35802469135802467,
       "ref": "The patient had been to Nigeria, where some cases of the Ebola virus have occurred.",
@@ -59,6 +76,8 @@
     {
       "id": "en-0153-1595",
       "lang": "en",
+      "bucket": "fleurs_validation",
+      "variant": "natural",
       "wer": 0.4642857142857143,
       "cer": 0.3945578231292517,
       "ref": "The Tibetan Buddhism is based on the teachings of Buddha, but were extended by the mahayana path of love and by a lot of techniques from Indian Yoga.",
@@ -67,30 +86,18 @@
     {
       "id": "uk-0017-1645",
       "lang": "uk",
+      "bucket": "fleurs_validation",
+      "variant": "natural",
       "wer": 0.45454545454545453,
       "cer": 0.12307692307692308,
       "ref": "Його всюдисуща сила мала вплив на всіх: від короля до простолюдина.",
       "hyp": "Його вседесуча сила мав пив на всіх, від короля до просто людина."
     },
     {
-      "id": "en-0048-1527",
-      "lang": "en",
-      "wer": 0.42857142857142855,
-      "cer": 0.2358974358974359,
-      "ref": "Poland's men's visually impaired skier Maciej Krezel and guide Anna Ogarzynska finished thirteenth in the Super-G. South Korea's Jong Seork Park finished twenty-fourth in the men's sitting Super-G.",
-      "hyp": "Holman's man's visually impaired skier. Masi Jeff Cresckell and guide Anna Ogar Sinska finished four teams in the Super G. South Korea's John Siork Park finished 24th in the Men City Super G."
-    },
-    {
-      "id": "en-0359-1527",
-      "lang": "en",
-      "wer": 0.42857142857142855,
-      "cer": 0.30256410256410254,
-      "ref": "Poland's men's visually impaired skier Maciej Krezel and guide Anna Ogarzynska finished thirteenth in the Super-G. South Korea's Jong Seork Park finished twenty-fourth in the men's sitting Super-G.",
-      "hyp": "When's men's visually impaired skier, Mikej Priso and Guide Anna Organska finished 13th in the Super G. South Korea is John Surapar. 24th. The men's sitting superjee."
-    },
-    {
       "id": "ru-0118-1515",
       "lang": "ru",
+      "bucket": "fleurs_validation",
+      "variant": "natural",
       "wer": 0.42857142857142855,
       "cer": 0.3055555555555556,
       "ref": "Это пятый CEP Мартейи за четыре года.",
@@ -116,15 +123,12 @@
     "uk-0103-1616",
     "uk-0194-1630"
   ],
-  "last_missing_ids": [
-    "ru-0043-1520",
-    "ru-0071-1520",
-    "ru-0077-1520"
-  ],
+  "last_missing_ids": [],
   "empty_hyp_ids": [
     "uk-0291-1601"
   ],
   "error_rows": 0,
+  "cancelled_rows": 0,
   "duplicate_rows": 0,
   "timestamp_bad_rows": 0,
   "top_note": "worst_rows are raw examples for error taxonomy, not a claim they are representative"

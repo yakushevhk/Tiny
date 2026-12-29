@@ -120,7 +120,9 @@ Dataset: complete public `google/fleurs` validation split for `en_us`, `ru_ru`, 
 
 By language: EN WER 0.092734 (n=394), RU WER 0.059917 (n=356), UK WER 0.079184 (n=325). Bridge end/peak RSS was 125,184/145,144 KiB across the 1075-row sequential run; because the sampler starts before model load, `rss_delta` is not a leak measurement. Natural-audio first-word deletion is reduced but not eliminated (17 rows), so it remains an open quality bucket. The one empty Ukrainian row (`uk-0291-1601`) is extremely quiet (about -48 dBFS peak); an external 42 dB amplification diagnostic recovered most words, confirming input amplitude/VAD sensitivity. Automatic gain was not adopted in this iteration because doing so from the held-out failure would violate the no-tuning-on-heldout rule and because indiscriminate gain can amplify noise/hallucinations; it is documented as an open pipeline problem for a dev-corpus experiment.
 
-Raw output: `benchmark/results/fleurs-validation-beam4-results.jsonl` and `fleurs-validation-beam4-summary.json`.
+The regenerated taxonomy artifact agrees with the summary exactly: 17 first-missing rows, 0 last-missing rows, 1 empty hypothesis, 0 duplicate rows, and 0 timestamp violations. Worst-row raw examples are dominated by rare names/loanwords, very quiet input, or long-segment loss; they are diagnostic examples, not representative rows.
+
+Raw output: `benchmark/results/fleurs-validation-beam4-results.jsonl`, `fleurs-validation-beam4-summary.json`, and `fleurs-validation-error-taxonomy.json` (regenerate with `scripts/error_taxonomy.py`).
 
 ## Long-form bounded-memory check
 
@@ -133,9 +135,29 @@ Generated input: the tiny synthetic Piper RU fixture repeated continuously to ap
 
 End RSS differs from peak by allocator/model-cache behavior; the important result is no runaway growth across approximately 60 minutes of audio in one process. Raw output: `benchmark/results/long30-*.json` and `long60-two-pass-*.json`.
 
+## Realtime wall-clock desktop+bridge soak
+
+A 30-minute realtime-paced injected input (`injectrt:/tmp/tiny-long-30min.opus`, explicitly not a microphone) was run through the real Blood desktop application. The measured process tree is the Blood UI, `tiny-bridge`, and the controlled ffmpeg fallback decoder. Input completion reported by the app was `1805.0 s` audio in `1808.9 s` wall clock (`1.0x` realtime). The monitor continued for about two additional minutes after input EOF and showed terminal-state idle CPU of 0%.
+
+|| measurement |
+|---|---:|
+| active process-tree CPU p50 / p95 | 119.46% / 150.04% of one logical core |
+| all-samples process-tree CPU p50 / p95 | 118.47% / 148.98% |
+| peak RSS | 296,892 KiB |
+| RSS near 60 s / near 1800 s | 275,900 / 285,984 KiB |
+| RSS after input EOF and ffmpeg exit | 241,312 KiB |
+| peak threads | 53 |
+| overflow/backpressure signals | none visible in the UI during the run |
+
+The UI part of this measurement uses Mesa llvmpipe software rendering in the VM, so CPU is not representative of a hardware GPU backend. RSS grew by about 10 MiB across the 30-minute active window and then fell after ffmpeg exited; this is stable rather than runaway growth, though allocator/cache behavior means the small increase is not proof of a leak or of zero leakage. Raw samples: `benchmark/results/desktop-soak-realtime30-results.json`; derived summary: `desktop-soak-realtime30-summary.json`.
+
+A preceding 12.35-minute diagnostic exposed a real UI resource bug: fixed 20 Hz child-output polling kept redraw active and the process tree measured CPU p50/p95 of 286.58%/361.83%. The final app polls at 50 ms only during initial responsiveness, 200 ms in steady active operation, and stops polling after terminal job state. Measured idle CPU after input EOF was 0%. Because official `IoChild` does not expose stdout fd registration for `ui.app.Shell.fd`, fully event-driven child output remains an upstream API gap documented in `docs/BLOOD_BLOCKERS.md`. Prefix diagnostic summary: `desktop-soak-prefix-before-ui-polling-fix.json`.
+
+Bridge-level latency was measured separately in the realtime injected benchmark above. User-perceived desktop visual latency is not independently instrumented with a cross-process clock; the current UI polling bound is up to roughly 50 ms during the initial responsive window and up to roughly 200 ms in steady active operation, in addition to bridge latency.
+
 ## Stress findings already fixed
 
-1. Opus-in-Ogg was whitelisted but Symphonia 0.6 has no Opus decoder. A controlled ffmpeg subprocess fallback now streams PCM without shell interpolation, with stdin closed, byte caps, cancellation propagation, and bounded runtime. Before the fix all Opus rows errored; after it the eight-row sample matched clean-row WER.
+1. Opus-in-Ogg was whitelisted but Symphonia 0.6 has no Opus decoder. A controlled ffmpeg subprocess fallback now streams PCM without shell interpolation, with stdin closed, local-file protocol restriction, byte caps, cancellation propagation, and bounded runtime. Before the fix all Opus rows errored; after it the eight-row sample matched clean-row WER.
 2. Cancellation during ffmpeg fallback decode returned a wrapped error and no terminal `done` event. Cancellation is now preserved as a terminal cancelled result. `scripts/bridge_stress.py` passes 11/11 checks: silence and white noise produce zero words; garbage/unknown/truncated files error clearly; corrupt model hash is rejected; queued cancellation works and the other job survives; repeated file sessions complete; an unrelated hotword boost is not hallucinated; virtual capture backpressure and injected pause/resume semantics pass. Raw output: `benchmark/results/bridge-stress-final-vad08.json`.
 3. Streaming file decode/inference now feeds upstream `tinyasr::Transcription` incrementally instead of materializing decoded audio and pushing it in one call. This is required for bounded long-form memory behavior; exact 30-minute measurements are recorded below when present.
 
@@ -197,17 +219,42 @@ The final choice was fixed VAD `0.08/0.04`, dynamic VAD disabled, no gain, beam 
 
 By language: EN `0.123083`, RU `0.131921`, UK `0.127506`. Hotword buckets are poor without explicit hotwords, as expected; this is a baseline transcription measurement, not a claim that hotword terms are recognized without context. Raw output: `benchmark/results/edge-heldout-vad08-results.jsonl` and `edge-heldout-vad08-summary.json`.
 
+## Synthetic degradation corpus
+
+`generate_degradation_corpus.py` renders 36 licensed synthetic Piper base utterances into four deterministic variants (`clean`, `clip`, `echo`, `opus16k`; 144 rows total). The local generation manifest used for the measured run has SHA256 `5dd8a5f669ba822c9b09423f63762dd539e13edf9897287128167e13e23b1b61`; generated audio itself is not committed. These are controlled degradations, not natural accented speech, and were not used to tune thresholds.
+
+| variant | rows | WER | CER | first/last deletion | empty | file RTF p50 |
+|---|---:|---:|---:|---:|---:|---:|
+| clean | 36 | 13.7690% | 9.1872% | 0/0 | 0 | 24.48x |
+| clipping | 36 | 14.6856% | 9.4136% | 0/0 | 0 | 46.17x |
+| echo | 36 | 17.1973% | 11.8499% | 0/0 | 1 | 43.62x |
+| Opus 16 kbps | 36 | 13.5698% | 8.7926% | 0/0 | 0 | 34.35x |
+
+Paired degraded-minus-clean WER deltas with bootstrap 95% CIs:
+
+| comparison | mean delta | CI95 | better/worse/same rows |
+|---|---:|---:|---:|
+| clipping - clean | +0.9166 pp | [-0.2587, +2.2002] pp | 2/6/28 |
+| echo - clean | +3.4283 pp | [+0.1443, +8.5116] pp | 3/9/24 |
+| Opus16k - clean | -0.1992 pp | [-1.0780, +0.7358] pp | 3/2/31 |
+
+Interpretation is deliberately narrow: echo is measurably harder in this corpus, clipping is directionally worse but not decisive at 36 rows, and 16 kbps Opus is not worse in this controlled sample. This does not justify changing VAD/gain or touching model weights. Raw rows and summaries: `benchmark/results/degradation-*`; paired comparisons: `compare-degradation-*-vs-clean.json`.
+
 ### Parent-death/orphan bridge fix
 
 An orphan-process reproduction was found: if the parent UI died while a long inference job was active, the bridge intentionally waited for accepted jobs after stdin EOF and could remain as a multi-CPU, multi-GiB orphan. The bridge now installs a Unix parent-death watchdog (`PR_SET_PDEATHSIG` on Linux plus parent-PID polling). In a direct reproducer, a bridge processing the 30-minute Opus input at about 233% CPU was terminated within one second after `kill -9` of its parent process. Normal Blood CLI batch behavior still passes because the CLI parent waits for the child and does not die early.
 
 ## Raw artifacts
 
-- `benchmark/results/dev-beam4-baseline-results.jsonl`
-- `benchmark/results/dev-beam1-results.jsonl`
-- `benchmark/results/dev-beam8-results.jsonl`
-- `benchmark/results/dev-beam4-eou-experiment-results.jsonl`
-- `benchmark/results/compare-*.json`
+- Synthetic dev/heldout rows and summaries: `dev-beam*`, `heldout-beam4-*`
+- Injected-live rows: `live-injected-dev-*`, `edge-live-*`, `edge-quietlive-*`
+- Natural FLEURS rows: `fleurs-validation-beam4-*` plus `fleurs-validation-error-taxonomy.json`
+- Independent edge rows: `edge-dev-*`, `edge-heldout-vad08-*`, `edge-hotword-*`
+- Paired/bootstrap comparisons: `compare-*.json`
+- Stress and long-form artifacts: `bridge-stress-*.json`, `long30-*`, `long60-two-pass-*`
+- Degradation rows/comparisons: `degradation-*`, `compare-degradation-*`
+- Realtime desktop+bridge soak: `desktop-soak-realtime30-*`, `desktop-soak-prefix-before-ui-polling-fix.json`
+- Dataset/license notes: `DATA_LICENSES.md`
 
 ## Reproduce
 
@@ -224,6 +271,6 @@ python3 scripts/compare_benchmarks.py BASELINE/results.jsonl CANDIDATE/results.j
 
 ## Remaining measurement gaps
 
-- Natural FLEURS validation en/ru/uk is measured above. Common Voice full splits are still not integrated; verify redistribution/attribution terms before any artifact publication.
-- No macOS or Windows measurements are claimed. The long-form check is accelerated file processing, not a 30–60 minute realtime wall-clock injected soak; that soak remains separately required.
+- Natural FLEURS validation en/ru/uk is measured above. Common Voice 17 is not integrated: the former Hugging Face dataset is empty and Mozilla now distributes Common Voice exclusively through [Mozilla Data Collective](https://community.mozilladatacollective.com/faq-can-i-get-the-common-voice-or-other-mdc-datasets-from-other-platforms-like-github-or-hugging-face/) access credentials/terms. No credential was requested or used in this session; the fixed natural-speech evidence is therefore the complete licensed FLEURS validation split plus the independent synthetic corpus.
+- No macOS or Windows measurements are claimed. The realtime wall-clock injected soak is measured above, but it is still not microphone hardware evidence.
 - Synthetic TTS errors must not be generalized to human speech.

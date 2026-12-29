@@ -35,9 +35,9 @@ The file/live distinction was checked on nine matched realtime-injected quiet-on
 
 ### Amplitude-sensitive VAD hysteresis evaluation
 
-An independent synthetic edge corpus (quiet gain-reduced speech explicitly **not** labelled whisper, fast conversational speech, connected speech, tongue twisters, pauses/breaths, synthetic white noise, code-switch, digits/money, and hotwords) was used for dev comparison. On 432 dev rows, fixed upstream thresholds (`0.5/0.35`) gave WER `0.138578`; lowering thresholds to `0.08/0.04` gave WER `0.133273` (paired candidate-minus-baseline delta `-0.005305`, 95% CI approximately `[-0.00923,-0.00148]`), removed the one measured first-word deletion, and produced zero commits on separate 3 s silence/white-noise probes. realtime injected-live output was identical to the amplitude-gated dynamic variant on the measured rows, with no first-word deletions and no meaningful latency penalty.
+An independent synthetic edge corpus (quiet gain-reduced speech explicitly **not** labelled whisper, fast conversational speech, connected speech, tongue twisters, pauses/breaths, synthetic white noise, code-switch, digits/money, and hotwords) was used for dev comparison. On 432 dev rows, fixed upstream thresholds (`0.5/0.35`) gave WER `0.138578`; lowering thresholds to `0.08/0.04` gave WER `0.133273` (paired candidate-minus-baseline delta `-0.005305`, 95% CI approximately `[-0.009385,-0.001451]`), removed the one measured first-word deletion, and produced zero commits on separate 3 s silence/white-noise probes. realtime injected-live output was identical to the amplitude-gated dynamic variant on the measured rows, with no first-word deletions and no meaningful latency penalty.
 
-An amplitude-gated dynamic variant (lower thresholds only for low-level frames) was also implemented and measured. It matched fixed `0.10/0.06` output on the dev corpus and had essentially the same live latency as fixed `0.08/0.04`, but fixed `0.08/0.04` avoided one severe clean fast-speech digit segmentation regression seen with the first dynamic rule. Tiny therefore uses fixed runtime thresholds `0.08/0.04`; the dynamic implementation remains opt-in experimental code, not the default.
+An amplitude-gated dynamic variant was also implemented and measured: chunks with peak below `0.05` use `0.10/0.06`, while other chunks use the configured base thresholds. On dev it reached WER `0.133505`, essentially tied with fixed `0.08/0.04` (`0.133273`), and realtime injected-live output was identical to fixed `0.08/0.04` on the measured rows. However the dynamic rule produced one severe clean fast-speech digit segmentation regression not seen with fixed `0.08/0.04`. Tiny therefore uses fixed runtime thresholds `0.08/0.04`; the dynamic implementation remains opt-in experimental code, not the default.
 
 ### VAD-gated bounded gain experiment
 
@@ -53,7 +53,7 @@ cpal stream errors are now tied to their active request and end that request wit
 
 ### Tiny reverse-pack EOU pause-start experiment
 
-Experiment: `(ws.len(), if eou { b.saturating_sub(12) } else { b }, 0)` in file transcription. It improved some synthetic date buckets but increased dev WER from `0.168631` to `0.171082`; paired candidate-minus-baseline delta `+0.002450`, 95% CI `[+0.000588,+0.004408]`. Alignment-based first/last deletion counts were 56/64 baseline and 57/64 with the patch. It was rolled back.
+Experiment: `(ws.len(), if eou { b.saturating_sub(12) } else { b }, 0)` in file transcription. It improved some synthetic date buckets but increased dev WER from `0.168631` to `0.171082`; paired candidate-minus-baseline delta `+0.002450`, 95% CI `[+0.000588,+0.004408]`. Alignment-based first/last deletion counts were 56/0 baseline and 57/0 with the patch after correcting the percent inverse-text-normalization false positive. It was rolled back.
 
 ### PR #33 — very short live word written late
 

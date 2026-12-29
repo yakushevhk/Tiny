@@ -35,6 +35,16 @@ Evidence: official single-line `TextField` is implemented and genuine; Tiny uses
 
 Actionable upstream need: an officially supported retained multiline editor widget or a documented ownership pattern compatible with `ui.app.Runner` state, including selection, clipboard, undo/redo, IME, keyboard focus, and accessibility.
 
+## Async child-process output in `ui.app`
+
+**Status:** partial upstream API gap in Blood v0.0.26; Tiny has a bounded workaround.
+
+Evidence: `ui.app.Shell` exposes an `fd` wake source, and `std.sys.IoChild` exposes nonblocking-ish `read_stdout_within(..., 0)`, but the installed official `std.sys.IoChild` API does not expose or transfer the child stdout file descriptor for registration with that shell wake source. Tiny therefore cannot make bridge output fully event-driven through the official high-level APIs.
+
+Tiny reproducer/impact: compile-time API absence rather than a runtime crash. The application polls child stdout every 50 ms during initial startup/first-second responsiveness and every 200 ms in steady active operation, then stops polling when the job is terminal. This reduced the measured Linux llvmpipe UI process from roughly 240% CPU active and nonzero idle CPU to roughly 55–60% active and 0% idle in the local realtime injection check, at the cost of up to 200 ms additional steady-state visual update latency.
+
+Actionable upstream need: a safe owned fd accessor or poll-token registration for `IoChild` stdout/stderr, with clear ownership, EOF semantics, cancellation, and cross-platform behavior; or an official `ui.app` child-process integration helper.
+
 ## Native OS microphone permission testability
 
 **Status:** not a Blood API blocker; environment blocker.

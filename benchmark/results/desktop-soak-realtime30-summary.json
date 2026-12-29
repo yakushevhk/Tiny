@@ -1,0 +1,35 @@
+{
+  "source": "desktop-soak-realtime30-results.json",
+  "hardware": {
+    "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "logical_cpus": 8
+  },
+  "workload": "Blood desktop + tiny-bridge + ffmpeg process tree; injectrt:/tmp/tiny-long-30min.opus realtime-paced input; explicitly not a microphone",
+  "input_audio_seconds": 1805.0,
+  "input_wall_seconds_measured_by_app": 1808.9,
+  "monitor_duration_wall": 1949.6748867034912,
+  "active_window_seconds": 1804.7868008613586,
+  "processes": [
+    "tiny-final-opt (Blood UI)",
+    "tiny-bridge",
+    "ffmpeg fallback decoder"
+  ],
+  "active_cpu_percent_p50": 119.45910630951937,
+  "active_cpu_percent_p95": 150.03671477938843,
+  "all_cpu_percent_p50": 118.46581785811965,
+  "all_cpu_percent_p95": 148.9757250494908,
+  "peak_rss_kib": 296892,
+  "rss_at_60s_kib": 275900,
+  "rss_at_1800s_kib": 285984,
+  "end_rss_after_input_kib": 241312,
+  "peak_threads": 53,
+  "end_threads_after_input": 41,
+  "idle_cpu_after_input": "0% in all post-input samples after terminal processing; UI polling stops when terminal",
+  "overflow_events": "none visible in UI status during run",
+  "notes": [
+    "software rendering used llvmpipe on this VM, so UI CPU is not representative of a hardware GPU backend",
+    "rss includes UI, bridge, and ffmpeg while input is active; ffmpeg exits after input EOF",
+    "monitor ended before final manual Quit; process exit was verified separately"
+  ]
+}

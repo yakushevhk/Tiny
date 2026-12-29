@@ -109,6 +109,7 @@ def main():
     ap.add_argument("--models",default="models")
     ap.add_argument("--out",required=True)
     ap.add_argument("--split",choices=["all","dev","heldout"],default="dev")
+    ap.add_argument("--variant",default="",help="optional exact manifest variant filter")
     ap.add_argument("--lang")
     ap.add_argument("--limit",type=int,default=0)
     ap.add_argument("--beam",type=int,default=4)
@@ -121,6 +122,7 @@ def main():
     a=ap.parse_args()
     rows=[json.loads(x) for x in open(a.manifest,encoding="utf8")]
     if a.split!="all": rows=[r for r in rows if r.get("split")==a.split]
+    if a.variant: rows=[r for r in rows if r.get("variant")==a.variant]
     if a.lang: rows=[r for r in rows if r.get("lang")==a.lang]
     if a.limit: rows=rows[:a.limit]
     if not rows: raise SystemExit("no rows selected")

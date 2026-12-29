@@ -78,11 +78,11 @@ Useful environment variables:
 
 - `TINY_BRIDGE`: path to `tiny-bridge` when it is not at `./bridge/target/release/tiny-bridge`
 - `TINY_MODEL_DIR`: model cache directory (default `./models`)
-- `TINY_LIVE_DEVICE`: capture device id, or `inject:/path/audio.wav` for a labelled live-input simulation
+- `TINY_LIVE_DEVICE`: capture device id, or `inject:/path/audio.wav` for a labelled live-input simulation or `injectrt:/path/audio.wav` for realtime-paced injection (still not a microphone)
 
 ## Desktop app
 
-Run `./tiny` with no CLI arguments. Current implemented controls include File/Live modes, explicit RU/EN/UK selection, hotword input, single- or semicolon-separated multi-file input, sequential file queueing with pending-item reorder/remove and explicit failed-item retry, Start/Pause/Resume/Stop/Cancel, explicit Quit, microphone level/progress, search, black/white theme toggle, keyboard shortcuts (Ctrl+Enter start, Ctrl+T theme, Ctrl+X TXT export), clear, timestamped raw transcript lines, a single-line editable transcript field, Copy paragraph/Copy all native clipboard actions, optional local-only history with delete, and TXT/SRT/VTT/JSON export. Live audio starts only after Start; there is no background microphone use.
+Run `./tiny` with no CLI arguments. Current implemented controls include File/Live modes, explicit RU/EN/UK selection, hotword input, single- or semicolon-separated multi-file input, sequential file queueing with pending-item reorder/remove and explicit failed-item retry, Start/Pause/Resume/Stop/Cancel, explicit Quit, microphone level/progress, search, black/white theme toggle, keyboard shortcuts (Ctrl+Enter start, Ctrl+T theme, Ctrl+X TXT export, Ctrl+Q quit), clear, timestamped raw transcript lines, a single-line editable transcript field, Copy paragraph/Copy all native clipboard actions, optional local-only history with delete, and TXT/SRT/VTT/JSON export. Live audio starts only after Start; there is no background microphone use.
 
 
 ## Real Linux UI screenshots
@@ -94,7 +94,7 @@ Rendered by the native Blood executable on Linux x86_64; these are not HTML mock
 | empty file mode | ![file empty dark](docs/screenshots/file-empty-black.png) | ![file empty white](docs/screenshots/file-empty-white.png) |
 | completed file transcription | ![file done black](docs/screenshots/file-done-black.png) | ![file done white](docs/screenshots/file-done-white.png) |
 
-Additional states: [file error](docs/screenshots/file-error-black.png), [file progress with cancel](docs/screenshots/file-progress-black.png), [cancelled file job](docs/screenshots/file-cancelled-black.png), [injected live input running](docs/screenshots/live-injected-running-black.png), [injected live input done](docs/screenshots/live-injected-done-black.png), [active multi-file queue](docs/screenshots/file-queue-active-black.png), [edited pending queue](docs/screenshots/file-queue-edited-black.png), [cancelled queue](docs/screenshots/file-queue-cancelled-black.png), and [symlinked history rejection](docs/screenshots/file-history-symlink-error-black.png).
+Additional states: [file error](docs/screenshots/file-error-black.png), [file progress with cancel](docs/screenshots/file-progress-black.png), [cancelled file job](docs/screenshots/file-cancelled-black.png), [injected live input running](docs/screenshots/live-injected-running-black.png), [injected live input done](docs/screenshots/live-injected-done-black.png), [active multi-file queue](docs/screenshots/file-queue-active-black.png), [edited pending queue](docs/screenshots/file-queue-edited-black.png), [cancelled queue](docs/screenshots/file-queue-cancelled-black.png), [symlinked history rejection](docs/screenshots/file-history-symlink-error-black.png), [in-window menu](docs/screenshots/menu-black.png), and [550x500 resize](docs/screenshots/resize-small-white.png).
 
 ## Runtime pipeline defaults
 
@@ -107,13 +107,15 @@ The fixed upstream model weights are unchanged. Current measured pipeline defaul
 - Unknown audio extensions are rejected explicitly.
 - Compressed input is capped at 1 GiB and decoded output at 90 minutes in the current bridge.
 - Capture queue is bounded; backpressure drops chunks and reports an overflow event instead of growing memory without bound.
-- No shell command is constructed from user audio paths.
+- No shell command is constructed from user audio paths; the ffmpeg fallback is argv-only and restricted to the local `file` protocol.
 - On Unix the bridge watches parent-process death so a crashed/killed UI does not leave a multi-CPU orphan inference process.
 - No speech, transcript content, credentials, or private recordings are uploaded or logged by design. Automatic transcript persistence is off unless the user explicitly enables local history.
 
 ## Known gaps and honest platform status
 
 Verified only on Linux x86_64 in this development VM. Do not interpret anything here as macOS or Windows validation yet.
+
+macOS CI status: the workflow uses the documented public-repository arm64 label `macos-15`, but GitHub-hosted macOS jobs repeatedly sit queued with `runner_id=0`, execute zero steps, and are cancelled after roughly 15–18 minutes. This matches the current upstream hosted-runner capacity issue tracked as `actions/runner#4833`/`actions/runner-images#15291`; it is not evidence of a Tiny compiler/build failure. A same-head retry is kept when possible, but no macOS runtime, audio, or manual UI claim is made until a real runner completes and is separately verified.
 
 Current upstream Blood UI gaps affecting Tiny:
 
@@ -130,6 +132,10 @@ Other current limitations:
 - Editable transcript is single-line, not a full multiline editor; paragraph copy uses the search-matching raw transcript line, or the latest raw line when search is empty.
 - Theme, mode, explicit language choice, and the history opt-in boolean persist locally in the user config directory. Transcript text, audio paths, and hotwords are not persisted in settings. When the user explicitly enables “Save local history”, completed transcript word JSON files are written under the local config `history/` directory with mode 0600; “Delete history” removes that whole directory. There is no history browsing UI yet.
 - Real microphone permissions and denial UX need platform-specific hardware testing.
+
+## Release status
+
+See `RELEASE_NOTES.md` for the current unreleased development snapshot, implemented scope, and explicit platform limitations.
 
 ## Licensing
 

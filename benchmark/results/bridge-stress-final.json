@@ -68,10 +68,10 @@
       "pass": true,
       "simulated_input": true,
       "not_microphone": true,
-      "max_input_at": 4.0525,
-      "recognized_audio": 2.360499,
-      "ratio": 0.5824797038864897,
-      "level_events": 10
+      "max_input_at": 4.0325,
+      "recognized_audio": 2.4404993,
+      "ratio": 0.6052075139491631,
+      "level_events": 9
     },
     "repeat_sessions": {
       "pass": true,

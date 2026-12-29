@@ -3,16 +3,21 @@
 import argparse, json, random
 from collections import defaultdict
 
-def load(p):
- return {r["id"]:r for r in map(json.loads,open(p,encoding="utf8"))}
+def load(p,strip=""):
+ rows={}
+ for r in map(json.loads,open(p,encoding="utf8")):
+  key=r["id"]
+  if strip and key.endswith(strip): key=key[:-len(strip)]
+  rows[key]=r
+ return rows
 
 def mean(xs):
  xs=list(xs)
  return sum(xs)/len(xs) if xs else 0.0
 
 def main():
- ap=argparse.ArgumentParser(); ap.add_argument("baseline"); ap.add_argument("candidate"); ap.add_argument("--boot",type=int,default=2000); ap.add_argument("--seed",type=int,default=7); a=ap.parse_args()
- x,y=load(a.baseline),load(a.candidate); ids=sorted(set(x)&set(y))
+ ap=argparse.ArgumentParser(); ap.add_argument("baseline"); ap.add_argument("candidate"); ap.add_argument("--boot",type=int,default=2000); ap.add_argument("--seed",type=int,default=7); ap.add_argument("--baseline-strip",default=""); ap.add_argument("--candidate-strip",default=""); a=ap.parse_args()
+ x,y=load(a.baseline,a.baseline_strip),load(a.candidate,a.candidate_strip); ids=sorted(set(x)&set(y))
  pairs=[(x[i],y[i]) for i in ids if not x[i].get("error") and not y[i].get("error")]
  diffs=[b["wer"]-c["wer"] for c,b in pairs] # positive means candidate is worse than baseline
  rng=random.Random(a.seed); vals=[]

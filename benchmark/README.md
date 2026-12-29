@@ -38,8 +38,22 @@ Score hotword runs with:
 python3 scripts/score_hotword_benchmark.py RESULTS/results.jsonl
 ```
 
+## Controlled degradation corpus
+
+```bash
+python3 scripts/generate_degradation_corpus.py \
+  --out /tmp/tiny-degradation-corpus --voice-dir benchmark/tts-voices --workers 8
+for v in clean clip echo opus16k; do
+  python3 scripts/benchmark_file.py /tmp/tiny-degradation-corpus/manifest.jsonl \
+    --out /tmp/tiny-deg-$v --split all --variant $v --beam 4 --vad-on 0.08 --vad-off 0.04
+done
+```
+
+This creates 36 deterministic base scripts x clean/clipping/echo/Opus-16k variants (144 rows). It is a controlled degradation corpus, not natural accented speech and not a tuning set.
+
 ## Natural FLEURS validation cache
+
 
 `scripts/download_fleurs.py` downloads the complete public `google/fleurs` validation split for `en_us`, `ru_ru`, and `uk_ua` into an external local cache (default `/tmp/tiny-fleurs-validation`) and writes a compatible manifest. FLEURS is CC-BY-SA-4.0; attribution and dataset metadata are written to `DATASET.json`. The audio is not vendored into this repository. These rows are marked `heldout` so they are not used for iterative tuning.
 
-Common Voice full splits are still not integrated. Do not commit restricted datasets, copyrighted music, protected recordings, confidential audio, or real personal data.
+Common Voice 17 is not integrated: it is no longer directly available from the former Hugging Face repository and requires separate Mozilla Data Collective access credentials/terms. Do not commit restricted datasets, copyrighted music, protected recordings, confidential audio, or real personal data.

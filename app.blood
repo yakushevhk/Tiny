@@ -7,6 +7,8 @@ pub enum Msg {
     PickMode { ix: u64 }
     PickLanguage { ix: u64 }
     ToggleTheme
+    ToggleMenu
+    MenuPick { ix: u64 }
     WindowClose
     ToggleHistory
     DeleteHistory
@@ -46,6 +48,7 @@ pub struct State {
     pub lang_choice: u64 = 0u64
     pub device_choice: Option<u64> = .None
     pub device_menu_open: bool = false
+    pub menu_open: bool = false
     pub transcript: str = ""
     pub partial: str = ""
     pub status: str = "Choose a file or start the microphone. Offline only."
@@ -65,7 +68,10 @@ pub struct State {
     pub queue_done: u64 = 0u64
     pub queue_active: bool = false
     pub advance_queue: bool = false
+    pub poll_flush: u64 = 0u64
+    pub poll_count: u64 = 0u64
     pub queue_failed: Vec<str> = []
+    pub time_offset: f64 = 0.0
     pub live_started_at: f64 = 0.0
     pub live_simulated: bool = false
     pub history_enabled: bool = false
@@ -260,7 +266,13 @@ pub fn parse_paths(text: str) -> Vec<str> {
 }
 
 pub fn queue_first_pending(s: State) -> u64 {
-    if s.queue_active { s.queue_pos + 1u64 } else { s.queue_pos }
+    if s.queue_active {
+        s.queue_pos + 1u64
+    } else if s.queue_done >= s.queue.len() {
+        s.queue.len()
+    } else {
+        s.queue_pos
+    }
 }
 
 pub fn sync_queue_input(mut s: State) {
@@ -310,12 +322,22 @@ pub fn draw(s: State, mut v: ui.View<Msg>) {
         v.key(ui.KeyIn.Char { ch: 116u32 }, ui.Mods { cmd: true }, .ToggleTheme)
         v.key(ui.KeyIn.Char { ch: 120u32 }, ui.Mods { cmd: true }, .ExportTxt)
         v.key(ui.KeyIn.Char { ch: 113u32 }, ui.Mods { cmd: true }, .WindowClose)
+        if s.menu_open { v.key(ui.KeyIn.Escape, ui.Mods {}, .ToggleMenu) }
         v.row("head", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
             v.text("title", "Tiny", title)
-            v.text("subtitle", "offline speech transcription · Ctrl+Enter start · Ctrl+T theme · Ctrl+X TXT · Ctrl+Q quit", small)
+            v.text("subtitle", "offline speech transcription · Ctrl+Enter start · Ctrl+Q quit", small)
             v.space()
+            ui.kit.button(mut v, "menu", "Menu", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .ToggleMenu)
             ui.kit.button(mut v, "theme", if s.dark { "White" } else { "Black" }, ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .ToggleTheme)
             ui.kit.button(mut v, "quit", "Quit", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .WindowClose)
+        }
+        if s.menu_open {
+            v.row("menupop", ui.Box { align: .Start, gap: 0.0 }) { mut v =>
+                v.space()
+                v.col("menuwrap", ui.Box { w: ui.Sizing.Fixed { pt: 240.0 }, h: .Hug }) { mut v =>
+                    ui.kit.menu(mut v, "mainmenu", ["Copy all", "Copy paragraph", "Export TXT (Ctrl+X)", "Export JSON", "Clear transcript", "Switch theme (Ctrl+T)", "Quit (Ctrl+Q)"], tk, |ix| .MenuPick { ix })
+                }
+            }
         }
         v.row("settingsbar", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
             ui.kit.segments(mut v, "modes", ["File", "Live"], mode_index(s), 150.0, tk, |ix| .PickMode { ix })
@@ -330,9 +352,9 @@ pub fn draw(s: State, mut v: ui.View<Msg>) {
             }
             v.text("formats", "WAV, FLAC, MP3, M4A/AAC, OGG/Opus when decodable. Separate multiple paths with semicolons. No upload.", small)
             if s.queue.len() > 0u64 {
-                v.text("queuehead", "Queue: ${s.queue_done} finished or skipped / ${s.queue.len()} total. Active rows are locked; pending rows can move or be removed.", small)
+                v.text("queuehead", "Queue: ${s.queue_done} finished or skipped / ${s.queue.len()} total. Active/completed rows are locked; pending rows can move or be removed.", small)
                 for ix in 0u64..s.queue.len() {
-                    let item_state = if ix < s.queue_pos { "done" } else if ix == s.queue_pos && s.queue_active { "active" } else { "pending" }
+                    let item_state = if ix < s.queue_done { if s.queue_failed.contains(s.queue[ix].clone()) { "skipped" } else { "done" } } else if ix == s.queue_pos && s.queue_active { "active" } else { "pending" }
                     v.row("queueitem${ix}", ui.Box { align: .Center, gap: 5.0 }) { mut v =>
                         v.text("queuepath${ix}", "${ix + 1u64} · ${item_state} · ${s.queue[ix]}", small)
                         ui.kit.button(mut v, "qup${ix}", "↑", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: ix <= queue_first_pending(s) }, tk, .QueueMoveUp { ix })
@@ -374,7 +396,7 @@ pub fn draw(s: State, mut v: ui.View<Msg>) {
                 v.text("elapsed", "${one_decimal(s.elapsed.to_f64())}s", small)
             }
             ui.kit.progress_bar(mut v, "level", s.level, 0.0, tk)
-            v.text("micnote", if s.live_simulated { "Injected fixture input is active; this is not a microphone." } else { "Microphone starts only after Start. No background capture." }, small)
+            v.text("micnote", if s.live_simulated { if s.running { "Injected fixture input is active; this is not a microphone." } else { "Injected fixture mode; this is not a microphone." } } else { "Microphone starts only after Start. No background capture." }, small)
         }
         v.row("statusrow", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
             v.text("status", s.status, small)
@@ -486,13 +508,20 @@ pub fn apply_event(mut s: State, move ev: EventJ) needs { std.sys.Env, std.sys.F
         s.partial = p
     } else if ev.type == "commit" {
         if !ev.words.is_empty() {
+            let adjusted: Vec<WordJ> = []
+            for w in ev.words {
+                let x = w.clone()
+                x.start += s.time_offset
+                x.end += s.time_offset
+                adjusted.push(x)
+            }
             s.transcript.push("[")
-            s.transcript.push(stamp(ev.words[0].start, false))
+            s.transcript.push(stamp(adjusted[0].start, false))
             s.transcript.push("] ")
-            append_words(mut s.transcript, ev.words)
+            append_words(mut s.transcript, adjusted)
             s.transcript.push("\n")
-            if !s.edit_dirty { append_words(mut s.edit_text, ev.words) }
-            for w in ev.words { s.words.push(w.clone()) }
+            if !s.edit_dirty { append_words(mut s.edit_text, adjusted) }
+            for w in adjusted { s.words.push(w.clone()) }
         }
     } else if ev.type == "progress" {
         if ev.total > 0.0 { s.progress = (ev.done / ev.total).min(1.0).to_f32() }
@@ -509,11 +538,13 @@ pub fn apply_event(mut s: State, move ev: EventJ) needs { std.sys.Env, std.sys.F
         s.partial = ""
         s.elapsed = ev.audio.to_f32()
         if s.queue_active && !ev.cancelled {
+            s.time_offset += ev.audio
             s.queue_done += 1u64
             s.advance_queue = true
         } else if ev.cancelled {
             s.queue_active = false
         }
+        s.poll_flush = 3u64
         s.status = if ev.cancelled { "Cancelled." } else { "Done: ${one_decimal(ev.audio)}s audio in ${one_decimal(ev.elapsed)}s (${one_decimal(ev.realtime_factor)}x realtime)." }
         let queue_final = !s.queue_active || s.queue_pos + 1u64 >= s.queue.len()
         if !ev.cancelled && queue_final && s.history_enabled {
@@ -521,6 +552,8 @@ pub fn apply_event(mut s: State, move ev: EventJ) needs { std.sys.Env, std.sys.F
         }
     } else if ev.type == "error" {
         s.error = ev.message.clone()
+        s.status = "Failed."
+        s.poll_flush = 3u64
         s.running = false
         s.paused = false
         if s.queue_active {
@@ -576,6 +609,7 @@ pub fn start_file_job(mut s: State, mut child: Option<std.sys.IoChild>, mut cmds
     s.queue_pos = 0u64
     s.queue_done = 0u64
     s.queue_failed.clear()
+    s.time_offset = 0.0
     if s.queue.len() == 0u64 {
         s.error = "Choose an audio file first."
         return
@@ -588,6 +622,8 @@ pub fn start_file_job(mut s: State, mut child: Option<std.sys.IoChild>, mut cmds
         s.progress = 0.0
         s.queue_active = true
         s.advance_queue = false
+        s.poll_count = 0u64
+        s.poll_flush = 0u64
         s.status = if s.queue.len() > 1u64 { "Queued file 1/${s.queue.len()}." } else { "Queued file transcription." }
         cmds.after(std.time.millis(50), .Tick)
     } else {
@@ -609,6 +645,9 @@ pub fn start_live_job(mut s: State, mut child: Option<std.sys.IoChild>, mut cmds
         s.paused = false
         s.progress = 0.0
         s.live_simulated = device.starts_with("inject:") || device.starts_with("injectrt:")
+        s.poll_count = 0u64
+        s.poll_flush = 0u64
+        s.time_offset = 0.0
         s.status = if s.live_simulated { "Injected fixture running; this is not a microphone." } else { "Microphone requested. Speak now." }
         cmds.after(std.time.millis(50), .Tick)
     } else {
@@ -630,7 +669,15 @@ pub fn export_current(mut s: State, ext: str) needs { std.sys.Fs } {
         return
     }
     let body = if ext == "txt" { if s.edit_dirty { if s.edit_text.trim().is_empty() { "" } else { "${s.edit_text.trim()}\n" } } else { export_txt(s.words) } } else if ext == "srt" { export_srt(s.words) } else if ext == "vtt" { export_vtt(s.words) } else { export_json(s.words) }
-    let stem = if s.input_path.trim().is_empty() { "tiny-live-transcript" } else { s.input_path.clone() }
+    let stem = if s.queue.len() > 1u64 {
+        "${s.queue[0]}.queue"
+    } else if !s.queue.is_empty() && s.queue_pos < s.queue.len() {
+        s.queue[s.queue_pos].clone()
+    } else if s.input_path.trim().is_empty() {
+        "tiny-live-transcript"
+    } else {
+        s.input_path.clone()
+    }
     let path = unique_path("$stem.$ext")
     if write_export(path, body) {
         s.error = ""
@@ -648,6 +695,7 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option
             save_settings(s)
         }
         .ToggleTheme => { s.dark = !s.dark; save_settings(s) }
+        .ToggleMenu => { if s.menu_open { s.menu_open = false } else { s.menu_open = true; s.device_menu_open = false } }
         .ToggleHistory => {
             s.history_enabled = !s.history_enabled
             save_settings(s)
@@ -660,10 +708,11 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option
         .PathText { text } => s.input_path = move text
         .HotwordsText { text } => s.hotwords = move text
         .SearchText { text } => s.search = move text
-        .ToggleDeviceMenu => s.device_menu_open = !s.device_menu_open
+        .ToggleDeviceMenu => { s.device_menu_open = !s.device_menu_open; s.menu_open = false }
         .PickDevice { ix } => { s.device_choice = .Some(ix); s.device_menu_open = false }
         .RefreshDevices => {
             let _ = send_bridge_line(mut child, simple_json("devices", 0u64))
+            s.poll_flush = 10u64
             cmds.after(std.time.millis(50), .Tick)
         }
         .StartFile => {
@@ -687,6 +736,27 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option
             if control_job(mut s, mut child, "cancel") { s.status = "Cancelling…" }
         }
         .ClearTranscript => { s.transcript = ""; s.partial = ""; s.words.clear(); s.edit_text = ""; s.edit_dirty = false; s.copy_paragraph_request = false; s.copy_all_request = false }
+        .MenuPick { ix } => {
+            s.menu_open = false
+            if ix == 0u64 {
+                s.copy_all_request = true; s.copy_paragraph_request = false
+            } else if ix == 1u64 {
+                s.copy_paragraph_request = true; s.copy_all_request = false
+            } else if ix == 2u64 {
+                export_current(mut s, "txt")
+            } else if ix == 3u64 {
+                export_current(mut s, "json")
+            } else if ix == 4u64 {
+                s.transcript = ""; s.partial = ""; s.words.clear(); s.edit_text = ""; s.edit_dirty = false; s.copy_paragraph_request = false; s.copy_all_request = false
+            } else if ix == 5u64 {
+                s.dark = !s.dark; save_settings(s)
+            } else if ix == 6u64 {
+                save_settings(s)
+                shutdown_child(move child)
+                child = .None
+                cmds.quit()
+            }
+        }
         .WindowClose => {
             save_settings(s)
             shutdown_child(move child)
@@ -712,7 +782,13 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option
                     s.queue_active = false
                 }
             }
-            if child is .Some(_) { cmds.after(std.time.millis(50), .Tick) }
+            if s.poll_flush > 0u64 { s.poll_flush -= 1u64 }
+            let active = s.running || s.advance_queue || s.queue_active || s.poll_flush > 0u64
+            if child is .Some(_) && active {
+                s.poll_count += 1u64
+                let delay = if s.poll_count < 20u64 { 50u64 } else { 200u64 }
+                cmds.after(std.time.millis(delay.to_i64()), .Tick)
+            }
         }
         .EditText { text } => { s.edit_text = move text; s.edit_dirty = true }
         .CopyParagraph => { s.copy_paragraph_request = true; s.copy_all_request = false }

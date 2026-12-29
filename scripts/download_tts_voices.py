@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Download pinned permissively licensed Piper TTS voices used only for local synthetic benchmarks."""
+"""Download pinned Piper TTS voices used only for local synthetic benchmarks.
+
+See benchmark/README.md for exact license metadata and provenance caveats.
+"""
 import argparse, hashlib, urllib.request
 from pathlib import Path
 

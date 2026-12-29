@@ -1,32 +1,37 @@
-# Tiny 0.1.0-dev release notes
+# Tiny release notes
 
-Status: Linux x86_64 development proof-of-concept, not a macOS/Windows release.
+## Unreleased development snapshot (2026-12-29)
 
-## What works
+This is not a published release and no installable release asset is claimed yet.
 
-- Native Blood desktop application using official `pkg/ui` and `pkg/ui.app.Runner`; no Electron, WebView, HTML UI, or substitute toolkit. `Runner` is used instead of the smaller `ui.app.run` helper because the official runner exposes the native window handle required for clipboard integration.
-- Native Blood CLI: `tiny transcribe INPUT --format txt|srt|vtt|json`.
-- Offline pinned TinyASR `en-ru-uk` inference through the local Rust sidecar; model hashes verified before load.
-- File transcription for WAV/FLAC/MP3/M4A/AAC/OGG/Opus where actually decodable through Symphonia or the controlled ffmpeg fallback.
-- Streaming file decode/inference, explicit cancellation, sequential semicolon-separated multi-file queue in the UI, timestamped transcript lines, search count, hotwords, black/white themes, and keyboard shortcuts.
-- Injected-fixture live pipeline with explicit `simulated_input`/UI label, partial/final events, level meter, pause/resume/stop/cancel, bounded capture queue, and EOF flush. Real microphone hardware is untested in the development VM.
-- TXT, SRT, WebVTT, and schema-versioned JSON exports with monotonic timestamp validation and overwrite protection. Genuine native Copy paragraph/Copy all clipboard actions. Selectable/editable single-line transcript field with the raw timed transcript preserved below. Optional local-only history is off by default, saves completed transcript JSON only after explicit opt-in, and has a delete-history control.
-- 900-row synthetic benchmark generator, fixed dev/heldout split, paired bootstrap comparison, stress harness, long-form memory measurement, CycloneDX-style SBOM, LICENSE/NOTICE/attribution, screenshots, CI.
+### Implemented and verified on Linux x86_64
 
+- Native Blood desktop application using official `pkg/ui` and `pkg/ui.app.Runner`; no Electron, WebView, HTML UI, or substitute toolkit. `Runner` is used because the official runner exposes the native window handle required for clipboard integration.
+- Native Blood CLI for TXT, SRT, WebVTT, and schema-versioned JSON export.
+- Thin local Rust sidecar for audio decode, resampling, bounded capture, TinyASR inference, cancellation, and shutdown.
+- Fixed upstream TinyASR `en-ru-uk` runtime with SHA256 verification; no training, fine-tuning, quantization, repacking, or weight modification.
+- File transcription for WAV/FLAC/MP3/M4A/AAC/OGG/Opus where actually decodable through Symphonia or the controlled ffmpeg fallback. The ffmpeg fallback is argv-only, canonicalizes local paths, uses `-protocol_whitelist file`, closes stdin, caps output, propagates cancellation, and bounds runtime.
+- Multi-file queue with cancellation, explicit pending-item reorder/remove, explicit failed-item retry, and monotonic queue-timeline timestamps.
+- Live capture pipeline with explicit Start/Pause/Resume/Stop/Cancel and labelled `inject:`/`injectrt:` fixtures. Real microphone hardware remains unverified in the development VM.
+- Search, timestamps, black/white themes, keyboard shortcuts, in-window menu, explicit Quit, native clipboard copy actions, and a genuine official single-line editable transcript fallback.
+- Optional local-only history, off by default, using a mode-0700 config/history directory, mode-0600 transcript JSON, atomic sibling writes, and symlink rejection.
+- Parent-death watchdog preventing orphaned bridge inference processes on Unix.
 
-## Benchmark highlights on the development Linux VM
+### Measured highlights on the development Linux VM
 
-- Full FLEURS validation en/ru/uk: 1075/1075 rows valid, WER 0.077770, CER 0.030389, RTF p50 38.73x. These are fixed-pipeline measurements with the pinned upstream model, not cross-paper claims.
-- Synthetic heldout after the streaming onset fix: 180/180 rows valid, WER 0.141217, CER 0.082781, timestamp violations 0.
-- Injected-live harness (not a microphone): TTFP p50 0.44s class, final p50 about 2.5s class on 36 varied synthetic rows; exact current raw JSON is in `benchmark/results/`.
+- Full FLEURS validation en/ru/uk: 1075/1075 rows valid, WER 7.777%, CER 3.039%, RTF p50 38.73x. These are fixed-pipeline measurements with the pinned upstream model, not cross-paper claims.
+- Independent edge heldout after one final pipeline choice: 144 rows, WER 12.750%, CER 7.295%, first/last deletion 0/0.
+- Realtime injected desktop+bridge soak: 1805 s audio completed in 1808.9 s wall clock; active process-tree CPU p50/p95 119.46%/150.04%, peak RSS 296,892 KiB, terminal idle CPU 0%. This is software-renderer injected evidence, not microphone evidence.
+- Controlled degradation corpus: echo degraded WER by +3.43 pp paired mean; clipping was directionally worse but not decisive at 36 rows; 16 kbps Opus was not worse in this controlled sample.
+- Stress: 11/11 pass at the final Linux head.
 
-## Important limitations
+Exact hardware, commands, raw rows, confidence intervals, and caveats are in `BENCHMARK.md` and `benchmark/results/`.
 
-- Only Linux x86_64 is validated here. Do not treat this as a macOS or Windows claim.
-- No real microphone permission/denial/hot-unplug validation: the VM has no microphone hardware.
-- Official Blood v0.0.26 does not expose a cross-platform file picker or implemented drag/drop API; Tiny uses a native path field instead of substituting another UI toolkit.
-- Full multiline editable transcript remains blocked by the current public Blood UI editor ownership API. The implemented fallback is a genuine official single-line `TextField`; edited text affects Copy all/TXT export, while SRT/VTT/JSON/history remain raw timed data. Native clipboard writes above the Linux backend 4 MiB limit are rejected with export guidance.
-- Theme/mode/language/history-opt-in settings persist locally. History can be saved/deleted locally, but there is no history browsing UI yet.
-- Benchmarks include synthetic Piper speech and the full public FLEURS validation split for en/ru/uk; they are still not a promise for every microphone/accent/environment.
+### Important limitations
 
-See `BENCHMARK.md`, `TEST_MATRIX.md`, and `docs/UPSTREAM_PATCHES.md` before interpreting quality or upstream-patch status.
+- macOS and Windows are not validated or claimed.
+- Real microphone permissions, denial, device hot-unplug, and hardware capture are blocked by the VM environment.
+- Official Blood v0.0.26 does not yet expose a cross-platform file picker, active file-drop events, a supported high-level multiline editor ownership pattern, or child stdout fd integration suitable for fully event-driven `ui.app` polling; exact details are in `docs/BLOOD_BLOCKERS.md`.
+- Full multiline editable transcript remains blocked by the public Blood editor ownership API. The implemented fallback is a genuine official single-line `TextField`; edited text affects Copy all/TXT export, while SRT/VTT/JSON/history remain raw timed data.
+- Common Voice 17 is not integrated because current distribution requires separate Mozilla Data Collective access credentials/terms.
+- All benchmark numbers are host- and corpus-specific; synthetic TTS results must not be generalized to every microphone, accent, or environment.

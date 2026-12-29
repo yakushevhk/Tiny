@@ -48,15 +48,19 @@ def main():
             dt=now-last['time']; dj=cur['jiffies']-last['jiffies']
             cur['cpu_percent']=dj/hz/dt*100 if dt>0 else 0
         else: cur['cpu_percent']=0
-        rows.append(cur); last={'time':now,'jiffies':cur['jiffies']}
-        if not ps: break
+        if ps:
+            rows.append(cur); last={'time':now,'jiffies':cur['jiffies']}
+        else:
+            break
         time.sleep(a.interval)
+    cpu_rows=[r['cpu_percent'] for r in rows if r.get('processes',0)>0 and r.get('cpu_percent',0)>=0]
+    cpu_rows=sorted(cpu_rows)
     out={'root_pid':a.pid,'hardware':hardware(),'samples':rows,
          'peak_rss_kib':max([r['rss_kib'] for r in rows] or [0]),
          'end_rss_kib':rows[-1]['rss_kib'] if rows else 0,
          'peak_threads':max([r['threads'] for r in rows] or [0]),
-         'cpu_percent_p50':sorted([r['cpu_percent'] for r in rows])[len(rows)//2] if rows else 0,
-         'cpu_percent_p95':sorted([r['cpu_percent'] for r in rows])[int((len(rows)-1)*.95)] if rows else 0,
+         'cpu_percent_p50':cpu_rows[len(cpu_rows)//2] if cpu_rows else 0,
+         'cpu_percent_p95':cpu_rows[int((len(cpu_rows)-1)*.95)] if cpu_rows else 0,
          'duration_wall':rows[-1]['wall'] if rows else 0}
     p=Path(a.out); p.parent.mkdir(parents=True,exist_ok=True); p.write_text(json.dumps(out,indent=2)+'\n')
     print(json.dumps({k:out[k] for k in ['peak_rss_kib','end_rss_kib','peak_threads','cpu_percent_p50','cpu_percent_p95','duration_wall']},indent=2))

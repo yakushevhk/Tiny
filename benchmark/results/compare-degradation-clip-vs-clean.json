@@ -1,0 +1,52 @@
+{
+  "paired_ids": 36,
+  "valid_pairs": 36,
+  "baseline_wer": 0.1376899244546303,
+  "candidate_wer": 0.14685616670910787,
+  "wer_delta_candidate_minus_baseline": 0.009166242254477546,
+  "wer_delta_ci95": [
+    -0.00258679229267465,
+    0.022001527883880823
+  ],
+  "better": 2,
+  "worse": 6,
+  "same": 28,
+  "by_bucket": {
+    "en|digits_money|clean": {
+      "n": 4,
+      "wer_delta": -0.017857142857142877
+    },
+    "en|fast conversational|clean": {
+      "n": 4,
+      "wer_delta": 0.02941176470588236
+    },
+    "en|tongue_twister|clean": {
+      "n": 4,
+      "wer_delta": 0.03571428571428571
+    },
+    "ru|digits_money|clean": {
+      "n": 4,
+      "wer_delta": 0.02272727272727272
+    },
+    "ru|fast conversational|clean": {
+      "n": 4,
+      "wer_delta": 0.016666666666666666
+    },
+    "ru|tongue_twister|clean": {
+      "n": 4,
+      "wer_delta": -0.02083333333333333
+    },
+    "uk|digits_money|clean": {
+      "n": 4,
+      "wer_delta": 0.0
+    },
+    "uk|fast conversational|clean": {
+      "n": 4,
+      "wer_delta": 0.016666666666666666
+    },
+    "uk|tongue_twister|clean": {
+      "n": 4,
+      "wer_delta": 0.0
+    }
+  }
+}
