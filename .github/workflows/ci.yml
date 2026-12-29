@@ -66,3 +66,64 @@ jobs:
       - name: Smoke artifact inventory
         run: |
           ls -lh tiny bridge/target/release/tiny-bridge
+
+  macos-arm64:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install native dependencies
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then brew install ffmpeg; fi
+          ffmpeg -version | head -1
+
+      - name: Install pinned Blood 0.0.26
+        run: |
+          set -eux
+          mkdir -p "$HOME/.local/blood" /tmp/blood-install
+          curl -fL https://github.com/anomalyco/blood/releases/download/v0.0.26/blood-0.0.26-macos-arm64.tar.gz -o /tmp/blood-install/blood.tar.gz
+          echo 'd057a989731a975d68da322a5cee546b72dff5a0553ae9a7df0bf3cdbe2bf028  /tmp/blood-install/blood.tar.gz' | shasum -a 256 -c -
+          tar -xzf /tmp/blood-install/blood.tar.gz -C "$HOME/.local/blood"
+          "$HOME/.local/blood/blood" --version
+          echo "$HOME/.local/blood" >> "$GITHUB_PATH"
+
+      - name: Install pinned wgpu-native v29
+        run: |
+          set -eux
+          curl -fL https://github.com/gfx-rs/wgpu-native/releases/download/v29.0.1.1/wgpu-macos-aarch64-release.zip -o /tmp/wgpu.zip
+          echo 'a5797a37b1adf720bcd5dcffb291edbbd5b7b14be0a3874c28e6393a655a7a3e  /tmp/wgpu.zip' | shasum -a 256 -c -
+          unzip -q /tmp/wgpu.zip -d /tmp/wgpu
+          sudo mkdir -p /usr/local/include /usr/local/lib
+          sudo cp -a /tmp/wgpu/include/webgpu/. /usr/local/include/
+          sudo cp -a /tmp/wgpu/lib/. /usr/local/lib/
+
+      - name: Bridge checks
+        working-directory: bridge
+        run: |
+          cargo fmt --check
+          cargo test --release
+          cargo build --release
+
+      - name: Download pinned TinyASR runtime models
+        run: python3 scripts/download_models.py --dir models
+
+      - name: Blood checks
+        env:
+          BLOOD_CC: clang
+          DYLD_LIBRARY_PATH: /usr/local/lib
+        run: |
+          blood check
+          blood lint
+          blood test transcript_tests.blood
+          blood build -o tiny
+
+      - name: Bridge end-to-end injected smoke
+        env:
+          DYLD_LIBRARY_PATH: /usr/local/lib
+        run: python3 scripts/bridge_smoke.py --audio fixtures/piper-ru-digits.opus --live-seconds 1
+
+      - name: Smoke artifact inventory
+        run: ls -lh tiny bridge/target/release/tiny-bridge

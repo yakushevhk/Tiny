@@ -24,6 +24,8 @@ The bridge is intentionally a separate local process rather than a broad FFI sur
 - Official Blood package commit locked in `package.lock`: `5e39bf1df33b6f948a10ad29dc8060682bf0233d`
 - TinyASR upstream commit: `c2e03f26442ab2e4b9e14c3919a85eede2f86d84` (`vendor/tinyasr/UPSTREAM.txt`)
 - Rust crate versions: `bridge/Cargo.lock`; generated dependency inventory: `SBOM.cyclonedx.json`
+- Official Blood release SHA256: Linux x86_64 `48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6`, macOS arm64 `d057a989731a975d68da322a5cee546b72dff5a0553ae9a7df0bf3cdbe2bf028`, Windows x86_64 `99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb`.
+- wgpu-native pin: `v29.0.1.1`; upstream did not publish a SHA256SUMS file, so CI pins the archives fetched during this audit: Linux x86_64 zip `95a4d90c071005a98d03eab348beaa6b07e16eb00d1dcdb9f8348f75eb97ec5a`, macOS arm64 zip `a5797a37b1adf720bcd5dcffb291edbbd5b7b14be0a3874c28e6393a655a7a3e`.
 - Model artifacts are not committed. Download them explicitly:
 
 ```bash
@@ -89,7 +91,7 @@ Rendered by the native Blood executable on Linux x86_64; these are not HTML mock
 
 | state | black theme | white theme |
 |---|---|---|
-| empty file mode | ![file empty dark](docs/screenshots/file-empty-dark.png) | ![file empty white](docs/screenshots/file-empty-white.png) |
+| empty file mode | ![file empty dark](docs/screenshots/file-empty-black.png) | ![file empty white](docs/screenshots/file-empty-white.png) |
 | completed file transcription | ![file done black](docs/screenshots/file-done-black.png) | ![file done white](docs/screenshots/file-done-white.png) |
 
 Additional states: [file error](docs/screenshots/file-error-black.png), [file progress with cancel](docs/screenshots/file-progress-black.png), [cancelled file job](docs/screenshots/file-cancelled-black.png), [injected live input running](docs/screenshots/live-injected-running-black.png), [injected live input done](docs/screenshots/live-injected-done-black.png).
@@ -102,7 +104,7 @@ Additional states: [file error](docs/screenshots/file-error-black.png), [file pr
 - Compressed input is capped at 1 GiB and decoded output at 90 minutes in the current bridge.
 - Capture queue is bounded; backpressure drops chunks and reports an overflow event instead of growing memory without bound.
 - No shell command is constructed from user audio paths.
-- No speech, transcript content, credentials, or private recordings are uploaded or logged by design.
+- No speech, transcript content, credentials, or private recordings are uploaded or logged by design. Automatic transcript persistence is off unless the user explicitly enables local history.
 
 ## Known gaps and honest platform status
 
@@ -112,7 +114,7 @@ Current upstream Blood UI gaps affecting Tiny:
 
 1. There is no implemented cross-platform file-open/save-picker API in the official Blood UI package used here. Tiny therefore exposes a genuine native path field rather than substituting Electron/HTML or another UI toolkit.
 2. There is no implemented drag-and-drop file API in the official package; `CAP_FILE_DROP` appears reserved but not implemented.
-3. Multiline shared-editor support exists, but the public API does not expose a straightforward application-side append/replace operation suitable for streaming ASR commits without disrupting user edits. Tiny currently renders transcript text read-only in the viewport and preserves raw/exportable data; full editable transcript integration needs a small upstream Blood UI API addition or a carefully documented editor ownership design.
+3. Multiline shared-editor support exists, but the public API does not expose application-side document commits through `ui.app.run` (`Scene.edit_document` is lower-level). A real Linux prototype in this session could mount/render a `SharedDocument`, but click/typing/Ctrl+A did not select or edit it under `ui.app.run`; it was reverted rather than shipping a misleading “editable” control. Tiny currently renders transcript text read-only in the viewport and preserves raw/exportable data; full editable transcript integration needs a small upstream Blood UI API addition or a carefully documented editor ownership design.
 4. Clipboard copy inside text fields is native, but there is no obvious public app-level “copy arbitrary transcript text” API through `ui.app.run`.
 
 Other current limitations:
@@ -120,7 +122,7 @@ Other current limitations:
 - Live pause discards audio while paused and resumes recognition on the same timeline; paused speech is intentionally not transcribed.
 - File decode/inference is streaming and bounded, but ffmpeg fallback decoding uses a bounded subprocess time limit (currently 120 seconds); very slow machines may need that limit revisited for maximum-length files.
 - Device hot-unplug behavior depends on cpal/OS errors and needs hardware testing.
-- Settings are currently session-local/ephemeral. No transcript history is stored yet; the requested opt-in local history/delete feature is future work rather than a hidden store.
+- Theme, mode, explicit language choice, and the history opt-in boolean persist locally in the user config directory. Transcript text, audio paths, and hotwords are not persisted in settings. When the user explicitly enables “Save local history”, completed transcript word JSON files are written under the local config `history/` directory with mode 0600; “Delete history” removes that whole directory. There is no history browsing UI yet.
 - Real microphone permissions and denial UX need platform-specific hardware testing.
 
 ## Licensing

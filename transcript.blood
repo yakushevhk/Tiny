@@ -132,7 +132,7 @@ pub fn unique_path(base: str) -> str needs { std.sys.Fs } {
     loop (i: u64 = 1u64) {
         let p = "$base.$i"
         if !(std.sys.Fs.exists(p) ?? false) { break p }
-        if i >= 999u64 { break "$base.999" }
+        if i >= 999u64 { break "" }
         continue(i + 1u64)
     }
 }

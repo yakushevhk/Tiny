@@ -1,7 +1,7 @@
 {
   "pass": true,
-  "passed": 10,
-  "total": 10,
+  "passed": 11,
+  "total": 11,
   "checks": {
     "silence": {
       "pass": true,
@@ -18,7 +18,7 @@
       "terminal": {
         "type": "error",
         "request": 10,
-        "message": "cannot recognize audio container /tmp/tiny-stress-final2/garbage.wav: unsupported feature: core (probe): no suitable format reader found"
+        "message": "cannot recognize audio container /tmp/tiny-stress/garbage.wav: unsupported feature: core (probe): no suitable format reader found"
       }
     },
     "unknown_extension": {
@@ -26,7 +26,7 @@
       "terminal": {
         "type": "error",
         "request": 11,
-        "message": "unsupported or unknown audio format extension '.bin' for /tmp/tiny-stress-final2/audio.bin"
+        "message": "unsupported or unknown audio format extension '.bin' for /tmp/tiny-stress/audio.bin"
       }
     },
     "truncated_wav": {
@@ -34,7 +34,7 @@
       "terminal": {
         "type": "error",
         "request": 12,
-        "message": "demux failed for /tmp/tiny-stress-final2/truncated.wav: unexpected end of file"
+        "message": "demux failed for /tmp/tiny-stress/truncated.wav: unexpected end of file"
       }
     },
     "corrupt_model_hash_rejected": {
@@ -63,6 +63,15 @@
       "level_events": 10,
       "overflow_seen": true,
       "done": true
+    },
+    "injected_pause_resume": {
+      "pass": true,
+      "simulated_input": true,
+      "not_microphone": true,
+      "max_input_at": 4.0525,
+      "recognized_audio": 2.360499,
+      "ratio": 0.5824797038864897,
+      "level_events": 10
     },
     "repeat_sessions": {
       "pass": true,

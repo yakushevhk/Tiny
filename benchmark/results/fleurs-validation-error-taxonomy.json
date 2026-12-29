@@ -1,0 +1,131 @@
+{
+  "worst_rows": [
+    {
+      "id": "uk-0291-1601",
+      "lang": "uk",
+      "wer": 1.0,
+      "cer": 1.0,
+      "ref": "Учені вважають, що оцелоти переслідують і вистежують тварин, на яких полюють, за запахом, шукаючи їх запах на землі.",
+      "hyp": ""
+    },
+    {
+      "id": "en-0003-1578",
+      "lang": "en",
+      "wer": 0.7,
+      "cer": 0.3333333333333333,
+      "ref": "Then, Lakkha Singh took the lead in singing the bhajans.",
+      "hyp": "Then Laka sing to delete and singing the passions?"
+    },
+    {
+      "id": "uk-0105-1645",
+      "lang": "uk",
+      "wer": 0.6363636363636364,
+      "cer": 0.16923076923076924,
+      "ref": "Його всюдисуща сила мала вплив на всіх: від короля до простолюдина.",
+      "hyp": "Його все несуча сила мав пивна всіх, від короля до просто людина."
+    },
+    {
+      "id": "en-0185-1554",
+      "lang": "en",
+      "wer": 0.625,
+      "cer": 0.15151515151515152,
+      "ref": "He built a WiFi door bell, he said.",
+      "hyp": "He built a Wi-Fi doorbell, he's died."
+    },
+    {
+      "id": "uk-0194-1630",
+      "lang": "uk",
+      "wer": 0.5357142857142857,
+      "cer": 0.4883720930232558,
+      "ref": "Арлі Веласкес з Мексики фінішував п'ятнадцятим в чоловічому сидячому заїзді з супергігантського слалому. Новозеландський спортсмен Адам Холл фінішував дев'ятим в чоловічому стоячому заїзді з супергігантського слалому.",
+      "hyp": "Новозеландський спортсмен Адам Холл фінішував дев'ятим в чоловічому стоячому заїзді з супергігантського слаламу."
+    },
+    {
+      "id": "en-0254-1578",
+      "lang": "en",
+      "wer": 0.5,
+      "cer": 0.2037037037037037,
+      "ref": "Then, Lakkha Singh took the lead in singing the bhajans.",
+      "hyp": "Then Lakhasing took the lead and seen the Bahajans."
+    },
+    {
+      "id": "en-0124-1543",
+      "lang": "en",
+      "wer": 0.4666666666666667,
+      "cer": 0.35802469135802467,
+      "ref": "The patient had been to Nigeria, where some cases of the Ebola virus have occurred.",
+      "hyp": "The patient had been to an Nigeria where some cases oblives."
+    },
+    {
+      "id": "en-0153-1595",
+      "lang": "en",
+      "wer": 0.4642857142857143,
+      "cer": 0.3945578231292517,
+      "ref": "The Tibetan Buddhism is based on the teachings of Buddha, but were extended by the mahayana path of love and by a lot of techniques from Indian Yoga.",
+      "hyp": "The Tibetan Buddhism is based on the teachings of Buddha, but were extended by the Mahayan..."
+    },
+    {
+      "id": "uk-0017-1645",
+      "lang": "uk",
+      "wer": 0.45454545454545453,
+      "cer": 0.12307692307692308,
+      "ref": "Його всюдисуща сила мала вплив на всіх: від короля до простолюдина.",
+      "hyp": "Його вседесуча сила мав пив на всіх, від короля до просто людина."
+    },
+    {
+      "id": "en-0048-1527",
+      "lang": "en",
+      "wer": 0.42857142857142855,
+      "cer": 0.2358974358974359,
+      "ref": "Poland's men's visually impaired skier Maciej Krezel and guide Anna Ogarzynska finished thirteenth in the Super-G. South Korea's Jong Seork Park finished twenty-fourth in the men's sitting Super-G.",
+      "hyp": "Holman's man's visually impaired skier. Masi Jeff Cresckell and guide Anna Ogar Sinska finished four teams in the Super G. South Korea's John Siork Park finished 24th in the Men City Super G."
+    },
+    {
+      "id": "en-0359-1527",
+      "lang": "en",
+      "wer": 0.42857142857142855,
+      "cer": 0.30256410256410254,
+      "ref": "Poland's men's visually impaired skier Maciej Krezel and guide Anna Ogarzynska finished thirteenth in the Super-G. South Korea's Jong Seork Park finished twenty-fourth in the men's sitting Super-G.",
+      "hyp": "When's men's visually impaired skier, Mikej Priso and Guide Anna Organska finished 13th in the Super G. South Korea is John Surapar. 24th. The men's sitting superjee."
+    },
+    {
+      "id": "ru-0118-1515",
+      "lang": "ru",
+      "wer": 0.42857142857142855,
+      "cer": 0.3055555555555556,
+      "ref": "Это пятый CEP Мартейи за четыре года.",
+      "hyp": "Это пятый серп Мартеи за 4 года."
+    }
+  ],
+  "first_missing_ids": [
+    "en-0041-1619",
+    "en-0060-1654",
+    "en-0068-1557",
+    "en-0107-1596",
+    "en-0167-1599",
+    "en-0248-1641",
+    "en-0266-1602",
+    "en-0294-1563",
+    "en-0386-1545",
+    "ru-0024-1585",
+    "ru-0099-1598",
+    "ru-0100-1655",
+    "ru-0135-1592",
+    "ru-0196-1590",
+    "ru-0199-1576",
+    "uk-0103-1616",
+    "uk-0194-1630"
+  ],
+  "last_missing_ids": [
+    "ru-0043-1520",
+    "ru-0071-1520",
+    "ru-0077-1520"
+  ],
+  "empty_hyp_ids": [
+    "uk-0291-1601"
+  ],
+  "error_rows": 0,
+  "duplicate_rows": 0,
+  "timestamp_bad_rows": 0,
+  "top_note": "worst_rows are raw examples for error taxonomy, not a claim they are representative"
+}

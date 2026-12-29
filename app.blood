@@ -7,6 +7,8 @@ pub enum Msg {
     PickMode { ix: u64 }
     PickLanguage { ix: u64 }
     ToggleTheme
+    ToggleHistory
+    DeleteHistory
     PathText { text: str }
     HotwordsText { text: str }
     SearchText { text: str }
@@ -57,6 +59,7 @@ pub struct State {
     pub advance_queue: bool = false
     pub live_started_at: f64 = 0.0
     pub live_simulated: bool = false
+    pub history_enabled: bool = false
 }
 
 pub fn theme_kind(s: State) -> ui.tokens.Theme {
@@ -77,6 +80,93 @@ pub fn State.device_names(s: State) -> Vec<str> {
         out.push(if d.is_default { "${d.name} (default)" } else { d.name.clone() })
     }
     move out
+}
+
+pub fn settings_dir() -> str needs { std.sys.Env } {
+    let xdg = std.sys.Env.var("XDG_CONFIG_HOME") ?? ""
+    if !xdg.is_empty() {
+        if !xdg.ends_with("/") { xdg.push("/") }
+        xdg.push("tiny")
+        return xdg
+    }
+    let home = std.sys.Env.var("HOME") ?? ""
+    if home.is_empty() { return "" }
+    if !home.ends_with("/") { home.push("/") }
+    home.push(".config/tiny")
+    home
+}
+
+pub fn settings_path() -> str needs { std.sys.Env } {
+    let d = settings_dir()
+    if d.is_empty() { return "" }
+    d.push("/settings.txt")
+    d
+}
+
+pub fn load_settings() -> State needs { std.sys.Env, std.sys.Fs } {
+    let s = State {}
+    let path = settings_path()
+    if path.is_empty() { return s }
+    let text = try { std.sys.Fs.read_text(path)? } catch {
+        std.sys.IoError { .. } => return s,
+        std.Malformed { .. } => return s,
+    }
+    for line in text.split("\n") {
+        if line == "dark=0" { s.dark = false }
+        if line == "dark=1" { s.dark = true }
+        if line == "lang=ru" { s.lang_choice = 0u64 }
+        if line == "lang=en" { s.lang_choice = 1u64 }
+        if line == "lang=uk" { s.lang_choice = 2u64 }
+        if line == "mode=file" { s.mode = .File }
+        if line == "mode=live" { s.mode = .Live }
+        if line == "history=0" { s.history_enabled = false }
+        if line == "history=1" { s.history_enabled = true }
+    }
+    s
+}
+
+pub fn save_settings(s: State) needs { std.sys.Env, std.sys.Fs } {
+    let dir = settings_dir()
+    let path = settings_path()
+    if dir.is_empty() || path.is_empty() { return }
+    let _ = try { std.sys.Fs.make_dir_all(dir)?; true } catch { std.sys.IoError { .. } => false }
+    let text = if s.dark { "dark=1\n" } else { "dark=0\n" }
+    text.push("lang=")
+    text.push(lang_code(s.lang_choice))
+    text.push("\nmode=")
+    text.push(if s.mode is .File { "file" } else { "live" })
+    text.push("\nhistory=")
+    text.push(if s.history_enabled { "1" } else { "0" })
+    text.push("\n")
+    let _ = try { std.sys.write_text(path, text)?; true } catch { std.sys.IoError { .. } => false }
+}
+
+pub fn history_dir() -> str needs { std.sys.Env } {
+    let d = settings_dir()
+    if d.is_empty() { return "" }
+    d.push("/history")
+    d
+}
+
+pub fn save_history(s: State) -> bool needs { std.sys.Env, std.sys.Fs } {
+    if !s.history_enabled || s.words.is_empty() { return false }
+    let dir = history_dir()
+    if dir.is_empty() { return false }
+    let _ = try { std.sys.Fs.make_dir_all(dir)?; true } catch { std.sys.IoError { .. } => return false }
+    let base = "$dir/transcript-${s.request}"
+    let path = unique_path("$base.json")
+    write_export(path, export_json(s.words))
+}
+
+pub fn delete_history() -> bool needs { std.sys.Env, std.sys.Fs } {
+    let dir = history_dir()
+    if dir.is_empty() { return false }
+    try {
+        std.sys.Fs.remove_tree(dir)?
+        true
+    } catch {
+        std.sys.IoError { .. } => false,
+    }
 }
 
 pub fn parse_hotwords(text: str) -> Vec<str> {
@@ -191,6 +281,11 @@ pub fn draw(s: State, mut v: ui.View<Msg>) {
                 v.text("matches", "$n matches", small)
             }
         }
+        v.row("privacyrow", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+            ui.kit.switch_compact(mut v, "history", "Save local history", s.history_enabled, .ToggleHistory, tk)
+            ui.kit.button(mut v, "deletehistory", "Delete history", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .DeleteHistory)
+            v.text("historynote", "Off by default; local config only.", small)
+        }
         v.row("actions", ui.Box { align: .Center, gap: 6.0 }) { mut v =>
             ui.kit.button(mut v, "clear", "Clear", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() && s.partial.is_empty() }, tk, .ClearTranscript)
             v.space()
@@ -253,7 +348,7 @@ pub fn send_load(mut s: State, mut child: Option<std.sys.IoChild>) -> bool needs
     ok
 }
 
-pub fn apply_event(mut s: State, move ev: EventJ) {
+pub fn apply_event(mut s: State, move ev: EventJ) needs { std.sys.Env, std.sys.Fs } {
     if ev.type == "ready" {
         s.status = "Bridge ready. Models load locally before recognition."
     } else if ev.type == "loaded" {
@@ -305,17 +400,26 @@ pub fn apply_event(mut s: State, move ev: EventJ) {
             s.queue_active = false
         }
         s.status = if ev.cancelled { "Cancelled." } else { "Done: ${one_decimal(ev.audio)}s audio in ${one_decimal(ev.elapsed)}s (${one_decimal(ev.realtime_factor)}x realtime)." }
+        let queue_final = !s.queue_active || s.queue_pos + 1u64 >= s.queue.len()
+        if !ev.cancelled && queue_final && s.history_enabled {
+            if save_history(s) { s.status.push(" History saved locally.") } else { s.error = "Could not save local history." }
+        }
     } else if ev.type == "error" {
         s.error = ev.message.clone()
         s.running = false
         s.paused = false
+        if s.queue_active {
+            // A bad queued input must not stall later user-selected files.
+            s.queue_done += 1u64
+            s.advance_queue = true
+        }
     } else if ev.type == "shutdown" {
         s.running = false
         s.paused = false
     }
 }
 
-pub fn drain_bridge_events(mut s: State) {
+pub fn drain_bridge_events(mut s: State) needs { std.sys.Env, std.sys.Fs } {
     loop {
         let n = s.outbuf.len()
         if n == 0u64 { break }
@@ -327,7 +431,7 @@ pub fn drain_bridge_events(mut s: State) {
     }
 }
 
-pub fn poll_bridge(mut s: State, mut child: Option<std.sys.IoChild>) {
+pub fn poll_bridge(mut s: State, mut child: Option<std.sys.IoChild>) needs { std.sys.Env, std.sys.Fs } {
     match move child {
         .Some(c) => {
             let _ = try { c.read_stdout_within(mut s.outbuf, 0u64)?; true } catch { std.sys.IoError { .. } => false }
@@ -421,9 +525,18 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option
         .PickMode { ix } => {
             s.mode = if ix == 0u64 { .File } else { .Live }
             s.error = ""
+            save_settings(s)
         }
-        .ToggleTheme => s.dark = !s.dark
-        .PickLanguage { ix } => s.lang_choice = std.num.min(ix, 2u64)
+        .ToggleTheme => { s.dark = !s.dark; save_settings(s) }
+        .ToggleHistory => {
+            s.history_enabled = !s.history_enabled
+            save_settings(s)
+            s.status = if s.history_enabled { "Local history enabled; completed transcripts are saved in the config directory." } else { "Local history disabled; existing files are kept until Delete history." }
+        }
+        .DeleteHistory => {
+            if delete_history() { s.status = "Local history deleted."; s.error = "" } else { s.error = "Could not delete local history." }
+        }
+        .PickLanguage { ix } => { s.lang_choice = std.num.min(ix, 2u64); save_settings(s) }
         .PathText { text } => s.input_path = move text
         .HotwordsText { text } => s.hotwords = move text
         .SearchText { text } => s.search = move text

@@ -33,7 +33,7 @@ pub fn main() -> u8 {
     } else {
         provide { ui.WindowHost, std.sys.SystemProcess, std.sys.SystemEnv, std.sys.SystemFs } {
             let child: Option<std.sys.IoChild> = .None
-            let rc = ui.app.run("Tiny", 760.0, 560.0, State {}, draw,
+            let rc = ui.app.run("Tiny", 760.0, 560.0, load_settings(), draw,
                 |mut s, move m, mut cmds| { on(mut s, move m, mut cmds, mut child) })
             shutdown_child(move child)
             rc

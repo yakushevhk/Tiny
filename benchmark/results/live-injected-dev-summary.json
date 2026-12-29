@@ -1,0 +1,58 @@
+{
+  "rows": 36,
+  "valid": 36,
+  "simulated_input": true,
+  "not_microphone": true,
+  "note": "injected files are paced by the test harness and are not genuine microphone latency",
+  "overall": {
+    "n": 36,
+    "ttfp_p50": 0.4427560567855835,
+    "ttfp_p95": 1.5840188264846802,
+    "ttf_p50": 2.489620804786682,
+    "ttf_p95": 6.4913424253463745,
+    "audio_rtf_p50": 1.7986254499999998,
+    "partials_mean": 11.75,
+    "partial_edit_mean": 2.767736969820303,
+    "replaces_total": 0,
+    "overflow_rows": 0
+  },
+  "by_lang": {
+    "en": {
+      "n": 12,
+      "ttfp_p50": 0.34416520595550537,
+      "ttfp_p95": 0.6733318448066709,
+      "ttf_p50": 1.8125534057617188,
+      "ttf_p95": 4.150606310367584,
+      "audio_rtf_p50": 1.7939254,
+      "partials_mean": 9.916666666666666,
+      "partial_edit_mean": 3.2315987253487255,
+      "replaces_total": 0,
+      "overflow_rows": 0
+    },
+    "ru": {
+      "n": 12,
+      "ttfp_p50": 0.5430506467819214,
+      "ttfp_p95": 1.7720112442970275,
+      "ttf_p50": 2.402573347091675,
+      "ttf_p95": 6.499627542495728,
+      "audio_rtf_p50": 1.788492,
+      "partials_mean": 12.083333333333334,
+      "partial_edit_mean": 2.6119264994264992,
+      "replaces_total": 0,
+      "overflow_rows": 0
+    },
+    "uk": {
+      "n": 12,
+      "ttfp_p50": 0.5087898969650269,
+      "ttfp_p95": 1.5210079193115233,
+      "ttf_p50": 2.8504902124404907,
+      "ttf_p95": 6.591278314590454,
+      "audio_rtf_p50": 1.82277685,
+      "partials_mean": 13.25,
+      "partial_edit_mean": 2.4596856846856845,
+      "replaces_total": 0,
+      "overflow_rows": 0
+    }
+  },
+  "stderr": ""
+}

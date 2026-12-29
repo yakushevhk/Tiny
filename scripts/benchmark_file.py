@@ -25,6 +25,16 @@ def lev(a, b):
         prev=cur
     return prev[-1]
 
+PERCENT_TOKENS = {"percent", "percents", "процент", "процента", "процентов", "відсоток", "відсотка", "відсотків"}
+
+def alignment_words(s):
+    # First/last deletion is an audio-loss metric, not an inverse-text-
+    # normalization penalty. Treat the percent sign and common spoken percent
+    # words as one alignment token; primary WER remains unchanged and still
+    # penalizes formatting differences.
+    s = s.lower().replace("ё", "е").replace("%", " percent ")
+    return ["percent" if x in PERCENT_TOKENS else x for x in WORD_RE.findall(PUNCT_RE.sub(" ", s))]
+
 def err_rate(ref, hyp, punct=False):
     r, h = words(ref,punct), words(hyp,punct)
     return lev(r,h)/max(1,len(r)), len(r), lev(r,h)
@@ -32,7 +42,7 @@ def err_rate(ref, hyp, punct=False):
 def norm_join(s): return " ".join(words(s))
 
 def first_last(ref, hyp):
-    r,h=words(ref),words(hyp)
+    r,h=alignment_words(ref),alignment_words(hyp)
     first_missing = False; last_missing = False
     if r and h:
         for tag,i1,i2,j1,j2 in difflib.SequenceMatcher(None,r,h,autojunk=False).get_opcodes():
@@ -168,7 +178,7 @@ def main():
                 "rtf_p50":pct([r["rtf"] for r in rs],50),"rtf_p95":pct([r["rtf"] for r in rs],95),"elapsed_p50":pct([r["elapsed"] for r in rs],50),"elapsed_p95":pct([r["elapsed"] for r in rs],95)}
     buckets=defaultdict(list)
     for r in valid: buckets[(r["lang"],r["bucket"],r["variant"])].append(r)
-    summary={"manifest":a.manifest,"hardware":hardware_info(),"normalization":"lowercase, ё→е, punctuation stripped for primary WER/CER; punctuation-aware secondary keeps punctuation characters; exact digit metric compares raw digit substrings","model_sha256":MODEL_SHA,"rows":len(results),"valid":len(valid),"errors":len(results)-len(valid),"overall":agg(valid),
+    summary={"manifest":a.manifest,"hardware":hardware_info(),"normalization":"lowercase, ё→е, punctuation stripped for primary WER/CER; punctuation-aware secondary keeps punctuation characters; exact digit metric compares raw digit substrings; first/last deletion alignment normalizes percent sign/word forms","model_sha256":MODEL_SHA,"rows":len(results),"valid":len(valid),"errors":len(results)-len(valid),"overall":agg(valid),
              "by_lang":{k:agg([r for r in valid if r["lang"]==k]) for k in sorted({r["lang"] for r in valid})},
              "by_bucket":{"|".join(k):agg(v) for k,v in sorted(buckets.items())},
              "process":{"start":start_stats,"end":end_stats,"rss_delta_kib":end_stats["rss_kib"]-start_stats["rss_kib"],"rss_peak_kib":max([x["rss_kib"] for x in rss_samples] or [end_stats["rss_kib"]]),"threads_peak":max([x["threads"] for x in rss_samples] or [end_stats["threads"]])},

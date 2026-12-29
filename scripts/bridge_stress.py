@@ -107,6 +107,25 @@ def main():
  else:
   checks['virtual_null_capture']={'pass':True,'skipped':'alsa:null device unavailable in this environment','virtual_device':True,'not_microphone':True}
 
+ # Injected-file pause/resume control: not a microphone. Chunks arriving while
+ # paused are deliberately discarded, so recognized audio time must lag the
+ # furthest injected input timestamp instead of silently filling the pause gap.
+ before=len(ev)
+ req({'type':'live_start','request':45,'device':'inject:'+str(longp),'lang':'ru','beam':4,'hotwords':[]})
+ st=wait(ev,lambda e:e.get('type')=='started' and e.get('request')==45,8)
+ time.sleep(0.5)
+ req({'type':'live_pause','request':45})
+ time.sleep(0.8)
+ req({'type':'live_resume','request':45})
+ time.sleep(0.5)
+ req({'type':'live_stop','request':45})
+ dn=wait(ev,lambda e:e.get('type')=='done' and e.get('request')==45,10)
+ recent=ev[before:]
+ levels=[e for e in recent if e.get('type')=='level' and e.get('request')==45]
+ max_input=max([e.get('at',0.0) for e in levels] or [0.0])
+ ratio=(dn or {}).get('audio',0.0)/max_input if max_input else 0.0
+ checks['injected_pause_resume']={'pass':bool(st and dn and not dn.get('cancelled')) and max_input>1.0 and ratio<0.8,'simulated_input':bool((st or {}).get('simulated_input')),'not_microphone':True,'max_input_at':max_input,'recognized_audio':(dn or {}).get('audio'),'ratio':ratio,'level_events':len(levels)}
+
  # repeated sessions in one process
  ok=0
  for ix in range(30,36):
