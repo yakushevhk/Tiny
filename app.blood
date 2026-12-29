@@ -480,9 +480,7 @@ pub fn send_bridge_line(mut child: Option<std.sys.IoChild>, line: str) -> bool n
 pub fn send_load(mut s: State, mut child: Option<std.sys.IoChild>) -> bool needs { std.sys.Process, std.sys.Env } {
     if s.bridge_loaded { return true }
     let dir = model_dir_default()
-    let ok = send_bridge_line(mut child, load_json(join_path(dir, "en-ru-uk.tzf"), join_path(dir, "silero_vad.onnx"), join_path(dir, "tinypar.tpar"), 4u64))
-    if ok { s.bridge_loaded = true }
-    ok
+    send_bridge_line(mut child, load_json(join_path(dir, "en-ru-uk.tzf"), join_path(dir, "silero_vad.onnx"), join_path(dir, "tinypar.tpar"), 4u64))
 }
 
 pub fn apply_event(mut s: State, move ev: EventJ) needs { std.sys.Env, std.sys.Fs } {
@@ -552,7 +550,7 @@ pub fn apply_event(mut s: State, move ev: EventJ) needs { std.sys.Env, std.sys.F
             if save_history(s) { s.status.push(" History saved locally.") } else { s.error = "Could not save local history." }
         }
     } else if ev.type == "error" {
-        s.error = ev.message.clone()
+        if s.error.is_empty() { s.error = ev.message.clone() }
         s.status = "Failed."
         s.poll_flush = 3u64
         s.running = false
