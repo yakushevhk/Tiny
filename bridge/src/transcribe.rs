@@ -75,6 +75,12 @@ fn run_file_inner(
         stage: "inference".into(),
     });
     let mut last_pos = 0.0f32;
+    // Incrementally polling upstream file transcription too early can cut a very
+    // short initial word into its own premature piece (chunk-size dependent). Give
+    // the VAD/EOU boundary logic one second of initial audio before the first poll;
+    // the extra buffering is bounded and small compared with the sliding window.
+    const FIRST_POLL_MIN_SAMPLES: usize = 16_000;
+    let mut fed_samples = 0usize;
     let decoded = decode_file_stream(
         path,
         ctl,
@@ -91,8 +97,11 @@ fn run_file_inner(
                 return Err("cancelled".into());
             }
             tr.push(chunk);
-            while let Some(piece) = tr.next() {
-                emit_piece(request, piece, 0.0, &mut last_pos);
+            fed_samples = fed_samples.saturating_add(chunk.len());
+            if fed_samples >= FIRST_POLL_MIN_SAMPLES {
+                while let Some(piece) = tr.next() {
+                    emit_piece(request, piece, 0.0, &mut last_pos);
+                }
             }
             Ok(())
         },

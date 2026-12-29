@@ -22,13 +22,13 @@
 - Model/VAD/tinypar bytes are SHA256-checked before `tinyasr` sees them when expected hashes are provided.
 - Unknown audio extensions are rejected before decoding.
 - Compressed input limit: 1 GiB. Decoded output limit: 90 minutes.
-- The microphone queue is bounded to 64 chunks. If inference falls behind, chunks are dropped and `overflow` events report the count; memory does not grow without bound.
+- The microphone queue is bounded to 64 chunks. If inference falls behind, chunks are dropped and `overflow` events report the count; memory does not grow without bound. Level and overflow events are rate-limited so a malformed/non-realtime virtual device cannot flood the client.
 - Every request id is registered before worker start. `cancel` is cooperative and checked during decode, inference, live capture, flush, and finish paths.
 - `shutdown` is explicit. At application exit the Blood side sends cancel+shutdown and closes/reaps the child; failure falls back to aborting the process tree.
 - Rust worker ownership: capture producers are stopped before final flush; injected producer threads are joined; file/live workers unregister jobs before exit.
 
 ## Bridge implementation notes
 
-File audio is decoded and fed to upstream `tinyasr::Transcription` incrementally; decoded audio is not materialized as one large buffer. Symphonia handles supported codecs directly. Opus and other containers unsupported by the pinned Symphonia build use a controlled local ffmpeg subprocess fallback: argv array without shell interpolation, stdin closed, stdout streamed in bounded chunks, decoded-output cap enforced, stderr bounded by ffmpeg error mode, and cancellation/kill paths explicit.
+File audio is decoded and fed to upstream `tinyasr::Transcription` incrementally; decoded audio is not materialized as one large buffer. The first iterator pull is delayed until one second of audio has been fed because a pinned reproducer shows chunk-size-dependent loss of very short initial words when polling tiny chunks too early; see `docs/UPSTREAM_PATCHES.md`. Symphonia handles supported codecs directly. Opus and other containers unsupported by the pinned Symphonia build use a controlled local ffmpeg subprocess fallback: argv array without shell interpolation, stdin closed, stdout streamed in bounded chunks, decoded-output cap enforced, stderr bounded by ffmpeg error mode, and cancellation/kill paths explicit.
 
 The vendored TinyASR base is `c2e03f26442ab2e4b9e14c3919a85eede2f86d84` plus the reviewed source-only hotword/context patches documented in `docs/UPSTREAM_PATCHES.md`. The reverse-pack EOU segmentation experiment was benchmarked and rolled back; model weights and runtime packages remain unchanged.

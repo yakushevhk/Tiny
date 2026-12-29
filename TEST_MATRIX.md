@@ -58,4 +58,4 @@ Final Linux x86_64 run before the benchmark/bugfix commit:
 - `cargo fmt --check`: pass for bridge-owned sources.
 - `cargo test` / release build: 3/3 pass / pass.
 - `scripts/bridge_smoke.py`: pass; fixture file RTF 12.55x, injected live EOF finished, `simulated_input: true`.
-- `scripts/bridge_stress.py`: 9/9 pass.
+- `scripts/bridge_stress.py`: 10/10 pass, including the explicitly non-microphone virtual `alsa:null` cpal backpressure/stop/silence check.

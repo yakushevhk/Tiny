@@ -88,6 +88,25 @@ def main():
  else:
   checks['hotword_no_hallucination']={'pass':False,'error':'fixture missing'}
 
+ # virtual ALSA null capture: not a microphone, but it exercises the real cpal
+ # capture path, bounded-queue overflow handling, stop/flush and silence non-hallucination.
+ req({'type':'devices','request':49})
+ dev=wait(ev,lambda e:e.get('type')=='devices' and e.get('request')==49,5)
+ has_null=any(d.get('id')=='alsa:null' for d in (dev or {}).get('devices',[]))
+ if has_null:
+  before=len(ev)
+  req({'type':'live_start','request':50,'device':'alsa:null','lang':'ru','beam':4,'hotwords':[]})
+  st=wait(ev,lambda e:e.get('type')=='started' and e.get('request')==50,8)
+  time.sleep(1.0)
+  req({'type':'live_stop','request':50})
+  dn=wait(ev,lambda e:e.get('type')=='done' and e.get('request')==50,10)
+  recent=ev[before:]
+  commits=[e for e in recent if e.get('type')=='commit' and e.get('request')==50]
+  levels=sum(1 for e in recent if e.get('type')=='level' and e.get('request')==50)
+  checks['virtual_null_capture']={'pass':bool(st and dn and not dn.get('cancelled')) and len(commits)==0 and levels<100,'simulated_input':bool((st or {}).get('simulated_input')),'virtual_device':True,'not_microphone':True,'commits':len(commits),'level_events':levels,'overflow_seen':any(e.get('type')=='overflow' for e in recent),'done':bool(dn)}
+ else:
+  checks['virtual_null_capture']={'pass':True,'skipped':'alsa:null device unavailable in this environment','virtual_device':True,'not_microphone':True}
+
  # repeated sessions in one process
  ok=0
  for ix in range(30,36):

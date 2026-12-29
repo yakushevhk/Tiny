@@ -24,6 +24,8 @@ The source utterances are programmatic fictional scripts: numbers, money, dates,
 
 The generator also has an `--engine espeak` fallback. eSpeak-ng is GPLv3 as a tool; its Ukrainian fallback uses a Russian voice proxy and is therefore only a stress fixture, not representative Ukrainian speech. Piper is the default and preferred engine.
 
-## Corpora not yet included
+## Natural FLEURS validation cache
 
-FLEURS/Common Voice full splits are not vendored. They may be downloaded separately only with their exact licenses and attribution recorded. Do not commit restricted datasets, copyrighted music, protected recordings, confidential audio, or real personal data.
+`scripts/download_fleurs.py` downloads the complete public `google/fleurs` validation split for `en_us`, `ru_ru`, and `uk_ua` into an external local cache (default `/tmp/tiny-fleurs-validation`) and writes a compatible manifest. FLEURS is CC-BY-SA-4.0; attribution and dataset metadata are written to `DATASET.json`. The audio is not vendored into this repository. These rows are marked `heldout` so they are not used for iterative tuning.
+
+Common Voice full splits are still not integrated. Do not commit restricted datasets, copyrighted music, protected recordings, confidential audio, or real personal data.

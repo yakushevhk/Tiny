@@ -71,6 +71,21 @@ Paired final-minus-original-baseline WER delta: `+0.000307`, 95% CI `[-0.000886,
 
 Raw output: `benchmark/results/dev-beam4-final-results.jsonl`, `dev-beam4-final-summary.json`, and `compare-final-vs-baseline.json`.
 
+
+## Iteration: one-second initial polling lookahead
+
+A pinned reproducer showed that polling upstream `Transcription::next()` after each small decode chunk could lose a very short initial word. The bridge keeps streaming input but delays the first iterator pull until 16,000 samples (1 s) have been fed. This is a bounded host-side pipeline change, not an upstream source patch or model change.
+
+Dev comparison against the pre-fix final beam-4 run:
+
+| rows | WER before | WER after | candidate-minus-before delta | 95% CI | CER after | exact digit accuracy after | alignment first/last deletion rows after | duplicate pairs | timestamp violations |
+|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|
+| 720 | 0.168939 | 0.156290 | -0.012649 | [-0.017729,-0.007892] | 0.127918 | 0.8063 | 0 / 64 | 0 | 0 |
+
+This eliminates the measured first-word deletion bucket on the synthetic dev corpus (50 rows → 0) and significantly lowers WER, while last-word deletion remains unchanged at 64 rows and is still an open quality bucket.
+
+Raw output: `benchmark/results/dev-beam4-firstpoll-results.jsonl`, `dev-beam4-firstpoll-summary.json`, and `compare-firstpoll-vs-final.json`.
+
 ## Fixed held-out result, final beam-4 pipeline
 
 Held-out rows were reserved during generator construction and were not used for beam/EOU iteration. The final beam-4 pipeline was then run once on all 180 held-out rows. The reviewed hotword/context patches documented in `docs/UPSTREAM_PATCHES.md` do not execute for these rows because the benchmark sends no hotwords.

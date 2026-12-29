@@ -1,7 +1,7 @@
 {
   "pass": true,
-  "passed": 9,
-  "total": 9,
+  "passed": 10,
+  "total": 10,
   "checks": {
     "silence": {
       "pass": true,
@@ -18,7 +18,7 @@
       "terminal": {
         "type": "error",
         "request": 10,
-        "message": "cannot recognize audio container /tmp/tiny-stress-final/garbage.wav: unsupported feature: core (probe): no suitable format reader found"
+        "message": "cannot recognize audio container /tmp/tiny-stress-final2/garbage.wav: unsupported feature: core (probe): no suitable format reader found"
       }
     },
     "unknown_extension": {
@@ -26,7 +26,7 @@
       "terminal": {
         "type": "error",
         "request": 11,
-        "message": "unsupported or unknown audio format extension '.bin' for /tmp/tiny-stress-final/audio.bin"
+        "message": "unsupported or unknown audio format extension '.bin' for /tmp/tiny-stress-final2/audio.bin"
       }
     },
     "truncated_wav": {
@@ -34,7 +34,7 @@
       "terminal": {
         "type": "error",
         "request": 12,
-        "message": "demux failed for /tmp/tiny-stress-final/truncated.wav: unexpected end of file"
+        "message": "demux failed for /tmp/tiny-stress-final2/truncated.wav: unexpected end of file"
       }
     },
     "corrupt_model_hash_rejected": {
@@ -52,7 +52,17 @@
     },
     "hotword_no_hallucination": {
       "pass": true,
-      "text": "Морозова сказал, что Nokia работает лучше после обновления."
+      "text": "Ася Морозова сказал, что Nokia работает лучше после обновления."
+    },
+    "virtual_null_capture": {
+      "pass": true,
+      "simulated_input": false,
+      "virtual_device": true,
+      "not_microphone": true,
+      "commits": 0,
+      "level_events": 10,
+      "overflow_seen": true,
+      "done": true
     },
     "repeat_sessions": {
       "pass": true,

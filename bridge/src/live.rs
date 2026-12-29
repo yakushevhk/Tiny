@@ -1,6 +1,6 @@
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{SyncSender, sync_channel};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -109,6 +109,7 @@ fn run_live_inner(
         )?)
     } else {
         Producer::Cpal(start_capture(
+            request,
             &device,
             tx.clone(),
             ctl.clone(),
@@ -126,6 +127,7 @@ fn run_live_inner(
     });
     let mut opt = tinyasr::Options::default();
     opt.decode_rtf = 0.25;
+    opt.clock = Some(Box::new(move || started.elapsed().as_secs_f64()));
     opt.beam = beam;
     let mut session = tinyasr::Session::new(&models, lang, opt)
         .map_err(|e| format!("cannot create live session: {e}"))?;
@@ -137,10 +139,14 @@ fn run_live_inner(
     let mut pcm = Vec::new();
     let mut audio_at = 0.0f32;
     let mut overflow_reported = 0u64;
+    let mut last_overflow_emit = Instant::now() - Duration::from_millis(500);
+    let mut last_level_emit = Instant::now() - Duration::from_millis(500);
     loop {
         let drops = dropped.load(Ordering::SeqCst);
-        if drops != overflow_reported {
+        if drops != overflow_reported && last_overflow_emit.elapsed() >= Duration::from_millis(250)
+        {
             overflow_reported = drops;
+            last_overflow_emit = Instant::now();
             emit(&EventOut::Overflow {
                 request,
                 dropped: drops,
@@ -152,13 +158,22 @@ fn run_live_inner(
             done(request, audio_at, started, true);
             return Ok(());
         }
+        if producer.capture_failed() {
+            // The cpal error callback already emitted the concrete OS/backend error;
+            // still finish the request so clients never wait forever after unplug/device loss.
+            producer.stop();
+            done(request, audio_at, started, false);
+            return Ok(());
+        }
         if stopped(ctl) {
             producer.stop();
             let mut tail = Vec::new();
             resampler.flush(&mut tail)?;
-            if !tail.is_empty() {
-                emit_tiny_events(request, session.push(&tail));
-                audio_at += tail.len() as f32 / TARGET_RATE as f32;
+            pcm.extend_from_slice(&tail);
+            if !pcm.is_empty() {
+                emit_tiny_events(request, session.push(&pcm));
+                audio_at += pcm.len() as f32 / TARGET_RATE as f32;
+                pcm.clear();
             }
             emit_tiny_events(request, session.finish());
             done(request, audio_at, started, false);
@@ -171,12 +186,15 @@ fn run_live_inner(
                 }
                 let mono = mono_interleaved(&chunk.samples, channels)?;
                 resampler.push(&mono, &mut pcm)?;
-                emit(&EventOut::Level {
-                    request,
-                    at: chunk.at_input,
-                    rms: chunk.rms,
-                    peak: chunk.peak,
-                });
+                if last_level_emit.elapsed() >= Duration::from_millis(100) {
+                    last_level_emit = Instant::now();
+                    emit(&EventOut::Level {
+                        request,
+                        at: chunk.at_input,
+                        rms: chunk.rms,
+                        peak: chunk.peak,
+                    });
+                }
                 while pcm.len() >= INFER_CHUNK {
                     let part: Vec<f32> = pcm.drain(..INFER_CHUNK).collect();
                     emit_tiny_events(request, session.push(&part));
@@ -185,6 +203,9 @@ fn run_live_inner(
             }
             Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
                 if producer.finished() {
+                    let mut tail = Vec::new();
+                    resampler.flush(&mut tail)?;
+                    pcm.extend_from_slice(&tail);
                     if !pcm.is_empty() {
                         emit_tiny_events(request, session.push(&pcm));
                         audio_at += pcm.len() as f32 / TARGET_RATE as f32;
@@ -196,9 +217,13 @@ fn run_live_inner(
                 }
             }
             Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
+                let mut tail = Vec::new();
+                resampler.flush(&mut tail)?;
+                pcm.extend_from_slice(&tail);
                 if !pcm.is_empty() {
                     emit_tiny_events(request, session.push(&pcm));
                     audio_at += pcm.len() as f32 / TARGET_RATE as f32;
+                    pcm.clear();
                 }
                 emit_tiny_events(request, session.finish());
                 done(request, audio_at, started, false);
@@ -232,6 +257,12 @@ impl Producer {
             Producer::Injection(p) => p.finished.load(Ordering::SeqCst),
         }
     }
+    fn capture_failed(&self) -> bool {
+        match self {
+            Producer::Cpal(p) => p.failed.load(Ordering::SeqCst),
+            Producer::Injection(_) => false,
+        }
+    }
 }
 
 struct CpalProducer {
@@ -239,6 +270,7 @@ struct CpalProducer {
     name: String,
     rate: u32,
     channels: u16,
+    failed: Arc<AtomicBool>,
 }
 
 impl CpalProducer {
@@ -280,6 +312,7 @@ fn send_chunk(
 }
 
 fn start_capture(
+    request: u64,
     device_sel: &str,
     tx: SyncSender<AudioChunk>,
     ctl: JobControl,
@@ -322,9 +355,12 @@ fn start_capture(
     }
     let frames_before = 0u64;
     let ctl_err = ctl.clone();
+    let failed = Arc::new(AtomicBool::new(false));
+    let failed_err = failed.clone();
     let err_fn = move |e| {
+        failed_err.store(true, Ordering::SeqCst);
         if !ctl_err.cancel.load(Ordering::SeqCst) {
-            emit_error(None, format!("audio capture stream error: {e}"));
+            emit_error(Some(request), format!("audio capture stream error: {e}"));
         }
     };
     macro_rules! build {
@@ -363,6 +399,7 @@ fn start_capture(
         name,
         rate,
         channels,
+        failed,
     })
 }
 

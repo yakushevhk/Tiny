@@ -16,6 +16,25 @@ Pinned-base reproducer: the token-sequence score test from the upstream patch fa
 
 Both patches affect only explicit context/hotword scoring. Rows benchmarked without hotwords do not execute the changed graph-construction path in the bridge.
 
+
+## Tiny bridge pipeline mitigations (not upstream source patches)
+
+### Incremental file polling minimum initial lookahead
+
+Pinned-base reproducer (`bridge/examples/transcription_poll_repro.rs`) using `fixtures/piper-ru-nokia.wav`:
+
+- feeding all audio before polling: `Ася Морозова сказал, что Nokia работает лучше после обновления.`
+- polling after each 512/1600-sample chunk: the short initial word `Ася` is lost
+- polling after each 4096-sample or larger chunk, or delaying first poll until roughly 8192 samples, preserves it
+
+This is a chunk-size-dependent host/iterator interaction in upstream file transcription, not a weight problem. Tiny does not patch vendored upstream source for it. The bridge instead bounds the workaround in its own pipeline: it feeds audio incrementally as before, but does not pull `Transcription::next()` until at least 16,000 samples (1 s) have been fed. At EOF it always flushes. The extra buffering is fixed and small; long-file sliding-window behavior is unchanged after that initial second.
+
+### Live event/backpressure hardening
+
+The virtual `alsa:null` device generates zero samples far faster than realtime on this VM. Before rate limiting, it could flood JSON level/overflow events and starve a client that stopped reading; after the fix, a two-second capture/stop test terminates, emits zero transcript commits, and reports bounded throttled level/overflow events. This validates Tiny's host-side bounded queue, not a real microphone and not upstream issue #72.
+
+cpal stream errors are now tied to their active request and end that request with a terminal `done` event after emitting the concrete error. Actual microphone hot-unplug remains hardware-unvalidated in this VM.
+
 ## Evaluated but not adopted
 
 ### Tiny reverse-pack EOU pause-start experiment
