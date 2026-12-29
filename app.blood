@@ -71,6 +71,7 @@ pub struct State {
     pub poll_flush: u64 = 0u64
     pub poll_count: u64 = 0u64
     pub queue_failed: Vec<str> = []
+    pub queue_failed_indices: Vec<u64> = []
     pub time_offset: f64 = 0.0
     pub live_started_at: f64 = 0.0
     pub live_simulated: bool = false
@@ -354,7 +355,7 @@ pub fn draw(s: State, mut v: ui.View<Msg>) {
             if s.queue.len() > 0u64 {
                 v.text("queuehead", "Queue: ${s.queue_done} finished or skipped / ${s.queue.len()} total. Active/completed rows are locked; pending rows can move or be removed.", small)
                 for ix in 0u64..s.queue.len() {
-                    let item_state = if ix < s.queue_done { if s.queue_failed.contains(s.queue[ix].clone()) { "skipped" } else { "done" } } else if ix == s.queue_pos && s.queue_active { "active" } else { "pending" }
+                    let item_state = if ix < s.queue_done { if s.queue_failed_indices.contains(ix) { "skipped" } else { "done" } } else if ix == s.queue_pos && s.queue_active { "active" } else { "pending" }
                     v.row("queueitem${ix}", ui.Box { align: .Center, gap: 5.0 }) { mut v =>
                         v.text("queuepath${ix}", "${ix + 1u64} · ${item_state} · ${s.queue[ix]}", small)
                         ui.kit.button(mut v, "qup${ix}", "↑", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: ix <= queue_first_pending(s) }, tk, .QueueMoveUp { ix })
@@ -560,7 +561,8 @@ pub fn apply_event(mut s: State, move ev: EventJ) needs { std.sys.Env, std.sys.F
             // A bad queued input must not stall later user-selected files.
             if s.queue_pos < s.queue.len() {
                 let failed_path = s.queue[s.queue_pos].clone()
-                if !s.queue_failed.contains(failed_path.clone()) { s.queue_failed.push(failed_path) }
+                s.queue_failed.push(failed_path)
+                s.queue_failed_indices.push(s.queue_pos)
             }
             s.queue_done += 1u64
             s.advance_queue = true
@@ -609,6 +611,7 @@ pub fn start_file_job(mut s: State, mut child: Option<std.sys.IoChild>, mut cmds
     s.queue_pos = 0u64
     s.queue_done = 0u64
     s.queue_failed.clear()
+    s.queue_failed_indices.clear()
     s.time_offset = 0.0
     if s.queue.len() == 0u64 {
         s.error = "Choose an audio file first."
@@ -690,9 +693,13 @@ pub fn export_current(mut s: State, ext: str) needs { std.sys.Fs } {
 pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option<std.sys.IoChild>) needs { std.sys.Process, std.sys.Env, std.sys.Fs } {
     match move msg {
         .PickMode { ix } => {
-            s.mode = if ix == 0u64 { .File } else { .Live }
-            s.error = ""
-            save_settings(s)
+            if s.running {
+                s.error = "Stop or cancel the active job before switching modes."
+            } else {
+                s.mode = if ix == 0u64 { .File } else { .Live }
+                s.error = ""
+                save_settings(s)
+            }
         }
         .ToggleTheme => { s.dark = !s.dark; save_settings(s) }
         .ToggleMenu => { if s.menu_open { s.menu_open = false } else { s.menu_open = true; s.device_menu_open = false } }
@@ -716,13 +723,21 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option
             cmds.after(std.time.millis(50), .Tick)
         }
         .StartFile => {
-            if s.input_path.trim().is_empty() {
+            if s.running {
+                s.error = "A recognition job is already active; stop or cancel it first."
+            } else if s.input_path.trim().is_empty() {
                 s.error = "Choose an audio file first."
             } else {
                 start_file_job(mut s, mut child, mut cmds)
             }
         }
-        .StartLive => start_live_job(mut s, mut child, mut cmds)
+        .StartLive => {
+            if s.running {
+                s.error = "A recognition job is already active; stop or cancel it first."
+            } else {
+                start_live_job(mut s, mut child, mut cmds)
+            }
+        }
         .PauseLive => {
             if control_job(mut s, mut child, "live_pause") { s.paused = true; s.status = "Paused." }
         }
@@ -825,6 +840,7 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option
             if ix < s.queue_failed.len() {
                 let path = s.queue_failed[ix].clone()
                 let _ = s.queue_failed.try_remove(ix)
+                let _ = s.queue_failed_indices.try_remove(ix)
                 if s.running || s.queue_active {
                     s.queue.push(path)
                     sync_queue_input(mut s)

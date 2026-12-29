@@ -23,7 +23,7 @@ Legend: PASS = verified in this Linux VM, PARTIAL = implemented but not sufficie
 | file | drag/drop | BLOCKED | official Blood UI v0.0.26 reserves `CAP_FILE_DROP` but does not implement active drop support; exact details in `docs/BLOOD_BLOCKERS.md` |
 | file | file picker | BLOCKED | official Blood UI v0.0.26 has no cross-platform picker API found; native path field used; details in `docs/BLOOD_BLOCKERS.md` |
 | export | TXT/SRT/VTT/JSON schema | PASS | CLI JSON verified; exporters unit-tested; UI TXT button clicked and edited TXT content verified on disk |
-| export | no unexpected overwrite | PASS manual/PARTIAL automated | UI writes unique suffixed files; CLI requires `--overwrite`; broad automated overwrite matrix still pending |
+| export | no unexpected overwrite | PASS manual Linux/CLI | pressing Ctrl+X twice in the UI created `file.txt` then `file.txt.1` without overwriting; CLI requires `--overwrite` |
 | export | atomic private local writes | PASS manual Linux | settings and history verified mode 0600; config/history dirs mode 0700; sibling atomic writes; symlinked history dir rejected without writing through it |
 | live | injected fixture start/stop/final flush | PASS | smoke/realtime harness; clearly labelled `simulated_input:true` / “not microphone” |
 | live | realtime paced injected input | PASS | `injectrt:` used for latency and the desktop+bridge soak; explicitly not microphone |
@@ -39,7 +39,7 @@ Legend: PASS = verified in this Linux VM, PARTIAL = implemented but not sufficie
 | UI | accessibility contrast | PASS calculated | primary text contrast 21.0:1 in both themes; secondary muted text 9.36:1 black / 9.29:1 white; error text 9.25:1 black / 9.69:1 white |
 | UI | resize small/large and HiDPI | PASS/BLOCKED | real native large-window screenshots and `docs/screenshots/resize-small-white.png` (550x500) verified; controls remained usable/wrapped without a frozen layout; no HiDPI display is available in this VM |
 | UI | timestamps in transcript | PASS | commit lines prefixed with `[hh:mm:ss.mmm]`; visible in committed screenshots |
-| UI | keyboard shortcuts and search | PARTIAL | Ctrl+Enter/Ctrl+T/Ctrl+X/Ctrl+Q compile; pointer click matrix covered file/live/theme/cancel/export/quit; search typed manually and counted matches |
+| UI | keyboard shortcuts and search | PASS/PARTIAL | Ctrl+Enter started file transcription, Ctrl+X exported TXT twice with unique suffixes, Ctrl+T theme and Ctrl+Q quit verified; pointer click matrix covered file/live/theme/cancel/export/quit; search typed manually and counted matches; exhaustive key-focus traversal remains partial |
 | UI | editable/selectable transcript | PARTIAL | genuine official single-line TextField manually edited in Linux UI; full multiline editor remains blocked by Blood editor ownership API |
 | UI | clipboard copy paragraph/all | PASS manual Linux | official Runner host clipboard write pasted into external Chrome address bar; paragraph selection logic unit-tested |
 | UI | in-window menu | PASS manual Linux | real click on Menu opened official `ui.kit.menu`; Switch theme action executed and menu closed; screenshot `docs/screenshots/menu-black.png` |
@@ -70,6 +70,7 @@ Legend: PASS = verified in this Linux VM, PARTIAL = implemented but not sufficie
 - `scripts/bridge_stress.py`: 11/11 pass with fixed VAD `0.08/0.04` and context score `3.0` for the unrelated-hotword negative test.
 - Realtime soak: 30 minutes of realtime injected input completed without UI freeze; active aggregate CPU p50 was 119.46% of one logical core and terminal idle CPU was 0%. This is software-renderer injected evidence, not hardware/microphone evidence.
 - Native close/quit: actual decorated-window close and explicit Quit both exited the UI; no `tiny-bridge` process remained. `xdotool windowclose` is not treated as evidence because it can destroy the X11 client window without reproducing the real WM close path.
+- Keyboard/export: Ctrl+Enter started a real file transcription; pressing Ctrl+Enter again during active recognition was rejected visibly (`A recognition job is already active`) instead of corrupting queue state. Ctrl+X wrote TXT and a second Ctrl+X wrote a unique `.txt.1` sibling without overwriting. Temporary export artifacts were removed.
 - Queue: three real files were queued (`30 min Opus` plus two WAVs); row 3 was moved above row 2, row 2 was removed, and the active long row was cancelled. Failed missing-file retry was manually retranscribed after creating the file externally. Multi-file word timestamps are offset onto one monotonic queue timeline; a two-file JSON export was verified monotonic. Screenshots are committed.
 - Resize: a real 550x500 window rendered without freezing; large 2000x1450 screenshots are committed. HiDPI remains untested because no HiDPI display exists in the VM.
 - History/security: an isolated `XDG_CONFIG_HOME` run verified `tiny/` and `history/` mode 0700 plus `settings.txt` and transcript JSON mode 0600. A symlinked `history` directory was rejected visibly, no transcript was written through it, and Delete removed only the symlink while `/tmp/tiny-hist-target/canary.txt` survived.
