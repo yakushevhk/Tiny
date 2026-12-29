@@ -28,16 +28,25 @@ pub fn model_dir_default() -> str needs { std.sys.Env } {
     std.sys.Env.var("TINY_MODEL_DIR") ?? "models"
 }
 
-pub fn batch_file(bridge: str, model_dir: str, input: str, lang: str, beam: u64, hotwords: Vec<str>) -> Vec<EventJ> needs { std.sys.Process, std.sys.Fs, std.sys.Stdio } fails { BatchError } {
-    if !(std.sys.Fs.exists(bridge) ?? false) { fail BatchError { message: "bridge executable not found; build bridge/target/release/tiny-bridge or set TINY_BRIDGE" } }
-    let cmd: std.sys.Command = std.sys.command(bridge)
+pub struct BatchRequest {
+    pub bridge: str
+    pub model_dir: str
+    pub input: str
+    pub lang: str
+    pub beam: u64
+    pub hotwords: Vec<str>
+}
+
+pub fn batch_file(req: BatchRequest) -> Vec<EventJ> needs { std.sys.Process, std.sys.Fs, std.sys.Stdio } fails { BatchError } {
+    if !(std.sys.Fs.exists(req.bridge) ?? false) { fail BatchError { message: "bridge executable not found; build bridge/target/release/tiny-bridge or set TINY_BRIDGE" } }
+    let cmd: std.sys.Command = std.sys.command(req.bridge)
     let child = try {
         std.sys.spawn_io(cmd, std.sys.SpawnOptions.piped())?
     } catch {
         std.sys.IoError { kind, path } => fail BatchError { message: "cannot start bridge at $path" },
     }
-    let load = load_json(join_path(model_dir, "en-ru-uk.tzf"), join_path(model_dir, "silero_vad.onnx"), join_path(model_dir, "tinypar.tpar"), 0u64)
-    let file = file_json(1u64, input, lang, beam, hotwords)
+    let load = load_json(join_path(req.model_dir, "en-ru-uk.tzf"), join_path(req.model_dir, "silero_vad.onnx"), join_path(req.model_dir, "tinypar.tpar"), 0u64)
+    let file = file_json(1u64, req.input, req.lang, req.beam, req.hotwords)
     let payload = "$load\n$file\n"
     let wrote = try { child.write_all(payload)?; true } catch { std.sys.IoError { .. } => false }
     if !wrote {
@@ -132,7 +141,7 @@ pub fn cli_main() -> u8 needs { std.sys.Env, std.sys.Stdio, std.sys.Process, std
         return 2u8
     }
     let events = try {
-        batch_file(bridge, model_dir, input, lang, beam, hotwords)?
+        batch_file(BatchRequest { bridge, model_dir, input, lang, beam, hotwords })?
     } catch {
         BatchError { message } => {
             errln(message)

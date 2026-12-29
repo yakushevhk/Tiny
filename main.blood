@@ -33,10 +33,17 @@ pub fn main() -> u8 {
     } else {
         provide { ui.WindowHost, std.sys.SystemProcess, std.sys.SystemEnv, std.sys.SystemFs } {
             let child: Option<std.sys.IoChild> = .None
-            let rc = ui.app.run("Tiny", 760.0, 560.0, load_settings(), draw,
-                |mut s, move m, mut cmds| { on(mut s, move m, mut cmds, mut child) })
+            let r = ui.app.Runner.open<ui.app.Main, Msg>()
+            defer r.close()
+            let s = load_settings()
+            while r.next(mut s,
+                { _state, mut sh => { sh.window(ui.app.MAIN, "Tiny", 760.0, 560.0) } },
+                { _win, state, mut v => { draw(state, mut v) } },
+                |mut state, move m, mut cmds| { on(mut state, move m, mut cmds, mut child) }) {
+                apply_clipboard_requests(mut s, r.window_handle(ui.app.MAIN))
+            }
             shutdown_child(move child)
-            rc
+            0u8
         }
     }
 }

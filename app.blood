@@ -9,6 +9,9 @@ pub enum Msg {
     ToggleTheme
     ToggleHistory
     DeleteHistory
+    EditText { text: str }
+    CopyParagraph
+    CopyAll
     PathText { text: str }
     HotwordsText { text: str }
     SearchText { text: str }
@@ -60,6 +63,10 @@ pub struct State {
     pub live_started_at: f64 = 0.0
     pub live_simulated: bool = false
     pub history_enabled: bool = false
+    pub edit_text: str = ""
+    pub edit_dirty: bool = false
+    pub copy_paragraph_request: bool = false
+    pub copy_all_request: bool = false
 }
 
 pub fn theme_kind(s: State) -> ui.tokens.Theme {
@@ -166,6 +173,49 @@ pub fn delete_history() -> bool needs { std.sys.Env, std.sys.Fs } {
         true
     } catch {
         std.sys.IoError { .. } => false,
+    }
+}
+
+pub fn transcript_paragraph(s: State) -> str {
+    let query = s.search.trim()
+    let needle = std.text.lower(query)
+    let chosen = ""
+    let found = false
+    for line in s.transcript.split("\n") {
+        let row = line.trim()
+        if row.is_empty() { continue }
+        if query.is_empty() {
+            chosen = row.clone()
+        } else if !found {
+            let hay = std.text.lower(row)
+            if (std.text.find_from(hay, needle, 0u64) ?? hay.len()) < hay.len() {
+                chosen = row.clone()
+                found = true
+            }
+        }
+    }
+    chosen
+}
+
+pub fn apply_clipboard_requests(mut s: State, host: u64) needs { ui.WindowHost } {
+    if !s.copy_paragraph_request && !s.copy_all_request { return }
+    let all = s.copy_all_request
+    s.copy_paragraph_request = false
+    s.copy_all_request = false
+    let text = if all { if s.edit_dirty { s.edit_text.clone() } else { s.transcript.clone() } } else { transcript_paragraph(s) }
+    if text.trim().is_empty() {
+        s.error = if all { "Nothing to copy yet." } else { "No paragraph matches the search yet." }
+        return
+    }
+    if text.len >= 4u64 * 1024u64 * 1024u64 {
+        s.error = "Transcript is too large for the native clipboard backend; export JSON/TXT instead."
+        return
+    }
+    if ui.engine.host_clipboard_write(host, text) {
+        s.error = ""
+        s.status = if all { "Full transcript copied to clipboard." } else { "Paragraph copied to clipboard." }
+    } else {
+        s.error = "Native clipboard write failed."
     }
 }
 
@@ -289,10 +339,16 @@ pub fn draw(s: State, mut v: ui.View<Msg>) {
         v.row("actions", ui.Box { align: .Center, gap: 6.0 }) { mut v =>
             ui.kit.button(mut v, "clear", "Clear", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() && s.partial.is_empty() }, tk, .ClearTranscript)
             v.space()
+            ui.kit.button(mut v, "copypar", "Copy paragraph", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() }, tk, .CopyParagraph)
+            ui.kit.button(mut v, "copyall", "Copy all", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() }, tk, .CopyAll)
             ui.kit.button(mut v, "txt", "TXT", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() }, tk, .ExportTxt)
             ui.kit.button(mut v, "srt", "SRT", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() }, tk, .ExportSrt)
             ui.kit.button(mut v, "vtt", "VTT", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() }, tk, .ExportVtt)
             ui.kit.button(mut v, "json", "JSON", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() }, tk, .ExportJson)
+        }
+        if !s.transcript.is_empty() {
+            v.field("edittranscript", "Edit transcript (single-line; timed raw stays below)", s.edit_text, ui.FieldSpec { w: .Fill, h: .Fixed(30.0), style: fieldst }, |move text| .EditText { text: move text })
+            v.text("editnote", if s.edit_dirty { "Edited text is used for Copy all and TXT export; SRT/VTT/JSON/history keep the raw timed transcript." } else { "Editing stops automatic updates; raw timed text stays below." }, small)
         }
         v.scroll("transcriptscroll", ui.Box { h: .Fill, style: v.style(ui.Style { border_w: 1.0, border: .Some(muted), radius: 8.0, pad: ui.Insets.all(10.0) }) }) { mut v =>
             if s.transcript.is_empty() && s.partial.is_empty() {
@@ -377,6 +433,7 @@ pub fn apply_event(mut s: State, move ev: EventJ) needs { std.sys.Env, std.sys.F
             s.transcript.push("] ")
             append_words(mut s.transcript, ev.words)
             s.transcript.push("\n")
+            if !s.edit_dirty { append_words(mut s.edit_text, ev.words) }
             for w in ev.words { s.words.push(w.clone()) }
         }
     } else if ev.type == "progress" {
@@ -509,7 +566,7 @@ pub fn export_current(mut s: State, ext: str) needs { std.sys.Fs } {
         s.error = "Refusing export: timestamps are not monotonic."
         return
     }
-    let body = if ext == "txt" { export_txt(s.words) } else if ext == "srt" { export_srt(s.words) } else if ext == "vtt" { export_vtt(s.words) } else { export_json(s.words) }
+    let body = if ext == "txt" { if s.edit_dirty { if s.edit_text.trim().is_empty() { "" } else { "${s.edit_text.trim()}\n" } } else { export_txt(s.words) } } else if ext == "srt" { export_srt(s.words) } else if ext == "vtt" { export_vtt(s.words) } else { export_json(s.words) }
     let stem = if s.input_path.trim().is_empty() { "tiny-live-transcript" } else { s.input_path.clone() }
     let path = unique_path("$stem.$ext")
     if write_export(path, body) {
@@ -566,7 +623,7 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option
         .CancelJob => {
             if control_job(mut s, mut child, "cancel") { s.status = "Cancelling…" }
         }
-        .ClearTranscript => { s.transcript = ""; s.partial = ""; s.words.clear() }
+        .ClearTranscript => { s.transcript = ""; s.partial = ""; s.words.clear(); s.edit_text = ""; s.edit_dirty = false; s.copy_paragraph_request = false; s.copy_all_request = false }
         .Tick => {
             poll_bridge(mut s, mut child)
             if s.advance_queue {
@@ -588,6 +645,9 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option
             }
             if child is .Some(_) { cmds.after(std.time.millis(50), .Tick) }
         }
+        .EditText { text } => { s.edit_text = move text; s.edit_dirty = true }
+        .CopyParagraph => { s.copy_paragraph_request = true; s.copy_all_request = false }
+        .CopyAll => { s.copy_all_request = true; s.copy_paragraph_request = false }
         .ExportTxt => export_current(mut s, "txt")
         .ExportSrt => export_current(mut s, "srt")
         .ExportVtt => export_current(mut s, "vtt")

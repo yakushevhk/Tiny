@@ -44,3 +44,13 @@ test "file queue parser splits semicolon-separated paths" {
     assert xs[1] == "/tmp/b with spaces.flac"
     assert xs[2] == "/tmp/c.opus"
 }
+
+test "copy paragraph chooses search match or last nonempty row" {
+    let s = State {}
+    s.transcript = "[00:00:00.000] Ася сказала Nokia.\n[00:00:02.000] Вторая строка.\n"
+    assert transcript_paragraph(s) == "[00:00:02.000] Вторая строка."
+    s.search = "nokia"
+    assert transcript_paragraph(s) == "[00:00:00.000] Ася сказала Nokia."
+    s.search = "missing"
+    assert transcript_paragraph(s) == ""
+}

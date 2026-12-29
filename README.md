@@ -7,7 +7,7 @@ Current status: working Linux proof-of-concept. The Blood UI and Blood CLI both 
 ## Architecture
 
 ```text
-Blood app / CLI (UI, application flow, exports)
+Blood app / CLI (official pkg/ui + pkg/ui.app Runner, application flow, exports)
         | JSON Lines over stdin/stdout
         v
 tiny-bridge (thin Rust sidecar: audio decode, microphone capture, TinyASR runtime)
@@ -16,7 +16,7 @@ tiny-bridge (thin Rust sidecar: audio decode, microphone capture, TinyASR runtim
 vendored tinyasr @ c2e03f26442ab2e4b9e14c3919a85eede2f86d84 plus reviewed source-only hotword patches
 ```
 
-The bridge is intentionally a separate local process rather than a broad FFI surface. UI and application flow stay in Blood. The bridge performs only audio container decode, resampling, bounded microphone capture, inference orchestration, and protocol serialization. No speech is sent to a network service; Tiny has no telemetry or cloud mode.
+The desktop event loop uses the official `ui.app.Runner` API rather than a custom UI loop or substitute toolkit; `Runner` is part of the same pinned official `pkg/ui.app` package and exposes the native window handle needed for the platform clipboard, unlike the smaller `ui.app.run` convenience helper. The bridge is intentionally a separate local process rather than a broad FFI surface. UI and application flow stay in Blood. The bridge performs only audio container decode, resampling, bounded microphone capture, inference orchestration, and protocol serialization. No speech is sent to a network service; Tiny has no telemetry or cloud mode.
 
 ## Toolchain and dependency pins
 
@@ -82,7 +82,7 @@ Useful environment variables:
 
 ## Desktop app
 
-Run `./tiny` with no CLI arguments. Current implemented controls include File/Live modes, explicit RU/EN/UK selection, hotword input, single- or semicolon-separated multi-file input, sequential file queueing, Start/Pause/Resume/Stop/Cancel, microphone level/progress, search, black/white theme toggle, keyboard shortcuts (Ctrl+Enter start, Ctrl+T theme, Ctrl+X TXT export), clear, timestamped transcript lines, and TXT/SRT/VTT/JSON export. Live audio starts only after Start; there is no background microphone use.
+Run `./tiny` with no CLI arguments. Current implemented controls include File/Live modes, explicit RU/EN/UK selection, hotword input, single- or semicolon-separated multi-file input, sequential file queueing, Start/Pause/Resume/Stop/Cancel, microphone level/progress, search, black/white theme toggle, keyboard shortcuts (Ctrl+Enter start, Ctrl+T theme, Ctrl+X TXT export), clear, timestamped raw transcript lines, a single-line editable transcript field, Copy paragraph/Copy all native clipboard actions, optional local-only history with delete, and TXT/SRT/VTT/JSON export. Live audio starts only after Start; there is no background microphone use.
 
 
 ## Real Linux UI screenshots
@@ -114,14 +114,15 @@ Current upstream Blood UI gaps affecting Tiny:
 
 1. There is no implemented cross-platform file-open/save-picker API in the official Blood UI package used here. Tiny therefore exposes a genuine native path field rather than substituting Electron/HTML or another UI toolkit.
 2. There is no implemented drag-and-drop file API in the official package; `CAP_FILE_DROP` appears reserved but not implemented.
-3. Multiline shared-editor support exists, but the public API does not expose application-side document commits through `ui.app.run` (`Scene.edit_document` is lower-level). A real Linux prototype in this session could mount/render a `SharedDocument`, but click/typing/Ctrl+A did not select or edit it under `ui.app.run`; it was reverted rather than shipping a misleading “editable” control. Tiny currently renders transcript text read-only in the viewport and preserves raw/exportable data; full editable transcript integration needs a small upstream Blood UI API addition or a carefully documented editor ownership design.
-4. Clipboard copy inside text fields is native, but there is no obvious public app-level “copy arbitrary transcript text” API through `ui.app.run`.
+3. True multiline shared-editor integration is still blocked: `Scene.edit_document` is lower-level and the high-level app runner does not expose application-side document commits. A real Linux prototype in this session could mount/render a `SharedDocument`, but click/typing/Ctrl+A did not select or edit it; it was reverted rather than shipping a misleading control. Tiny now provides the maximum honest official-UI fallback: a genuine selectable/editable single-line `TextField` plus the raw timestamped transcript below. Edited text affects Copy all and TXT export; SRT/VTT/JSON/history remain raw timed data. Full multiline editing needs an upstream Blood UI API addition or a documented editor ownership design.
+4. Native arbitrary-text clipboard copy is implemented through the official runner window handle and `ui.engine.host_clipboard_write`. The Linux host backend rejects clipboard writes above 4 MiB, so very large transcripts must be exported instead.
 
 Other current limitations:
 
 - Live pause discards audio while paused and resumes recognition on the same timeline; paused speech is intentionally not transcribed.
 - File decode/inference is streaming and bounded, but ffmpeg fallback decoding uses a bounded subprocess time limit (currently 120 seconds); very slow machines may need that limit revisited for maximum-length files.
 - Device hot-unplug behavior depends on cpal/OS errors and needs hardware testing.
+- Editable transcript is single-line, not a full multiline editor; paragraph copy uses the search-matching raw transcript line, or the latest raw line when search is empty.
 - Theme, mode, explicit language choice, and the history opt-in boolean persist locally in the user config directory. Transcript text, audio paths, and hotwords are not persisted in settings. When the user explicitly enables “Save local history”, completed transcript word JSON files are written under the local config `history/` directory with mode 0600; “Delete history” removes that whole directory. There is no history browsing UI yet.
 - Real microphone permissions and denial UX need platform-specific hardware testing.
 
