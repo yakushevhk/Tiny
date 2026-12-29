@@ -1,0 +1,13 @@
+diff --git a/src/file.rs b/src/file.rs
+index d761668..41ddb84 100644
+--- a/src/file.rs
++++ b/src/file.rs
+@@ -369,7 +369,7 @@ impl Transcription<'_> {
+                         w.w = close(&w.w, p > 0.5, &self.m.asr.langs[self.lang]);
+                     }
+                 }
+-                (ws.len(), b, 0)
++                (ws.len(), if eou { b.saturating_sub(12) } else { b }, 0)
+             } else if let Some(j) = (0..ws.len() - 1).rev().find(|&j| is_end(&ws[j].w, &self.m.asr.langs[self.lang])) {
+                 (j + 1, cut(&ws, j), (SR / FR) as usize)
+             } else {

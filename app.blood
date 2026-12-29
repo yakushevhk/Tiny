@@ -1,0 +1,421 @@
+namespace tiny
+
+@derive(Copy)
+pub enum Mode { Live, File }
+
+pub enum Msg {
+    PickMode { ix: u64 }
+    PickLanguage { ix: u64 }
+    ToggleTheme
+    PathText { text: str }
+    HotwordsText { text: str }
+    SearchText { text: str }
+    ToggleDeviceMenu
+    PickDevice { ix: u64 }
+    RefreshDevices
+    StartFile
+    StartLive
+    PauseLive
+    ResumeLive
+    StopLive
+    CancelJob
+    ClearTranscript
+    Tick
+    ExportTxt
+    ExportSrt
+    ExportVtt
+    ExportJson
+}
+
+pub struct State {
+    pub mode: Mode = .File
+    pub dark: bool = true
+    pub input_path: str = ""
+    pub hotwords: str = ""
+    pub search: str = ""
+    pub lang_choice: u64 = 0u64
+    pub device_choice: Option<u64> = .None
+    pub device_menu_open: bool = false
+    pub transcript: str = ""
+    pub partial: str = ""
+    pub status: str = "Choose a file or start the microphone. Offline only."
+    pub error: str = ""
+    pub running: bool = false
+    pub paused: bool = false
+    pub level: f32 = 0.0
+    pub elapsed: f32 = 0.0
+    pub progress: f32 = 0.0
+    pub words: Vec<WordJ> = []
+    pub devices: Vec<DeviceJ> = []
+    pub outbuf: std.bytes.Bytes = std.bytes.Bytes.new()
+    pub bridge_loaded: bool = false
+    pub request: u64 = 0u64
+    pub live_started_at: f64 = 0.0
+}
+
+pub fn theme_kind(s: State) -> ui.tokens.Theme {
+    if s.dark { .Dark } else { .Light }
+}
+
+priv fn mode_index(s: State) -> u64 {
+    match s.mode { .File => 0u64, .Live => 1u64 }
+}
+
+pub fn lang_code(ix: u64) -> str {
+    if ix == 1u64 { "en" } else if ix == 2u64 { "uk" } else { "ru" }
+}
+
+pub fn State.device_names(s: State) -> Vec<str> {
+    let out: Vec<str> = []
+    for d in s.devices {
+        out.push(if d.is_default { "${d.name} (default)" } else { d.name.clone() })
+    }
+    move out
+}
+
+pub fn parse_hotwords(text: str) -> Vec<str> {
+    let out: Vec<str> = []
+    for part in text.split(",") {
+        let x = part.trim()
+        if !x.is_empty() { out.push(x.clone()) }
+    }
+    move out
+}
+
+pub fn search_count(text: str, query: str) -> u64 {
+    let q = query.trim()
+    if q.is_empty() { return 0u64 }
+    let hay = std.text.lower(text)
+    let needle = std.text.lower(q)
+    let count = 0u64
+    let at = 0u64
+    loop {
+        let pos = std.text.find_from(hay, needle, at) ?? hay.len()
+        if pos >= hay.len() { break }
+        count += 1u64
+        at = pos + std.num.max(needle.len(), 1u64)
+        if count > 9999u64 { break }
+    }
+    count
+}
+
+priv fn one_decimal(x: f64) -> str {
+    std.text.fmt_f64_fixed(x, 1u64)
+}
+
+pub fn draw(s: State, mut v: ui.View<Msg>) {
+    let tk = theme_kind(s)
+    let base = if s.dark { ui.Color.from_rgb(0x000000u32, 1.0) } else { ui.Color.from_rgb(0xffffffu32, 1.0) }
+    let ink = if s.dark { ui.Color.from_rgb(0xffffffu32, 1.0) } else { ui.Color.from_rgb(0x000000u32, 1.0) }
+    let muted = if s.dark { ui.Color.from_rgb(0xadadadu32, 1.0) } else { ui.Color.from_rgb(0x474747u32, 1.0) }
+    let root = v.style(ui.Style { bg: .Some(base), pad: ui.Insets.all(14.0) })
+    let title = v.style(ui.Style { color: .Some(ink), font: ui.Font.sized(20.0, ui.FACE_SEMIBOLD) })
+    let small = v.style(ui.Style { color: .Some(muted), font: ui.Font.sized(11.0, ui.FACE_REGULAR) })
+    let body = v.style(ui.Style { color: .Some(ink), font: ui.Font.sized(13.0, ui.FACE_REGULAR) })
+    let errst = v.style(ui.Style { color: .Some(ui.Color.from_rgb(0xff3333u32, 1.0)), font: ui.Font.sized(12.0, ui.FACE_MEDIUM) })
+    v.col("root", ui.Box { h: .Fill, gap: 10.0, style: root }) { mut v =>
+        v.row("head", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+            v.text("title", "Tiny", title)
+            v.text("subtitle", "offline speech transcription", small)
+            v.space()
+            ui.kit.button(mut v, "theme", if s.dark { "White" } else { "Black" }, ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .ToggleTheme)
+        }
+        v.row("settingsbar", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+            ui.kit.segments(mut v, "modes", ["File", "Live"], mode_index(s), 150.0, tk, |ix| .PickMode { ix })
+            ui.kit.segments(mut v, "langs", ["RU", "EN", "UK"], s.lang_choice, 150.0, tk, |ix| .PickLanguage { ix })
+            v.field("hotwords", "Hotwords, comma-separated", s.hotwords, ui.FieldSpec { w: .Fill, h: .Fixed(30.0) }, |move text| .HotwordsText { text: move text })
+        }
+        if s.mode is .File {
+            v.row("filebar", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+                v.field("path", "Audio file path", s.input_path, ui.FieldSpec { w: .Fill, h: .Fixed(30.0) }, |move text| .PathText { text: move text })
+                ui.kit.button(mut v, "open", "Transcribe", ui.kit.ButtonStyle { kind: .Primary, size: .Md, fill: true, disabled: s.running || s.input_path.trim().is_empty() }, tk, .StartFile)
+            }
+            v.text("formats", "WAV, FLAC, MP3, M4A/AAC, OGG/Opus when decodable. No upload.", small)
+        } else {
+            v.row("devicerow", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+                ui.kit.button(mut v, "refreshdev", "Devices", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.running }, tk, .RefreshDevices)
+                if s.devices.len() == 0u64 {
+                    v.text("nodevices", if s.running { "Capture active" } else { "No device list yet. Press Devices." }, small)
+                } else {
+                    ui.kit.select(mut v, "device", "Select input", s.device_names(), s.device_choice, s.device_menu_open, tk, .ToggleDeviceMenu, |ix| .PickDevice { ix })
+                }
+            }
+            v.row("livebar", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+                if !s.running {
+                    ui.kit.button(mut v, "startlive", "Start", ui.kit.ButtonStyle { kind: .Primary, size: .Md, fill: true }, tk, .StartLive)
+                } else {
+                    if s.paused {
+                        ui.kit.button(mut v, "resume", "Resume", ui.kit.ButtonStyle { kind: .Primary, size: .Md, fill: true }, tk, .ResumeLive)
+                    } else {
+                        ui.kit.button(mut v, "pause", "Pause", ui.kit.ButtonStyle { kind: .Secondary, size: .Md, fill: false }, tk, .PauseLive)
+                    }
+                    ui.kit.button(mut v, "stop", "Stop", ui.kit.ButtonStyle { kind: .Danger, size: .Md, fill: true }, tk, .StopLive)
+                }
+                ui.kit.button(mut v, "cancel", "Cancel", ui.kit.ButtonStyle { kind: .Secondary, size: .Md, fill: false, disabled: !s.running }, tk, .CancelJob)
+                v.text("elapsed", "${s.elapsed}", small)
+            }
+            ui.kit.progress_bar(mut v, "level", s.level, 0.0, tk)
+            v.text("micnote", "Microphone starts only after Start. No background capture.", small)
+        }
+        v.row("statusrow", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+            v.text("status", s.status, small)
+            v.space()
+            if s.progress > 0.0 && s.progress < 1.0 { ui.kit.progress_bar(mut v, "jobprogress", s.progress, 100.0, tk) }
+        }
+        if !s.error.is_empty() { v.text("error", s.error, errst) }
+        v.row("searchrow", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+            v.field("search", "Search transcript", s.search, ui.FieldSpec { w: .Fill, h: .Fixed(28.0) }, |move text| .SearchText { text: move text })
+            if !s.search.trim().is_empty() {
+                let n = search_count(s.transcript, s.search)
+                v.text("matches", "$n matches", small)
+            }
+        }
+        v.row("actions", ui.Box { align: .Center, gap: 6.0 }) { mut v =>
+            ui.kit.button(mut v, "clear", "Clear", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() && s.partial.is_empty() }, tk, .ClearTranscript)
+            v.space()
+            ui.kit.button(mut v, "txt", "TXT", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() }, tk, .ExportTxt)
+            ui.kit.button(mut v, "srt", "SRT", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() }, tk, .ExportSrt)
+            ui.kit.button(mut v, "vtt", "VTT", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() }, tk, .ExportVtt)
+            ui.kit.button(mut v, "json", "JSON", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() }, tk, .ExportJson)
+        }
+        v.scroll("transcriptscroll", ui.Box { h: .Fill, style: v.style(ui.Style { border_w: 1.0, border: .Some(muted), radius: 8.0, pad: ui.Insets.all(10.0) }) }) { mut v =>
+            if s.transcript.is_empty() && s.partial.is_empty() {
+                v.text("empty", "Transcript will appear here.", small)
+            } else {
+                v.text("final", s.transcript, body)
+                if !s.partial.is_empty() { v.text("partial", s.partial, small) }
+            }
+        }
+    }
+}
+
+pub fn spawn_bridge() -> Option<std.sys.IoChild> needs { std.sys.Process, std.sys.Env } {
+    let path = bridge_default()
+    let cmd: std.sys.Command = std.sys.command(path)
+    try {
+        .Some(std.sys.spawn_io(cmd, std.sys.SpawnOptions.piped())?)
+    } catch {
+        std.sys.IoError { .. } => .None,
+    }
+}
+
+pub fn ensure_bridge(mut child: Option<std.sys.IoChild>) -> bool needs { std.sys.Process, std.sys.Env } {
+    if child is .Some(_) { return true }
+    let old = move child
+    child = spawn_bridge()
+    match move old {
+        .Some(c) => c.abort()
+        .None => ()
+    }
+    child is .Some(_)
+}
+
+pub fn send_bridge_line(mut child: Option<std.sys.IoChild>, line: str) -> bool needs { std.sys.Process, std.sys.Env } {
+    if !ensure_bridge(mut child) { return false }
+    match move child {
+        .Some(c) => {
+            let payload = line.clone()
+            payload.push("\n")
+            let ok = try { c.write_all(payload)?; true } catch { std.sys.IoError { .. } => false }
+            child = .Some(move c)
+            ok
+        }
+        .None => { child = .None; false }
+    }
+}
+
+pub fn send_load(mut s: State, mut child: Option<std.sys.IoChild>) -> bool needs { std.sys.Process, std.sys.Env } {
+    if s.bridge_loaded { return true }
+    let dir = model_dir_default()
+    let ok = send_bridge_line(mut child, load_json(join_path(dir, "en-ru-uk.tzf"), join_path(dir, "silero_vad.onnx"), join_path(dir, "tinypar.tpar"), 4u64))
+    if ok { s.bridge_loaded = true }
+    ok
+}
+
+pub fn apply_event(mut s: State, move ev: EventJ) {
+    if ev.type == "ready" {
+        s.status = "Bridge ready. Models load locally before recognition."
+    } else if ev.type == "loaded" {
+        s.bridge_loaded = true
+        s.status = "Models verified and loaded: ${ev.languages.len()} languages, ${ev.threads} threads."
+    } else if ev.type == "devices" {
+        s.devices = move ev.devices
+    } else if ev.type == "started" {
+        s.running = true
+        s.status = if ev.simulated_input { "Injected fixture running (not microphone)." } else { "Recognition running." }
+    } else if ev.type == "level" {
+        s.elapsed = ev.at.to_f32()
+        s.level = if ev.peak > 1.0 { 1.0 } else if ev.peak < 0.0 { 0.0 } else { ev.peak.to_f32() }
+    } else if ev.type == "partial" {
+        let p = ""
+        append_words(mut p, ev.open)
+        if !ev.tail.is_empty() {
+            if !p.is_empty() { p.push(" ") }
+            append_words(mut p, ev.tail)
+        }
+        s.partial = p
+    } else if ev.type == "commit" {
+        if !ev.words.is_empty() {
+            append_words(mut s.transcript, ev.words)
+            s.transcript.push("\n")
+            for w in ev.words { s.words.push(w.clone()) }
+        }
+    } else if ev.type == "progress" {
+        if ev.total > 0.0 { s.progress = (ev.done / ev.total).min(1.0).to_f32() }
+        let pct = (s.progress * 100.0).to_u64()
+        s.status = "${ev.stage} ${pct}%"
+    } else if ev.type == "overflow" {
+        s.status = "Backpressure: dropped ${ev.dropped} capture chunks to bound memory."
+    } else if ev.type == "eou" {
+        s.status = "End of utterance at ${one_decimal(ev.at)}s"
+    } else if ev.type == "done" {
+        s.running = false
+        s.paused = false
+        s.progress = 1.0
+        s.partial = ""
+        s.elapsed = ev.audio.to_f32()
+        s.status = if ev.cancelled { "Cancelled." } else { "Done: ${one_decimal(ev.audio)}s audio in ${one_decimal(ev.elapsed)}s (${one_decimal(ev.realtime_factor)}x realtime)." }
+    } else if ev.type == "error" {
+        s.error = ev.message.clone()
+        s.running = false
+        s.paused = false
+    } else if ev.type == "shutdown" {
+        s.running = false
+        s.paused = false
+    }
+}
+
+pub fn drain_bridge_events(mut s: State) {
+    loop {
+        let n = s.outbuf.len()
+        if n == 0u64 { break }
+        let nl = std.bytes.find_byte(s.outbuf.view_of(), 0u64, n, 10u8)
+        if nl == n { break }
+        let line = s.outbuf.to_str_range(0u64, nl) ?? ""
+        s.outbuf.consume(nl + 1u64)
+        if move parse_event(line) is .Some(ev) { apply_event(mut s, move ev) }
+    }
+}
+
+pub fn poll_bridge(mut s: State, mut child: Option<std.sys.IoChild>) {
+    match move child {
+        .Some(c) => {
+            let _ = try { c.read_stdout_within(mut s.outbuf, 0u64)?; true } catch { std.sys.IoError { .. } => false }
+            child = .Some(move c)
+        }
+        .None => { child = .None }
+    }
+    drain_bridge_events(mut s)
+}
+
+pub fn start_file_job(mut s: State, mut child: Option<std.sys.IoChild>, mut cmds: ui.Cmds<Msg>) needs { std.sys.Process, std.sys.Env } {
+    if !send_load(mut s, mut child) {
+        s.error = "Bridge executable not found. Build ./bridge/target/release/tiny-bridge or set TINY_BRIDGE."
+        return
+    }
+    s.request += 1u64
+    let line = file_json(s.request, s.input_path, lang_code(s.lang_choice), 4u64, parse_hotwords(s.hotwords))
+    if send_bridge_line(mut child, line) {
+        s.error = ""
+        s.running = true
+        s.paused = false
+        s.progress = 0.0
+        s.status = "Queued file transcription."
+        cmds.after(std.time.millis(50), .Tick)
+    } else {
+        s.error = "Could not write file command to bridge."
+    }
+}
+
+pub fn start_live_job(mut s: State, mut child: Option<std.sys.IoChild>, mut cmds: ui.Cmds<Msg>) needs { std.sys.Process, std.sys.Env } {
+    if !send_load(mut s, mut child) {
+        s.error = "Bridge executable not found. Build ./bridge/target/release/tiny-bridge or set TINY_BRIDGE."
+        return
+    }
+    s.request += 1u64
+    let device = std.sys.Env.var("TINY_LIVE_DEVICE") ?? if s.device_choice is .Some(ix) && ix < s.devices.len() { s.devices[ix].id.clone() } else { "default" }
+    let line = live_json(s.request, device, lang_code(s.lang_choice), 4u64, parse_hotwords(s.hotwords))
+    if send_bridge_line(mut child, line) {
+        s.error = ""
+        s.running = true
+        s.paused = false
+        s.progress = 0.0
+        s.status = if device.starts_with("inject:") { "Injected fixture running; this is not a microphone." } else { "Microphone requested. Speak now." }
+        cmds.after(std.time.millis(50), .Tick)
+    } else {
+        s.error = "Could not write live command to bridge."
+    }
+}
+
+pub fn control_job(mut s: State, mut child: Option<std.sys.IoChild>, kind: str) -> bool needs { std.sys.Process, std.sys.Env } {
+    send_bridge_line(mut child, simple_json(kind, s.request))
+}
+
+pub fn export_current(mut s: State, ext: str) needs { std.sys.Fs } {
+    if s.words.is_empty() {
+        s.error = "Nothing to export."
+        return
+    }
+    if !monotonic(s.words) {
+        s.error = "Refusing export: timestamps are not monotonic."
+        return
+    }
+    let body = if ext == "txt" { export_txt(s.words) } else if ext == "srt" { export_srt(s.words) } else if ext == "vtt" { export_vtt(s.words) } else { export_json(s.words) }
+    let stem = if s.input_path.trim().is_empty() { "tiny-live-transcript" } else { s.input_path.clone() }
+    let path = unique_path("$stem.$ext")
+    if write_export(path, body) {
+        s.error = ""
+        s.status = "Exported $path"
+    } else {
+        s.error = "Could not write export."
+    }
+}
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option<std.sys.IoChild>) needs { std.sys.Process, std.sys.Env, std.sys.Fs } {
+    match move msg {
+        .PickMode { ix } => {
+            s.mode = if ix == 0u64 { .File } else { .Live }
+            s.error = ""
+        }
+        .ToggleTheme => s.dark = !s.dark
+        .PickLanguage { ix } => s.lang_choice = std.num.min(ix, 2u64)
+        .PathText { text } => s.input_path = move text
+        .HotwordsText { text } => s.hotwords = move text
+        .SearchText { text } => s.search = move text
+        .ToggleDeviceMenu => s.device_menu_open = !s.device_menu_open
+        .PickDevice { ix } => { s.device_choice = .Some(ix); s.device_menu_open = false }
+        .RefreshDevices => {
+            let _ = send_bridge_line(mut child, simple_json("devices", 0u64))
+            cmds.after(std.time.millis(50), .Tick)
+        }
+        .StartFile => {
+            if s.input_path.trim().is_empty() {
+                s.error = "Choose an audio file first."
+            } else {
+                start_file_job(mut s, mut child, mut cmds)
+            }
+        }
+        .StartLive => start_live_job(mut s, mut child, mut cmds)
+        .PauseLive => {
+            if control_job(mut s, mut child, "live_pause") { s.paused = true; s.status = "Paused." }
+        }
+        .ResumeLive => {
+            if control_job(mut s, mut child, "live_resume") { s.paused = false; s.status = "Listening." }
+        }
+        .StopLive => {
+            if control_job(mut s, mut child, "live_stop") { s.status = "Stopping and flushing final audio…" }
+        }
+        .CancelJob => {
+            if control_job(mut s, mut child, "cancel") { s.status = "Cancelling…" }
+        }
+        .ClearTranscript => { s.transcript = ""; s.partial = ""; s.words.clear() }
+        .Tick => {
+            poll_bridge(mut s, mut child)
+            if child is .Some(_) { cmds.after(std.time.millis(50), .Tick) }
+        }
+        .ExportTxt => export_current(mut s, "txt")
+        .ExportSrt => export_current(mut s, "srt")
+        .ExportVtt => export_current(mut s, "vtt")
+        .ExportJson => export_current(mut s, "json")
+    }
+}

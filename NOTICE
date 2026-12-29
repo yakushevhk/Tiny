@@ -1,0 +1,13 @@
+Tiny
+Copyright 2026 Tiny contributors
+
+This product includes software developed by the Tiny contributors.
+
+Tiny includes and/or uses:
+- TinyASR (https://github.com/dkaraush/tinyasr), Apache-2.0, vendored pristine at commit c2e03f26442ab2e4b9e14c3919a85eede2f86d84.
+- TelegramMessenger/TinyASR runtime model artifacts (https://huggingface.co/TelegramMessenger/TinyASR), Apache-2.0, downloaded separately and verified by SHA256.
+- Silero VAD, MIT licensed upstream, distributed through the TinyASR model artifacts.
+- Blood language and official packages (https://github.com/anomalyco/blood), used as an external pinned toolchain/package dependency.
+- Rust crates pinned in bridge/Cargo.lock, including cpal, symphonia, rubato, serde, serde_json, and sha2. See their respective licenses.
+
+Evaluation corpora are not vendored. Any benchmark media must be downloaded separately only when its license permits redistribution/use; see BENCHMARK.md for dataset attribution requirements.

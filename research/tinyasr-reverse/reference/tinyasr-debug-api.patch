@@ -1,0 +1,92 @@
+diff --git a/src/lib.rs b/src/lib.rs
+index 1928d30..df77f50 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -47,7 +47,7 @@ mod context;
+ mod fbank;
+ mod kernels;
+ pub mod lid;
+-mod model;
++pub mod model;
+ #[cfg(feature = "c-api")]
+ mod ffi;
+ mod file;
+diff --git a/src/model.rs b/src/model.rs
+index d9b2588..d5d8d2a 100644
+--- a/src/model.rs
++++ b/src/model.rs
+@@ -1322,6 +1322,18 @@ struct DecConv2 {
+     gate: f32,
+ }
+ 
++
++/// One inspected greedy TDT decoder step: encoder frame, best tokens as (global id, log-probability),
++/// duration log-probabilities for TDT durations 0..n-1, the chosen global token id and chosen duration.
++#[derive(Clone, Debug)]
++pub struct TraceStep {
++    pub frame: usize,
++    pub top_tokens: Vec<(u32, f32)>,
++    pub duration_logp: Vec<f32>,
++    pub chosen_token: u32,
++    pub chosen_duration: usize,
++}
++
+ pub struct Model {
+     head: Option<Head>,
+     embed: Option<Embed>,
+@@ -2402,6 +2414,55 @@ impl Model {
+     }
+ 
+ 
++
++    /// Inspect greedy TDT decoding step by step: top token posteriors and duration posteriors at every visited frame.
++    /// This is a reverse-engineering/diagnostic API; beam search uses the same joiner math but multiple hypotheses.
++    pub fn greedy_trace(&self, audio: &[f32], lang: usize, topk: usize) -> Vec<TraceStep> {
++        let Some((enc, t)) = self.encode_audio(audio, lang) else { return Vec::new() };
++        let Some(dur) = &self.dur else { return Vec::new() };
++        let ep = self.joiner.enc.apply(&enc, t);
++        let jd = self.joiner.enc.n();
++        let (out, ids) = &self.joiner.out[lang];
++        let mut dec = Decoding::new(self, lang);
++        let mut h = vec![0.0; jd];
++        let mut steps = Vec::new();
++        let mut i = dec.skip;
++        while i < t {
++            let e = &ep[i * jd..(i + 1) * jd];
++            crate::kernels::vector(#[inline(always)] || h.iter_mut().zip(e).zip(&dec.out).for_each(|((v, e), o)| *v = tanh(e + o)));
++            let logit = out.apply(&h, 1);
++            let dl = dur.apply(&h, 1);
++            let m = logit.iter().cloned().fold(f32::MIN, f32::max);
++            let lse = crate::kernels::log_sum_exp(&logit, m);
++            let lp: Vec<f32> = logit.iter().map(|v| v - lse).collect();
++            let mut order: Vec<usize> = (0..lp.len()).collect();
++            order.sort_by(|&a, &b| lp[b].total_cmp(&lp[a]));
++            let top_tokens = order.iter().take(topk.max(1)).map(|&k| (ids[k], lp[k])).collect();
++            let dm = dl.iter().cloned().fold(f32::MIN, f32::max);
++            let dlse = crate::kernels::log_sum_exp(&dl, dm);
++            let duration_logp: Vec<f32> = dl.iter().map(|v| v - dlse).collect();
++            let best = order[0];
++            let id = ids[best];
++            let argmax = |v: &[f32], from: usize| (from..v.len()).fold(from, |a, j| if v[j] > v[a] { j } else { a });
++            let mut d;
++            if id == 0 {
++                d = argmax(&dl, 1);
++                dec.run = 0;
++            } else {
++                d = argmax(&dl, 0);
++                self.advance(&mut dec, id);
++                dec.run = if d == 0 { dec.run + 1 } else { 0 };
++                if dec.run >= TDT_MAX_SYM {
++                    d = 1;
++                    dec.run = 0;
++                }
++            }
++            steps.push(TraceStep { frame: i, top_tokens, duration_logp, chosen_token: id, chosen_duration: d });
++            i += d;
++        }
++        steps
++    }
++
+     /// Second pass: full-context transcription of a finished segment (16 kHz); beam > 1: beam search of that width
+     /// (RNN-T: modified_beam_search; TDT: over tokens and durations), else greedy. `serial_dec`: the search runs on
+     /// this thread alone (the encoder still on all): its steps are small, and the other threads sleep through it

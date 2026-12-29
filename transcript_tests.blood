@@ -1,0 +1,38 @@
+namespace tiny
+
+test "transcript exports preserve monotonic timestamps and text" {
+    let words: Vec<WordJ> = [
+        WordJ { text: "Робин", start: 1.0, end: 1.4 },
+        WordJ { text: "Удхаппа.", start: 1.4, end: 2.0 },
+        WordJ { text: "70", start: 3.0, end: 3.3 },
+    ]
+    assert monotonic(words)
+    assert words_text(words) == "Робин Удхаппа. 70"
+    assert export_txt(words).contains("Робин")
+    assert export_srt(words).contains("00:00:01,000 -->")
+    assert export_vtt(words).starts_with("WEBVTT")
+    assert export_json(words).contains("tiny-transcript/1")
+}
+
+test "non-monotonic transcript is rejected" {
+    let words: Vec<WordJ> = [
+        WordJ { text: "a", start: 2.0, end: 2.5 },
+        WordJ { text: "b", start: 1.0, end: 1.5 },
+    ]
+    assert !monotonic(words)
+}
+
+test "bridge event json decodes commit with defaults" {
+    let line = "{\"type\":\"commit\",\"request\":7,\"words\":[{\"text\":\"привет\",\"start\":0.1,\"end\":0.5}]}"
+    let .Some(ev) = parse_event(line) else { assert false; return }
+    assert ev.request == 7u64
+    assert ev.words.len() == 1u64
+    assert ev.words[0].text == "привет"
+}
+
+test "hotword parser trims comma-separated values" {
+    let xs = parse_hotwords("WiFi, Робин Утхаппа,,TinyASR")
+    assert xs.len() == 3u64
+    assert xs[0] == "WiFi"
+    assert xs[1] == "Робин Утхаппа"
+}

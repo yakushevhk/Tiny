@@ -1,0 +1,147 @@
+namespace tiny
+
+pub fn words_text(words: Vec<WordJ>) -> str {
+    let out = ""
+    for w in words {
+        if !out.is_empty() && !w.join { out.push(" ") }
+        out.push(w.text)
+    }
+    out
+}
+
+pub fn append_words(mut dst: str, words: Vec<WordJ>) {
+    for w in words {
+        if !dst.is_empty() && !w.join {
+            if !dst.ends_with("\n") { dst.push(" ") }
+        }
+        dst.push(w.text)
+    }
+}
+
+pub fn ms_of(t: f64) -> u64 {
+    let x = t * 1000.0
+    if x <= 0.0 { 0u64 } else { x.to_u64() }
+}
+
+priv fn two(n: u64) -> str {
+    if n < 10u64 { "0$n" } else { "$n" }
+}
+
+priv fn three(n: u64) -> str {
+    if n < 10u64 { "00$n" } else if n < 100u64 { "0$n" } else { "$n" }
+}
+
+pub fn stamp(t: f64, comma: bool) -> str {
+    let ms = ms_of(t)
+    let h = ms / 3600000u64
+    let m = (ms / 60000u64) % 60u64
+    let s = (ms / 1000u64) % 60u64
+    let r = ms % 1000u64
+    let sep = if comma { "," } else { "." }
+    "${two(h)}:${two(m)}:${two(s)}$sep${three(r)}"
+}
+
+pub fn monotonic(words: Vec<WordJ>) -> bool {
+    let prev = 0.0
+    let first = true
+    for w in words {
+        if w.start < 0.0 || w.end < w.start { return false }
+        if !first && w.start + 0.0001 < prev { return false }
+        first = false
+        prev = w.end
+    }
+    true
+}
+
+priv struct Cue {
+    start: f64
+    end: f64
+    text: str
+}
+
+pub fn make_cues(words: Vec<WordJ>) -> Vec<Cue> {
+    let cues: Vec<Cue> = []
+    let start = 0.0
+    let end = 0.0
+    let text = ""
+    let count = 0u64
+    for w in words {
+        if count == 0u64 { start = w.start }
+        if !text.is_empty() && !w.join { text.push(" ") }
+        text.push(w.text)
+        end = w.end
+        count += 1u64
+        let punct = w.text.ends_with(".") || w.text.ends_with("!") || w.text.ends_with("?")
+        if count >= 10u64 || punct || end - start >= 5.0 {
+            cues.push(Cue { start, end, text: text.clone() })
+            count = 0u64
+            text = ""
+        }
+    }
+    if count > 0u64 { cues.push(Cue { start, end, text: move text }) }
+    move cues
+}
+
+pub fn export_txt(words: Vec<WordJ>) -> str {
+    let s = words_text(words)
+    if s.is_empty() { "" } else { "$s\n" }
+}
+
+pub fn export_srt(words: Vec<WordJ>) -> str {
+    let out = ""
+    let cues = make_cues(words)
+    let i = 0u64
+    for c in cues {
+        i += 1u64
+        out.push("$i\n")
+        out.push(stamp(c.start, true))
+        out.push(" --> ")
+        out.push(stamp(c.end, true))
+        out.push("\n")
+        out.push(c.text)
+        out.push("\n\n")
+    }
+    out
+}
+
+pub fn export_vtt(words: Vec<WordJ>) -> str {
+    let out = "WEBVTT\n\n"
+    for c in make_cues(words) {
+        out.push(stamp(c.start, false))
+        out.push(" --> ")
+        out.push(stamp(c.end, false))
+        out.push("\n")
+        out.push(c.text)
+        out.push("\n\n")
+    }
+    out
+}
+
+@derive(std.Json)
+pub struct ExportJson {
+    pub schema: str = "tiny-transcript/1"
+    pub words: Vec<WordJ>
+}
+
+pub fn export_json(words: Vec<WordJ>) -> str {
+    std.json.encode(ExportJson { words: words.clone() })
+}
+
+pub fn unique_path(base: str) -> str needs { std.sys.Fs } {
+    if !(std.sys.Fs.exists(base) ?? false) { return base.clone() }
+    loop (i: u64 = 1u64) {
+        let p = "$base.$i"
+        if !(std.sys.Fs.exists(p) ?? false) { break p }
+        if i >= 999u64 { break "$base.999" }
+        continue(i + 1u64)
+    }
+}
+
+pub fn write_export(path: str, text: str) -> bool needs { std.sys.Fs } {
+    try {
+        std.sys.write_text(path, text)?
+        true
+    } catch {
+        std.sys.IoError { .. } => false,
+    }
+}

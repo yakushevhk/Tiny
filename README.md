@@ -1,5 +1,114 @@
 # Tiny
 
-Native offline speech transcription app built with Blood and TinyASR.
+Tiny is an offline desktop speech-transcription application written in [Blood](https://blood-lang.org/) with the official native `pkg/ui`/`pkg/ui.app` packages. It uses the fixed upstream Apache-2.0 [TinyASR](https://github.com/dkaraush/tinyasr) runtime and does not train, fine-tune, quantize, repack, or otherwise modify model weights.
 
-This repository is being initialized. Implementation arrives through review branches.
+Current status: working Linux proof-of-concept. The Blood UI and Blood CLI both run real file transcription through the pinned `en-ru-uk` TinyASR model. Live mode exists and is tested with a clearly labelled injected-file fixture; it has not been validated against a real microphone on this VM because no microphone device is available.
+
+## Architecture
+
+```text
+Blood app / CLI (UI, application flow, exports)
+        | JSON Lines over stdin/stdout
+        v
+tiny-bridge (thin Rust sidecar: audio decode, microphone capture, TinyASR runtime)
+        |
+        v
+pristine vendored tinyasr @ c2e03f26442ab2e4b9e14c3919a85eede2f86d84
+```
+
+The bridge is intentionally a separate local process rather than a broad FFI surface. UI and application flow stay in Blood. The bridge performs only audio container decode, resampling, bounded microphone capture, inference orchestration, and protocol serialization. No speech is sent to a network service; Tiny has no telemetry or cloud mode.
+
+## Toolchain and dependency pins
+
+- Blood compiler/package tag: `v0.0.26` (`toolchain: "0.0.26"` in `package.blood`)
+- Official Blood package commit locked in `package.lock`: `5e39bf1df33b6f948a10ad29dc8060682bf0233d`
+- TinyASR upstream commit: `c2e03f26442ab2e4b9e14c3919a85eede2f86d84` (`vendor/tinyasr/UPSTREAM.txt`)
+- Rust crate versions: `bridge/Cargo.lock`
+- Model artifacts are not committed. Download them explicitly:
+
+```bash
+python3 scripts/download_models.py --dir models
+```
+
+Verified uncompressed runtime hashes:
+
+| asset | uncompressed SHA256 |
+|---|---|
+| `en-ru-uk.tzf` | `78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69` |
+| `silero_vad.onnx` | `f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31` |
+| `tinypar.tpar` | `0a1d94dd4580a67ba3a38946ff66681e2640bf02e411604410a12b6103896ac9` |
+
+The script also verifies compressed download hashes before decompression.
+
+## Build and test on Linux
+
+Prerequisites: Blood 0.0.26, Clang 16+ (development used Clang 19), Rust stable, `pkg-config`, and the native Linux UI dependencies (`wgpu-native v29`, Wayland/X11/font/Vulkan development libraries). See `docs/SETUP.md` for exact notes and checksums.
+
+```bash
+# Rust sidecar
+cargo build --release --manifest-path bridge/Cargo.toml
+cargo test --manifest-path bridge/Cargo.toml
+
+# Blood checks and native app
+export BLOOD_CC=/usr/bin/clang-19 # if clang is not the default
+blood check
+blood lint
+blood test transcript_tests.blood
+blood build -o tiny
+
+# protocol smoke: file mode plus injected live fixture (not a microphone)
+python3 scripts/bridge_smoke.py --audio /path/to/speech.wav
+```
+
+## CLI
+
+```bash
+./tiny transcribe input.wav --lang ru --format txt
+./tiny transcribe input.flac --lang uk --format srt --out transcript.srt
+./tiny transcribe input.mp3 --lang en --format vtt
+./tiny transcribe input.ogg --format json --out transcript.json
+```
+
+Formats: TXT, SRT, WebVTT, and schema-versioned JSON. Export validates monotonic non-negative word timestamps. Existing explicit CLI output files are not overwritten unless `--overwrite` is passed.
+
+Useful environment variables:
+
+- `TINY_BRIDGE`: path to `tiny-bridge` when it is not at `./bridge/target/release/tiny-bridge`
+- `TINY_MODEL_DIR`: model cache directory (default `./models`)
+- `TINY_LIVE_DEVICE`: capture device id, or `inject:/path/audio.wav` for a labelled live-input simulation
+
+## Desktop app
+
+Run `./tiny` with no CLI arguments. Current implemented controls include File/Live modes, explicit RU/EN/UK selection, hotword input, file path input, Start/Pause/Resume/Stop/Cancel, microphone level/progress, search, theme toggle, clear, and TXT/SRT/VTT/JSON export. Live audio starts only after Start; there is no background microphone use.
+
+## Security and privacy properties
+
+- Offline inference by default.
+- Model SHA256 verification happens in the download script and again in the bridge before loading.
+- Unknown audio extensions are rejected explicitly.
+- Compressed input is capped at 1 GiB and decoded output at 90 minutes in the current bridge.
+- Capture queue is bounded; backpressure drops chunks and reports an overflow event instead of growing memory without bound.
+- No shell command is constructed from user audio paths.
+- No speech, transcript content, credentials, or private recordings are uploaded or logged by design.
+
+## Known gaps and honest platform status
+
+Verified only on Linux x86_64 in this development VM. Do not interpret anything here as macOS or Windows validation yet.
+
+Current upstream Blood UI gaps affecting Tiny:
+
+1. There is no implemented cross-platform file-open/save-picker API in the official Blood UI package used here. Tiny therefore exposes a genuine native path field rather than substituting Electron/HTML or another UI toolkit.
+2. There is no implemented drag-and-drop file API in the official package; `CAP_FILE_DROP` appears reserved but not implemented.
+3. Multiline shared-editor support exists, but the public API does not expose a straightforward application-side append/replace operation suitable for streaming ASR commits without disrupting user edits. Tiny currently renders transcript text read-only in the viewport and preserves raw/exportable data; full editable transcript integration needs a small upstream Blood UI API addition or a carefully documented editor ownership design.
+4. Clipboard copy inside text fields is native, but there is no obvious public app-level “copy arbitrary transcript text” API through `ui.app.run`.
+
+Other current limitations:
+
+- Live pause discards audio while paused and resumes recognition on the same timeline; paused speech is intentionally not transcribed.
+- File decoding currently materializes decoded audio in memory before inference, despite the 90-minute cap. Long-form streaming file decode is planned.
+- Device hot-unplug behavior depends on cpal/OS errors and needs hardware testing.
+- Real microphone permissions and denial UX need platform-specific hardware testing.
+
+## Licensing
+
+Tiny is Apache-2.0. TinyASR runtime code/model attribution and third-party notices are in `NOTICE` and `vendor/tinyasr/LICENSE`. The reverse-engineering notes and diagnostic harness are preserved in `research/tinyasr-reverse/` for reproducibility; large evaluation media are deliberately not committed.

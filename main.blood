@@ -1,0 +1,42 @@
+namespace tiny
+
+pub fn shutdown_child(move child: Option<std.sys.IoChild>) needs { std.sys.Process } {
+    match move child {
+        .Some(c) => {
+            let cancel = simple_json("cancel", 0u64)
+            cancel.push("\n")
+            let shutdown = simple_json("shutdown", 0u64)
+            shutdown.push("\n")
+            cancel.push(shutdown)
+            let wrote = try { c.write_all(cancel)?; true } catch { std.sys.IoError { .. } => false }
+            if wrote {
+                let _ = try { c.close()?; true } catch { std.sys.IoError { .. } => false }
+            } else {
+                c.abort()
+            }
+        }
+        .None => ()
+    }
+}
+
+pub fn main() -> u8 {
+    let cli = provide { std.sys.SystemEnv } {
+        match std.sys.Env.arg(0u64) {
+            .Some(a) => a == "transcribe" || a == "--help" || a == "help",
+            .None => false,
+        }
+    }
+    if cli {
+        provide { std.sys.SystemEnv, std.sys.SystemStdio, std.sys.SystemProcess, std.sys.SystemFs } {
+            cli_main()
+        }
+    } else {
+        provide { ui.WindowHost, std.sys.SystemProcess, std.sys.SystemEnv, std.sys.SystemFs } {
+            let child: Option<std.sys.IoChild> = .None
+            let rc = ui.app.run("Tiny", 760.0, 560.0, State {}, draw,
+                |mut s, move m, mut cmds| { on(mut s, move m, mut cmds, mut child) })
+            shutdown_child(move child)
+            rc
+        }
+    }
+}
