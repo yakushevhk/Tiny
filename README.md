@@ -113,9 +113,9 @@ The fixed upstream model weights are unchanged. Current measured pipeline defaul
 
 ## Known gaps and honest platform status
 
-Verified only on Linux x86_64 in this development VM. Do not interpret anything here as macOS or Windows validation yet.
+Interactive verification is Linux x86_64 only in this development VM. Do not interpret anything here as Windows validation.
 
-macOS CI status: the workflow uses the documented public-repository arm64 label `macos-15`, but GitHub-hosted macOS jobs repeatedly sit queued with `runner_id=0`, execute zero steps, and are cancelled after roughly 15–18 minutes. This matches the current upstream hosted-runner capacity issue tracked as `actions/runner#4833`/`actions/runner-images#15291`; it is not evidence of a Tiny compiler/build failure. A same-head retry is kept when possible, but no macOS runtime, audio, or manual UI claim is made until a real runner completes and is separately verified.
+macOS arm64 status: CI uses the documented public-repository arm64 label `macos-15`. Hosted capacity previously caused zero-step queued cancellations matching `actions/runner#4833`/`actions/runner-images#15291`; when a runner is available, the workflow performs the pinned toolchain install, Rust bridge tests/build, Blood check/lint/test/build, model checksum download, and injected bridge smoke. That is compile/headless injected evidence only: no macOS manual UI, real microphone, audio-device, permission, or performance claim is made until separately verified on hardware.
 
 Current upstream Blood UI gaps affecting Tiny:
 

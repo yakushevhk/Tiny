@@ -17,4 +17,4 @@ Piper TTS benchmark voices (optional, not vendored):
 - en_US-libritts_r-medium: rhasspy/piper-voices repository metadata license MIT; source dataset LibriTTS-R is CC BY 4.0 and requires attribution.
 - uk_UA-lada-medium: rhasspy/piper-voices Hugging Face repository metadata license MIT; upstream voice-data provenance is not further specified there.
 - Google FLEURS validation utterances used only as external/local benchmark input and benchmark references: CC-BY-SA-4.0.
-fixtures/piper-ru-digits.opus was synthesized locally with the Russian Dmitri Piper voice for testing; the voice artifact is used under the rhasspy/piper-voices repository MIT metadata.
+fixtures/piper-ru-digits.opus and fixtures/piper-ru-nokia.wav were synthesized locally with the Russian Dmitri Piper voice for testing; the voice artifact is used under the rhasspy/piper-voices repository MIT metadata.

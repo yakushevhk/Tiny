@@ -56,7 +56,7 @@ Legend: PASS = verified in this Linux VM, PARTIAL = implemented but not sufficie
 | benchmark | paired quality/latency CIs | PASS | fixed-VAD file/live, gain rejection, hotword score, and quiet-onset comparisons committed under `benchmark/results/compare-edge-*.json` |
 | benchmark | controlled degradation corpus | PASS | 144 rows (36 base x clean/clip/echo/Opus16k) measured with paired CIs; echo degrades WER, Opus16k not worse in this controlled sample; artifacts `degradation-*` and `compare-degradation-*` |
 | platform | Linux x86_64 | PASS/PARTIAL | development VM only; real microphone impossible here |
-| platform | macOS arm64 | BLOCKED | not claimed; public hosted macOS jobs repeatedly receive no runner/steps and are cancelled/left queued, matching current GitHub capacity incident evidence |
+| platform | macOS arm64 | PARTIAL | hosted CI compile, Rust tests/build, Blood check/lint/test/build, checksum download, and injected bridge smoke can pass when runner capacity is available; no manual UI, real microphone, audio-device, permission, or performance verification is claimed |
 | platform | Windows x86_64 | TODO | not claimed |
 
 ## Final Linux verification notes
