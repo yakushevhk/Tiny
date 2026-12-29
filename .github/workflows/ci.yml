@@ -17,7 +17,7 @@ jobs:
       - name: Install native dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld pkg-config curl unzip libwayland-dev libfreetype-dev libharfbuzz-dev libfontconfig-dev libxkbcommon-dev libxcb1-dev libxcb-randr0-dev mesa-vulkan-drivers ffmpeg python3
+          sudo apt-get install -y clang lld pkg-config curl unzip libwayland-dev libfreetype-dev libharfbuzz-dev libfontconfig-dev libxkbcommon-dev libxcb1-dev libxcb-randr0-dev libasound2-dev mesa-vulkan-drivers ffmpeg python3
 
       - name: Install pinned Blood 0.0.26
         run: |

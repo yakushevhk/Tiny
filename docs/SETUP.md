@@ -24,7 +24,7 @@ Blood Linux UI uses `wgpu-native v29`. Development used the official `gfx-rs/wgp
 95a4d90c071005a98d03eab348beaa6b07e16eb00d1dcdb9f8348f75eb97ec5a
 ```
 
-Do not present this as an upstream-verified checksum. System libraries used on the VM include Wayland/X11, FreeType, HarfBuzz, Fontconfig, xkbcommon, Mesa Vulkan, and ffmpeg development/runtime packages.
+Do not present this as an upstream-verified checksum. System libraries used on the VM include Wayland/X11, FreeType, HarfBuzz, Fontconfig, xkbcommon, Mesa Vulkan, ALSA development headers (`libasound2-dev`, required by cpal on Linux), and ffmpeg development/runtime packages.
 
 ## Models
 
