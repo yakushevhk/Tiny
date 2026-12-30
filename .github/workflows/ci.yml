@@ -13,6 +13,8 @@ jobs:
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
 
       - name: Install native dependencies
         run: |
@@ -44,6 +46,7 @@ jobs:
         run: |
           cargo fmt --check
           cargo test --release
+          cargo clippy --release -- -D warnings
           cargo build --release
 
       - name: Download pinned TinyASR runtime models
@@ -75,6 +78,8 @@ jobs:
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
 
       - name: Install native dependencies
         run: |
@@ -106,6 +111,7 @@ jobs:
         run: |
           cargo fmt --check
           cargo test --release
+          cargo clippy --release -- -D warnings
           cargo build --release
 
       - name: Download pinned TinyASR runtime models

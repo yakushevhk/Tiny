@@ -1,0 +1,66 @@
+{
+  "paired_rows": 10,
+  "hypotheses_identical": 10,
+  "metrics": {
+    "wer": {
+      "baseline_mean": 0.15274877899877898,
+      "candidate_mean": 0.15274877899877898,
+      "delta_candidate_minus_baseline": 0.0,
+      "delta_ci95": [
+        0.0,
+        0.0
+      ],
+      "better": 0,
+      "worse": 0,
+      "same": 10
+    },
+    "ttfp": {
+      "baseline_mean": 0.8479396581649781,
+      "candidate_mean": 0.6583910703659057,
+      "delta_candidate_minus_baseline": -0.18954858779907227,
+      "delta_ci95": [
+        -0.291379451751709,
+        -0.07155129909515381
+      ],
+      "better": 9,
+      "worse": 1,
+      "same": 0
+    },
+    "ttfa": {
+      "baseline_mean": 0.3341042171478271,
+      "candidate_mean": 0.2520520816802978,
+      "delta_candidate_minus_baseline": -0.08205213546752929,
+      "delta_ci95": [
+        -0.11609578132629395,
+        -0.043672800064086914
+      ],
+      "better": 9,
+      "worse": 1,
+      "same": 0
+    },
+    "partials": {
+      "baseline_mean": 14.6,
+      "candidate_mean": 11.1,
+      "delta_candidate_minus_baseline": -3.5,
+      "delta_ci95": [
+        -4.6,
+        -2.4
+      ],
+      "better": 10,
+      "worse": 0,
+      "same": 0
+    },
+    "partial_edits": {
+      "baseline_mean": 44.4,
+      "candidate_mean": 41.6,
+      "delta_candidate_minus_baseline": -2.8,
+      "delta_ci95": [
+        -5.6,
+        0.0
+      ],
+      "better": 6,
+      "worse": 2,
+      "same": 2
+    }
+  }
+}

@@ -65,12 +65,12 @@ fn hex(bytes: &[u8]) -> String {
 
 fn check_hash(path: &str, expected: &Option<String>) -> Result<String, String> {
     let got = sha256_file(path)?;
-    if let Some(want) = expected {
-        if !want.eq_ignore_ascii_case(&got) {
-            return Err(format!(
-                "sha256 mismatch for {path}: got {got}, expected {want}"
-            ));
-        }
+    if let Some(want) = expected
+        && !want.eq_ignore_ascii_case(&got)
+    {
+        return Err(format!(
+            "sha256 mismatch for {path}: got {got}, expected {want}"
+        ));
     }
     Ok(got)
 }
@@ -79,6 +79,7 @@ fn nonempty(x: Option<String>) -> Option<String> {
     x.filter(|s| !s.is_empty())
 }
 
+#[allow(clippy::too_many_arguments)]
 fn load_models(
     app: &App,
     model: String,
@@ -205,7 +206,7 @@ fn install_parent_watchdog(app: Arc<App>) {
     thread::spawn(move || {
         loop {
             if unsafe { libc::getppid() } != initial_ppid {
-                for (_, c) in app.jobs.lock().expect("jobs lock").iter() {
+                for c in app.jobs.lock().expect("jobs lock").values() {
                     c.cancel.store(true, Ordering::SeqCst);
                     c.stop.store(true, Ordering::SeqCst);
                 }
@@ -278,6 +279,7 @@ fn main() {
                 hotwords,
                 context_score,
                 gain_mode,
+                include_confidence,
             } => {
                 let res: Result<(Arc<tinyasr::Models>, Arc<tinyasr::Vad>, JobControl), String> =
                     (|| {
@@ -300,6 +302,7 @@ fn main() {
                                 hotwords,
                                 context_score,
                                 gain_mode,
+                                include_confidence,
                                 vad,
                             );
                         });
@@ -315,6 +318,8 @@ fn main() {
                 hotwords,
                 context_score,
                 gain_mode,
+                low_cpu,
+                include_confidence,
             } => {
                 let res: Result<(Arc<tinyasr::Models>, Arc<tinyasr::Vad>, JobControl), String> =
                     (|| {
@@ -337,6 +342,8 @@ fn main() {
                                 hotwords,
                                 context_score,
                                 gain_mode,
+                                low_cpu,
+                                include_confidence,
                                 vad,
                             );
                         });
@@ -361,7 +368,7 @@ fn main() {
                 Err(e) => emit_error(Some(request), e),
             },
             Command::Shutdown => {
-                for (_, c) in app.jobs.lock().expect("jobs lock").iter() {
+                for c in app.jobs.lock().expect("jobs lock").values() {
                     c.cancel.store(true, Ordering::SeqCst);
                     c.stop.store(true, Ordering::SeqCst);
                 }
@@ -381,25 +388,27 @@ fn main() {
     }
 }
 
-pub fn words(ws: &[tinyasr::Word]) -> Vec<WordOut> {
-    ws.iter().map(WordOut::from).collect()
+pub fn words(ws: &[tinyasr::Word], include_confidence: bool) -> Vec<WordOut> {
+    ws.iter()
+        .map(|w| WordOut::from_word(w, include_confidence))
+        .collect()
 }
 
-pub fn emit_tiny_events(request: u64, evs: Vec<tinyasr::Event>) {
+pub fn emit_tiny_events(request: u64, evs: Vec<tinyasr::Event>, include_confidence: bool) {
     for ev in evs {
         match ev {
             tinyasr::Event::Commit(ws) => emit(&EventOut::Commit {
                 request,
-                words: words(&ws),
+                words: words(&ws, include_confidence),
             }),
             tinyasr::Event::Replace(ws) => emit(&EventOut::Replace {
                 request,
-                words: words(&ws),
+                words: words(&ws, include_confidence),
             }),
             tinyasr::Event::Partial { open, tail } => emit(&EventOut::Partial {
                 request,
-                open: words(&open),
-                tail: words(&tail),
+                open: words(&open, include_confidence),
+                tail: words(&tail, include_confidence),
             }),
             tinyasr::Event::Eou { at, p } => emit(&EventOut::Eou { request, at, p }),
         }

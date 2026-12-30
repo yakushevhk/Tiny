@@ -21,6 +21,12 @@ pub enum Msg {
     CopyAll
     PathText { text: str }
     HotwordsText { text: str }
+    DictionaryProfileText { text: str }
+    ToggleDictionary
+    ToggleLowCpu
+    ToggleConfidence
+    SaveDictionary
+    LoadDictionary
     SearchText { text: str }
     ToggleDeviceMenu
     PickDevice { ix: u64 }
@@ -54,6 +60,10 @@ pub struct State {
     pub dark: bool = true
     pub input_path: str = ""
     pub hotwords: str = ""
+    pub dict_enabled: bool = false
+    pub dict_profile: str = "default"
+    pub low_cpu: bool = false
+    pub include_confidence: bool = false
     pub search: str = ""
     pub lang_choice: u64 = 0u64
     pub device_choice: Option<u64> = .None
@@ -157,6 +167,23 @@ pub fn load_settings() -> State needs { std.sys.Env, std.sys.Fs } {
         if line == "history=1" { s.history_enabled = true }
         if line == "panel=0" { s.overlay_open = false }
         if line == "panel=1" { s.overlay_open = true }
+        if line == "dictenabled=0" { s.dict_enabled = false }
+        if line == "dictenabled=1" { s.dict_enabled = true }
+        if line == "lowcpu=0" { s.low_cpu = false }
+        if line == "lowcpu=1" { s.low_cpu = true }
+        if line == "confidence=0" { s.include_confidence = false }
+        if line == "confidence=1" { s.include_confidence = true }
+        if line.starts_with("dictprofile=") { s.dict_profile = line[12u64..].clone() }
+    }
+    if valid_dict_profile(s.dict_profile) {
+        let path = dictionary_path(s.dict_profile)
+        if !path.is_empty() {
+            let text = try { std.sys.Fs.read_text(path)? } catch {
+                std.sys.IoError { .. } => { s.error = "Saved dictionary could not be read; starting with an empty dictionary."; "" },
+                std.Malformed { .. } => { s.error = "Saved dictionary is not valid UTF-8; starting with an empty dictionary."; "" },
+            }
+            if !text.is_empty() { s.hotwords = text.clone() }
+        }
     }
     s
 }
@@ -191,6 +218,14 @@ pub fn save_settings(s: State) needs { std.sys.Env, std.sys.Fs } {
     text.push(if s.history_enabled { "1" } else { "0" })
     text.push("\npanel=")
     text.push(if s.overlay_open { "1" } else { "0" })
+    text.push("\ndictenabled=")
+    text.push(if s.dict_enabled { "1" } else { "0" })
+    text.push("\nlowcpu=")
+    text.push(if s.low_cpu { "1" } else { "0" })
+    text.push("\nconfidence=")
+    text.push(if s.include_confidence { "1" } else { "0" })
+    text.push("\ndictprofile=")
+    text.push(s.dict_profile.trim())
     text.push("\n")
     let _ = write_text_atomic(path, text, 384u32)
 }
@@ -264,6 +299,76 @@ pub fn apply_clipboard_requests(mut s: State, host: u64) needs { ui.WindowHost }
     } else {
         s.error = "Native clipboard write failed."
     }
+}
+
+
+pub fn valid_dict_profile(profile: str) -> bool {
+    let p = profile.trim()
+    !p.is_empty() && p.len() <= 64u64 && p != "." && p != ".." && !p.contains("/") && !p.contains("\\")
+}
+
+pub fn dictionary_dir() -> str needs { std.sys.Env } {
+    let d = settings_dir()
+    if d.is_empty() { return "" }
+    d.push("/dictionaries")
+    d
+}
+
+pub fn dictionary_path(profile: str) -> str needs { std.sys.Env } {
+    if !valid_dict_profile(profile) { return "" }
+    let d = dictionary_dir()
+    if d.is_empty() { return "" }
+    d.push("/")
+    d.push(profile.trim())
+    d.push(".txt")
+    d
+}
+
+pub fn save_dictionary(s: State) -> bool needs { std.sys.Env, std.sys.Fs } {
+    if !valid_dict_profile(s.dict_profile) { return false }
+    let dir = dictionary_dir()
+    let path = dictionary_path(s.dict_profile)
+    if dir.is_empty() || path.is_empty() { return false }
+    if !ensure_private_dir(dir) { return false }
+    write_text_atomic(path, s.hotwords, 384u32)
+}
+
+pub fn load_dictionary(mut s: State) -> bool needs { std.sys.Env, std.sys.Fs } {
+    if !valid_dict_profile(s.dict_profile) { return false }
+    let path = dictionary_path(s.dict_profile)
+    if path.is_empty() { return false }
+    let text = try { std.sys.Fs.read_text(path)? } catch {
+        std.sys.IoError { .. } => return false,
+        std.Malformed { .. } => return false,
+    }
+    s.hotwords = text.clone()
+    true
+}
+
+
+pub fn hotword_phrase_count(text: str) -> u64 {
+    parse_hotwords(text).len()
+}
+
+pub fn hotword_token_count(phrase: str) -> u64 {
+    let n = 0u64
+    for part in phrase.split(" ") {
+        if !part.trim().is_empty() { n += 1u64 }
+    }
+    n
+}
+
+pub fn hotwords_validation_error(text: str) -> str {
+    let phrases = parse_hotwords(text)
+    if phrases.len() > 32u64 { return "Too many dictionary phrases: upstream keeps at most 32." }
+    for phrase in phrases {
+        if hotword_token_count(phrase) > 12u64 { return "A dictionary phrase is too long for the local whitespace-word guard; upstream also enforces its exact 12-BPE-token limit." }
+    }
+    ""
+}
+
+pub fn active_hotwords(s: State) -> Vec<str> {
+    if s.dict_enabled { parse_hotwords(s.hotwords) } else { [] }
 }
 
 pub fn parse_hotwords(text: str) -> Vec<str> {
@@ -393,7 +498,18 @@ pub fn draw(s: State, mut v: ui.View<Msg>) {
         v.row("settingsbar", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
             ui.kit.segments(mut v, "modes", ["File", "Live"], mode_index(s), 150.0, tk, |ix| .PickMode { ix })
             ui.kit.segments(mut v, "langs", ["RU", "EN", "UK"], s.lang_choice, 150.0, tk, |ix| .PickLanguage { ix })
-            v.field("hotwords", "Hotwords, comma-separated", s.hotwords, ui.FieldSpec { w: .Fill, h: .Fixed(30.0), style: fieldst }, |move text| .HotwordsText { text: move text })
+            v.field("hotwords", "Dictionary phrases, comma-separated", s.hotwords, ui.FieldSpec { w: .Fill, h: .Fixed(30.0), style: fieldst }, |move text| .HotwordsText { text: move text })
+        }
+        v.row("dictbar", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+            ui.kit.button(mut v, "dicton", if s.dict_enabled { "Dictionary on" } else { "Dictionary off" }, ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .ToggleDictionary)
+            v.field("dictprofile", "Profile", s.dict_profile, ui.FieldSpec { w: ui.Sizing.Fixed { pt: 130.0 }, h: .Fixed(30.0), style: fieldst }, |move text| .DictionaryProfileText { text: move text })
+            ui.kit.button(mut v, "dictload", "Load", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .LoadDictionary)
+            ui.kit.button(mut v, "dictsave", "Save", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .SaveDictionary)
+        }
+        v.row("runtimebar", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+            ui.kit.button(mut v, "lowcpu", if s.low_cpu { "Fast live on" } else { "Fast live off" }, ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .ToggleLowCpu)
+            ui.kit.button(mut v, "conf", if s.include_confidence { "Token logp on" } else { "Token logp off" }, ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .ToggleConfidence)
+            v.text("dictnote", if s.dict_enabled { "Local opt-in biasing for next recognition; upstream phrase count is limited. Fast is low-CPU streaming; logp is diagnostic, not calibrated confidence." } else { "Dictionary off: neutral recognition. Fast is low-CPU streaming; logp is diagnostic, not calibrated confidence." }, small)
         }
         if s.mode is .File {
             v.row("filebar", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
@@ -667,11 +783,15 @@ pub fn send_one_file(mut s: State, mut child: Option<std.sys.IoChild>, path: str
     s.current_commit_words = 0u64
     s.current_transcript_prefix = s.transcript.clone()
     s.current_edit_prefix = s.edit_text.clone()
-    let line = file_json(s.request, path, lang_code(s.lang_choice), 4u64, parse_hotwords(s.hotwords))
+    let line = file_json(s.request, path, lang_code(s.lang_choice), 4u64, active_hotwords(s), s.include_confidence)
     send_bridge_line(mut child, line)
 }
 
 pub fn start_file_job(mut s: State, mut child: Option<std.sys.IoChild>, mut cmds: ui.Cmds<Msg>, preserve_failures: bool) needs { std.sys.Process, std.sys.Env } {
+    if s.dict_enabled {
+        let verr = hotwords_validation_error(s.hotwords)
+        if !verr.is_empty() { s.error = verr; return }
+    }
     if !send_load(mut s, mut child) {
         s.error = "Bridge executable not found. Build ./bridge/target/release/tiny-bridge or set TINY_BRIDGE."
         return
@@ -706,13 +826,17 @@ pub fn start_file_job(mut s: State, mut child: Option<std.sys.IoChild>, mut cmds
 }
 
 pub fn start_live_job(mut s: State, mut child: Option<std.sys.IoChild>, mut cmds: ui.Cmds<Msg>) needs { std.sys.Process, std.sys.Env } {
+    if s.dict_enabled {
+        let verr = hotwords_validation_error(s.hotwords)
+        if !verr.is_empty() { s.error = verr; return }
+    }
     if !send_load(mut s, mut child) {
         s.error = "Bridge executable not found. Build ./bridge/target/release/tiny-bridge or set TINY_BRIDGE."
         return
     }
     s.request += 1u64
     let device = std.sys.Env.var("TINY_LIVE_DEVICE") ?? if s.device_choice is .Some(ix) && ix < s.devices.len() { s.devices[ix].id.clone() } else { "default" }
-    let line = live_json(s.request, device, lang_code(s.lang_choice), 4u64, parse_hotwords(s.hotwords))
+    let line = live_json(s.request, device, lang_code(s.lang_choice), 4u64, active_hotwords(s), s.low_cpu, s.include_confidence)
     if send_bridge_line(mut child, line) {
         s.error = ""
         s.running = true
@@ -793,6 +917,48 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option
         .PickLanguage { ix } => { s.lang_choice = std.num.min(ix, 2u64); save_settings(s) }
         .PathText { text } => s.input_path = move text
         .HotwordsText { text } => s.hotwords = move text
+        .DictionaryProfileText { text } => s.dict_profile = move text
+        .ToggleDictionary => {
+            s.dict_enabled = !s.dict_enabled
+            save_settings(s)
+            s.status = if s.dict_enabled { "Local dictionary enabled for the next recognition; text stays on this machine." } else { "Local dictionary disabled; neutral recognition." }
+        }
+        .SaveDictionary => {
+            let verr = hotwords_validation_error(s.hotwords)
+            if !verr.is_empty() {
+                s.error = verr
+            } else if save_dictionary(s) {
+                save_settings(s)
+                s.error = ""
+                s.status = "Dictionary profile saved locally with owner-only permissions (${hotword_phrase_count(s.hotwords)}/32 phrases)."
+            } else {
+                s.error = "Could not save dictionary; use a profile name without slashes."
+            }
+        }
+        .LoadDictionary => {
+            if load_dictionary(mut s) {
+                let verr = hotwords_validation_error(s.hotwords)
+                save_settings(s)
+                if verr.is_empty() {
+                    s.error = ""
+                    s.status = "Dictionary profile loaded from local config (${hotword_phrase_count(s.hotwords)}/32 phrases)."
+                } else {
+                    s.error = verr
+                }
+            } else {
+                s.error = "No valid saved dictionary profile found."
+            }
+        }
+        .ToggleLowCpu => {
+            s.low_cpu = !s.low_cpu
+            save_settings(s)
+            s.status = if s.low_cpu { "Low CPU live mode enabled for the next session; latency is benchmarked separately." } else { "Normal live decode mode restored." }
+        }
+        .ToggleConfidence => {
+            s.include_confidence = !s.include_confidence
+            save_settings(s)
+            s.status = if s.include_confidence { "Raw token logp requested in JSON output; it is not calibrated confidence." } else { "Raw token logp output disabled." }
+        }
         .SearchText { text } => s.search = move text
         .ToggleDeviceMenu => { s.device_menu_open = !s.device_menu_open; s.menu_open = false }
         .PickDevice { ix } => { s.device_choice = .Some(ix); s.device_menu_open = false }

@@ -1,0 +1,139 @@
+{
+  "generated_by": "research/runtime-opt/scripts/thread_sweep.py",
+  "audio": "/home/ubuntu/repos/Tiny/fixtures/piper-ru-paragraphs.flac",
+  "audio_sha256": "35afef2ab583b66044c4cd2f0ed3289a9785bc2cc67fd3b12cefdc1ecfa7bd7d",
+  "host": {
+    "cpus": 8,
+    "platform": "linux",
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "avx2": true,
+    "fma": true,
+    "avx512": false,
+    "vnni": false
+  },
+  "reps": 7,
+  "thread_rows": [
+    {
+      "threads": 4,
+      "rows": [
+        {
+          "rep": 1,
+          "wall_s": 0.5116851329803467,
+          "audio_s": 30.582,
+          "rtf": 59.842415,
+          "engine_elapsed_s": 0.51104224,
+          "cpu_s": 1.26,
+          "rss_end_kib": 86528,
+          "output_sha256": "4b119024ed73ff986f9d5f13c96bf4ac400329b7300ab9d5e8dcae7ccdd99907",
+          "word_count": 63
+        },
+        {
+          "rep": 2,
+          "wall_s": 0.542189359664917,
+          "audio_s": 30.582,
+          "rtf": 56.829468,
+          "engine_elapsed_s": 0.5381363,
+          "cpu_s": 1.31,
+          "rss_end_kib": 72388,
+          "output_sha256": "4b119024ed73ff986f9d5f13c96bf4ac400329b7300ab9d5e8dcae7ccdd99907",
+          "word_count": 63
+        },
+        {
+          "rep": 3,
+          "wall_s": 0.48835253715515137,
+          "audio_s": 30.582,
+          "rtf": 62.784595,
+          "engine_elapsed_s": 0.487094,
+          "cpu_s": 1.26,
+          "rss_end_kib": 72388,
+          "output_sha256": "4b119024ed73ff986f9d5f13c96bf4ac400329b7300ab9d5e8dcae7ccdd99907",
+          "word_count": 63
+        },
+        {
+          "rep": 4,
+          "wall_s": 0.6409749984741211,
+          "audio_s": 30.582,
+          "rtf": 47.816177,
+          "engine_elapsed_s": 0.63957435,
+          "cpu_s": 1.47,
+          "rss_end_kib": 72388,
+          "output_sha256": "4b119024ed73ff986f9d5f13c96bf4ac400329b7300ab9d5e8dcae7ccdd99907",
+          "word_count": 63
+        },
+        {
+          "rep": 5,
+          "wall_s": 0.666881799697876,
+          "audio_s": 30.582,
+          "rtf": 46.182285,
+          "engine_elapsed_s": 0.662202,
+          "cpu_s": 1.51,
+          "rss_end_kib": 74372,
+          "output_sha256": "4b119024ed73ff986f9d5f13c96bf4ac400329b7300ab9d5e8dcae7ccdd99907",
+          "word_count": 63
+        },
+        {
+          "rep": 6,
+          "wall_s": 0.678581953048706,
+          "audio_s": 30.582,
+          "rtf": 45.384235,
+          "engine_elapsed_s": 0.67384636,
+          "cpu_s": 1.51,
+          "rss_end_kib": 74904,
+          "output_sha256": "4b119024ed73ff986f9d5f13c96bf4ac400329b7300ab9d5e8dcae7ccdd99907",
+          "word_count": 63
+        },
+        {
+          "rep": 7,
+          "wall_s": 0.8090345859527588,
+          "audio_s": 30.582,
+          "rtf": 37.986523,
+          "engine_elapsed_s": 0.805075,
+          "cpu_s": 1.65,
+          "rss_end_kib": 75472,
+          "output_sha256": "4b119024ed73ff986f9d5f13c96bf4ac400329b7300ab9d5e8dcae7ccdd99907",
+          "word_count": 63
+        }
+      ],
+      "peak_rss_kib": 91532,
+      "max_threads": 6,
+      "idle_cpu_s_over_2s": 0.0,
+      "wall_s_summary": {
+        "n": 7,
+        "mean": 0.6196714809962681,
+        "p50": 0.6409749984741211,
+        "p95": 0.7698987960815429,
+        "min": 0.48835253715515137,
+        "max": 0.8090345859527588
+      },
+      "cpu_s_summary": {
+        "n": 7,
+        "mean": 1.4242857142857144,
+        "p50": 1.47,
+        "p95": 1.608,
+        "min": 1.26,
+        "max": 1.65
+      },
+      "rtf_summary": {
+        "n": 7,
+        "mean": 50.97509971428571,
+        "p50": 47.816177,
+        "p95": 61.90194100000001,
+        "min": 37.986523,
+        "max": 62.784595
+      },
+      "distinct_output_hashes": [
+        "4b119024ed73ff986f9d5f13c96bf4ac400329b7300ab9d5e8dcae7ccdd99907"
+      ],
+      "stderr_tail": "",
+      "vs_threads4": {
+        "cpu_s_mean_ratio": 1.0,
+        "wall_p95_ratio": 1.0
+      }
+    }
+  ],
+  "all_output_hashes_equal": true,
+  "output_hashes": [
+    "4b119024ed73ff986f9d5f13c96bf4ac400329b7300ab9d5e8dcae7ccdd99907"
+  ],
+  "note": "same audio and process-level CPU ticks; output hash equality is necessary but not sufficient for full WER equality"
+}

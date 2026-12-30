@@ -85,7 +85,7 @@ def choose(rows,per_lang):
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('manifest'); ap.add_argument('--out',required=True); ap.add_argument('--split',default='dev')
-    ap.add_argument('--per-lang',type=int,default=12); ap.add_argument('--beam',type=int,default=4); ap.add_argument('--gain-mode',choices=['off','vad'],default='off'); ap.add_argument('--realtime',action='store_true'); ap.add_argument('--hotwords',default=''); ap.add_argument('--vad-on',type=float); ap.add_argument('--vad-off',type=float); ap.add_argument('--vad-dynamic',action='store_true')
+    ap.add_argument('--per-lang',type=int,default=12); ap.add_argument('--beam',type=int,default=4); ap.add_argument('--threads',type=int,default=4); ap.add_argument('--low-cpu',action='store_true'); ap.add_argument('--gain-mode',choices=['off','vad'],default='off'); ap.add_argument('--realtime',action='store_true'); ap.add_argument('--hotwords',default=''); ap.add_argument('--vad-on',type=float); ap.add_argument('--vad-off',type=float); ap.add_argument('--vad-dynamic',action='store_true')
     ap.add_argument('--bridge',default='bridge/target/release/tiny-bridge'); ap.add_argument('--models',default='models')
     a=ap.parse_args()
     rows=[json.loads(x) for x in open(a.manifest,encoding='utf8')]
@@ -107,7 +107,7 @@ def main():
     events=[]; errors=[]
     threading.Thread(target=read_events,args=(proc,events,errors),daemon=True).start()
     def send(x): proc.stdin.write(json.dumps(x,ensure_ascii=False,separators=(',',':'))+'\n'); proc.stdin.flush()
-    load_cmd={'type':'load','model':str(m/'en-ru-uk.tzf'),'vad':str(m/'silero_vad.onnx'),'para':str(m/'tinypar.tpar'),'model_sha256':MODEL_SHA,'vad_sha256':VAD_SHA,'para_sha256':PARA_SHA,'threads':4}
+    load_cmd={'type':'load','model':str(m/'en-ru-uk.tzf'),'vad':str(m/'silero_vad.onnx'),'para':str(m/'tinypar.tpar'),'model_sha256':MODEL_SHA,'vad_sha256':VAD_SHA,'para_sha256':PARA_SHA,'threads':a.threads}
     if a.vad_on is not None or a.vad_off is not None: load_cmd.update({'vad_on':a.vad_on,'vad_off':a.vad_off})
     if a.vad_dynamic: load_cmd['vad_dynamic']=True
     send(load_cmd)
@@ -117,7 +117,7 @@ def main():
     results=[]; base=len(events)
     for ix,row in enumerate(rows,1):
         req=2000+ix; t0=time.time()
-        send({'type':'live_start','request':req,'device':('injectrt:' if a.realtime else 'inject:')+row['path'],'lang':row['lang'],'beam':a.beam,'hotwords':[x.strip() for x in a.hotwords.split(',') if x.strip()],'gain_mode':a.gain_mode})
+        send({'type':'live_start','request':req,'device':('injectrt:' if a.realtime else 'inject:')+row['path'],'lang':row['lang'],'beam':a.beam,'low_cpu':a.low_cpu,'hotwords':[x.strip() for x in a.hotwords.split(',') if x.strip()],'gain_mode':a.gain_mode})
         deadline=time.time()+max(20,row.get('duration',8)*2+15)
         done=None
         while time.time()<deadline:
@@ -176,7 +176,7 @@ def main():
         return {'n':len(z),'ttfp_p50':pct([r['time_to_first_partial_wall'] for r in z if r['time_to_first_partial_wall']],50),'ttfp_p95':pct([r['time_to_first_partial_wall'] for r in z if r['time_to_first_partial_wall']],95),'ttf_p50':pct([r['time_to_final_wall'] for r in z],50),'ttf_p95':pct([r['time_to_final_wall'] for r in z],95),'ttfa_p50':pct([r['time_to_final_after_input_wall'] for r in z],50),'ttfa_p95':pct([r['time_to_final_after_input_wall'] for r in z],95),'audio_rtf_p50':pct([(r['done'].get('realtime_factor',0) if r.get('done') else 0) for r in z],50),'partials_mean':statistics.mean([r['partials'] for r in z]) if z else 0,'partial_edit_mean':statistics.mean([r['partial_edit_mean'] for r in z]) if z else 0,'replaces_total':sum(r['replaces'] for r in z),'replace_edit_total':sum(r.get('replace_edit_distance',0) for r in z),'replace_corrected_rows':sum(r.get('replace_edit_distance',0)>0 for r in z),'wer_ci95':bootstrap_ci([r.get('wer',0) for r in z]),'ttfp_mean_ci95':bootstrap_ci([r['time_to_first_partial_wall'] for r in z if r['time_to_first_partial_wall']]),'ttf_mean_ci95':bootstrap_ci([r['time_to_final_wall'] for r in z]),'ttfa_mean_ci95':bootstrap_ci([r['time_to_final_after_input_wall'] for r in z]),'overflow_rows':sum(r['overflow_events']>0 for r in z),'wer':sum(r.get('wer',0) for r in z)/max(1,len(z)),'first_missing':sum(bool(r.get('first_missing')) for r in z),'last_missing':sum(bool(r.get('last_missing')) for r in z),'empty_hyp':sum(bool(r.get('empty_hyp')) for r in z)}
     out=Path(a.out); out.mkdir(parents=True,exist_ok=True)
     (out/'results.jsonl').write_text(''.join(json.dumps(r,ensure_ascii=False)+'\n' for r in results))
-    summary={'rows':len(results),'valid':len(valid),'simulated_input':True,'not_microphone':True,'note':'injected files are paced by the test harness and are not genuine microphone latency','gain_mode':a.gain_mode,'vad_dynamic':a.vad_dynamic,'vad_on':a.vad_on,'vad_off':a.vad_off,'realtime_paced':a.realtime,'overall':agg(valid_speech),'non_speech':agg(valid_non_speech),'by_lang':{k:agg([r for r in valid if r['lang']==k]) for k in sorted({r['lang'] for r in valid})},'stderr':''.join(errors)}
+    summary={'rows':len(results),'valid':len(valid),'simulated_input':True,'not_microphone':True,'note':'injected files are paced by the test harness and are not genuine microphone latency','gain_mode':a.gain_mode,'low_cpu':a.low_cpu,'threads':a.threads,'vad_dynamic':a.vad_dynamic,'vad_on':a.vad_on,'vad_off':a.vad_off,'realtime_paced':a.realtime,'overall':agg(valid_speech),'non_speech':agg(valid_non_speech),'by_lang':{k:agg([r for r in valid if r['lang']==k]) for k in sorted({r['lang'] for r in valid})},'stderr':''.join(errors)}
     (out/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n')
     print(json.dumps({'rows':len(results),'valid':len(valid),'ttf_p50':summary['overall']['ttf_p50'],'out':str(out)},indent=2))
 if __name__=='__main__': main()

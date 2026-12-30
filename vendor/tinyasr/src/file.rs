@@ -213,7 +213,7 @@ impl<'m> Transcription<'m> {
         if let Some(&(_, e)) = sp.last() {
             self.last_end = e as f64;
         }
-        ws.into_iter().zip(sp).map(|(w, (start, end))| Word { text: show_quotes(w.w, &self.m.asr.langs[self.lang]), start, end, join: w.join }).collect()
+        ws.into_iter().zip(sp).map(|(w, (start, end))| Word { text: show_quotes(w.w, &self.m.asr.langs[self.lang]), start, end, join: w.join, token_logp: w.lp }).collect()
     }
 }
 

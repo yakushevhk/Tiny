@@ -309,7 +309,7 @@ fn decode_with_ffmpeg_stream(
             continue;
         }
         let mut samples = Vec::with_capacity(whole / 4);
-        for b in remainder[..whole].chunks_exact(4) {
+        for b in remainder[..whole].as_chunks::<4>().0 {
             samples.push(f32::from_le_bytes([b[0], b[1], b[2], b[3]]));
         }
         remainder.drain(..whole);

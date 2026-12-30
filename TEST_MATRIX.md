@@ -7,10 +7,10 @@ Legend: PASS = verified in this Linux VM, PARTIAL = implemented but not sufficie
 | build | Blood `check` | PASS | rc=0 on Linux x86_64 at the current head |
 | build | Blood `lint` | PASS | rc=0, zero findings |
 | build | Blood native executable | PASS | `blood build` produced a 2.1 MiB Linux executable |
-| unit | transcript/export/protocol Blood tests | PASS | `blood test`, 8/8 at current head |
+| unit | transcript/export/protocol Blood tests | PASS | `blood test`, 9/9 at current head |
 | unit | Rust bridge protocol/resampler tests | PASS | `cargo test --release`, 7/7 at current head |
 | bridge | file + injected-live smoke | PASS | `scripts/bridge_smoke.py` with committed synthetic Piper fixture |
-| bridge | stress malformed/silence/cancel/repeat/replace/mocks | PASS | final same-head run 16/16, including mock permission/no-device/dropout/hot-unplug and newline replacement checks; raw artifact `benchmark/results/bridge-stress-final.json` |
+| bridge | stress malformed/silence/cancel/repeat/replace/mocks | PASS | runtime-opt run 18/18, including mock permission/no-device/dropout/hot-unplug, newline replacement, opt-in token-logp, and low-CPU cancellation checks; raw artifact `research/runtime-opt/results/bridge-stress-runtime-opt.json` |
 | bridge | orphan inference after parent death | PASS | direct reproducer: bridge processing 30 min Opus terminated within 1 s after parent `kill -9`; normal CLI batch still passes |
 | file | Russian WAV transcription | PASS | GUI and CLI transcribe diagnostic/committed fixtures |
 | file | Opus-in-Ogg decode | PASS | controlled ffmpeg fallback; benchmark rows transcribe instead of decoder error |
@@ -33,6 +33,8 @@ Legend: PASS = verified in this Linux VM, PARTIAL = implemented but not sufficie
 | live | hot-unplug | PARTIAL/BLOCKED | deterministic `mockunplug:` error/unplug contract passes in stress; real hardware removal remains untested |
 | live | bounded queue/backpressure | PASS virtual/injected | bounded `sync_channel(64)` plus overflow event; virtual ALSA null forced overflow/drops in stress, not microphone hardware |
 | live | pause/resume | PASS injected/virtual, hardware-untested | injected pause drop validated; paused audio intentionally discarded |
+| live | fast low-CPU opt-in | PASS injected/PARTIAL hardware | upstream `low_cpu` scheduling/beam budget is off by default; paired realtime-injected WER/latency/CPU evidence in `RUNTIME_OPT.md`; real microphone remains blocked |
+| live | optional raw token logp | PASS protocol | opt-in bridge field only; default omitted; stress asserts present-when-requested/absent-by-default; documented as uncalibrated diagnostic, not confidence |
 | UI | native Blood rendered window | PASS | real Linux window screenshots, no HTML/Electron substitute |
 | UI | native close and explicit Quit | PASS manual Linux | actual decorated-window close exited UI with no bridge process; explicit Quit button also exited and persisted settings |
 | UI | black/white themes | PASS | real native screenshots committed for empty/completed states in both themes |
@@ -45,6 +47,7 @@ Legend: PASS = verified in this Linux VM, PARTIAL = implemented but not sufficie
 | UI | in-window menu | PASS manual Linux | real click on Menu opened official `ui.kit.menu`; Switch theme action executed and menu closed; screenshot `docs/screenshots/menu-black.png` |
 | UI | compact live status panel | PASS/PARTIAL | real second native window renders status/level/partial text and persists across restart; it is `WindowKind.Standard` because official `FloatingPanel`/`OverlayHud` render black on this Linux X11 fallback; system-wide hotkeys are Linux-host stubs, so Ctrl+O is in-window only |
 | UI | local history opt-in/delete | PASS manual Linux | opt-in saved mode-0600 JSON in mode-0700 dir; Delete removed history; symlinked history dir produced “Could not save local history” and did not write through; deleting the symlink did not delete target canary |
+| UI | local dictionary profiles | PASS manual Linux/unit | real clicks typed dictionary text, enabled dictionary/fast/logp, saved owner-only `dictionaries/default.txt`, then changed text and restored it with Load; validation tests cover 32-phrase/12-token/profile-path limits; screenshots `docs/screenshots/dictionary-*.png` |
 | privacy | silence hallucination | PASS fixture | digital silence produced zero words in stress/fixed-VAD probes |
 | privacy | white-noise hallucination | PASS fixture | synthetic white noise produced zero words in stress/fixed-VAD probes |
 | security | model checksum validation | PASS | valid load + corrupt hash rejection in stress |
@@ -57,6 +60,8 @@ Legend: PASS = verified in this Linux VM, PARTIAL = implemented but not sufficie
 | benchmark | paired quality/latency CIs | PASS | fixed-VAD file/live, gain rejection, hotword score, and quiet-onset comparisons committed under `benchmark/results/compare-edge-*.json` |
 | benchmark | controlled degradation corpus | PASS | 144 rows (36 base x clean/clip/echo/Opus16k) measured with paired CIs; echo degrades WER, Opus16k not worse in this controlled sample; artifacts `degradation-*` and `compare-degradation-*` |
 | benchmark | reproducible Russian rapid/quiet/noise/rate robustness corpus | PASS synthetic | 178 rows (110 dev speech, 66 heldout speech, 2 non-speech), exact manifest/provenance/checksums committed; human rapid speech and human whisper explicitly not claimed |
+| benchmark | opt-in dictionary paired dev/heldout | PASS synthetic | dev 218 rows plus final untouched edge heldout 144 rows; entity recall improved with zero false-positive entities and no non-speech insertion; raw artifacts `research/runtime-opt/results/dictionary-*-paired.json` |
+| benchmark | fast low-CPU paired live latency/CPU | PASS injected | n=10 paired realtime-injected rows text-identical/WER unchanged, CPU-seconds -44.0%, post-input final p95 -23%; 305.827 s low-CPU realtime soak zero overflow; not microphone evidence; raw artifacts `research/runtime-opt/results/live-*` |
 | platform | Linux x86_64 | PASS/PARTIAL | development VM only; real microphone impossible here |
 | platform | macOS arm64 | PARTIAL | hosted CI compile, Rust tests/build, Blood check/lint/test/build, checksum download, and injected bridge smoke can pass when runner capacity is available; no manual UI, real microphone, audio-device, permission, or performance verification is claimed |
 | platform | Windows x86_64 | TODO | not claimed |
@@ -69,10 +74,12 @@ Legend: PASS = verified in this Linux VM, PARTIAL = implemented but not sufficie
 - `blood build`: pass.
 - `cargo fmt --check`: pass for bridge-owned sources.
 - `cargo test --release`: 7/7 pass.
-- `scripts/bridge_stress.py`: 16/16 pass with fixed VAD `0.08/0.04` and context score `3.0` for the unrelated-hotword negative test.
+- `cargo clippy --release -- -D warnings`: pass with zero warnings.
+- `scripts/bridge_stress.py`: 18/18 pass with fixed VAD `0.08/0.04`, context score `3.0` for the unrelated-hotword negative test, token-logp opt-in regression, and low-CPU realtime-injected cancellation.
 - Realtime soak: 30 minutes of realtime injected input completed without UI freeze; active aggregate CPU p50 was 119.46% of one logical core and terminal idle CPU was 0%. This is software-renderer injected evidence, not hardware/microphone evidence.
 - Native close/quit: actual decorated-window close and explicit Quit both exited the UI; no `tiny-bridge` process remained. `xdotool windowclose` is not treated as evidence because it can destroy the X11 client window without reproducing the real WM close path.
 - Keyboard/export: Ctrl+Enter started a real file transcription; pressing Ctrl+Enter again during active recognition was rejected visibly (`A recognition job is already active`) instead of corrupting queue state. Ctrl+X wrote TXT and a second Ctrl+X wrote a unique `.txt.1` sibling without overwriting. Temporary export artifacts were removed.
 - Queue: three real files were queued (`30 min Opus` plus two WAVs); row 3 was moved above row 2, row 2 was removed, and the active long row was cancelled. Failed missing-file retry was manually retranscribed after creating the file externally. Duplicate identical missing paths now remain independent skipped rows/retry entries, and retrying one failed path preserves the other failure entry. Multi-file word timestamps are offset onto one monotonic queue timeline; a two-file JSON export was verified monotonic. Screenshots are committed.
 - Resize: a real 550x500 window rendered without freezing; large 2000x1450 screenshots are committed. HiDPI remains untested because no HiDPI display exists in the VM.
+- Runtime-opt native UI: final rebuilt Blood executable launched on Linux; dictionary/fast/logp controls rendered in both themes, and explicit Quit exited without a bridge process. Final screenshots are `docs/screenshots/dictionary-fast-logp-black.png` and `docs/screenshots/dictionary-fast-logp-white.png`.
 - History/security: an isolated `XDG_CONFIG_HOME` run verified `tiny/` and `history/` mode 0700 plus `settings.txt` and transcript JSON mode 0600. A symlinked `history` directory was rejected visibly, no transcript was written through it, and Delete removed only the symlink while `/tmp/tiny-hist-target/canary.txt` survived.

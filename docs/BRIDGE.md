@@ -6,15 +6,15 @@
 
 - `load`: verify and load `model`, `vad`, optional `para`; optional expected SHA256 values; bounded `threads` (`0` means bridge default 4, maximum 32).
 - `devices`: enumerate input devices without opening capture.
-- `file`: decode/transcribe one local file (`request` id). Cancellation uses `cancel`.
-- `live_start`: start capture (`default`, device id, or test-only `inject:<path>`). `live_pause`, `live_resume`, `live_stop`, `cancel` control the active request.
+- `file`: decode/transcribe one local file (`request` id). Optional `include_confidence` exposes raw per-word `token_logp`. Cancellation uses `cancel`.
+- `live_start`: start capture (`default`, device id, or test-only `inject:<path>` or realtime-paced `injectrt:<path>`). Optional `low_cpu` enables the upstream low-CPU scheduling/beam-budget mode; optional `include_confidence` exposes raw per-word `token_logp`. `live_pause`, `live_resume`, `live_stop`, `cancel` control the active request.
 - `shutdown`: cancel/stop active work and terminate.
 
 ## Events
 
 `ready`, `loaded`, `devices`, `started`, `level`, `partial`, `commit`, `replace`, `eou`, `overflow`, `progress`, `done`, `error`, `shutdown`.
 
-`started.simulated_input` is true only for `inject:` fixtures. Such runs are never represented as genuine microphone validation.
+`started.simulated_input` is true only for `inject:`/`injectrt:` fixtures. Such runs are never represented as genuine microphone validation. `token_logp` is a raw diagnostic decoder score for the word-final token, not calibrated confidence; it is omitted unless explicitly requested.
 
 ## Safety contract
 

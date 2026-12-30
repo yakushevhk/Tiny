@@ -98,6 +98,20 @@ def main():
  else:
   checks['hotword_no_hallucination']={'pass':False,'error':'fixture missing'}
 
+ # Raw token logp is opt-in: present only when explicitly requested and never
+ # represented as calibrated confidence.
+ para=Path('fixtures/piper-ru-paragraphs.flac')
+ if para.exists():
+  req({'type':'file','request':41,'path':str(para),'lang':'ru','beam':4,'include_confidence':True})
+  d41=wait(ev,lambda e:e.get('type')=='done' and e.get('request')==41,20)
+  req({'type':'file','request':42,'path':str(para),'lang':'ru','beam':4})
+  d42=wait(ev,lambda e:e.get('type')=='done' and e.get('request')==42,20)
+  w41=[w for e in ev if e.get('request')==41 and e.get('type')=='commit' for w in e.get('words',[]) if w.get('text') not in ('\n','\n\n')]
+  w42=[w for e in ev if e.get('request')==42 and e.get('type')=='commit' for w in e.get('words',[]) if w.get('text') not in ('\n','\n\n')]
+  checks['token_logp_opt_in']={'pass':bool(d41 and d42 and w41 and w42 and all('token_logp' in w for w in w41) and all('token_logp' not in w for w in w42)),'requested_words':len(w41),'default_words':len(w42),'sample':w41[0].get('token_logp') if w41 else None,'calibrated':False}
+ else:
+  checks['token_logp_opt_in']={'pass':False,'error':'paragraph fixture missing'}
+
  # virtual ALSA null capture: not a microphone, but it exercises the real cpal
  # capture path, bounded-queue overflow handling, stop/flush and silence non-hallucination.
  req({'type':'devices','request':49})
@@ -154,6 +168,15 @@ def main():
   checks['injected_live_replace']={'pass':bool(st and dn and reps and rep_words>=commit_words and newline_words>0),'simulated_input':bool((st or {}).get('simulated_input')),'not_microphone':True,'commit_words':commit_words,'replace_words':rep_words,'newline_words':newline_words,'replace_events':len(reps)}
  else:
   checks['injected_live_replace']={'pass':False,'error':'piper-ru-paragraphs fixture missing'}
+
+ # Fast low-CPU mode must preserve cooperative cancellation even while realtime injection is active.
+ if para.exists():
+  req({'type':'live_start','request':47,'device':'injectrt:'+str(para),'lang':'ru','beam':4,'low_cpu':True,'hotwords':[]})
+  st=wait(ev,lambda e:e.get('type')=='started' and e.get('request')==47,5)
+  time.sleep(0.6)
+  req({'type':'cancel','request':47})
+  dn=wait(ev,lambda e:e.get('type')=='done' and e.get('request')==47,10)
+  checks['lowcpu_cancel']={'pass':bool(st and dn and dn.get('cancelled')),'simulated_input':bool((st or {}).get('simulated_input')),'not_microphone':True,'cancelled':bool((dn or {}).get('cancelled'))}
 
  # Deterministic local capture failure mocks. These are not devices and not
  # microphone evidence; they exercise the same terminal/error contracts used

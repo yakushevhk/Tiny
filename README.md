@@ -70,6 +70,7 @@ python3 scripts/bridge_smoke.py --audio /path/to/speech.wav
 ./tiny transcribe input.mp3 --lang en --format vtt
 ./tiny transcribe input.ogg --format json --out transcript.json
 ./tiny transcribe input.wav --hotwords "Nokia,WiFi" --format txt
+./tiny transcribe input.wav --dictionary local-phrases.txt --confidence --format json
 ```
 
 Formats: TXT, SRT, WebVTT, and schema-versioned JSON. Export validates monotonic non-negative word timestamps. Existing explicit CLI output files are not overwritten unless `--overwrite` is passed.
@@ -82,7 +83,7 @@ Useful environment variables:
 
 ## Desktop app
 
-Run `./tiny` with no CLI arguments. Current implemented controls include File/Live modes, explicit RU/EN/UK selection, hotword input, single- or semicolon-separated multi-file input, sequential file queueing with pending-item reorder/remove and explicit failed-item retry, Start/Pause/Resume/Stop/Cancel, explicit Quit, microphone level/progress, search, black/white theme toggle, keyboard shortcuts (Ctrl+1 file mode, Ctrl+2 live mode, Ctrl+O compact live-status window, Ctrl+Enter start, Ctrl+T theme, Ctrl+X TXT export, Ctrl+Q quit), clear, timestamped raw transcript lines, a single-line editable transcript field, Copy paragraph/Copy all native clipboard actions, optional local-only history with delete, and TXT/SRT/VTT/JSON export. Live audio starts only after Start; there is no background microphone use. Ctrl+O opens a compact **standard native** status window, not a true OS overlay: official Blood `FloatingPanel`/`OverlayHud` rendered black on the tested Linux X11 fallback, and Linux system-wide hotkeys are upstream stubs; exact evidence is in `docs/BLOOD_BLOCKERS.md`.
+Run `./tiny` with no CLI arguments. Current implemented controls include File/Live modes, explicit RU/EN/UK selection, opt-in local dictionary/hotword profiles, fast low-CPU live toggle, optional raw token-logp output, single- or semicolon-separated multi-file input, sequential file queueing with pending-item reorder/remove and explicit failed-item retry, Start/Pause/Resume/Stop/Cancel, explicit Quit, microphone level/progress, search, black/white theme toggle, keyboard shortcuts (Ctrl+1 file mode, Ctrl+2 live mode, Ctrl+O compact live-status window, Ctrl+Enter start, Ctrl+T theme, Ctrl+X TXT export, Ctrl+Q quit), clear, timestamped raw transcript lines, a single-line editable transcript field, Copy paragraph/Copy all native clipboard actions, optional local-only history with delete, and TXT/SRT/VTT/JSON export. Live audio starts only after Start; there is no background microphone use. Ctrl+O opens a compact **standard native** status window, not a true OS overlay: official Blood `FloatingPanel`/`OverlayHud` rendered black on the tested Linux X11 fallback, and Linux system-wide hotkeys are upstream stubs; exact evidence is in `docs/BLOOD_BLOCKERS.md`.
 
 
 ## Real Linux UI screenshots
@@ -93,12 +94,18 @@ Rendered by the native Blood executable on Linux x86_64; these are not HTML mock
 |---|---|---|
 | empty file mode | ![file empty dark](docs/screenshots/file-empty-black.png) | ![file empty white](docs/screenshots/file-empty-white.png) |
 | completed file transcription | ![file done black](docs/screenshots/file-done-black.png) | ![file done white](docs/screenshots/file-done-white.png) |
+| dictionary/fast/logp controls | ![dictionary black](docs/screenshots/dictionary-fast-logp-black.png) | ![dictionary white](docs/screenshots/dictionary-fast-logp-white.png) |
 
 Additional states: [file error](docs/screenshots/file-error-black.png), [file progress with cancel](docs/screenshots/file-progress-black.png), [cancelled file job](docs/screenshots/file-cancelled-black.png), [injected live input running](docs/screenshots/live-injected-running-black.png), [injected live input done](docs/screenshots/live-injected-done-black.png), [keyboard live mode](docs/screenshots/mode-live-keyboard-black.png), [keyboard file mode](docs/screenshots/mode-file-keyboard-black.png), [compact live-status window](docs/screenshots/status-panel-black.png), [live-updating compact status window](docs/screenshots/status-panel-live-black.png), [completed 3-minute injected live run](docs/screenshots/live-injected-current-black.png), [active multi-file queue](docs/screenshots/file-queue-active-black.png), [edited pending queue](docs/screenshots/file-queue-edited-black.png), [cancelled queue](docs/screenshots/file-queue-cancelled-black.png), [symlinked history rejection](docs/screenshots/file-history-symlink-error-black.png), [in-window menu](docs/screenshots/menu-black.png), and [550x500 resize](docs/screenshots/resize-small-white.png).
 
 ## Runtime pipeline defaults
 
-The fixed upstream model weights are unchanged. Current measured pipeline defaults are beam 4, file-mode one-second initial polling lookahead, fixed runtime Silero VAD thresholds `0.08/0.04`, no gain normalization, and explicit-hotword context score `3.0` only when the user enters hotwords. The evidence and rejected gain/dynamic alternatives are in `BENCHMARK.md` and `docs/UPSTREAM_PATCHES.md`.
+The fixed upstream model weights are unchanged. Current measured pipeline defaults are beam 4, file-mode one-second initial polling lookahead, fixed runtime Silero VAD thresholds `0.08/0.04`, no gain normalization, and explicit-hotword context score `3.0` only when the user enables/enters hotwords. Live fast low-CPU mode is opt-in and uses upstream scheduling/beam-budget logic without changing weights; evidence and rollback decisions are in `RUNTIME_OPT.md`. The evidence for rejected gain/dynamic alternatives is in `BENCHMARK.md` and `docs/UPSTREAM_PATCHES.md`.
+
+
+## Confidence output
+
+`--confidence` / the Token logp toggle exposes `token_logp`, the raw log-probability of the word's last emitted token. It is a diagnostic decoder score, not calibrated confidence or a probability of correctness. It is omitted at runtime unless explicitly requested; JSON export represents unrequested/unavailable values as `null` due to the current Blood JSON encoder and marks `token_logp_calibrated` false. Do not threshold it as accuracy without a separate calibration study.
 
 ## Security and privacy properties
 
@@ -131,7 +138,7 @@ Other current limitations:
 - File decode/inference is streaming and bounded, but ffmpeg fallback decoding uses a bounded subprocess time limit (currently 120 seconds); very slow machines may need that limit revisited for maximum-length files.
 - Device hot-unplug behavior depends on cpal/OS errors and needs hardware testing; deterministic local `mock:denied`, `mock:no-device`, `mockunplug:`, and `mockdropout:` inputs regression-test the bridge error/done contracts but are not hardware evidence.
 - Editable transcript is single-line, not a full multiline editor; paragraph copy uses the search-matching raw transcript line, or the latest raw line when search is empty.
-- Theme, mode, explicit language choice, compact-status-window visibility, and the history opt-in boolean persist locally in the user config directory. Transcript text, audio paths, and hotwords are not persisted in settings. When the user explicitly enables “Save local history”, completed transcript word JSON files are written under the local config `history/` directory with mode 0600; “Delete history” removes that whole directory. There is no history browsing UI yet.
+- Theme, mode, explicit language choice, compact-status-window visibility, dictionary/fast/logp booleans, selected dictionary profile name, and the history opt-in boolean persist locally in the user config directory. Dictionary phrase text is written only when the user explicitly clicks Save, under `dictionaries/<profile>.txt` with owner-only permissions. Transcript text and audio paths are not persisted in settings. When the user explicitly enables “Save local history”, completed transcript word JSON files are written under the local config `history/` directory with mode 0600; “Delete history” removes that whole directory. There is no history browsing UI yet.
 - Real microphone permissions and denial UX need platform-specific hardware testing.
 
 ## Release status

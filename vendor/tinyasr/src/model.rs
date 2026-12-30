@@ -3,7 +3,7 @@
 //! Activations are row-major `t x channels`. One set of weights runs both ways:
 //! - full context (`Model::full`): the second pass over a finished segment, no attention mask, each depthwise
 //!   convolution sees the whole segment;
-//! - streaming (`Stream`): 32-frame chunks at 50 Hz (64 feature frames, 640 ms) with 128 frames of left context,
+//! - streaming (`Stream`): artifact-dependent chunks of `2 * chunk` feature frames per step (`2 * chunk + 13` per window); pinned en-ru-uk uses a 32-frame step (320 ms) and 45-frame window (450 ms),
 //!   carrying the attention keys/values, the nonlinear-attention input and the convolution tails between chunks,
 //!   as icefall's `streaming_forward` and the sherpa-onnx export do.
 
@@ -1360,6 +1360,7 @@ pub struct Model {
 pub struct LangInfo {
     pub code: String,
     /// `code` NUL-terminated (the C API hands it out).
+    #[allow(dead_code)]
     pub code0: String,
     /// The full stop a sentence gets when the model wrote none.
     pub full_stop: char,

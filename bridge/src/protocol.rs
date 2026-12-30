@@ -7,15 +7,18 @@ pub struct WordOut {
     pub end: f32,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub join: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub token_logp: Option<f32>,
 }
 
-impl From<&tinyasr::Word> for WordOut {
-    fn from(w: &tinyasr::Word) -> Self {
+impl WordOut {
+    pub fn from_word(w: &tinyasr::Word, include_confidence: bool) -> Self {
         Self {
             text: w.text.clone(),
             start: w.start,
             end: w.end,
             join: w.join,
+            token_logp: include_confidence.then_some(w.token_logp),
         }
     }
 }
@@ -58,6 +61,8 @@ pub enum Command {
         context_score: f32,
         #[serde(default = "default_gain_mode")]
         gain_mode: String,
+        #[serde(default)]
+        include_confidence: bool,
     },
     LiveStart {
         request: u64,
@@ -72,6 +77,10 @@ pub enum Command {
         context_score: f32,
         #[serde(default = "default_gain_mode")]
         gain_mode: String,
+        #[serde(default)]
+        low_cpu: bool,
+        #[serde(default)]
+        include_confidence: bool,
     },
     LivePause {
         request: u64,
@@ -237,18 +246,30 @@ mod tests {
             start: 0.0,
             end: 0.1,
             join: false,
+            token_logp: None,
         };
         let w1 = WordOut {
             text: "b".into(),
             start: 0.1,
             end: 0.2,
             join: true,
+            token_logp: None,
+        };
+        let w2 = WordOut {
+            token_logp: Some(-0.25),
+            ..w1.clone()
         };
         assert!(serde_json::to_string(&w0).unwrap().find("join").is_none());
         assert!(
             serde_json::to_string(&w1)
                 .unwrap()
                 .contains("\"join\":true")
+        );
+        assert!(!serde_json::to_string(&w1).unwrap().contains("token_logp"));
+        assert!(
+            serde_json::to_string(&w2)
+                .unwrap()
+                .contains("\"token_logp\":-0.25")
         );
     }
 }

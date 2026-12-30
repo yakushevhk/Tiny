@@ -609,7 +609,7 @@ mod tests {
     #[test]
     fn events_json_formats_floats_and_escapes() {
         let ev = [
-            Event::Commit(vec![Word { text: "hi\t\"\\\n".into(), start: 0.0, end: 1.236, join: true }]),
+            Event::Commit(vec![Word { text: "hi\t\"\\\n".into(), start: 0.0, end: 1.236, join: true, token_logp: 0.0 }]),
             Event::Eou { at: 12.344, p: 0.9876 },
         ];
         let got = events_json(&ev);

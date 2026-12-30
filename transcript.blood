@@ -175,6 +175,8 @@ pub fn export_vtt(words: Vec<WordJ>) -> str {
 @derive(std.Json)
 pub struct ExportJson {
     pub schema: str = "tiny-transcript/1"
+    pub token_logp_semantics: str = "raw log-probability of the word-final token; uncalibrated diagnostic, not confidence"
+    pub token_logp_calibrated: bool = false
     pub words: Vec<WordJ>
 }
 

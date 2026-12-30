@@ -66,6 +66,7 @@ pub fn enumerate_devices() -> Vec<DeviceOut> {
     out
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn run_live(
     app: Arc<App>,
     request: u64,
@@ -77,6 +78,8 @@ pub fn run_live(
     hotwords: Vec<String>,
     context_score: f32,
     gain_mode: String,
+    low_cpu: bool,
+    include_confidence: bool,
     vad: Arc<tinyasr::Vad>,
 ) {
     let started = Instant::now();
@@ -90,16 +93,18 @@ pub fn run_live(
         hotwords,
         context_score,
         gain_mode,
+        low_cpu,
+        include_confidence,
         vad,
         started,
-    ) {
-        if e != "cancelled" {
-            emit_error(Some(request), e);
-        }
+    ) && e != "cancelled"
+    {
+        emit_error(Some(request), e);
     }
     unregister_job(&app, request);
 }
 
+#[allow(clippy::too_many_arguments)]
 fn run_live_inner(
     request: u64,
     models: Arc<tinyasr::Models>,
@@ -110,6 +115,8 @@ fn run_live_inner(
     hotwords: Vec<String>,
     context_score: f32,
     gain_mode: String,
+    low_cpu: bool,
+    include_confidence: bool,
     vad: Arc<tinyasr::Vad>,
     started: Instant,
 ) -> Result<(), String> {
@@ -160,10 +167,12 @@ fn run_live_inner(
         sample_rate: rate,
         channels,
     });
-    let mut opt = tinyasr::Options::default();
-    opt.decode_rtf = 0.25;
-    opt.clock = Some(Box::new(move || started.elapsed().as_secs_f64()));
-    opt.beam = beam;
+    let opt = tinyasr::Options {
+        decode_rtf: 0.25,
+        clock: Some(Box::new(move || started.elapsed().as_secs_f64())),
+        beam,
+        low_cpu,
+    };
     let mut session = tinyasr::Session::new(&models, lang, opt)
         .map_err(|e| format!("cannot create live session: {e}"))?;
     if !hotwords.is_empty() {
@@ -216,14 +225,28 @@ fn run_live_inner(
             resampler.flush(&mut tail)?;
             pcm.extend_from_slice(&tail);
             if !pcm.is_empty() {
-                let n = push_session_audio(request, &mut session, &mut gain_ctl, &pcm, true);
+                let n = push_session_audio(
+                    request,
+                    &mut session,
+                    &mut gain_ctl,
+                    &pcm,
+                    true,
+                    include_confidence,
+                );
                 audio_at += n as f32 / TARGET_RATE as f32;
                 pcm.clear();
             } else {
-                let n = push_session_audio(request, &mut session, &mut gain_ctl, &[], true);
+                let n = push_session_audio(
+                    request,
+                    &mut session,
+                    &mut gain_ctl,
+                    &[],
+                    true,
+                    include_confidence,
+                );
                 audio_at += n as f32 / TARGET_RATE as f32;
             }
-            emit_tiny_events(request, session.finish());
+            emit_tiny_events(request, session.finish(), include_confidence);
             done(request, audio_at, started, false);
             return Ok(());
         }
@@ -245,7 +268,14 @@ fn run_live_inner(
                 }
                 while pcm.len() >= INFER_CHUNK {
                     let part: Vec<f32> = pcm.drain(..INFER_CHUNK).collect();
-                    let n = push_session_audio(request, &mut session, &mut gain_ctl, &part, false);
+                    let n = push_session_audio(
+                        request,
+                        &mut session,
+                        &mut gain_ctl,
+                        &part,
+                        false,
+                        include_confidence,
+                    );
                     audio_at += n as f32 / TARGET_RATE as f32;
                 }
             }
@@ -255,15 +285,28 @@ fn run_live_inner(
                     resampler.flush(&mut tail)?;
                     pcm.extend_from_slice(&tail);
                     if !pcm.is_empty() {
-                        let n =
-                            push_session_audio(request, &mut session, &mut gain_ctl, &pcm, true);
+                        let n = push_session_audio(
+                            request,
+                            &mut session,
+                            &mut gain_ctl,
+                            &pcm,
+                            true,
+                            include_confidence,
+                        );
                         audio_at += n as f32 / TARGET_RATE as f32;
                         pcm.clear();
                     } else {
-                        let n = push_session_audio(request, &mut session, &mut gain_ctl, &[], true);
+                        let n = push_session_audio(
+                            request,
+                            &mut session,
+                            &mut gain_ctl,
+                            &[],
+                            true,
+                            include_confidence,
+                        );
                         audio_at += n as f32 / TARGET_RATE as f32;
                     }
-                    emit_tiny_events(request, session.finish());
+                    emit_tiny_events(request, session.finish(), include_confidence);
                     done(request, audio_at, started, false);
                     return Ok(());
                 }
@@ -273,14 +316,28 @@ fn run_live_inner(
                 resampler.flush(&mut tail)?;
                 pcm.extend_from_slice(&tail);
                 if !pcm.is_empty() {
-                    let n = push_session_audio(request, &mut session, &mut gain_ctl, &pcm, true);
+                    let n = push_session_audio(
+                        request,
+                        &mut session,
+                        &mut gain_ctl,
+                        &pcm,
+                        true,
+                        include_confidence,
+                    );
                     audio_at += n as f32 / TARGET_RATE as f32;
                     pcm.clear();
                 } else {
-                    let n = push_session_audio(request, &mut session, &mut gain_ctl, &[], true);
+                    let n = push_session_audio(
+                        request,
+                        &mut session,
+                        &mut gain_ctl,
+                        &[],
+                        true,
+                        include_confidence,
+                    );
                     audio_at += n as f32 / TARGET_RATE as f32;
                 }
-                emit_tiny_events(request, session.finish());
+                emit_tiny_events(request, session.finish(), include_confidence);
                 done(request, audio_at, started, false);
                 return Ok(());
             }
@@ -294,6 +351,7 @@ fn push_session_audio(
     gain_ctl: &mut Option<GainControl>,
     input: &[f32],
     finish_gain: bool,
+    include_confidence: bool,
 ) -> usize {
     let mut shaped = Vec::new();
     if let Some(g) = gain_ctl.as_mut() {
@@ -308,7 +366,7 @@ fn push_session_audio(
         return 0;
     }
     let n = shaped.len();
-    emit_tiny_events(request, session.push(&shaped));
+    emit_tiny_events(request, session.push(&shaped), include_confidence);
     n
 }
 
@@ -539,7 +597,7 @@ fn start_injection(
                     return Err("cancelled".into());
                 }
                 let in_dropout =
-                    mode == InjectionMode::MockDropout && input_at >= 1.0 && input_at < 2.0;
+                    mode == InjectionMode::MockDropout && (1.0..2.0).contains(&input_at);
                 if in_dropout {
                     frames_before += part.len() as u64;
                 } else {
@@ -559,13 +617,13 @@ fn start_injection(
             }
             Ok(())
         });
-        if let Err(e) = result {
-            if e != "cancelled" {
-                emit_error(
-                    None,
-                    format!("injected audio decode failed for {path2}: {e}"),
-                );
-            }
+        if let Err(e) = result
+            && e != "cancelled"
+        {
+            emit_error(
+                None,
+                format!("injected audio decode failed for {path2}: {e}"),
+            );
         }
         finished2.store(true, Ordering::SeqCst);
     });

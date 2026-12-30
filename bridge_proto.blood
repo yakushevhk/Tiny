@@ -24,6 +24,7 @@ pub struct FileCmd {
     pub beam: u64 = 4u64
     pub hotwords: Vec<str> = []
     pub context_score: f32 = 3.0
+    pub include_confidence: bool = false
 }
 
 @derive(std.Json)
@@ -35,6 +36,8 @@ pub struct LiveCmd {
     pub beam: u64 = 4u64
     pub hotwords: Vec<str> = []
     pub context_score: f32 = 3.0
+    pub low_cpu: bool = false
+    pub include_confidence: bool = false
 }
 
 @derive(std.Json)
@@ -49,6 +52,7 @@ pub struct WordJ {
     pub start: f64 = 0.0
     pub end: f64 = 0.0
     pub join: bool = false
+    pub token_logp: Option<f64> = .None
 }
 
 @derive(std.Json)
@@ -112,12 +116,12 @@ pub fn load_json(model: str, vad: str, para: str, threads: u64) -> str {
     })
 }
 
-pub fn file_json(request: u64, path: str, lang: str, beam: u64, hotwords: Vec<str>) -> str {
-    std.json.encode(FileCmd { request, path: path.clone(), lang: lang.clone(), beam, hotwords: hotwords.clone() })
+pub fn file_json(request: u64, path: str, lang: str, beam: u64, hotwords: Vec<str>, include_confidence: bool) -> str {
+    std.json.encode(FileCmd { request, path: path.clone(), lang: lang.clone(), beam, hotwords: hotwords.clone(), include_confidence })
 }
 
-pub fn live_json(request: u64, device: str, lang: str, beam: u64, hotwords: Vec<str>) -> str {
-    std.json.encode(LiveCmd { request, device: device.clone(), lang: lang.clone(), beam, hotwords: hotwords.clone() })
+priv fn live_json(request: u64, device: str, lang: str, beam: u64, hotwords: Vec<str>, low_cpu: bool, include_confidence: bool) -> str {
+    std.json.encode(LiveCmd { request, device: device.clone(), lang: lang.clone(), beam, hotwords: hotwords.clone(), low_cpu, include_confidence })
 }
 
 pub fn simple_json(kind: str, request: u64) -> str {

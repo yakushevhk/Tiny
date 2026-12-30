@@ -19,6 +19,10 @@ Status: reproducible bridge-level baseline on a legal synthetic speech corpus. T
 - Date: 2026-12-29
 - Exact raw outputs: `benchmark/results/*.jsonl` and `*-summary.json`
 
+## Runtime optimization round
+
+The current low-CPU streaming, thread-pool rejection, multi-minute file/live evidence, and opt-in dictionary dev/heldout paired tables are in `RUNTIME_OPT.md` with raw artifacts under `research/runtime-opt/`.
+
 ## Synthetic corpus
 
 Default generator output used here: 900 rows total, 720 dev rows measured below. Rows cover RU/EN/UK, digits, money, dates, names, acronyms/brands, code-switch, fillers, pauses, short/long utterances, and variants clean 16 kHz mono, 32 kbps Opus, deterministic white noise, and 44.1 kHz stereo. Manifest SHA256 for the generated local corpus: `b095bb7f3a3163ede516328e52614de83e4f8af5f5d4233923fb86151353005d`.

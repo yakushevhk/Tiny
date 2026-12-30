@@ -11,7 +11,9 @@ test "transcript exports preserve monotonic timestamps and text" {
     assert export_txt(words).contains("Робин")
     assert export_srt(words).contains("00:00:01,000 -->")
     assert export_vtt(words).starts_with("WEBVTT")
-    assert export_json(words).contains("tiny-transcript/1")
+    let js0 = export_json(words)
+    assert js0.contains("tiny-transcript/1")
+    assert js0.contains("uncalibrated diagnostic")
 }
 
 test "non-monotonic transcript is rejected" {
@@ -82,4 +84,24 @@ test "newline pseudo words stay out of captions and json" {
     assert monotonic(words)
     let js = export_json(words)
     assert !js.contains("\\n\\n")
+}
+
+test "dictionary validation enforces upstream limits and opt-in state" {
+    assert hotwords_validation_error("Nokia, WiFi, FIC West") == ""
+    assert hotwords_validation_error("one two three four five six seven eight nine ten eleven twelve thirteen") != ""
+    let many = ""
+    loop (i: u64 = 0u64) {
+        if i >= 33u64 { break }
+        if !many.is_empty() { many.push(",") }
+        many.push("x")
+        continue(i + 1u64)
+    }
+    assert hotwords_validation_error(many) != ""
+    assert valid_dict_profile("default")
+    assert !valid_dict_profile("../default")
+    let s = State {}
+    s.hotwords = "Nokia,WiFi"
+    assert active_hotwords(s).len() == 0u64
+    s.dict_enabled = true
+    assert active_hotwords(s).len() == 2u64
 }

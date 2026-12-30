@@ -6,6 +6,7 @@ use crate::gain::GainControl;
 use crate::protocol::EventOut;
 use crate::{App, JobControl, cancelled, done, emit, emit_error, unregister_job, words};
 
+#[allow(clippy::too_many_arguments)]
 pub fn run_file(
     app: Arc<App>,
     request: u64,
@@ -17,6 +18,7 @@ pub fn run_file(
     hotwords: Vec<String>,
     context_score: f32,
     gain_mode: String,
+    include_confidence: bool,
     vad: std::sync::Arc<tinyasr::Vad>,
 ) {
     let started = Instant::now();
@@ -30,6 +32,7 @@ pub fn run_file(
         &hotwords,
         context_score,
         gain_mode,
+        include_confidence,
         vad,
         started,
     );
@@ -45,6 +48,7 @@ pub fn run_file(
     unregister_job(&app, request);
 }
 
+#[allow(clippy::too_many_arguments)]
 fn run_file_inner(
     request: u64,
     models: Arc<tinyasr::Models>,
@@ -55,6 +59,7 @@ fn run_file_inner(
     hotwords: &[String],
     context_score: f32,
     gain_mode: String,
+    include_confidence: bool,
     vad: std::sync::Arc<tinyasr::Vad>,
     started: Instant,
 ) -> Result<(), String> {
@@ -125,8 +130,8 @@ fn run_file_inner(
                 fed_samples = fed_samples.saturating_add(fed.len());
             }
             if fed_samples >= FIRST_POLL_MIN_SAMPLES {
-                while let Some(piece) = tr.next() {
-                    emit_piece(request, piece, 0.0, &mut last_pos);
+                for piece in tr.by_ref() {
+                    emit_piece(request, piece, 0.0, &mut last_pos, include_confidence);
                 }
             }
             Ok(())
@@ -145,17 +150,23 @@ fn run_file_inner(
         }
     }
     if fed_samples >= FIRST_POLL_MIN_SAMPLES {
-        while let Some(piece) = tr.next() {
-            emit_piece(request, piece, 0.0, &mut last_pos);
+        for piece in tr.by_ref() {
+            emit_piece(request, piece, 0.0, &mut last_pos, include_confidence);
         }
     }
     tr.finish();
-    while let Some(piece) = tr.next() {
+    for piece in tr {
         if cancelled(ctl) {
             done(request, decoded.duration, started, true);
             return Ok(());
         }
-        emit_piece(request, piece, decoded.duration, &mut last_pos);
+        emit_piece(
+            request,
+            piece,
+            decoded.duration,
+            &mut last_pos,
+            include_confidence,
+        );
     }
     emit(&EventOut::Progress {
         request,
@@ -167,7 +178,13 @@ fn run_file_inner(
     Ok(())
 }
 
-fn emit_piece(request: u64, piece: Vec<tinyasr::Word>, duration: f32, last_pos: &mut f32) {
+fn emit_piece(
+    request: u64,
+    piece: Vec<tinyasr::Word>,
+    duration: f32,
+    last_pos: &mut f32,
+    include_confidence: bool,
+) {
     if piece.is_empty()
         || !piece
             .iter()
@@ -178,7 +195,7 @@ fn emit_piece(request: u64, piece: Vec<tinyasr::Word>, duration: f32, last_pos: 
     let end = piece.iter().map(|w| w.end).fold(0.0f32, f32::max);
     emit(&EventOut::Commit {
         request,
-        words: words(&piece),
+        words: words(&piece, include_confidence),
     });
     if end > *last_pos {
         *last_pos = end;

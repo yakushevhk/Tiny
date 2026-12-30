@@ -119,6 +119,9 @@ pub struct Word {
     pub start: f32,
     pub end: f32,
     pub join: bool,
+    /// Raw log-probability of the word's last emitted token. This is a diagnostic
+    /// model score, not a calibrated confidence probability.
+    pub token_logp: f32,
 }
 
 /// What recognition reports, in order.
