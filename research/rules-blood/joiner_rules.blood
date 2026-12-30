@@ -1,0 +1,47 @@
+namespace tiny_rules
+
+pub struct LinearTokenRule {
+    pub token_a: u64 = 0u64
+    pub token_b: u64 = 0u64
+    /// weight[token_a] - weight[token_b]
+    pub weight_delta: Vec<f64> = []
+    /// bias[token_a] - bias[token_b]
+    pub bias_delta: f64 = 0.0
+}
+
+/// Exact joiner argmax inequality form for a supplied hidden vector:
+/// token_a beats token_b iff dot(w[a]-w[b], h) + b[a]-b[b] >= 0.
+/// This evaluates only the exposed linear rule. It does not create or replace
+/// the neural hidden vector h, so it is not standalone non-neural recognition.
+pub fn linear_rule_margin(rule: LinearTokenRule, hidden: Vec<f64>) -> Option<f64> {
+    if rule.weight_delta.len() != hidden.len() { return .None }
+    let dot = 0.0
+    for i in 0u64..hidden.len() { dot += rule.weight_delta[i] * hidden[i] }
+    .Some(dot + rule.bias_delta)
+}
+
+pub fn token_a_beats_b(rule: LinearTokenRule, hidden: Vec<f64>) -> Option<bool> {
+    let .Some(m) = linear_rule_margin(rule, hidden) else { return .None }
+    .Some(m >= 0.0)
+}
+
+test "linear joiner inequality follows exact dot rule" {
+    let r = LinearTokenRule {
+        token_a: 7u64,
+        token_b: 9u64,
+        weight_delta: [2.0, -1.0, 0.5],
+        bias_delta: 0.25,
+    }
+    let h: Vec<f64> = []
+    h.push(1.0)
+    h.push(1.0)
+    h.push(2.0)
+    // 2*1 - 1*1 + 0.5*2 + 0.25 = 2.25.
+    assert linear_rule_margin(r, h) == .Some(2.25)
+    assert token_a_beats_b(r, h) == .Some(true)
+}
+
+test "linear joiner inequality rejects shape mismatch" {
+    let r = LinearTokenRule { weight_delta: [1.0] }
+    assert linear_rule_margin(r, [1.0, 2.0]) is .None
+}

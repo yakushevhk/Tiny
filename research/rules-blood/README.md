@@ -2,7 +2,7 @@
 
 This is a separate symbolic-recognition research prototype, not part of the production
 Tiny application and not a neural-runtime replacement. The current implementation is an
-explicit TZF container parser in pure Blood plus deterministic PCM16 WAV/energy/zero-crossing feature extraction, and an explicit DTW/template matching scaffold, currently 23 passing tests. Against the pinned local
+explicit TZF container parser in pure Blood plus deterministic PCM16 WAV/energy/zero-crossing feature extraction, and an explicit DTW/template matching scaffold, currently 25 passing tests. Against the pinned local
 `en-ru-uk.tzf` it reports TZF3, 805 tensors, 382 integer tensors, 63,260,574 logical
 values, 3,104 pieces, 66 numeric settings and 4 text settings. The artifact file size is
 38,257,705 bytes; summed tensor payload bytes excluding headers/padding are 38,167,728.
@@ -23,7 +23,7 @@ The current cepstral/DTW layer is infrastructure only: synthetic tone templates 
 The prototype now includes deterministic Taylor sin/cos and log approximations, an explicit
 radix-2 Fourier power spectrum, mel-frequency triangular filterbank log energies, DCT-II MFCC-style cepstral features,
 energy/ZCR voice activity, offline bounded-silence segmentation, DTW template matching with
-distance/margin rejection, finite-lexicon isolated recognition, and streaming partial/commit/final simulation. It passes 23/23
+distance/margin rejection, finite-lexicon isolated recognition, streaming partial/commit/final simulation, and exact linear joiner-argmax inequality evaluation for externally supplied hidden vectors. It passes 25/25
 pure Blood tests. One exact synthetic tone template is recognized and silence is rejected in
 unit tests; this is not Russian word recognition. External MFCC reference parity, non-16 kHz parameterization, licensed broad
 Russian templates, and real heldout quality metrics remain missing.

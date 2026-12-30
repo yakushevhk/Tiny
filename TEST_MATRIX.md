@@ -72,7 +72,7 @@ Legend: PASS = verified in this Linux VM, PARTIAL = implemented but not sufficie
 | benchmark | owner-shape upstream fast14 reproduction | PASS synthetic | unmodified upstream pinned commit measured locally; file 27.10x on digital fast14 fixture, realtime final tail ~0.211-0.231 s; not owner clip/not natural fast speech; raw `research/upstream-bench/results/` |
 | benchmark | word-timed onset/end latency | PASS limited | 24 isolated-word-gap synthetic rows, exact constructed boundaries; approximate normalized visibility metrics, high WER, not continuous speech; raw `wordtimed-*` |
 | benchmark | injected delivery chunk sweep | PASS screening | 40/80/100/160/320 ms harness delivery granularity WER-identical on n=20; does not change trained 320 ms streaming encoder chunks |
-| research | weights-to-rules prototype | PARTIAL negative | pure Blood parser/audio/FFT/cepstrum/segmentation/DTW/rejection/streaming scaffold, 23/23 tests, Russian recognition coverage 0%; exact global equivalence not guaranteed; raw `research/rules-blood/evaluation.json` |
+| research | weights-to-rules prototype | PARTIAL negative | pure Blood parser/audio/FFT/cepstrum/segmentation/DTW/rejection/streaming scaffold, 25/25 tests, Russian recognition coverage 0%; exact global equivalence not guaranteed; raw `research/rules-blood/evaluation.json` |
 | platform | Linux x86_64 | PASS/PARTIAL | development VM only; real microphone impossible here |
 | platform | macOS arm64 | PARTIAL | hosted CI compile, Rust tests/build, Blood check/lint/test/build, checksum download, and injected bridge smoke can pass when runner capacity is available; no manual UI, real microphone, audio-device, permission, or performance verification is claimed |
 | platform | Windows x86_64 | TODO | not claimed |

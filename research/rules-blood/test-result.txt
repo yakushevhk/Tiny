@@ -1,1 +1,1 @@
-ok listed=0 picked=23 executed=0 passed=23 failed=0 skipped=0 refused=0 cached=23
+ok listed=0 picked=25 executed=0 passed=25 failed=0 skipped=0 refused=0 cached=25

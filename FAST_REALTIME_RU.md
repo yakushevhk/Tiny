@@ -87,8 +87,8 @@ a prioritized microbenchmark experiment, not an unproven performance claim.
 
 ## Symbolic rules prototype
 
-`research/rules-blood/` is isolated R&D. It currently has a pure Blood TZF parser, deterministic PCM16 WAV/energy/zero-crossing extraction, explicit Taylor sin/cos/log arithmetic, radix-2 Fourier power, mel-filterbank/DCT MFCC-style cepstral features, energy/ZCR segmentation, DTW template matching with distance/margin rejection, and a finite-lexicon isolated/streaming synthetic-tone scaffold with
-23/23 Blood tests. Exact local parse evidence for the pinned artifact: TZF3, 805 tensors,
+`research/rules-blood/` is isolated R&D. It currently has a pure Blood TZF parser, deterministic PCM16 WAV/energy/zero-crossing extraction, explicit Taylor sin/cos/log arithmetic, radix-2 Fourier power, mel-filterbank/DCT MFCC-style cepstral features, energy/ZCR segmentation, DTW template matching with distance/margin rejection, exact linear joiner inequality evaluation, and a finite-lexicon isolated/streaming synthetic-tone scaffold with
+25/25 Blood tests. Exact local parse evidence for the pinned artifact: TZF3, 805 tensors,
 382 integer tensors, 63,260,574 logical values, 3,104 pieces, 66 numeric settings and 4
 text settings. Offline joiner analysis extracted the exact linear argmax rule form for
 Russian output rows, but those rules require a neural encoder/decoder hidden vector and
