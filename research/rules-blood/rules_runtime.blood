@@ -37,6 +37,12 @@ pub struct RulesArtifactJ {
     pub license: str = ""
     pub attribution: str = ""
     pub frontend: str = ""
+    pub feature_weights: Vec<f64> = []
+    pub dtw_band: u64 = 0u64
+    pub tempo_cascade_threshold: f64 = 0.0
+    pub stable_repeat_margin: f64 = 0.0
+    pub stable_single_margin: f64 = 0.0
+    pub stable_min_completion: f64 = 0.0
     pub labels: Vec<RuleLabelJ> = []
     pub templates: Vec<RuleTemplateJ> = []
     pub tree_nodes: Vec<RuleTreeNodeJ> = []
@@ -48,6 +54,7 @@ pub struct RuleMatch {
     pub text: str = ""
     pub distance: f64 = 0.0
     pub margin: f64 = 0.0
+    pub template_frames: u64 = 0u64
     pub accepted: bool = false
     pub rejected: bool = false
 }
@@ -93,7 +100,7 @@ fn label_index(labels: Vec<RuleLabelJ>, id: str) -> Option<u64> {
     .None
 }
 
-fn dtw_frames_reuse(a: Vec<Vec<f64>>, b: Vec<Vec<f64>>, mut prev: Vec<f64>, mut cur: Vec<f64>, cutoff: f64) -> f64 {
+fn dtw_frames_reuse(a: Vec<Vec<f64>>, b: Vec<Vec<f64>>, mut prev: Vec<f64>, mut cur: Vec<f64>, cutoff: f64, band: u64) -> f64 {
     if a.is_empty() || b.is_empty() { return 1.0e100 }
     let width = b.len() + 1u64
     for j in 0u64..width { prev[j] = 1.0e100;cur[j] = 1.0e100 }
@@ -101,7 +108,14 @@ fn dtw_frames_reuse(a: Vec<Vec<f64>>, b: Vec<Vec<f64>>, mut prev: Vec<f64>, mut 
     let norm = (a.len() + b.len()).to_f64()
     for i in 1u64..=a.len() {
         cur[0u64] = 1.0e100
-        for j in 1u64..=b.len() {
+        if band > 0u64 {
+            for j in 1u64..=b.len() { cur[j] = 1.0e100 }
+        }
+        let center = (i * b.len()) / a.len()
+        let lo = if band == 0u64 { 1u64 } else if center > band { center - band } else { 1u64 }
+        let hi0 = if band == 0u64 { b.len() } else { center + band + 1u64 }
+        let hi = if hi0 < b.len() { hi0 } else { b.len() }
+        for j in lo..=hi {
             let cost = dtw_cost(a[i - 1u64], b[j - 1u64])
             let best = prev[j].min(prev[j - 1u64]).min(cur[j - 1u64])
             cur[j] = cost + best
@@ -148,7 +162,7 @@ pub fn recognize_frames(input: Vec<Vec<f64>>, rules: RulesArtifactJ) -> Option<R
         // distance is a safe exact cutoff: non-negative future DTW cost can
         // never make an already-worse template enter the top two labels.
         let cutoff = if seen_labels == rules.labels.len() { second_smallest(best) } else { 1.0e100 }
-        let d = dtw_frames_reuse(input, t.frames, mut prev, mut cur, cutoff)
+        let d = dtw_frames_reuse(input, t.frames, mut prev, mut cur, cutoff, rules.dtw_band)
         if label_index(rules.labels, t.label) is .Some(li) {
             if best[li] >= 1.0e90 { seen_labels += 1u64 }
             if d < best[li] {
@@ -179,6 +193,7 @@ pub fn recognize_frames(input: Vec<Vec<f64>>, rules: RulesArtifactJ) -> Option<R
         text: label.text,
         distance: best[bi],
         margin,
+        template_frames: template.frames.len(),
         accepted,
         rejected: !accepted,
     })
@@ -231,7 +246,7 @@ pub fn eval_tree_rules(features: Vec<f64>, rules: RulesArtifactJ) -> Option<Rule
         let n = rules.tree_nodes[node_i].clone()
         if !n.label.is_empty() {
             let text = if label_index(rules.labels, n.label) is .Some(li) { rules.labels[li].text.clone() } else { n.label.clone() }
-            return .Some(RuleMatch { label: n.label.clone(), text, distance: 0.0, margin: 0.0, accepted: true, rejected: false })
+            return .Some(RuleMatch { label: n.label.clone(), text, distance: 0.0, margin: 0.0, template_frames: 0u64, accepted: true, rejected: false })
         }
         if n.feature >= features.len() { return .None }
         node_i = if features[n.feature] <= n.threshold { n.left } else { n.right }
@@ -247,9 +262,22 @@ pub fn frontend_vectors(frames: Vec<FrontendFrame>) -> Vec<Vec<f64>> {
     move out
 }
 
+pub fn frontend_vectors_weighted(frames: Vec<FrontendFrame>, rules: RulesArtifactJ) -> Vec<Vec<f64>> {
+    if rules.feature_weights.is_empty() { return frontend_vectors(frames) }
+    let out: Vec<Vec<f64>> = []
+    for f in frames {
+        let v: Vec<f64> = []
+        let n = rules.feature_weights.len()
+        if f.cepstrum.len() < n { n = f.cepstrum.len() }
+        for i in 0u64..n { v.push(f.cepstrum[i] * rules.feature_weights[i]) }
+        out.push(move v)
+    }
+    move out
+}
+
 pub fn recognize_samples(samples: Vec<i64>, rules: RulesArtifactJ) -> Option<RuleMatch> {
     let frames = frontend_sequence_uv(samples)
-    recognize_frames(frontend_vectors(frames), rules)
+    recognize_frames(frontend_vectors_weighted(frames, rules), rules)
 }
 
 pub fn recognize_samples_prefetched(samples: Vec<i64>, frames: Vec<FrontendFrame>, rules: RulesArtifactJ) -> Option<RuleMatch> {
@@ -266,17 +294,53 @@ pub fn recognize_samples_prefetched(samples: Vec<i64>, frames: Vec<FrontendFrame
         let raw = frontend_sequence_raw(samples)
         eval_tree_rules(aggregate_raw_features(raw), rules)
     } else {
-        recognize_frames(frontend_vectors(frames), rules)
+        recognize_frames(frontend_vectors_weighted(frames, rules), rules)
     }
 }
 
+fn stretch_samples_linear(samples: Vec<i64>, mul: u64, div: u64) -> Vec<i64> {
+    if samples.len() < 2u64 { return samples.clone() }
+    let n = (samples.len() * mul + div / 2u64) / div
+    if n < 2u64 { return samples.clone() }
+    let out: Vec<i64> = []
+    let src_max = samples.len() - 1u64
+    let den = n - 1u64
+    for i in 0u64..n {
+        let pos = i * src_max
+        let lo = pos / den
+        let rem = pos % den
+        let hi = if lo + 1u64 < samples.len() { lo + 1u64 } else { lo }
+        let a = samples[lo].to_f64()
+        let b = samples[hi].to_f64()
+        let frac = rem.to_f64() / den.to_f64()
+        let x = a + (b - a) * frac
+        out.push(x.to_i64())
+    }
+    move out
+}
+
+/// Direct DTW recognition with an explicit validation-selected digital-tempo
+/// cascade. Normal-speed audio is scored first; only poor matches trigger two
+/// deterministic stretched reanalyses (1.2x and 1.4x inverse speed). This is a
+/// DSP hypothesis test, not neural inference or hidden teacher fallback.
 pub fn recognize_samples_any(samples: Vec<i64>, rules: RulesArtifactJ) -> Option<RuleMatch> {
     if rules.mode == "tree" {
-        recognize_samples_prefetched(samples, [], rules)
-    } else {
-        let frames = frontend_sequence_uv(samples)
-        recognize_samples_prefetched(samples, frames, rules)
+        return recognize_samples_prefetched(samples, [], rules)
     }
+    let frames = frontend_sequence_uv(samples)
+    let .Some(m) = recognize_samples_prefetched(samples, frames, rules) else { return .None }
+    if rules.tempo_cascade_threshold <= 0.0 || m.distance <= rules.tempo_cascade_threshold {
+        return .Some(move m)
+    }
+    let best = move m
+    for pair in [[6u64, 5u64], [7u64, 5u64]] {
+        let stretched = stretch_samples_linear(samples, pair[0u64], pair[1u64])
+        let frames2 = frontend_sequence_uv(stretched)
+        if recognize_frames(frontend_vectors_weighted(frames2, rules), rules) is .Some(c) {
+            if c.distance < best.distance { best = move c }
+        }
+    }
+    .Some(move best)
 }
 
 test "json artifact parser accepts nested templates" {
@@ -294,4 +358,14 @@ test "dtw exact nested frames wins correct label" {
     let .Some(m) = recognize_frames(input, r) else { return }
     assert m.label == "yes"
     assert m.accepted
+}
+
+test "frontend weighted vectors truncate and scale cepstrum" {
+    let text = "{\"format\":\"tiny-rules-v1\",\"license\":\"x\",\"attribution\":\"y\",\"frontend\":\"uv\",\"feature_weights\":[2.0],\"labels\":[{\"id\":\"yes\",\"text\":\"да\",\"phonemes\":[]}],\"templates\":[{\"label\":\"yes\",\"source\":\"fixture\",\"frames\":[[2.0]]}],\"reject\":{\"max_distance\":1.0,\"min_margin\":0.0}}"
+    let assert .Some(r) = parse_rules_artifact(std.bytes.of_str(text).view_of())
+    let frames: Vec<FrontendFrame> = [FrontendFrame { cepstrum: [3.0, 99.0], ..FrontendFrame {} }]
+    let v = frontend_vectors_weighted(frames, r)
+    assert v.len() == 1u64
+    assert v[0u64].len() == 1u64
+    assert v[0u64][0u64] == 6.0
 }

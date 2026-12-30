@@ -10,7 +10,7 @@ pub struct BatchInputRowJ {
 }
 
 fn usage() needs { std.sys.Stdio } {
-    std.sys.Stdio.eprintln("usage: tiny-rules inspect-tzf <model.tzf> | recognize <rules.json> <audio.wav|audio.pcm> | batch <rules.json> <manifest.jsonl> [split] | batch-stream <rules.json> <manifest.jsonl> <split> <chunk-ms> | stream <rules.json> <audio.wav|audio.pcm> <chunk-ms:10|20|40> | deps")
+    std.sys.Stdio.eprintln("usage: tiny-rules inspect-tzf <model.tzf> | recognize <rules.json> <audio.wav|audio.pcm> | batch <rules.json> <manifest.jsonl> [split] | batch-stream <rules.json> <manifest.jsonl> <split> <chunk-ms> | stream <rules.json> <audio.wav|audio.pcm> <chunk-ms:10|20|40> | stream-stdin <rules.json> <chunk-ms:10|20|40> [silence-ms] | deps")
 }
 
 fn read_file(path: str) -> Option<Vec<u8>> needs { std.sys.Fs, std.sys.Stdio } {
@@ -61,7 +61,7 @@ fn recognize_cmd(rules_path: str, audio_path: str) -> u8 needs { std.sys.Fs, std
     }
     let frames = frontend_sequence_uv(pcm.samples)
     let frame_count = frames.len()
-    if recognize_samples_prefetched(pcm.samples, frames, rules) is .Some(m) {
+    if recognize_samples_any(pcm.samples, rules) is .Some(m) {
         std.sys.Stdio.write_out("{\"type\":\"final\",\"label\":\"${m.label}\",\"text\":\"${m.text}\",\"accepted\":${bool_text(m.accepted)},\"rejected\":${bool_text(m.rejected)},\"distance\":${m.distance},\"margin\":${m.margin},\"frames\":${frame_count}}\n") ?? ()
         0u8
     } else {
@@ -94,6 +94,35 @@ fn stream_cmd(rules_path: str, audio_path: str, chunk_text: str) -> u8 needs { s
     0u8
 }
 
+
+fn stream_stdin_cmd(rules_path: str, chunk_text: str) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    let .Some(rules) = load_rules(rules_path) else { return 1u8 }
+    let chunk_ms = chunk_text.parse_u64() ?? 0u64
+    if chunk_ms != 10u64 && chunk_ms != 20u64 && chunk_ms != 40u64 {
+        std.sys.Stdio.eprintln("chunk-ms must be 10, 20, or 40")
+        return 2u8
+    }
+    let silence_ms = (std.sys.Env.arg(3u64) ?? "100").parse_u64() ?? 100u64
+    let byte_chunk = 32u64 * chunk_ms
+    let st = rule_stream_new()
+    let done = false
+    while !done {
+        let buf = std.bytes.Bytes.with_capacity(byte_chunk)
+        let n = std.sys.Stdio.read_in_max(mut buf, byte_chunk) ?? 0u64
+        if n == 0u64 {
+            done = true
+        } else {
+            let samples = pcm16_raw(buf.view_of())
+            let step = rule_stream_push(move st, samples, rules, chunk_ms, silence_ms)
+            st = move step.state
+            for e in step.events { std.sys.Stdio.write_out("${stream_event_json(e)}\n") ?? () }
+        }
+    }
+    let step = rule_stream_finish(move st, rules)
+    for e in step.events { std.sys.Stdio.write_out("${stream_event_json(e)}\n") ?? () }
+    0u8
+}
+
 fn batch_cmd(rules_path: str, manifest_path: str, wanted_split: str) -> u8 needs { std.sys.Fs, std.sys.Stdio } {
     let .Some(rules) = load_rules(rules_path) else { return 1u8 }
     let .Some(data) = read_file(manifest_path) else { return 1u8 }
@@ -106,7 +135,7 @@ fn batch_cmd(rules_path: str, manifest_path: str, wanted_split: str) -> u8 needs
             if !wanted_split.is_empty() && row.split != wanted_split { continue }
             let .Some(pcm) = load_audio(row.path) else { continue }
             let frames = frontend_sequence_uv(pcm.samples)
-            if recognize_samples_prefetched(pcm.samples, frames, rules) is .Some(m) {
+            if recognize_samples_any(pcm.samples, rules) is .Some(m) {
                 std.sys.Stdio.write_out("{\"id\":\"${row.id}\",\"split\":\"${row.split}\",\"true\":\"${row.label}\",\"pred\":\"${m.label}\",\"text\":\"${m.text}\",\"accepted\":${bool_text(m.accepted)},\"rejected\":${bool_text(m.rejected)},\"distance\":${m.distance},\"margin\":${m.margin},\"frames\":${frames.len()}}\n") ?? ()
             } else {
                 std.sys.Stdio.write_out("{\"id\":\"${row.id}\",\"split\":\"${row.split}\",\"true\":\"${row.label}\",\"pred\":\"unknown\",\"accepted\":false,\"rejected\":true,\"frames\":${frames.len()}}\n") ?? ()
@@ -192,6 +221,11 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
         let chunk = std.sys.Env.arg(4u64) ?? ""
         if rules.is_empty() || audio.is_empty() || chunk.is_empty() { usage(); return 2u8 }
         batch_stream_cmd(rules, audio, split, chunk)
+    } else if cmd == "stream-stdin" {
+        let rules = std.sys.Env.arg(1u64) ?? ""
+        let chunk = std.sys.Env.arg(2u64) ?? ""
+        if rules.is_empty() || chunk.is_empty() { usage(); return 2u8 }
+        stream_stdin_cmd(rules, chunk)
     } else if cmd == "stream" {
         let rules = std.sys.Env.arg(1u64) ?? ""
         let audio = std.sys.Env.arg(2u64) ?? ""

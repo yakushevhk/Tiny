@@ -1583,6 +1583,30 @@ pub struct Token {
     pub logp: f32,
 }
 
+/// Research-only forced-alignment transition under the constrained TDT dynamic program.
+#[derive(Clone, Copy, Debug)]
+pub struct ForcedEvent {
+    pub blank: bool,
+    pub id: u32,
+    pub frame: u32,
+    pub duration: u32,
+    pub token_logp: f32,
+    pub duration_logp: f32,
+    pub score_after: f32,
+}
+
+/// Research-only forced-alignment result plus per-(target-prefix, frame) log-probability curves.
+/// Flattening: token/blank curves are `(target_position * encoder_frames + frame)`; duration curves append the
+/// five duration bins after that cell index times five. These curves expose teacher activation timing for symbolic
+/// extraction and are not used by production recognition.
+pub struct ForcedAnalysis {
+    pub events: Vec<ForcedEvent>,
+    pub score: f32,
+    pub token_logps: Vec<f32>,
+    pub blank_logps: Vec<f32>,
+    pub duration_logps: Vec<f32>,
+}
+
 struct Joiner {
     enc: Linear,
     dec: Linear,
@@ -3374,6 +3398,150 @@ impl Model {
     /// Research-only: finish and disable tracing.
     pub fn trace_end() {
         trace::end()
+    }
+
+    /// Exact forced alignment of a target token sequence under the TDT token/blank + duration scoring
+    /// factorization. This is research-only supervision: it does not change decoding and is used to align a known
+    /// reference pronunciation to teacher joiner frames. The decoder state depends only on the target prefix, so
+    /// dynamic programming over (frame, target position) is exact for this constrained sequence.
+    pub fn forced_tdt(&self, enc: &[f32], t: usize, lang: usize, target: &[u32]) -> Option<ForcedAnalysis> {
+        let dur = self.dur.as_ref()?;
+        if t == 0 || target.is_empty() || target.len() > 128 {
+            return None;
+        }
+        let ep = self.joiner.enc.apply(enc, t);
+        let jd = self.joiner.enc.n();
+        let (out, ids) = &self.joiner.out[lang];
+        let pos_of = |id: u32| ids.iter().position(|&x| x == id);
+        let blank_pos = pos_of(0)?;
+        let mut target_pos = Vec::with_capacity(target.len());
+        for &id in target {
+            target_pos.push(pos_of(id)?);
+        }
+        // Decoder output after every target prefix. Because the sequence is fixed, this is deterministic and
+        // independent of the alignment timing.
+        let mut dec = Decoding::new(self, lang);
+        let mut decs = vec![dec.out.clone()];
+        for &id in target {
+            self.advance(&mut dec, id);
+            decs.push(dec.out.clone());
+        }
+        let n = target.len();
+        let dn = 5usize;
+        let width = n + 1;
+        let cells = (t + 1) * width;
+        let neg = -1.0e30f32;
+        let mut score = vec![neg; cells];
+        let mut choice = vec![u8::MAX; cells]; // 0 blank, 1 token, terminal u8::MAX-1
+        let mut duration_choice = vec![0u8; cells];
+        let idx = |i: usize, u: usize| i * width + u;
+        let curve_cells = width * t;
+        let mut token_curve = vec![f32::NAN; curve_cells];
+        let mut blank_curve = vec![f32::NAN; curve_cells];
+        let mut duration_curve = vec![f32::NAN; curve_cells * dn];
+        score[idx(t, n)] = 0.0;
+        // Compute backwards. A zero-duration token goes to (same i, u+1), already computed because u descends;
+        // positive durations go to a later frame, already computed because i descends.
+        for i in (0..=t).rev() {
+            for u in (0..=n).rev() {
+                if i == t {
+                    continue;
+                }
+                let e = &ep[i * jd..(i + 1) * jd];
+                let mut h = vec![0.0f32; jd];
+                crate::kernels::vector(#[inline(always)] || h.iter_mut().zip(e).zip(&decs[u]).for_each(|((v, e), o)| *v = tanh(e + o)));
+                let logit = out.apply(&h, 1);
+                let dl = dur.apply(&h, 1);
+                let lm = logit.iter().cloned().fold(f32::MIN, f32::max);
+                let llse = crate::kernels::log_sum_exp(&logit, lm);
+                let dm = dl.iter().cloned().fold(f32::MIN, f32::max);
+                let dlse = crate::kernels::log_sum_exp(&dl, dm);
+                let ci = u * t + i;
+                blank_curve[ci] = logit[blank_pos] - llse;
+                if u < n {
+                    token_curve[ci] = logit[target_pos[u]] - llse;
+                }
+                for d in 0..dn.min(dl.len()) {
+                    duration_curve[ci * dn + d] = dl[d] - dlse;
+                }
+                let mut best = neg;
+                let mut best_kind = u8::MAX;
+                let mut best_d = 0u8;
+                // Blank always consumes at least one frame, as in greedy/beam TDT.
+                for d in 1..dn.min(5) {
+                    let ni = (i + d).min(t);
+                    let sc = logit[blank_pos] - llse + dl[d] - dlse + score[idx(ni, u)];
+                    if sc > best {
+                        best = sc;
+                        best_kind = 0;
+                        best_d = d as u8;
+                    }
+                }
+                if u < n {
+                    for d in 0..dn.min(5) {
+                        // Avoid a zero-duration final transition into an impossible terminal state; progress in u
+                        // still makes the recursion acyclic, so it is valid and sometimes needed for fast speech.
+                        let ni = (i + d).min(t);
+                        let sc = logit[target_pos[u]] - llse + dl[d] - dlse + score[idx(ni, u + 1)];
+                        if sc > best {
+                            best = sc;
+                            best_kind = 1;
+                            best_d = d as u8;
+                        }
+                    }
+                }
+                score[idx(i, u)] = best;
+                choice[idx(i, u)] = best_kind;
+                duration_choice[idx(i, u)] = best_d;
+            }
+        }
+        if !score[idx(0, 0)].is_finite() || score[idx(0, 0)] < neg / 2.0 {
+            return None;
+        }
+        let mut events = Vec::new();
+        let (mut i, mut u) = (0usize, 0usize);
+        while i < t {
+            let kind = choice[idx(i, u)];
+            let d = duration_choice[idx(i, u)] as usize;
+            if kind == u8::MAX {
+                return None;
+            }
+            let (blank, id) = if kind == 0 { (true, 0) } else { (false, target[u]) };
+            // Recompute the selected state's local scores for provenance/backtrace output.
+            let e = &ep[i * jd..(i + 1) * jd];
+            let mut h = vec![0.0f32; jd];
+            crate::kernels::vector(#[inline(always)] || h.iter_mut().zip(e).zip(&decs[u]).for_each(|((v, e), o)| *v = tanh(e + o)));
+            let logit = out.apply(&h, 1);
+            let dl = dur.apply(&h, 1);
+            let lm = logit.iter().cloned().fold(f32::MIN, f32::max);
+            let llse = crate::kernels::log_sum_exp(&logit, lm);
+            let dm = dl.iter().cloned().fold(f32::MIN, f32::max);
+            let dlse = crate::kernels::log_sum_exp(&dl, dm);
+            let pos = if blank { blank_pos } else { target_pos[u] };
+            events.push(ForcedEvent {
+                blank,
+                id,
+                frame: i as u32,
+                duration: d as u32,
+                token_logp: logit[pos] - llse,
+                duration_logp: dl[d] - dlse,
+                score_after: score[idx((i + d).min(t), u + usize::from(!blank))],
+            });
+            i += d;
+            if !blank {
+                u += 1;
+            }
+            if i >= t && u < n {
+                return None;
+            }
+            if u == n && i >= t {
+                break;
+            }
+        }
+        if u != n {
+            return None;
+        }
+        Some(ForcedAnalysis { events, score: score[idx(0, 0)], token_logps: token_curve, blank_logps: blank_curve, duration_logps: duration_curve })
     }
 
     /// Second pass: full-context transcription of a finished segment (16 kHz); beam > 1: beam search of that width

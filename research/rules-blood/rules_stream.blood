@@ -8,6 +8,8 @@ pub struct StreamEvent {
     pub accepted: bool = false
     pub distance: f64 = 0.0
     pub margin: f64 = 0.0
+    pub template_frames: u64 = 0u64
+    pub input_frames: u64 = 0u64
 }
 
 pub fn pcm16_raw(data: [u8]) -> Vec<i64> {
@@ -45,96 +47,143 @@ fn bool_text(x: bool) -> str {
 }
 
 pub fn stream_event_json(e: StreamEvent) -> str {
-    "{\"type\":\"${e.kind}\",\"at\":${e.at},\"label\":\"${e.label}\",\"text\":\"${e.text}\",\"accepted\":${bool_text(e.accepted)},\"distance\":${e.distance},\"margin\":${e.margin}}"
+    "{\"type\":\"${e.kind}\",\"at\":${e.at},\"label\":\"${e.label}\",\"text\":\"${e.text}\",\"accepted\":${bool_text(e.accepted)},\"distance\":${e.distance},\"margin\":${e.margin},\"template_frames\":${e.template_frames},\"input_frames\":${e.input_frames}}"
 }
 
-/// Deterministic injected-WAV streaming simulation. It accepts 10/20/40 ms
-/// chunks, uses only explicit energy/VAD rules and recognizes partial prefixes.
-/// This is not microphone capture and does not call a teacher or ML runtime.
-pub fn simulate_rule_stream_cfg(samples: Vec<i64>, rules: RulesArtifactJ, chunk_ms: u64, silence_ms: u64) -> Vec<StreamEvent> {
+/// Incremental deterministic streaming recognizer state. It accepts mono 16 kHz
+/// PCM chunks as they arrive, computes only newly available frontend frames,
+/// and emits partial/stable/final events without invoking teacher or ML runtime.
+pub struct RuleStreamState {
+    pub pos: u64 = 0u64
+    pub in_speech: bool = false
+    pub speech_start: u64 = 0u64
+    pub speech_end: u64 = 0u64
+    pub silence_chunks: u64 = 0u64
+    pub since_partial: u64 = 0u64
+    pub last_partial: str = ""
+    pub repeat_partial: u64 = 0u64
+    pub fe: IncrementalFrontend
+}
+
+pub struct RuleStreamStep {
+    pub state: RuleStreamState
+    pub events: Vec<StreamEvent> = []
+}
+
+pub fn rule_stream_new() -> RuleStreamState {
+    RuleStreamState { fe: incremental_frontend_new() }
+}
+
+fn final_stream_event(st: RuleStreamState, rules: RulesArtifactJ, at: f64) -> StreamEvent {
+    let part = copy_samples(st.fe.samples, 0u64, st.speech_end - st.speech_start)
+    if recognize_samples_any(part, rules) is .Some(m) {
+        StreamEvent { kind: if m.accepted { "final" } else { "unknown" }, at, label: m.label.clone(), text: m.text.clone(), accepted: m.accepted, distance: m.distance, margin: m.margin, template_frames: m.template_frames, input_frames: incremental_frontend_sequence_uv(st.fe).len() }
+    } else {
+        StreamEvent { kind: "unknown", at, label: "", text: "", accepted: false, distance: 0.0, margin: 0.0, template_frames: 0u64, input_frames: 0u64 }
+    }
+}
+
+pub fn rule_stream_push(move st: RuleStreamState, chunk_samples: Vec<i64>, rules: RulesArtifactJ, chunk_ms: u64, silence_ms: u64) -> RuleStreamStep {
     let events: Vec<StreamEvent> = []
-    let chunk = 16u64 * chunk_ms
-    if chunk == 0u64 { return move events }
+    if chunk_samples.is_empty() { return RuleStreamStep { state: move st, events: move events } }
     let energy_threshold = 0.00001
     let silence_limit0 = silence_ms / chunk_ms
     let silence_limit = if silence_limit0 > 1u64 { silence_limit0 } else { 1u64 }
     let partial_every0 = 80u64 / chunk_ms
     let partial_every = if partial_every0 > 1u64 { partial_every0 } else { 1u64 }
-    let in_speech = false
-    let speech_start = 0u64
-    let speech_end = 0u64
-    let silence_chunks = 0u64
-    let since_partial = 0u64
-    let last_partial = ""
-    let repeat_partial = 0u64
+    let start = st.pos
+    let end = st.pos + chunk_samples.len()
+    let ms = chunk_mean_square(chunk_samples, 0u64, chunk_samples.len())
+    let voiced = ms >= energy_threshold
+    if voiced && !st.in_speech {
+        st.in_speech = true
+        st.speech_start = start
+        st.fe = incremental_frontend_new()
+        st.silence_chunks = 0u64
+        st.since_partial = 0u64
+        st.last_partial = ""
+        st.repeat_partial = 0u64
+    }
+    if st.in_speech {
+        st.fe = incremental_frontend_push(move st.fe, chunk_samples)
+    }
+    if voiced {
+        st.speech_end = end
+        st.silence_chunks = 0u64
+    } else if st.in_speech {
+        st.silence_chunks += 1u64
+    }
+    if st.in_speech && voiced {
+        st.since_partial += 1u64
+        if st.since_partial >= partial_every && end >= st.speech_start + 3200u64 {
+            st.since_partial = 0u64
+            let part = st.fe.samples.clone()
+            let cached_frames = incremental_frontend_sequence_uv(st.fe)
+            if recognize_samples_prefetched(part, cached_frames, rules) is .Some(m) {
+                events.push(StreamEvent { kind: "partial", at: end.to_f64() / 16000.0, label: m.label.clone(), text: m.text.clone(), accepted: m.accepted, distance: m.distance, margin: m.margin, template_frames: m.template_frames, input_frames: incremental_frontend_sequence_uv(st.fe).len() })
+                if m.accepted && m.label == st.last_partial {
+                    st.repeat_partial += 1u64
+                } else if m.accepted {
+                    st.repeat_partial = 1u64
+                } else {
+                    st.repeat_partial = 0u64
+                }
+                st.last_partial = if m.accepted { m.label.clone() } else { "" }
+                // Validation-calibrated stability rule with artifact-controlled margins.
+                let repeat_margin = if rules.stable_repeat_margin > 0.0 { rules.stable_repeat_margin } else { 1.0 }
+                let single_margin = if rules.stable_single_margin > 0.0 { rules.stable_single_margin } else { 2.0 }
+                let ratio = cached_frames.len().to_f64() / m.template_frames.to_f64()
+                let complete_enough = ratio >= rules.stable_min_completion
+                if complete_enough && ((st.repeat_partial >= 2u64 && m.margin >= repeat_margin) || (m.accepted && m.margin >= single_margin)) {
+                    events.push(StreamEvent { kind: "stable", at: end.to_f64() / 16000.0, label: m.label.clone(), text: m.text.clone(), accepted: true, distance: m.distance, margin: m.margin, template_frames: m.template_frames, input_frames: incremental_frontend_sequence_uv(st.fe).len() })
+                    st.repeat_partial = 0u64
+                }
+            }
+        }
+    }
+    // Hard segment cap bounds audio/frontend memory for pathological continuous input.
+    // Five seconds is far above the isolated-command domain while preventing unbounded growth.
+    if st.in_speech && (st.silence_chunks >= silence_limit || end - st.speech_start >= 80000u64) {
+        events.push(final_stream_event(st, rules, end.to_f64() / 16000.0))
+        st.in_speech = false
+        st.silence_chunks = 0u64
+        st.last_partial = ""
+        st.repeat_partial = 0u64
+        st.fe = incremental_frontend_new()
+    }
+    st.pos = end
+    RuleStreamStep { state: move st, events: move events }
+}
+
+pub fn rule_stream_finish(move st: RuleStreamState, rules: RulesArtifactJ) -> RuleStreamStep {
+    let events: Vec<StreamEvent> = []
+    if st.in_speech {
+        events.push(final_stream_event(st, rules, st.pos.to_f64() / 16000.0))
+        st.in_speech = false
+        st.fe = incremental_frontend_new()
+    }
+    RuleStreamStep { state: move st, events: move events }
+}
+
+/// Deterministic injected-WAV streaming simulation. This wrapper uses exactly
+/// the incremental chunk engine above; it is not microphone capture.
+pub fn simulate_rule_stream_cfg(samples: Vec<i64>, rules: RulesArtifactJ, chunk_ms: u64, silence_ms: u64) -> Vec<StreamEvent> {
+    let events: Vec<StreamEvent> = []
+    let chunk = 16u64 * chunk_ms
+    if chunk == 0u64 { return move events }
+    let st = rule_stream_new()
     let pos = 0u64
     while pos < samples.len() {
         let end0 = pos + chunk
         let end = if end0 < samples.len() { end0 } else { samples.len() }
-        let ms = chunk_mean_square(samples, pos, end)
-        let voiced = ms >= energy_threshold
-        if voiced {
-            if !in_speech {
-                in_speech = true
-                speech_start = pos
-                silence_chunks = 0u64
-                since_partial = 0u64
-                last_partial = ""
-                repeat_partial = 0u64
-            }
-            speech_end = end
-            silence_chunks = 0u64
-        } else if in_speech {
-            silence_chunks += 1u64
-        }
-        if in_speech && voiced {
-            since_partial += 1u64
-            if since_partial >= partial_every && end >= speech_start + 3200u64 {
-                since_partial = 0u64
-                let part = copy_samples(samples, speech_start, end)
-                if recognize_samples_any(part, rules) is .Some(m) {
-                    events.push(StreamEvent { kind: "partial", at: end.to_f64() / 16000.0, label: m.label.clone(), text: m.text.clone(), accepted: m.accepted, distance: m.distance, margin: m.margin })
-                    if m.accepted && m.label == last_partial {
-                        repeat_partial += 1u64
-                    } else if m.accepted {
-                        repeat_partial = 1u64
-                    } else {
-                        repeat_partial = 0u64
-                    }
-                    last_partial = if m.accepted { m.label.clone() } else { "" }
-                    // Validation-calibrated stability rule: either two equal
-                    // accepted hypotheses with margin >=1, or one very wide
-                    // margin >=2. This reduces flicker commits versus raw
-                    // acceptance while preserving early high-confidence words.
-                    if (repeat_partial >= 2u64 && m.margin >= 1.0) || (m.accepted && m.margin >= 2.0) {
-                        events.push(StreamEvent { kind: "stable", at: end.to_f64() / 16000.0, label: m.label.clone(), text: m.text.clone(), accepted: true, distance: m.distance, margin: m.margin })
-                        repeat_partial = 0u64
-                    }
-                }
-            }
-        }
-        if in_speech && silence_chunks >= silence_limit {
-            let part = copy_samples(samples, speech_start, speech_end)
-            if recognize_samples_any(part, rules) is .Some(m) {
-                events.push(StreamEvent { kind: if m.accepted { "final" } else { "unknown" }, at: end.to_f64() / 16000.0, label: m.label.clone(), text: m.text.clone(), accepted: m.accepted, distance: m.distance, margin: m.margin })
-            } else {
-                events.push(StreamEvent { kind: "unknown", at: speech_end.to_f64() / 16000.0, label: "", text: "", accepted: false, distance: 0.0, margin: 0.0 })
-            }
-            in_speech = false
-            silence_chunks = 0u64
-            last_partial = ""
-            repeat_partial = 0u64
-        }
+        let part = copy_samples(samples, pos, end)
+        let step = rule_stream_push(move st, part, rules, chunk_ms, silence_ms)
+        st = move step.state
+        for e in step.events { events.push(e.clone()) }
         pos = end
     }
-    if in_speech {
-        let part = copy_samples(samples, speech_start, speech_end)
-        if recognize_samples_any(part, rules) is .Some(m) {
-            events.push(StreamEvent { kind: if m.accepted { "final" } else { "unknown" }, at: samples.len().to_f64() / 16000.0, label: m.label.clone(), text: m.text.clone(), accepted: m.accepted, distance: m.distance, margin: m.margin })
-        } else {
-            events.push(StreamEvent { kind: "unknown", at: speech_end.to_f64() / 16000.0, label: "", text: "", accepted: false, distance: 0.0, margin: 0.0 })
-        }
-    }
+    let step = rule_stream_finish(move st, rules)
+    for e in step.events { events.push(e.clone()) }
     move events
 }
 

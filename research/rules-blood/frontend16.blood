@@ -328,6 +328,45 @@ pub fn append_delta_cepstrum(move frames: Vec<FrontendFrame>) -> Vec<FrontendFra
     move out
 }
 
+
+pub struct IncrementalFrontend {
+    pub samples: Vec<i64> = []
+    pub pre: Vec<f64> = []
+    pub frames: Vec<FrontendFrame> = []
+    pub next_start: u64 = 0u64
+    pub tables: FrontendTables
+}
+
+pub fn incremental_frontend_new() -> IncrementalFrontend {
+    IncrementalFrontend { tables: frontend_tables() }
+}
+
+/// Append PCM samples and compute only newly complete 25 ms/10 ms-hop frames.
+/// This preserves the exact framing/pre-emphasis math of `frontend_frames` while
+/// avoiding the quadratic full-prefix FFT recomputation of naive streaming.
+pub fn incremental_frontend_push(move st: IncrementalFrontend, chunk: Vec<i64>) -> IncrementalFrontend {
+    let prev = if st.samples.is_empty() { 0i64 } else { st.samples[st.samples.len() - 1u64] }
+    for x in chunk {
+        let cur = x.to_f64() / 32768.0
+        if st.pre.is_empty() {
+            st.pre.push(cur)
+        } else {
+            st.pre.push(cur - FE_PREEMPH * (prev.to_f64() / 32768.0))
+        }
+        prev = x
+        st.samples.push(x)
+    }
+    while st.next_start + FE_FRAME_LEN <= st.samples.len() {
+        if frontend_frame_tables(st.samples, st.pre, st.next_start, st.tables) is .Some(f) { st.frames.push(move f) }
+        st.next_start += FE_HOP
+    }
+    move st
+}
+
+pub fn incremental_frontend_sequence_uv(st: IncrementalFrontend) -> Vec<FrontendFrame> {
+    append_delta_cepstrum(move uv_normalize_frontend(move trim_speech_frames(st.frames.clone(), 0.08, 3u64)))
+}
+
 pub fn frontend_sequence_uv(samples: Vec<i64>) -> Vec<FrontendFrame> {
     append_delta_cepstrum(move uv_normalize_frontend(move trim_speech_frames(move frontend_frames(samples), 0.08, 3u64)))
 }
@@ -354,4 +393,25 @@ test "frontend sequence has deterministic cepstrum size" {
     let f = frontend_sequence_uv(s)
     assert f.len() > 0u64
     assert f[0u64].cepstrum.len() == FE_CEP * 2u64
+}
+
+test "incremental frontend exactly matches batch framing" {
+    let s = frontend_tone_fixture(2400u64, 18.0, 10000.0)
+    let st = incremental_frontend_new()
+    let pos = 0u64
+    while pos < s.len() {
+        let end0 = pos + 160u64
+        let end = if end0 < s.len() { end0 } else { s.len() }
+        let chunk: Vec<i64> = []
+        for i in pos..end { chunk.push(s[i]) }
+        st = incremental_frontend_push(move st, chunk)
+        pos = end
+    }
+    let batch = frontend_sequence_uv(s)
+    let inc = incremental_frontend_sequence_uv(st)
+    assert batch.len() == inc.len()
+    assert batch.len() > 0u64
+    for i in 0u64..batch[0u64].cepstrum.len() {
+        assert batch[0u64].cepstrum[i] == inc[0u64].cepstrum[i]
+    }
 }

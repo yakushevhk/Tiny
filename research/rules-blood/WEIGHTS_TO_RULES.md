@@ -440,3 +440,158 @@ python3 scripts/benchmark_live_injected.py research/rules-blood/data/msc-heldout
 5. Implement incremental frontend/template caching in Blood for lower streaming CPU; current CPU already passes the narrow 2x target but recomputes prefixes.
 6. Investigate phoneme/subword templates only after validating phonetic transcripts; current phoneme-like tokens are orthographic proxies, not a true WFST phoneme model.
 7. Use teacher TinyASR offline for error analysis/curriculum comparison only; never as hidden runtime fallback.
+
+## 15. Continuous teacher-guided extraction milestone (2026-12-30, supersedes earlier speech-only-only boundary)
+
+This section reports the newer teacher-first extraction round. Earlier sections remain important negative/baseline evidence, but statements that the runtime is only speech-derived are superseded by the teacher-guided phone-composite artifacts below.
+
+### Instrumented offline teacher and exact forced TDT alignment
+
+Production `vendor/tinyasr`, model weights and the verified neural bridge were not changed. A separate research-only copy `research/tinyasr-instrumented` exposes encoder/token traces and implements exact constrained forced TDT dynamic programming over `(encoder frame, target token position)`. Because the stateless decoder prefix is fixed, decoder outputs for every target prefix are precomputed; transitions use exact token/blank log-softmax values and TDT durations 0–4. The trace contains tensor/model provenance, token IDs/pieces, forced score, events, and flattened per-frame token/blank/duration log-probability curves (`forced_curve_states` explicitly records the `n+1` state width).
+
+Corpus: 1,008 licensed MSC Russian train traces, up to 32 usable rows per command. Example forced alignment for `backward/2023-08-14-09-36-45` (`назад`): `▁На` emitted at output frame 8/duration 4, `за` at 16/4, `д` at 20/2. Output frames are 25 Hz. Token activation curves are plateaus rather than acoustic durations; TDT duration values are transition skips, not phone durations. Empirical activation-center spacing over 560 traces had mean 3.28 output frames (≈131 ms/subword unit). This is evidence for segmentation supervision, not a claim that teacher logits are directly executable rules.
+
+### Teacher-guided acoustic bridge actually used
+
+The working bridge is:
+
+1. forced target token sequence from the instrumented teacher;
+2. activation-center segmentation of forced token log-probability plateaus;
+3. fixed feature offset `-14` 10-ms frontend frames, selected on validation in earlier sweeps;
+4. explicit non-neural MFCC-like frontend (25 ms/10 ms, 512 FFT, 26 mel bands, 13 cepstra, UV normalization);
+5. Moscow/MFA Russian pronunciation dictionary entries mapped onto tokenizer-piece intervals by explicit orthographic non-soft-letter counts;
+6. context-dependent phone-group units (`left|unit|right`, word-boundary markers);
+7. DTW/DBA clustering (3 variants/unit), compile-time composition into whole-command templates, induction selection of 8 variants/label;
+8. static lifter: cepstra 0–4 weight 1.0, cepstra 5–12 weight 0.55; Sakoe-Chiba-style integer-proportional DTW band 8 frames.
+
+The final Blood runtime contains only explicit templates, finite lexicon labels, reject thresholds and DSP/DTW code. It does not contain teacher weights, neural activations, ONNX, Python/Rust ASR, hidden dense layers, network access or a teacher fallback. `deps` output remains all false for ML/LLM/ONNX/network/teacher/model-file requirements.
+
+### Licensed phonetic lexicon and corpus corrections
+
+`data/ru-mfa-pronunciation-35.json` is a compact extracted artifact from Montreal Forced Aligner `russian_mfa` v2.0.0a. Upstream release metadata states CC-BY-4.0; source dictionary SHA256 `9d5a2ee5f137265891e349ea7131d80ef02bb505fc0f15681fe121f28bd956b2`, 27,862,291 bytes. It covers all 35 target texts, including splitting the multiword `ух ты`; target phone inventory size 43. Attribution is embedded in the artifact.
+
+`data/fleurs-ru-exact-speaker-manifest.jsonl` now provides exact speaker IDs for 356 FLEURS Russian validation rows/150 speakers with locked speaker-disjoint train/validation/heldout partitions (199/88/69 rows; 83/37/30 speakers). Older Tiny text that said FLEURS was CC-BY-SA-4.0 was wrong; upstream HF card/API metadata observed on 2026-12-30 says CC-BY-4.0, and the files have been corrected.
+
+MSC remains the source of the 35-command isolated-word benchmark. Its filenames do not expose verified speaker IDs, so speaker-disjointness is not proven; timestamp/session proxies are not exact speakers. Also, earlier exploratory sweeps inspected MSC heldout repeatedly, so that heldout is methodologically contaminated for model selection. Current validation-first selection is reported, but the clean final-test requirement is not fully satisfied by MSC. FLEURS exact-speaker data is continuous speech and is not a drop-in isolated-command replacement.
+
+### Paired comparison on identical MSC validation/heldout rows
+
+Raw top1, no reject, same 35-command rows, same explicit frontend/lifter and band-8 runtime unless noted:
+
+| system/rule source | validation raw | heldout raw | interpretation |
+|---|---:|---:|---|
+| speech-only whole-word DTW baseline | 337/359 = 93.87% | 231/256 = 90.23% | strong closed-domain baseline, not teacher-derived |
+| teacher-guided orthographic pieces, no phone context | 316/359 = 88.02% | 217/256 = 84.77% | teacher transfer but weaker |
+| explicit phone groups without context | 309/359 = 86.07% | 217/256 = 84.77% | too coarse/confusable |
+| teacher-guided context-dependent phone groups | 320/359 = 89.14% | 230/256 = 89.84% | best teacher-derived standalone; near speech baseline |
+| union speech baseline + teacher phone-composites | 341/359 = 94.99% | 240/256 = 93.75% | best validated runtime; teacher adds +3.52 pp heldout over speech-only |
+
+The teacher-guided context system closes most of the gap to the closed-domain whole-word baseline, but does not beat it standalone. The union benefit is the clearest measured teacher benefit: 90.23% → 93.75% heldout raw. This is still narrow-domain evidence, not open-vocabulary parity.
+
+Negative/ablation results in this round:
+
+- forcing only rows where teacher text agrees with reference reduced usable rows to 770/1008 but did not improve quality in the first experiment; hard/variable rows carry important acoustic coverage. Weighting agreement rows by duplication was also not beneficial. These filtering experiments initially suffered a harness argument regression, so they are not treated as final proof; the default all-row extraction remains validated.
+- curve-DP token/blank segmentation was poor because token curves represent conditional emission confidence, not acoustic occupancy; activation centers are a hack that works better empirically.
+- final-token curves can be active at the beginning because forced curves are offline counterfactual decoder-state queries, not causal streaming states. They are valid offline supervision only and must not be represented as causal teacher states.
+- triphone/context units reduce sharing/generalization; they help this closed lexicon by capturing coarticulation but are not yet evidence of compositional open-vocabulary generalization.
+
+### Validated union artifact and accuracy/reject gates
+
+Machine-readable artifacts:
+
+- teacher extraction artifact: `artifacts/rules-teacher-phone-tri-dtw.json`, SHA256 `7bacc074d84f065cf7f2c4ef5dcaec5501ce6f346548e13db57b837525c0d3ea`;
+- final runtime artifact: `artifacts/rules-union-validated.json`, SHA256 `1087e3c430ee6b26ef62daea6317b9b9ea061de4a373f0e6d0e1c4536bbf6fa7`, 2,679,602 bytes, 35 labels/340 explicit templates;
+- current locally built Pure Blood binary SHA256 `ba8326277da87ab96db6602fcda900e0ccaced5f72cc002158ed6b84452dba7f`, 399,224 bytes (CI/reproduction should rebuild rather than trust this binary).
+
+Validation-selected reject configuration: `max_distance=3.176740371442161`, `min_margin=0.04747091636707346`, chosen on validation by highest accepted-correct/all subject to coverage ≥85% and false accept <5%. Results:
+
+| metric | validation | heldout |
+|---|---:|---:|
+| raw top1 | 94.99% | 93.75% |
+| accepted coverage | 98.61% | 95.70% |
+| accepted-correct/all | 94.15% | **91.80%** |
+| accepted accuracy | 95.48% | 95.92% |
+| false accept among accepted | 4.52% | **4.08%** |
+
+Thus the first closed-domain gate is met on this contaminated/session-proxy MSC heldout: accepted-correct/all ≥85%, false accept <5%, coverage ≥85%. It is not yet a clean exact-speaker heldout proof.
+
+Negative controls with the final union artifact: 100/100 controls produced no accepted false insertions — 4 silence durations, 36 deterministic white-noise rows, 10 non-speech tones, and 50 FLEURS continuous Russian OOV rows. Tones are controls only and are not counted as speech recognition.
+
+### Digital robustness of final union artifact
+
+`results/rules-robustness.json` is controlled digital transformation evidence only:
+
+| variant | raw top1 | coverage | accepted accuracy | FA among accepted | accepted-correct/all |
+|---|---:|---:|---:|---:|---:|
+| clean | 93.75% | 95.70% | 95.92% | 4.08% | 91.80% |
+| quiet 0.5/0.25 | 93.75% | 96.09% | 95.93% | 4.07% | 92.19% |
+| clipped | 92.97% | 94.53% | 95.87% | 4.13% | 90.62% |
+| noise 20dB | 86.33% | 92.19% | 89.83% | 10.17% | 82.81% |
+| noise 10dB | 73.05% | 78.52% | 81.09% | 18.91% | 63.67% |
+| noise 0dB | 10.94% | 1.56% | 75.00% | 25.00% | 1.17% |
+| digital slow 0.8x | 78.12% | 79.69% | 82.84% | 17.16% | 66.02% |
+| digital fast 1.2x | **80.47%** | 91.41% | 82.91% | 17.09% | 75.78% |
+| digital fast 1.4x | **52.34%** | 75.78% | 59.79% | 40.21% | 45.31% |
+
+Fast digital speech improved from the earlier speech-only raw 71.5%/36.3% at 1.2x/1.4x to 80.5%/52.3%, but 1.4x remains unacceptable and false accepts are high. These are digitally resampled fixtures, not natural fast human speech.
+
+### Incremental streaming frontend and genuine stdin PCM runtime
+
+The streaming implementation now has an incremental frontend state: it appends 10/20/40 ms PCM chunks, computes only newly complete overlapping 25 ms frames, keeps exact batch framing/pre-emphasis, and reuses those frames for partial recognition. A Blood test proves incremental output exactly equal to batch `frontend_sequence_uv` on a deterministic fixture. In exact event-output comparison on 256 heldout rows using the original speech-only artifact, incremental streaming produced byte-identical event tuples while wall/CPU time improved from 6.98/6.96 s to 6.17/6.15 s (about 11.6% less CPU). The remaining cost is dominated by DTW, so this is not yet a large end-to-end speedup.
+
+The recognizer also has a genuine `stream-stdin` CLI mode accepting raw mono PCM16 16 kHz chunks as they arrive. On the reference `backward` clip, `stream` file mode and `stream-stdin` produced byte-identical event sequences. A short paced smoke injected 6 wall-clock seconds/5 rows with 0 missing final rows, CPU/audio 0.03 and peak RSS about 10 MiB. The full 30-minute paced soak is reported separately only after completion; no accelerated result is substituted for it.
+
+DTW now uses an integer-proportional band of 8 frontend frames. Validation tied band 3/8 at 318/359 correct for the selected teacher artifact; band 8 was retained as the less restrictive choice, not because of heldout tuning. For the final union, 256 heldout final-only batch recognition took about 1.63 s CPU in the local build, and 20-ms streaming batch simulation about 5.11 s CPU. Against the earlier teacher file-mode comparison (~0.1073 CPU/audio second), streaming is roughly 3.6–5x lower CPU depending on harness; this remains a narrow closed-domain comparison.
+
+## 16. Tempo-cascade and stable-emission iteration (continuous round 2)
+
+### Digital-tempo cascade: validated improvement, not speech augmentation
+
+Offline analysis showed that ordinary DTW already normalizes duration, so digitally fast audio still failed mostly because fixed 25 ms analysis windows smear the spectrum. Oracle inverse resampling recovered most errors: on 64-row screening subsets, exact inverse stretch scored 63/64 at 1.2x and 62/64 at 1.4x. A validation-selected cascade was implemented in Pure Blood: score normal audio first; only when best normalized DTW distance exceeds `tempo_cascade_threshold=2.0`, deterministically stretch samples by 6/5 and 7/5 with exact integer-position linear interpolation and choose the lower-distance hypothesis. No neural inference, teacher, extra model data or random augmentation is involved. Partial recognition does not pay this cost; full utterance recognition triggers it adaptively only for poor normal-speed matches.
+
+Measured final-utterance robustness with the cascade (`results/rules-robustness.json`):
+
+| variant | raw top1 before → after | accepted-correct/all before → after | FA among accepted before → after |
+|---|---:|---:|---:|
+| clean | 93.75% → 93.75% | 91.80% → **92.19%** | 4.08% → **4.84%** |
+| quiet | 93.75% → 94.14%/93.75% | 92.19% → 92.97%/92.58% | 4.07% → 4.42%/4.82% |
+| clipped | 92.97% → 92.97% | 90.62% → 91.02% | 4.13% → 4.90% |
+| digital fast 1.2x | 80.47% → **90.62%** | 75.78% → **90.23%** | 17.09% → **8.70%** |
+| digital fast 1.4x | 52.34% → **88.67%** | 45.31% → **87.89%** | 40.21% → **8.91%** |
+| digital slow 0.8x | 78.12% → 76.95% | 66.02% → 65.62% | 17.16% → 18.05% |
+| noise 20/10/0 dB | 86.33/73.05/10.94% → 87.11/72.66/13.67% | 82.81/63.67/1.17% → 84.38/64.84/1.95% | severe noise remains unreliable |
+
+The fast-digital target improved dramatically, but these are digitally resampled versions of the same isolated recordings, not natural fast human speech. Noise remains a boundary: at 0 dB SNR, coverage is 6.64% and accepted outputs are mostly wrong (70.59% FA among the few accepted). Negative controls after enabling the cascade still give 100/100 zero accepted insertions in batch mode for silence, white noise, tones and continuous Russian OOV files treated as whole inputs.
+
+### Stable-emission validation sweep
+
+Artifact-controlled stable parameters were added: `stable_repeat_margin`, `stable_single_margin`, and `stable_min_completion` (ratio of incremental input frames to matched template frames). Validation-only first-stable sweep:
+
+| repeat/single/completion | first-stable coverage | first-stable accuracy | correct/all | first-stable at p50/p95 |
+|---|---:|---:|---:|---:|
+| 0.30/1.00/0.70 | 78.55% | 93.26% | 73.26% | 0.68/0.82s |
+| 0.40/1.00/0.70 | 75.21% | 94.81% | 71.31% | 0.70/0.82s |
+| 0.50/1.50/0.70 | 69.92% | 96.81% | 67.69% | 0.70/0.82s |
+| 0.30/1.00/0.50 | 80.22% | 89.24% | 71.59% | 0.68/0.82s |
+| 0.25/0.80/0.60 | 82.45% | 89.19% | 73.54% | 0.66/0.80s |
+
+The committed artifact uses the balanced validation configuration `0.30/1.00/0.70`, not the marginal ≥80% configuration, because lower-margin stable emissions lose about 4–8 points of first-stable accuracy. The owner's joint target of stable coverage ≥80% plus reliable stable output is therefore **not yet met**. Absolute times include leading stream position and are not yet exact word-end p95 measurements; they should not be compared directly to the ≤250 ms target without onset/end alignment.
+
+### Critical streaming OOV negative result
+
+Batch whole-file negative controls are not sufficient evidence for streaming OOV rejection. In streaming mode, FLEURS continuous Russian is segmented by energy valleys into short fragments; some fragments genuinely resemble isolated commands. With the balanced stable artifact, a streaming negative-control run produced many accepted partial/stable/final events on continuous Russian: 103 accepted final fragment events across 50 continuous inputs, although silence/noise/tone final false accepts remained zero. Distance/margin/completion threshold sweeps did not find a configuration preserving ≥80–85% command coverage while reducing continuous-OOV row false accepts below 5–10%. This is a real mathematical/domain boundary of a closed isolated-word DTW lexicon, not a small calibration bug: fragments of continuous speech can be acoustically close to valid isolated words. Do not claim streaming OOV rejection. Continuous speech requires word-context/language-model-like explicit constraints or a different segmentation/recognition objective.
+
+### Exact-speaker FLEURS compositional-phone experiment
+
+A separate offline experiment traced 33 shortest licensed FLEURS exact-speaker train rows (max 8 s) through the instrumented teacher, normalized punctuation away, mapped tokenizer pieces to MFA phone groups word-by-word, extracted 396 word-aware context-dependent units plus 256 context-independent backoff units, and composed target command templates entirely from cross-corpus continuous-speech units. Artifact: `artifacts/fleurs-phone-prototypes.json`, SHA256 `dcabee5f942cab0b3f7eb172ee6b5539a79da98ae01957ddb97ba3b940532c64`, 4,143,583 bytes.
+
+Result is strongly negative: only 15/35 target commands could even be composed because many command-specific phone-group contexts are absent in 33 sentences; on rows whose labels were covered, validation accuracy was 12/153 = 7.84% and heldout 9/108 = 8.33%. Likely causes are sparse context coverage, continuous-vs-isolated coarticulation, cross-corpus channel mismatch, heuristic token→phone allocation, and imperfect activation segmentation over long sentences. This does not refute the validated MSC teacher-guided extraction; it bounds compositional/cross-corpus generalization and shows why the current proof remains closed-domain.
+
+## 17. Updated honest boundaries
+
+- The first closed-domain batch gates are met on the contaminated/session-proxy MSC heldout: raw 93.75%, coverage 96.88%, accepted-correct/all 92.19%, FA 4.84% with cascade enabled. Clean exact-speaker heldout remains unavailable for isolated commands.
+- Digital fast speech is much improved, but natural fast human speech is still untested.
+- Streaming continuous-Russian OOV rejection fails badly; batch whole-file negative controls must not be cited as streaming OOV evidence.
+- Stable coverage/reliability tradeoff remains unresolved.
+- Incremental frontend is exact, but DTW still recomputes template matching over cached prefixes; no large streaming CPU reduction is claimed beyond the measured 11.6% earlier comparison.
+- The final 30-minute wall-clock-paced stdin soak is only evidence after `results/rules-paced-stdin-soak.json` is regenerated for exact artifact SHA256 `8c5c04fbdfe7d5cbc683a6dcc5e3bb3ec4b6bff03a514b8d56533843c9d3e0f5` and the matching rebuilt binary.

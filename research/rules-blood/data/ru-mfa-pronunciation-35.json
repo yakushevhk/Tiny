@@ -1,0 +1,1085 @@
+{
+  "attribution": "Montreal Forced Aligner russian_mfa pronunciation dictionary v2.0.0a (Montreal Corpus Tools), CC-BY-4.0",
+  "coverage": {
+    "covered": 35,
+    "missing": [],
+    "target_texts": 35
+  },
+  "format": "tiny-ru-pronunciation-lexicon-v1",
+  "lexicon": {
+    "вверх": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "vʲː",
+                "e",
+                "r",
+                "x"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 1.13,
+              "silence_after": 0.7,
+              "silence_before": 0.44
+            },
+            {
+              "phones": [
+                "vʲː",
+                "e",
+                "rʲ",
+                "x"
+              ],
+              "probability": 0.02,
+              "pronunciation_probability": 1.0,
+              "silence_after": 1.0,
+              "silence_before": 0.21
+            }
+          ],
+          "word": "вверх"
+        }
+      ],
+      "phones": [
+        "vʲː",
+        "e",
+        "r",
+        "x"
+      ]
+    },
+    "визуальный": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "vʲ",
+                "ɪ",
+                "z̪",
+                "ʊ",
+                "a",
+                "ʎ",
+                "n̪",
+                "ɨ",
+                "j"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.92,
+              "silence_after": 1.21,
+              "silence_before": 0.04
+            }
+          ],
+          "word": "визуальный"
+        }
+      ],
+      "phones": [
+        "vʲ",
+        "ɪ",
+        "z̪",
+        "ʊ",
+        "a",
+        "ʎ",
+        "n̪",
+        "ɨ",
+        "j"
+      ]
+    },
+    "включи": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "f",
+                "c",
+                "ʎ",
+                "ʉ",
+                "tɕ",
+                "i"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.2,
+              "silence_after": 4.81,
+              "silence_before": 0.04
+            }
+          ],
+          "word": "включи"
+        }
+      ],
+      "phones": [
+        "f",
+        "c",
+        "ʎ",
+        "ʉ",
+        "tɕ",
+        "i"
+      ]
+    },
+    "вниз": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "v",
+                "ɲ",
+                "i",
+                "s̪"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 1.22,
+              "silence_after": 0.37,
+              "silence_before": 0.66
+            }
+          ],
+          "word": "вниз"
+        }
+      ],
+      "phones": [
+        "v",
+        "ɲ",
+        "i",
+        "s̪"
+      ]
+    },
+    "восемь": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "v",
+                "o",
+                "sʲ",
+                "ɪ",
+                "mʲ"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.99,
+              "silence_after": 1.08,
+              "silence_before": 0.21
+            }
+          ],
+          "word": "восемь"
+        }
+      ],
+      "phones": [
+        "v",
+        "o",
+        "sʲ",
+        "ɪ",
+        "mʲ"
+      ]
+    },
+    "вперед": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "fʲ",
+                "pʲ",
+                "ɪ",
+                "rʲ",
+                "ɪ",
+                "t̪"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 1.15,
+              "silence_after": 0.37,
+              "silence_before": 0.6
+            }
+          ],
+          "word": "вперед"
+        }
+      ],
+      "phones": [
+        "fʲ",
+        "pʲ",
+        "ɪ",
+        "rʲ",
+        "ɪ",
+        "t̪"
+      ]
+    },
+    "выключи": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "v",
+                "ɨ",
+                "c",
+                "ʎ",
+                "ʉ",
+                "tɕ",
+                "ɪ"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.67,
+              "silence_after": 1.49,
+              "silence_before": 0.14
+            }
+          ],
+          "word": "выключи"
+        }
+      ],
+      "phones": [
+        "v",
+        "ɨ",
+        "c",
+        "ʎ",
+        "ʉ",
+        "tɕ",
+        "ɪ"
+      ]
+    },
+    "да": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "d̪",
+                "a"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.42,
+              "silence_after": 3.07,
+              "silence_before": 0.27
+            }
+          ],
+          "word": "да"
+        }
+      ],
+      "phones": [
+        "d̪",
+        "a"
+      ]
+    },
+    "два": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "d̪",
+                "v",
+                "a"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.99,
+              "silence_after": 1.05,
+              "silence_before": 0.16
+            }
+          ],
+          "word": "два"
+        }
+      ],
+      "phones": [
+        "d̪",
+        "v",
+        "a"
+      ]
+    },
+    "девять": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "dʲ",
+                "e",
+                "vʲ",
+                "ɪ",
+                "tʲ"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 1.03,
+              "silence_after": 0.8,
+              "silence_before": 0.12
+            }
+          ],
+          "word": "девять"
+        }
+      ],
+      "phones": [
+        "dʲ",
+        "e",
+        "vʲ",
+        "ɪ",
+        "tʲ"
+      ]
+    },
+    "дерево": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "dʲ",
+                "e",
+                "rʲ",
+                "ɪ",
+                "v",
+                "ə"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 1.13,
+              "silence_after": 0.48,
+              "silence_before": 0.55
+            }
+          ],
+          "word": "дерево"
+        }
+      ],
+      "phones": [
+        "dʲ",
+        "e",
+        "rʲ",
+        "ɪ",
+        "v",
+        "ə"
+      ]
+    },
+    "дом": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "d̪",
+                "o",
+                "m"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.96,
+              "silence_after": 1.24,
+              "silence_before": 0.5
+            }
+          ],
+          "word": "дом"
+        }
+      ],
+      "phones": [
+        "d̪",
+        "o",
+        "m"
+      ]
+    },
+    "иди": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "ɪ",
+                "dʲ",
+                "i"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.56,
+              "silence_after": 2.21,
+              "silence_before": 0.15
+            }
+          ],
+          "word": "иди"
+        }
+      ],
+      "phones": [
+        "ɪ",
+        "dʲ",
+        "i"
+      ]
+    },
+    "кошка": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "k",
+                "o",
+                "ʂ",
+                "k",
+                "ə"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.91,
+              "silence_after": 1.37,
+              "silence_before": 0.59
+            }
+          ],
+          "word": "кошка"
+        }
+      ],
+      "phones": [
+        "k",
+        "o",
+        "ʂ",
+        "k",
+        "ə"
+      ]
+    },
+    "кровать": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "k",
+                "r",
+                "ɐ",
+                "v",
+                "a",
+                "tʲ"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 1.11,
+              "silence_after": 0.42,
+              "silence_before": 0.67
+            }
+          ],
+          "word": "кровать"
+        }
+      ],
+      "phones": [
+        "k",
+        "r",
+        "ɐ",
+        "v",
+        "a",
+        "tʲ"
+      ]
+    },
+    "назад": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "n̪",
+                "ɐ",
+                "z̪",
+                "a",
+                "t̪"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 1.42,
+              "silence_after": 0.16,
+              "silence_before": 0.55
+            }
+          ],
+          "word": "назад"
+        }
+      ],
+      "phones": [
+        "n̪",
+        "ɐ",
+        "z̪",
+        "a",
+        "t̪"
+      ]
+    },
+    "налево": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "n̪",
+                "ɐ",
+                "ʎ",
+                "e",
+                "v",
+                "ə"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.87,
+              "silence_after": 1.45,
+              "silence_before": 0.7
+            }
+          ],
+          "word": "налево"
+        }
+      ],
+      "phones": [
+        "n̪",
+        "ɐ",
+        "ʎ",
+        "e",
+        "v",
+        "ə"
+      ]
+    },
+    "направо": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "n̪",
+                "ɐ",
+                "p",
+                "r",
+                "a",
+                "v",
+                "ə"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 1.29,
+              "silence_after": 0.45,
+              "silence_before": 0.39
+            }
+          ],
+          "word": "направо"
+        }
+      ],
+      "phones": [
+        "n̪",
+        "ɐ",
+        "p",
+        "r",
+        "a",
+        "v",
+        "ə"
+      ]
+    },
+    "нет": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "ɲ",
+                "e",
+                "t̪"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.89,
+              "silence_after": 1.38,
+              "silence_before": 0.54
+            }
+          ],
+          "word": "нет"
+        }
+      ],
+      "phones": [
+        "ɲ",
+        "e",
+        "t̪"
+      ]
+    },
+    "ноль": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "n̪",
+                "o",
+                "ʎ"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.9,
+              "silence_after": 1.38,
+              "silence_before": 0.43
+            }
+          ],
+          "word": "ноль"
+        }
+      ],
+      "phones": [
+        "n̪",
+        "o",
+        "ʎ"
+      ]
+    },
+    "один": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "ɐ",
+                "dʲ",
+                "i",
+                "n̪"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.84,
+              "silence_after": 1.83,
+              "silence_before": 0.16
+            }
+          ],
+          "word": "один"
+        }
+      ],
+      "phones": [
+        "ɐ",
+        "dʲ",
+        "i",
+        "n̪"
+      ]
+    },
+    "пиши": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "pʲ",
+                "ɪ",
+                "ʂ",
+                "ɨ"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.83,
+              "silence_after": 1.43,
+              "silence_before": 0.55
+            }
+          ],
+          "word": "пиши"
+        }
+      ],
+      "phones": [
+        "pʲ",
+        "ɪ",
+        "ʂ",
+        "ɨ"
+      ]
+    },
+    "птица": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "p",
+                "tʲ",
+                "i",
+                "t̪s̪",
+                "ə"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 1.01,
+              "silence_after": 0.98,
+              "silence_before": 0.42
+            }
+          ],
+          "word": "птица"
+        }
+      ],
+      "phones": [
+        "p",
+        "tʲ",
+        "i",
+        "t̪s̪",
+        "ə"
+      ]
+    },
+    "пять": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "pʲ",
+                "æ",
+                "tʲ"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.98,
+              "silence_after": 1.13,
+              "silence_before": 0.17
+            }
+          ],
+          "word": "пять"
+        }
+      ],
+      "phones": [
+        "pʲ",
+        "æ",
+        "tʲ"
+      ]
+    },
+    "семь": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "sʲ",
+                "e",
+                "mʲ"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.92,
+              "silence_after": 1.5,
+              "silence_before": 0.16
+            }
+          ],
+          "word": "семь"
+        }
+      ],
+      "phones": [
+        "sʲ",
+        "e",
+        "mʲ"
+      ]
+    },
+    "следуй": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "sʲ",
+                "ʎ",
+                "e",
+                "d̪",
+                "ʊ",
+                "j"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 1.0,
+              "silence_after": 1.0,
+              "silence_before": 0.21
+            }
+          ],
+          "word": "следуй"
+        }
+      ],
+      "phones": [
+        "sʲ",
+        "ʎ",
+        "e",
+        "d̪",
+        "ʊ",
+        "j"
+      ]
+    },
+    "собака": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "s̪",
+                "ɐ",
+                "b",
+                "a",
+                "k",
+                "ə"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 1.05,
+              "silence_after": 0.8,
+              "silence_before": 0.49
+            }
+          ],
+          "word": "собака"
+        }
+      ],
+      "phones": [
+        "s̪",
+        "ɐ",
+        "b",
+        "a",
+        "k",
+        "ə"
+      ]
+    },
+    "стой": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "s̪",
+                "t̪",
+                "o",
+                "j"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.54,
+              "silence_after": 2.42,
+              "silence_before": 0.64
+            }
+          ],
+          "word": "стой"
+        }
+      ],
+      "phones": [
+        "s̪",
+        "t̪",
+        "o",
+        "j"
+      ]
+    },
+    "счастливый": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "ɕː",
+                "ɪ",
+                "sʲ",
+                "ʎ",
+                "i",
+                "v",
+                "ɨ",
+                "j"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.97,
+              "silence_after": 1.09,
+              "silence_before": 0.15
+            }
+          ],
+          "word": "счастливый"
+        }
+      ],
+      "phones": [
+        "ɕː",
+        "ɪ",
+        "sʲ",
+        "ʎ",
+        "i",
+        "v",
+        "ɨ",
+        "j"
+      ]
+    },
+    "три": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "t̪",
+                "rʲ",
+                "i"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.97,
+              "silence_after": 1.14,
+              "silence_before": 0.2
+            }
+          ],
+          "word": "три"
+        }
+      ],
+      "phones": [
+        "t̪",
+        "rʲ",
+        "i"
+      ]
+    },
+    "ух ты": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "u",
+                "x"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.45,
+              "silence_after": 2.56,
+              "silence_before": 0.54
+            }
+          ],
+          "word": "ух"
+        },
+        {
+          "entries": [
+            {
+              "phones": [
+                "t̪",
+                "ɨ"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.77,
+              "silence_after": 2.05,
+              "silence_before": 0.12
+            }
+          ],
+          "word": "ты"
+        }
+      ],
+      "phones": [
+        "u",
+        "x",
+        "t̪",
+        "ɨ"
+      ]
+    },
+    "учись": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "ʊ",
+                "tɕ",
+                "i",
+                "sʲ"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.49,
+              "silence_after": 2.09,
+              "silence_before": 0.14
+            }
+          ],
+          "word": "учись"
+        }
+      ],
+      "phones": [
+        "ʊ",
+        "tɕ",
+        "i",
+        "sʲ"
+      ]
+    },
+    "четыре": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "tɕ",
+                "ɪ",
+                "t̪",
+                "ɨ",
+                "rʲ",
+                "e"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 1.0,
+              "silence_after": 1.03,
+              "silence_before": 0.21
+            }
+          ],
+          "word": "четыре"
+        }
+      ],
+      "phones": [
+        "tɕ",
+        "ɪ",
+        "t̪",
+        "ɨ",
+        "rʲ",
+        "e"
+      ]
+    },
+    "читай": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "tɕ",
+                "ɪ",
+                "t̪",
+                "a",
+                "j"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 0.83,
+              "silence_after": 1.51,
+              "silence_before": 0.34
+            }
+          ],
+          "word": "читай"
+        }
+      ],
+      "phones": [
+        "tɕ",
+        "ɪ",
+        "t̪",
+        "a",
+        "j"
+      ]
+    },
+    "шесть": {
+      "parts": [
+        {
+          "entries": [
+            {
+              "phones": [
+                "ʂ",
+                "ɛ",
+                "sʲ",
+                "tʲ"
+              ],
+              "probability": 0.99,
+              "pronunciation_probability": 1.03,
+              "silence_after": 0.81,
+              "silence_before": 0.19
+            }
+          ],
+          "word": "шесть"
+        }
+      ],
+      "phones": [
+        "ʂ",
+        "ɛ",
+        "sʲ",
+        "tʲ"
+      ]
+    }
+  },
+  "license": "CC-BY-4.0",
+  "phone_inventory": [
+    "a",
+    "b",
+    "c",
+    "dʲ",
+    "d̪",
+    "e",
+    "f",
+    "fʲ",
+    "i",
+    "j",
+    "k",
+    "m",
+    "mʲ",
+    "n̪",
+    "o",
+    "p",
+    "pʲ",
+    "r",
+    "rʲ",
+    "sʲ",
+    "s̪",
+    "tɕ",
+    "tʲ",
+    "t̪",
+    "t̪s̪",
+    "u",
+    "v",
+    "vʲ",
+    "vʲː",
+    "x",
+    "z̪",
+    "æ",
+    "ɐ",
+    "ɕː",
+    "ə",
+    "ɛ",
+    "ɨ",
+    "ɪ",
+    "ɲ",
+    "ʂ",
+    "ʉ",
+    "ʊ",
+    "ʎ"
+  ],
+  "source_bytes": 27862291,
+  "source_file": "russian_mfa.dict",
+  "source_sha256": "9d5a2ee5f137265891e349ea7131d80ef02bb505fc0f15681fe121f28bd956b2",
+  "source_url": "https://github.com/MontrealCorpusTools/mfa-models/releases/tag/dictionary-russian_mfa-v2.0.0a"
+}

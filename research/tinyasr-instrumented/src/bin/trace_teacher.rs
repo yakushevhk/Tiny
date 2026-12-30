@@ -87,11 +87,16 @@ fn run() -> Result<(), String> {
         .position(|l| l.code == lang_code)
         .ok_or_else(|| format!("language {lang_code} absent"))?;
     let audio = read_wav(&wav_path)?;
+    let force_ids: Vec<u32> = arg(&args, "--force-ids").unwrap_or_default().split(',').filter(|x| !x.is_empty()).filter_map(|x| x.parse().ok()).collect();
     Model::trace_begin(&out_prefix)?;
     let encoded = model.encode_audio(&audio, lang);
-    let (tokens, te) = match encoded {
-        Some((enc, te)) => (model.search(&enc, te, lang, beam, false, None), te),
-        None => (Vec::new(), 0),
+    let (tokens, te, forced) = match encoded {
+        Some((enc, te)) => {
+            let tokens = model.search(&enc, te, lang, beam, false, None);
+            let forced = if force_ids.is_empty() { None } else { model.forced_tdt(&enc, te, lang, &force_ids) };
+            (tokens, te, forced)
+        }
+        None => (Vec::new(), 0, None),
     };
     Model::trace_end();
     let mut ts = String::new();
@@ -109,19 +114,37 @@ fn run() -> Result<(), String> {
             trace::f(t.logp)
         ));
     }
-    let final_json = format!(
-        "{{\"type\":\"teacher_trace_final\",\"id\":\"{}\",\"wav\":\"{}\",\"reference\":\"{}\",\"lang\":\"{}\",\"beam\":{},\"samples\":{},\"seconds\":{},\"encoder_frames\":{},\"token_count\":{},\"tokens\":[{}]}}",
-        trace::esc(&id),
-        trace::esc(&wav_path),
-        trace::esc(&reference),
-        trace::esc(&lang_code),
-        beam,
-        audio.len(),
-        trace::f(audio.len() as f32 / 16000.0),
-        te,
-        tokens.len(),
-        ts
-    );
+    let mut fs_events = String::new();
+    let mut forced_score = String::from("null");
+    let mut forced_count = 0usize;
+    let mut curve_json = String::new();
+    if let Some(forced_analysis) = &forced {
+        let events = &forced_analysis.events;
+        forced_score = trace::f(forced_analysis.score);
+        forced_count = events.len();
+        curve_json.push_str(&format!(",\"forced_curve_tokens\":{},\"forced_curve_frames\":{},\"forced_curve_states\":{},\"forced_curve_token_logps\":[", force_ids.len(), te, force_ids.len()+1));
+        for (i, v) in forced_analysis.token_logps.iter().enumerate() {
+            if i != 0 { curve_json.push(','); }
+            if v.is_finite() { curve_json.push_str(&trace::f(*v)); } else { curve_json.push_str("null"); }
+        }
+        curve_json.push_str("],\"forced_curve_blank_logps\":[");
+        for (i, v) in forced_analysis.blank_logps.iter().enumerate() {
+            if i != 0 { curve_json.push(','); }
+            if v.is_finite() { curve_json.push_str(&trace::f(*v)); } else { curve_json.push_str("null"); }
+        }
+        curve_json.push_str("],\"forced_curve_duration_logps\":[");
+        for (i, v) in forced_analysis.duration_logps.iter().enumerate() {
+            if i != 0 { curve_json.push(','); }
+            if v.is_finite() { curve_json.push_str(&trace::f(*v)); } else { curve_json.push_str("null"); }
+        }
+        curve_json.push(']');
+        for (i, e) in events.iter().enumerate() {
+            if i != 0 { fs_events.push(','); }
+            let piece = model.pieces.get(e.id as usize).map_or("", String::as_str);
+            fs_events.push_str(&format!("{{\"blank\":{},\"id\":{},\"piece\":\"{}\",\"frame\":{},\"duration\":{},\"token_logp\":{},\"duration_logp\":{},\"score_after\":{}}}", e.blank, e.id, trace::esc(piece), e.frame, e.duration, trace::f(e.token_logp), trace::f(e.duration_logp), trace::f(e.score_after)));
+        }
+    }
+    let final_json = format!("{{\"type\":\"teacher_trace_final\",\"id\":\"{}\",\"wav\":\"{}\",\"reference\":\"{}\",\"lang\":\"{}\",\"beam\":{},\"samples\":{},\"seconds\":{},\"encoder_frames\":{},\"token_count\":{},\"tokens\":[{}],\"forced_score\":{},\"forced_count\":{},\"forced_events\":[{}]{}}}", trace::esc(&id), trace::esc(&wav_path), trace::esc(&reference), trace::esc(&lang_code), beam, audio.len(), trace::f(audio.len() as f32 / 16000.0), te, tokens.len(), ts, forced_score, forced_count, fs_events, curve_json);
     fs::write(format!("{out_prefix}.final.json"), final_json + "\n")
         .map_err(|e| format!("write final: {e}"))?;
     Ok(())

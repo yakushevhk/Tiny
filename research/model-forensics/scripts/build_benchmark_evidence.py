@@ -39,7 +39,7 @@ def main():
         "important_caveat": "Rows mix natural public FLEURS speech and synthetic Piper speech. Synthetic quiet is gain-reduced ordinary speech, not human whisper; tempo rows are digital perturbations, not natural fast/slow speech.",
         "datasets": {
             "fleurs_validation_public": {
-                "license": "CC-BY-SA-4.0",
+                "license": "CC-BY-4.0",
                 "rows": 1075,
                 "audio_vendored": False,
                 "results": subset_summary(load(RES / "fleurs-validation-beam4-summary.json")),
