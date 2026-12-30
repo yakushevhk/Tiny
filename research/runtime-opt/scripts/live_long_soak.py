@@ -13,7 +13,7 @@ def stat(pid):
   return {'rss_kib':val('VmRSS'),'threads':val('Threads'),'ticks':int(sp[11])+int(sp[12])}
  except Exception: return {'rss_kib':0,'threads':0,'ticks':0}
 def main():
- ap=argparse.ArgumentParser(); ap.add_argument('audio'); ap.add_argument('--out',required=True); ap.add_argument('--low-cpu',action='store_true'); ap.add_argument('--threads',type=int,default=4); a=ap.parse_args()
+ ap=argparse.ArgumentParser(); ap.add_argument('audio'); ap.add_argument('--out',required=True); ap.add_argument('--low-cpu',action='store_true'); ap.add_argument('--threads',type=int,default=4); ap.add_argument('--redecode-onset-ms',type=int,default=0); ap.add_argument('--redecode-refresh-ms',type=int,default=0); ap.add_argument('--redecode-backoff-ms',type=int,default=0); ap.add_argument('--redecode-warmup-ms',type=int,default=0); ap.add_argument('--final-beam',type=int,default=0); a=ap.parse_args()
  p=subprocess.Popen(['bridge/target/release/tiny-bridge'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,bufsize=1)
  ev=[]; err=[]
  def readout():
@@ -32,7 +32,7 @@ def main():
  m=Path('models'); send({'type':'load','model':str(m/'en-ru-uk.tzf'),'vad':str(m/'silero_vad.onnx'),'para':str(m/'tinypar.tpar'),'model_sha256':MODEL_SHA,'vad_sha256':VAD_SHA,'para_sha256':PARA_SHA,'threads':a.threads})
  if not wait(lambda e:e.get('type')=='loaded',20): raise SystemExit('load failed')
  before=stat(p.pid); t0=time.time(); samples=[]
- send({'type':'live_start','request':1,'device':'injectrt:'+str(Path(a.audio).resolve()),'lang':'ru','beam':4,'low_cpu':a.low_cpu,'hotwords':[]})
+ send({'type':'live_start','request':1,'device':'injectrt:'+str(Path(a.audio).resolve()),'lang':'ru','beam':4,'low_cpu':a.low_cpu,'hotwords':[],'redecode_onset_ms':a.redecode_onset_ms,'redecode_refresh_ms':a.redecode_refresh_ms,'redecode_backoff_ms':a.redecode_backoff_ms,'redecode_warmup_ms':a.redecode_warmup_ms,'final_beam':a.final_beam})
  while not wait(lambda e:e.get('type')=='done' and e.get('request')==1,0.05):
   x=stat(p.pid); x['wall']=time.time()-t0; samples.append(x); time.sleep(.5)
  done=wait(lambda e:e.get('type')=='done' and e.get('request')==1,5)
@@ -41,7 +41,7 @@ def main():
  except Exception: p.kill()
  wall=time.time()-t0; hz=os.sysconf('SC_CLK_TCK'); cpu=(after['ticks']-before['ticks'])/hz
  eou=[e for e in ev if e.get('type')=='eou']
- out={'audio':str(Path(a.audio).resolve()),'low_cpu':a.low_cpu,'simulated_input':True,'not_microphone':True,'wall_s':wall,'done':done,'audio_s':(done or {}).get('audio'),'cpu_s':cpu,'cpu_percent_avg':cpu/wall*100 if wall else 0,'peak_rss_kib':max([x['rss_kib'] for x in samples] or [after['rss_kib']]),'end_rss_kib':after['rss_kib'],'peak_threads':max([x['threads'] for x in samples] or [after['threads']]),'partial_events':sum(e.get('type')=='partial' for e in ev),'commit_events':sum(e.get('type')=='commit' for e in ev),'replace_events':sum(e.get('type')=='replace' for e in ev),'eou_events':len(eou),'overflow_events':sum(e.get('type')=='overflow' for e in ev),'stderr':''.join(err),'samples':samples[::20]}
+ out={'audio':str(Path(a.audio).resolve()),'low_cpu':a.low_cpu,'redecode_onset_ms':a.redecode_onset_ms,'redecode_refresh_ms':a.redecode_refresh_ms,'redecode_backoff_ms':a.redecode_backoff_ms,'redecode_warmup_ms':a.redecode_warmup_ms,'final_beam':a.final_beam,'simulated_input':True,'not_microphone':True,'wall_s':wall,'done':done,'audio_s':(done or {}).get('audio'),'cpu_s':cpu,'cpu_percent_avg':cpu/wall*100 if wall else 0,'peak_rss_kib':max([x['rss_kib'] for x in samples] or [after['rss_kib']]),'end_rss_kib':after['rss_kib'],'peak_threads':max([x['threads'] for x in samples] or [after['threads']]),'partial_events':sum(e.get('type')=='partial' for e in ev),'commit_events':sum(e.get('type')=='commit' for e in ev),'replace_events':sum(e.get('type')=='replace' for e in ev),'eou_events':len(eou),'overflow_events':sum(e.get('type')=='overflow' for e in ev),'stderr':''.join(err),'samples':samples[::20]}
  Path(a.out).parent.mkdir(parents=True,exist_ok=True); Path(a.out).write_text(json.dumps(out,indent=2)+'\n')
  print(json.dumps({k:out[k] for k in ['wall_s','audio_s','cpu_s','cpu_percent_avg','peak_rss_kib','end_rss_kib','partial_events','commit_events','overflow_events']},indent=2))
 if __name__=='__main__': main()

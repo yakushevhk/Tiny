@@ -16,10 +16,16 @@ def boot(diffs,boot=2000,seed=7):
 def main():
  ap=argparse.ArgumentParser(); ap.add_argument('baseline'); ap.add_argument('candidate'); a=ap.parse_args()
  x,y=load(a.baseline),load(a.candidate); ids=sorted(set(x)&set(y)); pairs=[(x[i],y[i]) for i in ids]
- metrics={'wer':'wer','ttfp':'time_to_first_partial_wall','ttfa':'time_to_final_after_input_wall','partials':'partials','partial_edits':'partial_edit_total'}
+ metrics={'wer':'wer','ttfp':'time_to_first_partial_wall','ttfp_onset':'time_to_first_partial_after_onset_wall','ttfsw':'time_to_stable_word_wall','ttfsw_onset':'time_to_stable_word_after_onset_wall','ttfsp':'time_to_stable_prefix_wall','ttfsp_onset':'time_to_stable_prefix_after_onset_wall','ttfa':'time_to_final_after_input_wall','partials':'partials','partial_edits':'partial_edit_total'}
  out={'paired_rows':len(pairs),'hypotheses_identical':sum(b.get('hyp','')==c.get('hyp','') for b,c in pairs),'metrics':{}}
+ latency_keys={'time_to_first_partial_wall','time_to_first_partial_after_onset_wall','time_to_stable_word_wall','time_to_stable_word_after_onset_wall','time_to_stable_prefix_wall','time_to_stable_prefix_after_onset_wall'}
  for name,key in metrics.items():
-  diffs=[c.get(key,0)-b.get(key,0) for b,c in pairs]
-  out['metrics'][name]={'baseline_mean':mean(b.get(key,0) for b,c in pairs),'candidate_mean':mean(c.get(key,0) for b,c in pairs),'delta_candidate_minus_baseline':mean(diffs),'delta_ci95':boot(diffs),'better':sum(d<0 for d in diffs),'worse':sum(d>0 for d in diffs),'same':sum(d==0 for d in diffs)}
+  use=pairs
+  if key in latency_keys:
+   # Zero means "no such partial observed", not zero latency; never let missing
+   # stable-partials masquerade as instantaneous recognition.
+   use=[(b,c) for b,c in pairs if b.get(key,0)>0 and c.get(key,0)>0]
+  diffs=[c.get(key,0)-b.get(key,0) for b,c in use]
+  out['metrics'][name]={'paired_n':len(use),'baseline_mean':mean(b.get(key,0) for b,c in use),'candidate_mean':mean(c.get(key,0) for b,c in use),'delta_candidate_minus_baseline':mean(diffs),'delta_ci95':boot(diffs),'better':sum(d<0 for d in diffs),'worse':sum(d>0 for d in diffs),'same':sum(d==0 for d in diffs)}
  print(json.dumps(out,indent=2))
 if __name__=='__main__': main()
