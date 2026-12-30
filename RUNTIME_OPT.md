@@ -6,7 +6,7 @@ This report is the implementation-round companion to `MODEL_FORENSICS.md`. It us
 
 - Baseline source SHA: `cb9c6b0ae4b83c93c958c76b26a6e255e986c2de`.
 - Baseline CI recorded before this round: Linux x86_64 job `163155542185` success; macOS arm64 job `163155542664` cancelled before runner assignment with zero steps/logs, so no new macOS claim was made at baseline. Earlier same-code macOS compile/injected smoke was green at `0093b34717d16de8556c602a4f9ec266c86831c5`.
-- Candidate source SHA: recorded in the final PR head; see the pull-request head commit.
+- Candidate implementation SHA: `83ec9cc74be361ec4675c3bfff49bacad628ece1`. A following docs-only commit records this exact value; the authoritative final PR head is the later commit shown in the pull request.
 - Host: Linux x86_64 VM, 8 logical CPUs, CPUID model string `Intel(R) Xeon(R) Processor`, AVX2/FMA present, AVX-512/VNNI absent, Rust 1.100.0, Blood 0.0.26, ffmpeg 4.4.2. CPU details are embedded in the JSON artifacts. No controlled ARM runner was authorized/available; no ARM or AVX-512 performance claim is made.
 - Primary fixed file input: `fixtures/piper-ru-paragraphs.flac`, 30.582 s, SHA256 `35afef2ab583b66044c4cd2f0ed3289a9785bc2cc67fd3b12cefdc1ecfa7bd7d`.
 - Live measurements use `injectrt:` realtime-paced injected files. They are not microphone evidence.
