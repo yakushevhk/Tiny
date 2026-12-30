@@ -1,0 +1,86 @@
+{
+  "engine": "vosk-model-small-ru-0.22",
+  "engine_version": "vosk python 0.3.45 / model 0.22",
+  "model_zip_sha256": "961d5ff98a17f4aa6de69864d0aa71fa5bac682301d2b5d17a3f24c5c99a46d4",
+  "license": "Apache 2.0 per https://alphacephei.com/vosk/models table",
+  "published_wer_note": "model README reports WER 22.71 openstt audiobooks, 31.97 openstt youtube, 29.89 sova devices, 11.79 golos crowd; not directly comparable to this synthetic corpus",
+  "normalization": "same primary normalization as Tiny benchmark: lowercase, ё→е, punctuation stripped; Vosk inherently outputs lowercase/no punctuation so this is the fairest available comparison",
+  "rows": 80,
+  "overall": {
+    "n": 80,
+    "pooled_wer": 0.5447004608294931,
+    "mean_row_wer": 0.5391278819219996,
+    "cer_mean": 0.4475790865532641,
+    "rtf_p50": 6.442131468609441,
+    "rtf_p95": 8.51638611395343,
+    "elapsed_p50": 0.8502106666564941
+  },
+  "by_variant": {
+    "clean16k": {
+      "n": 16,
+      "pooled_wer": 0.5023041474654378,
+      "mean_row_wer": 0.4987751270379947,
+      "cer_mean": 0.4305238532369716,
+      "rtf_p50": 6.242202289694195,
+      "rtf_p95": 8.01646682828308,
+      "elapsed_p50": 0.8562420606613159
+    },
+    "fast115": {
+      "n": 16,
+      "pooled_wer": 0.5069124423963134,
+      "mean_row_wer": 0.5024275254973785,
+      "cer_mean": 0.4321692863803414,
+      "rtf_p50": 5.582302834428761,
+      "rtf_p95": 7.1135132265626995,
+      "elapsed_p50": 0.7392385005950928
+    },
+    "fast160": {
+      "n": 16,
+      "pooled_wer": 0.6774193548387096,
+      "mean_row_wer": 0.6669358368347339,
+      "cer_mean": 0.48948133704687735,
+      "rtf_p50": 4.034981347258126,
+      "rtf_p95": 5.2658436436390526,
+      "elapsed_p50": 0.8264293670654297
+    },
+    "slow70": {
+      "n": 16,
+      "pooled_wer": 0.5299539170506913,
+      "mean_row_wer": 0.5259662518853695,
+      "cer_mean": 0.4460850781791875,
+      "rtf_p50": 7.790956990308016,
+      "rtf_p95": 9.549632066771466,
+      "elapsed_p50": 0.9328293800354004
+    },
+    "slow85": {
+      "n": 16,
+      "pooled_wer": 0.5069124423963134,
+      "mean_row_wer": 0.5015346683545213,
+      "cer_mean": 0.43963587792294256,
+      "rtf_p50": 6.862306747671597,
+      "rtf_p95": 8.557945009013936,
+      "elapsed_p50": 0.8468723297119141
+    }
+  },
+  "by_split": {
+    "dev": {
+      "n": 50,
+      "pooled_wer": 0.5640287769784172,
+      "mean_row_wer": 0.5723223443223443,
+      "cer_mean": 0.39352648621589814,
+      "rtf_p50": 6.009967983118667,
+      "rtf_p95": 8.39650480343854,
+      "elapsed_p50": 0.9041005373001099
+    },
+    "heldout": {
+      "n": 30,
+      "pooled_wer": 0.5102564102564102,
+      "mean_row_wer": 0.483803777921425,
+      "cer_mean": 0.5376667537822074,
+      "rtf_p50": 6.637887777783559,
+      "rtf_p95": 8.63030383557148,
+      "elapsed_p50": 0.8104482889175415
+    }
+  },
+  "caveat": "reference uses a different model/toolkit and no punctuation/capitalization; compare only same-corpus normalized lexical error, not product quality"
+}

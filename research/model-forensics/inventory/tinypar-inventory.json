@@ -1,0 +1,679 @@
+{
+  "path": "/home/ubuntu/repos/Tiny/models/tinypar.tpar",
+  "json_header_offset": 12,
+  "payload_offset_including_json_end": 7018,
+  "header": {
+    "magic": "TPAR4",
+    "version": 5,
+    "group_size": 64,
+    "meta": {
+      "lang_list": [
+        "unk",
+        "ab",
+        "af",
+        "am",
+        "ar",
+        "as",
+        "ast",
+        "az",
+        "ba",
+        "be",
+        "bg",
+        "bn",
+        "bo",
+        "br",
+        "bs",
+        "ca",
+        "ceb",
+        "ckb",
+        "cs",
+        "cy",
+        "da",
+        "de",
+        "el",
+        "en",
+        "eo",
+        "es",
+        "et",
+        "eu",
+        "fa",
+        "ff",
+        "fi",
+        "fil",
+        "fo",
+        "fr",
+        "ga",
+        "gl",
+        "gn",
+        "gu",
+        "gv",
+        "ha",
+        "haw",
+        "he",
+        "hi",
+        "hr",
+        "ht",
+        "hu",
+        "hy",
+        "ia",
+        "id",
+        "ig",
+        "is",
+        "it",
+        "ja",
+        "jv",
+        "ka",
+        "kam",
+        "kea",
+        "kk",
+        "km",
+        "kn",
+        "ko",
+        "ky",
+        "la",
+        "lb",
+        "lg",
+        "ln",
+        "lo",
+        "lt",
+        "luo",
+        "lv",
+        "mg",
+        "mi",
+        "mk",
+        "ml",
+        "mn",
+        "mr",
+        "ms",
+        "mt",
+        "my",
+        "ne",
+        "nl",
+        "no",
+        "nso",
+        "ny",
+        "oc",
+        "om",
+        "or",
+        "pa",
+        "pl",
+        "ps",
+        "pt",
+        "ro",
+        "ru",
+        "sa",
+        "sco",
+        "sd",
+        "si",
+        "sk",
+        "sl",
+        "sn",
+        "so",
+        "sq",
+        "sr",
+        "su",
+        "sv",
+        "sw",
+        "ta",
+        "te",
+        "tg",
+        "th",
+        "tk",
+        "tr",
+        "tt",
+        "uk",
+        "umb",
+        "ur",
+        "uz",
+        "vi",
+        "war",
+        "wo",
+        "xh",
+        "yi",
+        "yo",
+        "yue",
+        "zh",
+        "zu"
+      ],
+      "tau_pp": 0.34,
+      "tau_nl": 0.45,
+      "speech_any_f1": 39.74,
+      "speech_pp_f1": 38.44
+    },
+    "tensors": [
+      {
+        "name": "emb.weight",
+        "dtype": "q4g64",
+        "shape": [
+          8192,
+          64
+        ],
+        "n_packed": 262144,
+        "n_scales": 16384
+      },
+      {
+        "name": "lang_emb.weight",
+        "dtype": "f16",
+        "shape": [
+          126,
+          16
+        ],
+        "n_bytes": 4032
+      },
+      {
+        "name": "in_proj.0.weight",
+        "dtype": "q4g64",
+        "shape": [
+          160,
+          223
+        ],
+        "n_packed": 17856,
+        "n_scales": 1116
+      },
+      {
+        "name": "in_proj.0.bias",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "in_proj.1.weight",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "in_proj.1.bias",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "pos_emb.weight",
+        "dtype": "f16",
+        "shape": [
+          64,
+          160
+        ],
+        "n_bytes": 20480
+      },
+      {
+        "name": "encoder.layers.0.self_attn.in_proj_weight",
+        "dtype": "q4g64",
+        "shape": [
+          480,
+          160
+        ],
+        "n_packed": 38400,
+        "n_scales": 2400
+      },
+      {
+        "name": "encoder.layers.0.self_attn.in_proj_bias",
+        "dtype": "f16",
+        "shape": [
+          480
+        ],
+        "n_bytes": 960
+      },
+      {
+        "name": "encoder.layers.0.self_attn.out_proj.weight",
+        "dtype": "q4g64",
+        "shape": [
+          160,
+          160
+        ],
+        "n_packed": 12800,
+        "n_scales": 800
+      },
+      {
+        "name": "encoder.layers.0.self_attn.out_proj.bias",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.0.linear1.weight",
+        "dtype": "q4g64",
+        "shape": [
+          320,
+          160
+        ],
+        "n_packed": 25600,
+        "n_scales": 1600
+      },
+      {
+        "name": "encoder.layers.0.linear1.bias",
+        "dtype": "f16",
+        "shape": [
+          320
+        ],
+        "n_bytes": 640
+      },
+      {
+        "name": "encoder.layers.0.linear2.weight",
+        "dtype": "q4g64",
+        "shape": [
+          160,
+          320
+        ],
+        "n_packed": 25600,
+        "n_scales": 1600
+      },
+      {
+        "name": "encoder.layers.0.linear2.bias",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.0.norm1.weight",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.0.norm1.bias",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.0.norm2.weight",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.0.norm2.bias",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.1.self_attn.in_proj_weight",
+        "dtype": "q4g64",
+        "shape": [
+          480,
+          160
+        ],
+        "n_packed": 38400,
+        "n_scales": 2400
+      },
+      {
+        "name": "encoder.layers.1.self_attn.in_proj_bias",
+        "dtype": "f16",
+        "shape": [
+          480
+        ],
+        "n_bytes": 960
+      },
+      {
+        "name": "encoder.layers.1.self_attn.out_proj.weight",
+        "dtype": "q4g64",
+        "shape": [
+          160,
+          160
+        ],
+        "n_packed": 12800,
+        "n_scales": 800
+      },
+      {
+        "name": "encoder.layers.1.self_attn.out_proj.bias",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.1.linear1.weight",
+        "dtype": "q4g64",
+        "shape": [
+          320,
+          160
+        ],
+        "n_packed": 25600,
+        "n_scales": 1600
+      },
+      {
+        "name": "encoder.layers.1.linear1.bias",
+        "dtype": "f16",
+        "shape": [
+          320
+        ],
+        "n_bytes": 640
+      },
+      {
+        "name": "encoder.layers.1.linear2.weight",
+        "dtype": "q4g64",
+        "shape": [
+          160,
+          320
+        ],
+        "n_packed": 25600,
+        "n_scales": 1600
+      },
+      {
+        "name": "encoder.layers.1.linear2.bias",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.1.norm1.weight",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.1.norm1.bias",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.1.norm2.weight",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.1.norm2.bias",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.2.self_attn.in_proj_weight",
+        "dtype": "q4g64",
+        "shape": [
+          480,
+          160
+        ],
+        "n_packed": 38400,
+        "n_scales": 2400
+      },
+      {
+        "name": "encoder.layers.2.self_attn.in_proj_bias",
+        "dtype": "f16",
+        "shape": [
+          480
+        ],
+        "n_bytes": 960
+      },
+      {
+        "name": "encoder.layers.2.self_attn.out_proj.weight",
+        "dtype": "q4g64",
+        "shape": [
+          160,
+          160
+        ],
+        "n_packed": 12800,
+        "n_scales": 800
+      },
+      {
+        "name": "encoder.layers.2.self_attn.out_proj.bias",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.2.linear1.weight",
+        "dtype": "q4g64",
+        "shape": [
+          320,
+          160
+        ],
+        "n_packed": 25600,
+        "n_scales": 1600
+      },
+      {
+        "name": "encoder.layers.2.linear1.bias",
+        "dtype": "f16",
+        "shape": [
+          320
+        ],
+        "n_bytes": 640
+      },
+      {
+        "name": "encoder.layers.2.linear2.weight",
+        "dtype": "q4g64",
+        "shape": [
+          160,
+          320
+        ],
+        "n_packed": 25600,
+        "n_scales": 1600
+      },
+      {
+        "name": "encoder.layers.2.linear2.bias",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.2.norm1.weight",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.2.norm1.bias",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.2.norm2.weight",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.2.norm2.bias",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.3.self_attn.in_proj_weight",
+        "dtype": "q4g64",
+        "shape": [
+          480,
+          160
+        ],
+        "n_packed": 38400,
+        "n_scales": 2400
+      },
+      {
+        "name": "encoder.layers.3.self_attn.in_proj_bias",
+        "dtype": "f16",
+        "shape": [
+          480
+        ],
+        "n_bytes": 960
+      },
+      {
+        "name": "encoder.layers.3.self_attn.out_proj.weight",
+        "dtype": "q4g64",
+        "shape": [
+          160,
+          160
+        ],
+        "n_packed": 12800,
+        "n_scales": 800
+      },
+      {
+        "name": "encoder.layers.3.self_attn.out_proj.bias",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.3.linear1.weight",
+        "dtype": "q4g64",
+        "shape": [
+          320,
+          160
+        ],
+        "n_packed": 25600,
+        "n_scales": 1600
+      },
+      {
+        "name": "encoder.layers.3.linear1.bias",
+        "dtype": "f16",
+        "shape": [
+          320
+        ],
+        "n_bytes": 640
+      },
+      {
+        "name": "encoder.layers.3.linear2.weight",
+        "dtype": "q4g64",
+        "shape": [
+          160,
+          320
+        ],
+        "n_packed": 25600,
+        "n_scales": 1600
+      },
+      {
+        "name": "encoder.layers.3.linear2.bias",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.3.norm1.weight",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.3.norm1.bias",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.3.norm2.weight",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "encoder.layers.3.norm2.bias",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "head.0.weight",
+        "dtype": "f16",
+        "shape": [
+          320
+        ],
+        "n_bytes": 640
+      },
+      {
+        "name": "head.0.bias",
+        "dtype": "f16",
+        "shape": [
+          320
+        ],
+        "n_bytes": 640
+      },
+      {
+        "name": "head.1.weight",
+        "dtype": "q4g64",
+        "shape": [
+          160,
+          320
+        ],
+        "n_packed": 25600,
+        "n_scales": 1600
+      },
+      {
+        "name": "head.1.bias",
+        "dtype": "f16",
+        "shape": [
+          160
+        ],
+        "n_bytes": 320
+      },
+      {
+        "name": "head.3.weight",
+        "dtype": "f16",
+        "shape": [
+          3,
+          160
+        ],
+        "n_bytes": 960
+      },
+      {
+        "name": "head.3.bias",
+        "dtype": "f16",
+        "shape": [
+          3
+        ],
+        "n_bytes": 6
+      }
+    ]
+  },
+  "tensor_count": 61,
+  "parameter_values": 1451427,
+  "q4_tensors": 19,
+  "f16_tensors": 42
+}

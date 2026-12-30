@@ -1,0 +1,2998 @@
+{
+  "name": "silero_vad",
+  "path": "/home/ubuntu/repos/Tiny/models/silero_vad.onnx",
+  "inputs": [
+    {
+      "name": "input",
+      "dtype": "FLOAT",
+      "shape": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "state",
+      "dtype": "FLOAT",
+      "shape": [
+        2,
+        null,
+        128
+      ]
+    },
+    {
+      "name": "sr",
+      "dtype": "INT64",
+      "shape": []
+    }
+  ],
+  "outputs": [
+    {
+      "name": "output",
+      "dtype": "FLOAT",
+      "shape": [
+        null,
+        1
+      ]
+    },
+    {
+      "name": "stateN",
+      "dtype": "FLOAT",
+      "shape": [
+        2,
+        null,
+        128
+      ]
+    }
+  ],
+  "node_count": 3,
+  "initializer_count": 0,
+  "op_counts": {
+    "Constant": 1,
+    "Equal": 1,
+    "If": 1
+  },
+  "operators": [
+    "Constant",
+    "Equal",
+    "If"
+  ],
+  "initializers": [],
+  "initializer_values": 0,
+  "initializer_bytes": 0,
+  "nodes": [
+    {
+      "index": 0,
+      "op_type": "Constant",
+      "name": "",
+      "inputs": [],
+      "outputs": [
+        "sr_16k"
+      ],
+      "attributes": {
+        "value": "<attr type 4>"
+      }
+    },
+    {
+      "index": 1,
+      "op_type": "Equal",
+      "name": "",
+      "inputs": [
+        "sr",
+        "sr_16k"
+      ],
+      "outputs": [
+        "is_16k"
+      ],
+      "attributes": {}
+    },
+    {
+      "index": 2,
+      "op_type": "If",
+      "name": "",
+      "inputs": [
+        "is_16k"
+      ],
+      "outputs": [
+        "output",
+        "stateN"
+      ],
+      "attributes": {
+        "else_branch": "<subgraph /graph/If:else_branch>",
+        "then_branch": "<subgraph /graph/If:then_branch>"
+      }
+    }
+  ],
+  "subgraphs": [
+    {
+      "name": "else_branch",
+      "path": "/graph/If:else_branch",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "8k/output",
+          "dtype": "FLOAT",
+          "shape": [
+            "batch",
+            1
+          ]
+        },
+        {
+          "name": "8k/stateN",
+          "dtype": "FLOAT",
+          "shape": [
+            2,
+            "batch",
+            128
+          ]
+        }
+      ],
+      "node_count": 80,
+      "initializer_count": 15,
+      "op_counts": {
+        "Add": 3,
+        "Cast": 4,
+        "Concat": 2,
+        "Constant": 27,
+        "ConstantOfShape": 1,
+        "Conv": 6,
+        "Gather": 3,
+        "Gemm": 2,
+        "Mul": 3,
+        "Pad": 1,
+        "Pow": 2,
+        "ReduceMean": 1,
+        "Relu": 5,
+        "Reshape": 2,
+        "Sigmoid": 4,
+        "Slice": 3,
+        "Split": 1,
+        "Sqrt": 1,
+        "Squeeze": 1,
+        "Tanh": 2,
+        "Transpose": 1,
+        "Unsqueeze": 5
+      },
+      "operators": [
+        "Add",
+        "Cast",
+        "Concat",
+        "Constant",
+        "ConstantOfShape",
+        "Conv",
+        "Gather",
+        "Gemm",
+        "Mul",
+        "Pad",
+        "Pow",
+        "ReduceMean",
+        "Relu",
+        "Reshape",
+        "Sigmoid",
+        "Slice",
+        "Split",
+        "Sqrt",
+        "Squeeze",
+        "Tanh",
+        "Transpose",
+        "Unsqueeze"
+      ],
+      "initializers": [
+        {
+          "name": "8k/stft.forward_basis_buffer",
+          "dtype": "FLOAT",
+          "shape": [
+            130,
+            1,
+            128
+          ],
+          "values": 16640,
+          "bytes": 66560,
+          "min": -1.0,
+          "max": 1.0,
+          "mean": 0.0019230766920372844
+        },
+        {
+          "name": "8k/encoder.0.reparam_conv.weight",
+          "dtype": "FLOAT",
+          "shape": [
+            128,
+            65,
+            3
+          ],
+          "values": 24960,
+          "bytes": 99840,
+          "min": -21.981081008911133,
+          "max": 4.631561756134033,
+          "mean": -0.04783462733030319
+        },
+        {
+          "name": "8k/encoder.0.reparam_conv.bias",
+          "dtype": "FLOAT",
+          "shape": [
+            128
+          ],
+          "values": 128,
+          "bytes": 512,
+          "min": -26.220884323120117,
+          "max": 4.231166362762451,
+          "mean": -0.025456055998802185
+        },
+        {
+          "name": "8k/encoder.1.reparam_conv.weight",
+          "dtype": "FLOAT",
+          "shape": [
+            64,
+            128,
+            3
+          ],
+          "values": 24576,
+          "bytes": 98304,
+          "min": -1.8074090480804443,
+          "max": 1.5299276113510132,
+          "mean": -0.007757472340017557
+        },
+        {
+          "name": "8k/encoder.1.reparam_conv.bias",
+          "dtype": "FLOAT",
+          "shape": [
+            64
+          ],
+          "values": 64,
+          "bytes": 256,
+          "min": -7.009622573852539,
+          "max": 5.125670909881592,
+          "mean": 1.0495654344558716
+        },
+        {
+          "name": "8k/encoder.2.reparam_conv.weight",
+          "dtype": "FLOAT",
+          "shape": [
+            64,
+            64,
+            3
+          ],
+          "values": 12288,
+          "bytes": 49152,
+          "min": -2.5375540256500244,
+          "max": 12.556291580200195,
+          "mean": -0.00016823690384626389
+        },
+        {
+          "name": "8k/encoder.2.reparam_conv.bias",
+          "dtype": "FLOAT",
+          "shape": [
+            64
+          ],
+          "values": 64,
+          "bytes": 256,
+          "min": -12.863279342651367,
+          "max": 8.995949745178223,
+          "mean": 0.6718969345092773
+        },
+        {
+          "name": "8k/encoder.3.reparam_conv.weight",
+          "dtype": "FLOAT",
+          "shape": [
+            128,
+            64,
+            3
+          ],
+          "values": 24576,
+          "bytes": 98304,
+          "min": -2.2953271865844727,
+          "max": 52.86919403076172,
+          "mean": -0.0010582919931039214
+        },
+        {
+          "name": "8k/encoder.3.reparam_conv.bias",
+          "dtype": "FLOAT",
+          "shape": [
+            128
+          ],
+          "values": 128,
+          "bytes": 512,
+          "min": -5.524224281311035,
+          "max": 1.4234139919281006,
+          "mean": -0.41197681427001953
+        },
+        {
+          "name": "8k/decoder.rnn.weight_ih",
+          "dtype": "FLOAT",
+          "shape": [
+            512,
+            128
+          ],
+          "values": 65536,
+          "bytes": 262144,
+          "min": -4.539964199066162,
+          "max": 4.260988712310791,
+          "mean": 0.005975358188152313
+        },
+        {
+          "name": "8k/decoder.rnn.weight_hh",
+          "dtype": "FLOAT",
+          "shape": [
+            512,
+            128
+          ],
+          "values": 65536,
+          "bytes": 262144,
+          "min": -2.98392653465271,
+          "max": 4.120561599731445,
+          "mean": -0.0026034226175397635
+        },
+        {
+          "name": "8k/decoder.rnn.bias_ih",
+          "dtype": "FLOAT",
+          "shape": [
+            512
+          ],
+          "values": 512,
+          "bytes": 2048,
+          "min": -0.9855761528015137,
+          "max": 0.6643665432929993,
+          "mean": -0.031799182295799255
+        },
+        {
+          "name": "8k/decoder.rnn.bias_hh",
+          "dtype": "FLOAT",
+          "shape": [
+            512
+          ],
+          "values": 512,
+          "bytes": 2048,
+          "min": -0.9848425388336182,
+          "max": 0.6447291970252991,
+          "mean": -0.033358171582221985
+        },
+        {
+          "name": "8k/decoder.decoder.2.weight",
+          "dtype": "FLOAT",
+          "shape": [
+            1,
+            128,
+            1
+          ],
+          "values": 128,
+          "bytes": 512,
+          "min": -4.352340221405029,
+          "max": 2.055570363998413,
+          "mean": -0.08564651757478714
+        },
+        {
+          "name": "8k/decoder.decoder.2.bias",
+          "dtype": "FLOAT",
+          "shape": [
+            1
+          ],
+          "values": 1,
+          "bytes": 4,
+          "min": -0.5747608542442322,
+          "max": -0.5747608542442322,
+          "mean": -0.5747608542442322
+        }
+      ],
+      "initializer_values": 235649,
+      "initializer_bytes": 942596,
+      "nodes": [
+        {
+          "index": 0,
+          "op_type": "Constant",
+          "name": "8k//stft/padding/Constant",
+          "inputs": [],
+          "outputs": [
+            "8k//stft/padding/Constant_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 1,
+          "op_type": "Constant",
+          "name": "8k//stft/padding/Constant_1",
+          "inputs": [],
+          "outputs": [
+            "8k//stft/padding/Constant_1_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 2,
+          "op_type": "ConstantOfShape",
+          "name": "8k//stft/padding/ConstantOfShape",
+          "inputs": [
+            "8k//stft/padding/Constant_output_0"
+          ],
+          "outputs": [
+            "8k//stft/padding/ConstantOfShape_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 3,
+          "op_type": "Concat",
+          "name": "8k//stft/padding/Concat",
+          "inputs": [
+            "8k//stft/padding/Constant_1_output_0",
+            "8k//stft/padding/ConstantOfShape_output_0"
+          ],
+          "outputs": [
+            "8k//stft/padding/Concat_output_0"
+          ],
+          "attributes": {
+            "axis": 0
+          }
+        },
+        {
+          "index": 4,
+          "op_type": "Constant",
+          "name": "8k//stft/padding/Constant_2",
+          "inputs": [],
+          "outputs": [
+            "8k//stft/padding/Constant_2_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 5,
+          "op_type": "Reshape",
+          "name": "8k//stft/padding/Reshape",
+          "inputs": [
+            "8k//stft/padding/Concat_output_0",
+            "8k//stft/padding/Constant_2_output_0"
+          ],
+          "outputs": [
+            "8k//stft/padding/Reshape_output_0"
+          ],
+          "attributes": {
+            "allowzero": 0
+          }
+        },
+        {
+          "index": 6,
+          "op_type": "Constant",
+          "name": "8k//stft/padding/Constant_3",
+          "inputs": [],
+          "outputs": [
+            "8k//stft/padding/Constant_3_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 7,
+          "op_type": "Constant",
+          "name": "8k//stft/padding/Constant_4",
+          "inputs": [],
+          "outputs": [
+            "8k//stft/padding/Constant_4_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 8,
+          "op_type": "Constant",
+          "name": "8k//stft/padding/Constant_5",
+          "inputs": [],
+          "outputs": [
+            "8k//stft/padding/Constant_5_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 9,
+          "op_type": "Constant",
+          "name": "8k//stft/padding/Constant_6",
+          "inputs": [],
+          "outputs": [
+            "8k//stft/padding/Constant_6_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 10,
+          "op_type": "Slice",
+          "name": "8k//stft/padding/Slice",
+          "inputs": [
+            "8k//stft/padding/Reshape_output_0",
+            "8k//stft/padding/Constant_4_output_0",
+            "8k//stft/padding/Constant_5_output_0",
+            "8k//stft/padding/Constant_3_output_0",
+            "8k//stft/padding/Constant_6_output_0"
+          ],
+          "outputs": [
+            "8k//stft/padding/Slice_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 11,
+          "op_type": "Transpose",
+          "name": "8k//stft/padding/Transpose",
+          "inputs": [
+            "8k//stft/padding/Slice_output_0"
+          ],
+          "outputs": [
+            "8k//stft/padding/Transpose_output_0"
+          ],
+          "attributes": {
+            "perm": [
+              1,
+              0
+            ]
+          }
+        },
+        {
+          "index": 12,
+          "op_type": "Constant",
+          "name": "8k//stft/padding/Constant_7",
+          "inputs": [],
+          "outputs": [
+            "8k//stft/padding/Constant_7_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 13,
+          "op_type": "Reshape",
+          "name": "8k//stft/padding/Reshape_1",
+          "inputs": [
+            "8k//stft/padding/Transpose_output_0",
+            "8k//stft/padding/Constant_7_output_0"
+          ],
+          "outputs": [
+            "8k//stft/padding/Reshape_1_output_0"
+          ],
+          "attributes": {
+            "allowzero": 0
+          }
+        },
+        {
+          "index": 14,
+          "op_type": "Cast",
+          "name": "8k//stft/padding/Cast",
+          "inputs": [
+            "8k//stft/padding/Reshape_1_output_0"
+          ],
+          "outputs": [
+            "8k//stft/padding/Cast_output_0"
+          ],
+          "attributes": {
+            "to": 7
+          }
+        },
+        {
+          "index": 15,
+          "op_type": "Pad",
+          "name": "8k//stft/padding/Pad",
+          "inputs": [
+            "input",
+            "8k//stft/padding/Cast_output_0"
+          ],
+          "outputs": [
+            "8k//stft/padding/Pad_output_0"
+          ],
+          "attributes": {
+            "mode": "reflect"
+          }
+        },
+        {
+          "index": 16,
+          "op_type": "Constant",
+          "name": "8k//stft/Constant",
+          "inputs": [],
+          "outputs": [
+            "8k//stft/Constant_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 17,
+          "op_type": "Constant",
+          "name": "8k//stft/Constant_1",
+          "inputs": [],
+          "outputs": [
+            "8k//stft/Constant_1_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 18,
+          "op_type": "Unsqueeze",
+          "name": "8k//stft/Unsqueeze",
+          "inputs": [
+            "8k//stft/padding/Pad_output_0",
+            "8k//stft/Constant_1_output_0"
+          ],
+          "outputs": [
+            "8k//stft/Unsqueeze_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 19,
+          "op_type": "Conv",
+          "name": "8k//stft/Conv",
+          "inputs": [
+            "8k//stft/Unsqueeze_output_0",
+            "8k/stft.forward_basis_buffer"
+          ],
+          "outputs": [
+            "8k//stft/Conv_output_0"
+          ],
+          "attributes": {
+            "dilations": [
+              1
+            ],
+            "group": 1,
+            "kernel_shape": [
+              128
+            ],
+            "pads": [
+              0,
+              0
+            ],
+            "strides": [
+              64
+            ]
+          }
+        },
+        {
+          "index": 20,
+          "op_type": "Constant",
+          "name": "8k//stft/Constant_2",
+          "inputs": [],
+          "outputs": [
+            "8k//stft/Constant_2_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 21,
+          "op_type": "Constant",
+          "name": "8k//stft/Constant_3",
+          "inputs": [],
+          "outputs": [
+            "8k//stft/Constant_3_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 22,
+          "op_type": "Constant",
+          "name": "8k//stft/Constant_4",
+          "inputs": [],
+          "outputs": [
+            "8k//stft/Constant_4_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 23,
+          "op_type": "Constant",
+          "name": "8k//stft/Constant_5",
+          "inputs": [],
+          "outputs": [
+            "8k//stft/Constant_5_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 24,
+          "op_type": "Constant",
+          "name": "8k//stft/Constant_6",
+          "inputs": [],
+          "outputs": [
+            "8k//stft/Constant_6_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 25,
+          "op_type": "Slice",
+          "name": "8k//stft/Slice",
+          "inputs": [
+            "8k//stft/Conv_output_0",
+            "8k//stft/Constant_4_output_0",
+            "8k//stft/Constant_5_output_0",
+            "8k//stft/Constant_3_output_0",
+            "8k//stft/Constant_6_output_0"
+          ],
+          "outputs": [
+            "8k//stft/Slice_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 26,
+          "op_type": "Cast",
+          "name": "8k//stft/Cast",
+          "inputs": [
+            "8k//stft/Slice_output_0"
+          ],
+          "outputs": [
+            "8k//stft/Cast_output_0"
+          ],
+          "attributes": {
+            "to": 1
+          }
+        },
+        {
+          "index": 27,
+          "op_type": "Constant",
+          "name": "8k//stft/Constant_7",
+          "inputs": [],
+          "outputs": [
+            "8k//stft/Constant_7_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 28,
+          "op_type": "Constant",
+          "name": "8k//stft/Constant_8",
+          "inputs": [],
+          "outputs": [
+            "8k//stft/Constant_8_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 29,
+          "op_type": "Constant",
+          "name": "8k//stft/Constant_9",
+          "inputs": [],
+          "outputs": [
+            "8k//stft/Constant_9_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 30,
+          "op_type": "Constant",
+          "name": "8k//stft/Constant_10",
+          "inputs": [],
+          "outputs": [
+            "8k//stft/Constant_10_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 31,
+          "op_type": "Slice",
+          "name": "8k//stft/Slice_1",
+          "inputs": [
+            "8k//stft/Conv_output_0",
+            "8k//stft/Constant_8_output_0",
+            "8k//stft/Constant_9_output_0",
+            "8k//stft/Constant_7_output_0",
+            "8k//stft/Constant_10_output_0"
+          ],
+          "outputs": [
+            "8k//stft/Slice_1_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 32,
+          "op_type": "Cast",
+          "name": "8k//stft/Cast_1",
+          "inputs": [
+            "8k//stft/Slice_1_output_0"
+          ],
+          "outputs": [
+            "8k//stft/Cast_1_output_0"
+          ],
+          "attributes": {
+            "to": 1
+          }
+        },
+        {
+          "index": 33,
+          "op_type": "Constant",
+          "name": "8k//stft/Constant_11",
+          "inputs": [],
+          "outputs": [
+            "8k//stft/Constant_11_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 34,
+          "op_type": "Pow",
+          "name": "8k//stft/Pow",
+          "inputs": [
+            "8k//stft/Cast_output_0",
+            "8k//stft/Constant_11_output_0"
+          ],
+          "outputs": [
+            "8k//stft/Pow_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 35,
+          "op_type": "Constant",
+          "name": "8k//stft/Constant_12",
+          "inputs": [],
+          "outputs": [
+            "8k//stft/Constant_12_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 36,
+          "op_type": "Pow",
+          "name": "8k//stft/Pow_1",
+          "inputs": [
+            "8k//stft/Cast_1_output_0",
+            "8k//stft/Constant_12_output_0"
+          ],
+          "outputs": [
+            "8k//stft/Pow_1_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 37,
+          "op_type": "Add",
+          "name": "8k//stft/Add",
+          "inputs": [
+            "8k//stft/Pow_output_0",
+            "8k//stft/Pow_1_output_0"
+          ],
+          "outputs": [
+            "8k//stft/Add_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 38,
+          "op_type": "Sqrt",
+          "name": "8k//stft/Sqrt",
+          "inputs": [
+            "8k//stft/Add_output_0"
+          ],
+          "outputs": [
+            "8k//stft/Sqrt_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 39,
+          "op_type": "Conv",
+          "name": "8k//encoder/encoder.0/reparam_conv/Conv",
+          "inputs": [
+            "8k//stft/Sqrt_output_0",
+            "8k/encoder.0.reparam_conv.weight",
+            "8k/encoder.0.reparam_conv.bias"
+          ],
+          "outputs": [
+            "8k//encoder/encoder.0/reparam_conv/Conv_output_0"
+          ],
+          "attributes": {
+            "dilations": [
+              1
+            ],
+            "group": 1,
+            "kernel_shape": [
+              3
+            ],
+            "pads": [
+              1,
+              1
+            ],
+            "strides": [
+              1
+            ]
+          }
+        },
+        {
+          "index": 40,
+          "op_type": "Relu",
+          "name": "8k//encoder/encoder.0/activation/Relu",
+          "inputs": [
+            "8k//encoder/encoder.0/reparam_conv/Conv_output_0"
+          ],
+          "outputs": [
+            "8k//encoder/encoder.0/activation/Relu_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 41,
+          "op_type": "Conv",
+          "name": "8k//encoder/encoder.1/reparam_conv/Conv",
+          "inputs": [
+            "8k//encoder/encoder.0/activation/Relu_output_0",
+            "8k/encoder.1.reparam_conv.weight",
+            "8k/encoder.1.reparam_conv.bias"
+          ],
+          "outputs": [
+            "8k//encoder/encoder.1/reparam_conv/Conv_output_0"
+          ],
+          "attributes": {
+            "dilations": [
+              1
+            ],
+            "group": 1,
+            "kernel_shape": [
+              3
+            ],
+            "pads": [
+              1,
+              1
+            ],
+            "strides": [
+              2
+            ]
+          }
+        },
+        {
+          "index": 42,
+          "op_type": "Relu",
+          "name": "8k//encoder/encoder.1/activation/Relu",
+          "inputs": [
+            "8k//encoder/encoder.1/reparam_conv/Conv_output_0"
+          ],
+          "outputs": [
+            "8k//encoder/encoder.1/activation/Relu_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 43,
+          "op_type": "Conv",
+          "name": "8k//encoder/encoder.2/reparam_conv/Conv",
+          "inputs": [
+            "8k//encoder/encoder.1/activation/Relu_output_0",
+            "8k/encoder.2.reparam_conv.weight",
+            "8k/encoder.2.reparam_conv.bias"
+          ],
+          "outputs": [
+            "8k//encoder/encoder.2/reparam_conv/Conv_output_0"
+          ],
+          "attributes": {
+            "dilations": [
+              1
+            ],
+            "group": 1,
+            "kernel_shape": [
+              3
+            ],
+            "pads": [
+              1,
+              1
+            ],
+            "strides": [
+              2
+            ]
+          }
+        },
+        {
+          "index": 44,
+          "op_type": "Relu",
+          "name": "8k//encoder/encoder.2/activation/Relu",
+          "inputs": [
+            "8k//encoder/encoder.2/reparam_conv/Conv_output_0"
+          ],
+          "outputs": [
+            "8k//encoder/encoder.2/activation/Relu_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 45,
+          "op_type": "Conv",
+          "name": "8k//encoder/encoder.3/reparam_conv/Conv",
+          "inputs": [
+            "8k//encoder/encoder.2/activation/Relu_output_0",
+            "8k/encoder.3.reparam_conv.weight",
+            "8k/encoder.3.reparam_conv.bias"
+          ],
+          "outputs": [
+            "8k//encoder/encoder.3/reparam_conv/Conv_output_0"
+          ],
+          "attributes": {
+            "dilations": [
+              1
+            ],
+            "group": 1,
+            "kernel_shape": [
+              3
+            ],
+            "pads": [
+              1,
+              1
+            ],
+            "strides": [
+              1
+            ]
+          }
+        },
+        {
+          "index": 46,
+          "op_type": "Relu",
+          "name": "8k//encoder/encoder.3/activation/Relu",
+          "inputs": [
+            "8k//encoder/encoder.3/reparam_conv/Conv_output_0"
+          ],
+          "outputs": [
+            "8k//encoder/encoder.3/activation/Relu_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 47,
+          "op_type": "Gather",
+          "name": "8k//Gather",
+          "inputs": [
+            "8k//encoder/encoder.3/activation/Relu_output_0",
+            "8k//stft/Constant_2_output_0"
+          ],
+          "outputs": [
+            "8k//Gather_output_0"
+          ],
+          "attributes": {
+            "axis": 2
+          }
+        },
+        {
+          "index": 48,
+          "op_type": "Gather",
+          "name": "8k//decoder/Gather",
+          "inputs": [
+            "state",
+            "8k//stft/Constant_2_output_0"
+          ],
+          "outputs": [
+            "8k//decoder/Gather_output_0"
+          ],
+          "attributes": {
+            "axis": 0
+          }
+        },
+        {
+          "index": 49,
+          "op_type": "Gather",
+          "name": "8k//decoder/Gather_1",
+          "inputs": [
+            "state",
+            "8k//stft/Constant_output_0"
+          ],
+          "outputs": [
+            "8k//decoder/Gather_1_output_0"
+          ],
+          "attributes": {
+            "axis": 0
+          }
+        },
+        {
+          "index": 50,
+          "op_type": "Gemm",
+          "name": "8k//decoder/rnn/Gemm",
+          "inputs": [
+            "8k//decoder/Gather_output_0",
+            "8k/decoder.rnn.weight_hh",
+            "8k/decoder.rnn.bias_hh"
+          ],
+          "outputs": [
+            "8k//decoder/rnn/Gemm_output_0"
+          ],
+          "attributes": {
+            "alpha": 1.0,
+            "beta": 1.0,
+            "transB": 1
+          }
+        },
+        {
+          "index": 51,
+          "op_type": "Gemm",
+          "name": "8k//decoder/rnn/Gemm_1",
+          "inputs": [
+            "8k//Gather_output_0",
+            "8k/decoder.rnn.weight_ih",
+            "8k/decoder.rnn.bias_ih"
+          ],
+          "outputs": [
+            "8k//decoder/rnn/Gemm_1_output_0"
+          ],
+          "attributes": {
+            "alpha": 1.0,
+            "beta": 1.0,
+            "transB": 1
+          }
+        },
+        {
+          "index": 52,
+          "op_type": "Add",
+          "name": "8k//decoder/rnn/Add",
+          "inputs": [
+            "8k//decoder/rnn/Gemm_output_0",
+            "8k//decoder/rnn/Gemm_1_output_0"
+          ],
+          "outputs": [
+            "8k//decoder/rnn/Add_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 53,
+          "op_type": "Constant",
+          "name": "8k//decoder/rnn/Constant",
+          "inputs": [],
+          "outputs": [
+            "8k//decoder/rnn/Constant_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 54,
+          "op_type": "Split",
+          "name": "8k//decoder/rnn/Split",
+          "inputs": [
+            "8k//decoder/rnn/Add_output_0",
+            "8k//decoder/rnn/Constant_output_0"
+          ],
+          "outputs": [
+            "8k//decoder/rnn/Split_output_0",
+            "8k//decoder/rnn/Split_output_1",
+            "8k//decoder/rnn/Split_output_2",
+            "8k//decoder/rnn/Split_output_3"
+          ],
+          "attributes": {
+            "axis": 1
+          }
+        },
+        {
+          "index": 55,
+          "op_type": "Sigmoid",
+          "name": "8k//decoder/rnn/Sigmoid",
+          "inputs": [
+            "8k//decoder/rnn/Split_output_0"
+          ],
+          "outputs": [
+            "8k//decoder/rnn/Sigmoid_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 56,
+          "op_type": "Sigmoid",
+          "name": "8k//decoder/rnn/Sigmoid_1",
+          "inputs": [
+            "8k//decoder/rnn/Split_output_1"
+          ],
+          "outputs": [
+            "8k//decoder/rnn/Sigmoid_1_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 57,
+          "op_type": "Tanh",
+          "name": "8k//decoder/rnn/Tanh",
+          "inputs": [
+            "8k//decoder/rnn/Split_output_2"
+          ],
+          "outputs": [
+            "8k//decoder/rnn/Tanh_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 58,
+          "op_type": "Sigmoid",
+          "name": "8k//decoder/rnn/Sigmoid_2",
+          "inputs": [
+            "8k//decoder/rnn/Split_output_3"
+          ],
+          "outputs": [
+            "8k//decoder/rnn/Sigmoid_2_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 59,
+          "op_type": "Mul",
+          "name": "8k//decoder/rnn/Mul",
+          "inputs": [
+            "8k//decoder/rnn/Sigmoid_1_output_0",
+            "8k//decoder/Gather_1_output_0"
+          ],
+          "outputs": [
+            "8k//decoder/rnn/Mul_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 60,
+          "op_type": "Mul",
+          "name": "8k//decoder/rnn/Mul_1",
+          "inputs": [
+            "8k//decoder/rnn/Sigmoid_output_0",
+            "8k//decoder/rnn/Tanh_output_0"
+          ],
+          "outputs": [
+            "8k//decoder/rnn/Mul_1_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 61,
+          "op_type": "Add",
+          "name": "8k//decoder/rnn/Add_1",
+          "inputs": [
+            "8k//decoder/rnn/Mul_output_0",
+            "8k//decoder/rnn/Mul_1_output_0"
+          ],
+          "outputs": [
+            "8k//decoder/rnn/Add_1_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 62,
+          "op_type": "Tanh",
+          "name": "8k//decoder/rnn/Tanh_1",
+          "inputs": [
+            "8k//decoder/rnn/Add_1_output_0"
+          ],
+          "outputs": [
+            "8k//decoder/rnn/Tanh_1_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 63,
+          "op_type": "Mul",
+          "name": "8k//decoder/rnn/Mul_2",
+          "inputs": [
+            "8k//decoder/rnn/Sigmoid_2_output_0",
+            "8k//decoder/rnn/Tanh_1_output_0"
+          ],
+          "outputs": [
+            "8k//decoder/rnn/Mul_2_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 64,
+          "op_type": "Constant",
+          "name": "8k//decoder/Constant",
+          "inputs": [],
+          "outputs": [
+            "8k//decoder/Constant_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 65,
+          "op_type": "Unsqueeze",
+          "name": "8k//decoder/Unsqueeze",
+          "inputs": [
+            "8k//decoder/rnn/Mul_2_output_0",
+            "8k//decoder/Constant_output_0"
+          ],
+          "outputs": [
+            "8k//decoder/Unsqueeze_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 66,
+          "op_type": "Cast",
+          "name": "8k//decoder/Cast",
+          "inputs": [
+            "8k//decoder/Unsqueeze_output_0"
+          ],
+          "outputs": [
+            "8k//decoder/Cast_output_0"
+          ],
+          "attributes": {
+            "to": 1
+          }
+        },
+        {
+          "index": 67,
+          "op_type": "Constant",
+          "name": "8k//decoder/Constant_1",
+          "inputs": [],
+          "outputs": [
+            "8k//decoder/Constant_1_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 68,
+          "op_type": "Unsqueeze",
+          "name": "8k//decoder/Unsqueeze_1",
+          "inputs": [
+            "8k//decoder/rnn/Mul_2_output_0",
+            "8k//decoder/Constant_1_output_0"
+          ],
+          "outputs": [
+            "8k//decoder/Unsqueeze_1_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 69,
+          "op_type": "Constant",
+          "name": "8k//decoder/Constant_2",
+          "inputs": [],
+          "outputs": [
+            "8k//decoder/Constant_2_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 70,
+          "op_type": "Unsqueeze",
+          "name": "8k//decoder/Unsqueeze_2",
+          "inputs": [
+            "8k//decoder/rnn/Add_1_output_0",
+            "8k//decoder/Constant_2_output_0"
+          ],
+          "outputs": [
+            "8k//decoder/Unsqueeze_2_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 71,
+          "op_type": "Concat",
+          "name": "8k//decoder/Concat",
+          "inputs": [
+            "8k//decoder/Unsqueeze_1_output_0",
+            "8k//decoder/Unsqueeze_2_output_0"
+          ],
+          "outputs": [
+            "8k/stateN"
+          ],
+          "attributes": {
+            "axis": 0
+          }
+        },
+        {
+          "index": 72,
+          "op_type": "Relu",
+          "name": "8k//decoder/decoder/decoder.1/Relu",
+          "inputs": [
+            "8k//decoder/Cast_output_0"
+          ],
+          "outputs": [
+            "8k//decoder/decoder/decoder.1/Relu_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 73,
+          "op_type": "Conv",
+          "name": "8k//decoder/decoder/decoder.2/Conv",
+          "inputs": [
+            "8k//decoder/decoder/decoder.1/Relu_output_0",
+            "8k/decoder.decoder.2.weight",
+            "8k/decoder.decoder.2.bias"
+          ],
+          "outputs": [
+            "8k//decoder/decoder/decoder.2/Conv_output_0"
+          ],
+          "attributes": {
+            "dilations": [
+              1
+            ],
+            "group": 1,
+            "kernel_shape": [
+              1
+            ],
+            "pads": [
+              0,
+              0
+            ],
+            "strides": [
+              1
+            ]
+          }
+        },
+        {
+          "index": 74,
+          "op_type": "Sigmoid",
+          "name": "8k//decoder/decoder/decoder.3/Sigmoid",
+          "inputs": [
+            "8k//decoder/decoder/decoder.2/Conv_output_0"
+          ],
+          "outputs": [
+            "8k//decoder/decoder/decoder.3/Sigmoid_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 75,
+          "op_type": "Constant",
+          "name": "8k//Constant",
+          "inputs": [],
+          "outputs": [
+            "8k//Constant_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 76,
+          "op_type": "Squeeze",
+          "name": "8k//Squeeze",
+          "inputs": [
+            "8k//decoder/decoder/decoder.3/Sigmoid_output_0",
+            "8k//Constant_output_0"
+          ],
+          "outputs": [
+            "8k//Squeeze_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 77,
+          "op_type": "ReduceMean",
+          "name": "8k//ReduceMean",
+          "inputs": [
+            "8k//Squeeze_output_0"
+          ],
+          "outputs": [
+            "8k//ReduceMean_output_0"
+          ],
+          "attributes": {
+            "axes": [
+              1
+            ],
+            "keepdims": 0
+          }
+        },
+        {
+          "index": 78,
+          "op_type": "Constant",
+          "name": "8k//Constant_1",
+          "inputs": [],
+          "outputs": [
+            "8k//Constant_1_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 79,
+          "op_type": "Unsqueeze",
+          "name": "8k//Unsqueeze",
+          "inputs": [
+            "8k//ReduceMean_output_0",
+            "8k//Constant_1_output_0"
+          ],
+          "outputs": [
+            "8k/output"
+          ],
+          "attributes": {}
+        }
+      ],
+      "subgraphs": []
+    },
+    {
+      "name": "then_branch",
+      "path": "/graph/If:then_branch",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "16k/output",
+          "dtype": "FLOAT",
+          "shape": [
+            "batch",
+            1
+          ]
+        },
+        {
+          "name": "16k/stateN",
+          "dtype": "FLOAT",
+          "shape": [
+            2,
+            "batch",
+            128
+          ]
+        }
+      ],
+      "node_count": 80,
+      "initializer_count": 15,
+      "op_counts": {
+        "Add": 3,
+        "Cast": 4,
+        "Concat": 2,
+        "Constant": 27,
+        "ConstantOfShape": 1,
+        "Conv": 6,
+        "Gather": 3,
+        "Gemm": 2,
+        "Mul": 3,
+        "Pad": 1,
+        "Pow": 2,
+        "ReduceMean": 1,
+        "Relu": 5,
+        "Reshape": 2,
+        "Sigmoid": 4,
+        "Slice": 3,
+        "Split": 1,
+        "Sqrt": 1,
+        "Squeeze": 1,
+        "Tanh": 2,
+        "Transpose": 1,
+        "Unsqueeze": 5
+      },
+      "operators": [
+        "Add",
+        "Cast",
+        "Concat",
+        "Constant",
+        "ConstantOfShape",
+        "Conv",
+        "Gather",
+        "Gemm",
+        "Mul",
+        "Pad",
+        "Pow",
+        "ReduceMean",
+        "Relu",
+        "Reshape",
+        "Sigmoid",
+        "Slice",
+        "Split",
+        "Sqrt",
+        "Squeeze",
+        "Tanh",
+        "Transpose",
+        "Unsqueeze"
+      ],
+      "initializers": [
+        {
+          "name": "16k/stft.forward_basis_buffer",
+          "dtype": "FLOAT",
+          "shape": [
+            258,
+            1,
+            256
+          ],
+          "values": 66048,
+          "bytes": 264192,
+          "min": -1.0,
+          "max": 1.0,
+          "mean": 0.0009689921862445772
+        },
+        {
+          "name": "16k/encoder.0.reparam_conv.weight",
+          "dtype": "FLOAT",
+          "shape": [
+            128,
+            129,
+            3
+          ],
+          "values": 49536,
+          "bytes": 198144,
+          "min": -13.939498901367188,
+          "max": 2.1854000091552734,
+          "mean": -0.01707962155342102
+        },
+        {
+          "name": "16k/encoder.0.reparam_conv.bias",
+          "dtype": "FLOAT",
+          "shape": [
+            128
+          ],
+          "values": 128,
+          "bytes": 512,
+          "min": -23.473739624023438,
+          "max": 4.919788837432861,
+          "mean": 0.09501033276319504
+        },
+        {
+          "name": "16k/encoder.1.reparam_conv.weight",
+          "dtype": "FLOAT",
+          "shape": [
+            64,
+            128,
+            3
+          ],
+          "values": 24576,
+          "bytes": 98304,
+          "min": -1.5037453174591064,
+          "max": 1.8466157913208008,
+          "mean": -0.007012966554611921
+        },
+        {
+          "name": "16k/encoder.1.reparam_conv.bias",
+          "dtype": "FLOAT",
+          "shape": [
+            64
+          ],
+          "values": 64,
+          "bytes": 256,
+          "min": -9.010002136230469,
+          "max": 6.743585109710693,
+          "mean": 0.9419406056404114
+        },
+        {
+          "name": "16k/encoder.2.reparam_conv.weight",
+          "dtype": "FLOAT",
+          "shape": [
+            64,
+            64,
+            3
+          ],
+          "values": 12288,
+          "bytes": 49152,
+          "min": -1.5809842348098755,
+          "max": 12.16429328918457,
+          "mean": 0.0012067300267517567
+        },
+        {
+          "name": "16k/encoder.2.reparam_conv.bias",
+          "dtype": "FLOAT",
+          "shape": [
+            64
+          ],
+          "values": 64,
+          "bytes": 256,
+          "min": -8.572184562683105,
+          "max": 9.31246566772461,
+          "mean": 1.419141173362732
+        },
+        {
+          "name": "16k/encoder.3.reparam_conv.weight",
+          "dtype": "FLOAT",
+          "shape": [
+            128,
+            64,
+            3
+          ],
+          "values": 24576,
+          "bytes": 98304,
+          "min": -1.578839898109436,
+          "max": 13.839115142822266,
+          "mean": -0.0027165571227669716
+        },
+        {
+          "name": "16k/encoder.3.reparam_conv.bias",
+          "dtype": "FLOAT",
+          "shape": [
+            128
+          ],
+          "values": 128,
+          "bytes": 512,
+          "min": -3.532500982284546,
+          "max": 1.9682445526123047,
+          "mean": -0.0979461818933487
+        },
+        {
+          "name": "16k/decoder.rnn.weight_ih",
+          "dtype": "FLOAT",
+          "shape": [
+            512,
+            128
+          ],
+          "values": 65536,
+          "bytes": 262144,
+          "min": -3.771064043045044,
+          "max": 2.679857015609741,
+          "mean": 0.0029011070728302
+        },
+        {
+          "name": "16k/decoder.rnn.weight_hh",
+          "dtype": "FLOAT",
+          "shape": [
+            512,
+            128
+          ],
+          "values": 65536,
+          "bytes": 262144,
+          "min": -4.06970739364624,
+          "max": 4.786567687988281,
+          "mean": -0.0019395984709262848
+        },
+        {
+          "name": "16k/decoder.rnn.bias_ih",
+          "dtype": "FLOAT",
+          "shape": [
+            512
+          ],
+          "values": 512,
+          "bytes": 2048,
+          "min": -0.7793877124786377,
+          "max": 0.7498211860656738,
+          "mean": -0.020600374788045883
+        },
+        {
+          "name": "16k/decoder.rnn.bias_hh",
+          "dtype": "FLOAT",
+          "shape": [
+            512
+          ],
+          "values": 512,
+          "bytes": 2048,
+          "min": -0.8524087071418762,
+          "max": 0.9122888445854187,
+          "mean": -0.02351691573858261
+        },
+        {
+          "name": "16k/decoder.decoder.2.weight",
+          "dtype": "FLOAT",
+          "shape": [
+            1,
+            128,
+            1
+          ],
+          "values": 128,
+          "bytes": 512,
+          "min": -4.256707668304443,
+          "max": 2.4330432415008545,
+          "mean": -0.004710890352725983
+        },
+        {
+          "name": "16k/decoder.decoder.2.bias",
+          "dtype": "FLOAT",
+          "shape": [
+            1
+          ],
+          "values": 1,
+          "bytes": 4,
+          "min": -0.5943070650100708,
+          "max": -0.5943070650100708,
+          "mean": -0.5943070650100708
+        }
+      ],
+      "initializer_values": 309633,
+      "initializer_bytes": 1238532,
+      "nodes": [
+        {
+          "index": 0,
+          "op_type": "Constant",
+          "name": "16k//stft/padding/Constant",
+          "inputs": [],
+          "outputs": [
+            "16k//stft/padding/Constant_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 1,
+          "op_type": "Constant",
+          "name": "16k//stft/padding/Constant_1",
+          "inputs": [],
+          "outputs": [
+            "16k//stft/padding/Constant_1_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 2,
+          "op_type": "ConstantOfShape",
+          "name": "16k//stft/padding/ConstantOfShape",
+          "inputs": [
+            "16k//stft/padding/Constant_output_0"
+          ],
+          "outputs": [
+            "16k//stft/padding/ConstantOfShape_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 3,
+          "op_type": "Concat",
+          "name": "16k//stft/padding/Concat",
+          "inputs": [
+            "16k//stft/padding/Constant_1_output_0",
+            "16k//stft/padding/ConstantOfShape_output_0"
+          ],
+          "outputs": [
+            "16k//stft/padding/Concat_output_0"
+          ],
+          "attributes": {
+            "axis": 0
+          }
+        },
+        {
+          "index": 4,
+          "op_type": "Constant",
+          "name": "16k//stft/padding/Constant_2",
+          "inputs": [],
+          "outputs": [
+            "16k//stft/padding/Constant_2_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 5,
+          "op_type": "Reshape",
+          "name": "16k//stft/padding/Reshape",
+          "inputs": [
+            "16k//stft/padding/Concat_output_0",
+            "16k//stft/padding/Constant_2_output_0"
+          ],
+          "outputs": [
+            "16k//stft/padding/Reshape_output_0"
+          ],
+          "attributes": {
+            "allowzero": 0
+          }
+        },
+        {
+          "index": 6,
+          "op_type": "Constant",
+          "name": "16k//stft/padding/Constant_3",
+          "inputs": [],
+          "outputs": [
+            "16k//stft/padding/Constant_3_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 7,
+          "op_type": "Constant",
+          "name": "16k//stft/padding/Constant_4",
+          "inputs": [],
+          "outputs": [
+            "16k//stft/padding/Constant_4_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 8,
+          "op_type": "Constant",
+          "name": "16k//stft/padding/Constant_5",
+          "inputs": [],
+          "outputs": [
+            "16k//stft/padding/Constant_5_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 9,
+          "op_type": "Constant",
+          "name": "16k//stft/padding/Constant_6",
+          "inputs": [],
+          "outputs": [
+            "16k//stft/padding/Constant_6_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 10,
+          "op_type": "Slice",
+          "name": "16k//stft/padding/Slice",
+          "inputs": [
+            "16k//stft/padding/Reshape_output_0",
+            "16k//stft/padding/Constant_4_output_0",
+            "16k//stft/padding/Constant_5_output_0",
+            "16k//stft/padding/Constant_3_output_0",
+            "16k//stft/padding/Constant_6_output_0"
+          ],
+          "outputs": [
+            "16k//stft/padding/Slice_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 11,
+          "op_type": "Transpose",
+          "name": "16k//stft/padding/Transpose",
+          "inputs": [
+            "16k//stft/padding/Slice_output_0"
+          ],
+          "outputs": [
+            "16k//stft/padding/Transpose_output_0"
+          ],
+          "attributes": {
+            "perm": [
+              1,
+              0
+            ]
+          }
+        },
+        {
+          "index": 12,
+          "op_type": "Constant",
+          "name": "16k//stft/padding/Constant_7",
+          "inputs": [],
+          "outputs": [
+            "16k//stft/padding/Constant_7_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 13,
+          "op_type": "Reshape",
+          "name": "16k//stft/padding/Reshape_1",
+          "inputs": [
+            "16k//stft/padding/Transpose_output_0",
+            "16k//stft/padding/Constant_7_output_0"
+          ],
+          "outputs": [
+            "16k//stft/padding/Reshape_1_output_0"
+          ],
+          "attributes": {
+            "allowzero": 0
+          }
+        },
+        {
+          "index": 14,
+          "op_type": "Cast",
+          "name": "16k//stft/padding/Cast",
+          "inputs": [
+            "16k//stft/padding/Reshape_1_output_0"
+          ],
+          "outputs": [
+            "16k//stft/padding/Cast_output_0"
+          ],
+          "attributes": {
+            "to": 7
+          }
+        },
+        {
+          "index": 15,
+          "op_type": "Pad",
+          "name": "16k//stft/padding/Pad",
+          "inputs": [
+            "input",
+            "16k//stft/padding/Cast_output_0"
+          ],
+          "outputs": [
+            "16k//stft/padding/Pad_output_0"
+          ],
+          "attributes": {
+            "mode": "reflect"
+          }
+        },
+        {
+          "index": 16,
+          "op_type": "Constant",
+          "name": "16k//stft/Constant",
+          "inputs": [],
+          "outputs": [
+            "16k//stft/Constant_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 17,
+          "op_type": "Constant",
+          "name": "16k//stft/Constant_1",
+          "inputs": [],
+          "outputs": [
+            "16k//stft/Constant_1_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 18,
+          "op_type": "Unsqueeze",
+          "name": "16k//stft/Unsqueeze",
+          "inputs": [
+            "16k//stft/padding/Pad_output_0",
+            "16k//stft/Constant_1_output_0"
+          ],
+          "outputs": [
+            "16k//stft/Unsqueeze_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 19,
+          "op_type": "Conv",
+          "name": "16k//stft/Conv",
+          "inputs": [
+            "16k//stft/Unsqueeze_output_0",
+            "16k/stft.forward_basis_buffer"
+          ],
+          "outputs": [
+            "16k//stft/Conv_output_0"
+          ],
+          "attributes": {
+            "dilations": [
+              1
+            ],
+            "group": 1,
+            "kernel_shape": [
+              256
+            ],
+            "pads": [
+              0,
+              0
+            ],
+            "strides": [
+              128
+            ]
+          }
+        },
+        {
+          "index": 20,
+          "op_type": "Constant",
+          "name": "16k//stft/Constant_2",
+          "inputs": [],
+          "outputs": [
+            "16k//stft/Constant_2_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 21,
+          "op_type": "Constant",
+          "name": "16k//stft/Constant_3",
+          "inputs": [],
+          "outputs": [
+            "16k//stft/Constant_3_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 22,
+          "op_type": "Constant",
+          "name": "16k//stft/Constant_4",
+          "inputs": [],
+          "outputs": [
+            "16k//stft/Constant_4_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 23,
+          "op_type": "Constant",
+          "name": "16k//stft/Constant_5",
+          "inputs": [],
+          "outputs": [
+            "16k//stft/Constant_5_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 24,
+          "op_type": "Constant",
+          "name": "16k//stft/Constant_6",
+          "inputs": [],
+          "outputs": [
+            "16k//stft/Constant_6_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 25,
+          "op_type": "Slice",
+          "name": "16k//stft/Slice",
+          "inputs": [
+            "16k//stft/Conv_output_0",
+            "16k//stft/Constant_4_output_0",
+            "16k//stft/Constant_5_output_0",
+            "16k//stft/Constant_3_output_0",
+            "16k//stft/Constant_6_output_0"
+          ],
+          "outputs": [
+            "16k//stft/Slice_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 26,
+          "op_type": "Cast",
+          "name": "16k//stft/Cast",
+          "inputs": [
+            "16k//stft/Slice_output_0"
+          ],
+          "outputs": [
+            "16k//stft/Cast_output_0"
+          ],
+          "attributes": {
+            "to": 1
+          }
+        },
+        {
+          "index": 27,
+          "op_type": "Constant",
+          "name": "16k//stft/Constant_7",
+          "inputs": [],
+          "outputs": [
+            "16k//stft/Constant_7_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 28,
+          "op_type": "Constant",
+          "name": "16k//stft/Constant_8",
+          "inputs": [],
+          "outputs": [
+            "16k//stft/Constant_8_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 29,
+          "op_type": "Constant",
+          "name": "16k//stft/Constant_9",
+          "inputs": [],
+          "outputs": [
+            "16k//stft/Constant_9_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 30,
+          "op_type": "Constant",
+          "name": "16k//stft/Constant_10",
+          "inputs": [],
+          "outputs": [
+            "16k//stft/Constant_10_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 31,
+          "op_type": "Slice",
+          "name": "16k//stft/Slice_1",
+          "inputs": [
+            "16k//stft/Conv_output_0",
+            "16k//stft/Constant_8_output_0",
+            "16k//stft/Constant_9_output_0",
+            "16k//stft/Constant_7_output_0",
+            "16k//stft/Constant_10_output_0"
+          ],
+          "outputs": [
+            "16k//stft/Slice_1_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 32,
+          "op_type": "Cast",
+          "name": "16k//stft/Cast_1",
+          "inputs": [
+            "16k//stft/Slice_1_output_0"
+          ],
+          "outputs": [
+            "16k//stft/Cast_1_output_0"
+          ],
+          "attributes": {
+            "to": 1
+          }
+        },
+        {
+          "index": 33,
+          "op_type": "Constant",
+          "name": "16k//stft/Constant_11",
+          "inputs": [],
+          "outputs": [
+            "16k//stft/Constant_11_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 34,
+          "op_type": "Pow",
+          "name": "16k//stft/Pow",
+          "inputs": [
+            "16k//stft/Cast_output_0",
+            "16k//stft/Constant_11_output_0"
+          ],
+          "outputs": [
+            "16k//stft/Pow_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 35,
+          "op_type": "Constant",
+          "name": "16k//stft/Constant_12",
+          "inputs": [],
+          "outputs": [
+            "16k//stft/Constant_12_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 36,
+          "op_type": "Pow",
+          "name": "16k//stft/Pow_1",
+          "inputs": [
+            "16k//stft/Cast_1_output_0",
+            "16k//stft/Constant_12_output_0"
+          ],
+          "outputs": [
+            "16k//stft/Pow_1_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 37,
+          "op_type": "Add",
+          "name": "16k//stft/Add",
+          "inputs": [
+            "16k//stft/Pow_output_0",
+            "16k//stft/Pow_1_output_0"
+          ],
+          "outputs": [
+            "16k//stft/Add_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 38,
+          "op_type": "Sqrt",
+          "name": "16k//stft/Sqrt",
+          "inputs": [
+            "16k//stft/Add_output_0"
+          ],
+          "outputs": [
+            "16k//stft/Sqrt_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 39,
+          "op_type": "Conv",
+          "name": "16k//encoder/encoder.0/reparam_conv/Conv",
+          "inputs": [
+            "16k//stft/Sqrt_output_0",
+            "16k/encoder.0.reparam_conv.weight",
+            "16k/encoder.0.reparam_conv.bias"
+          ],
+          "outputs": [
+            "16k//encoder/encoder.0/reparam_conv/Conv_output_0"
+          ],
+          "attributes": {
+            "dilations": [
+              1
+            ],
+            "group": 1,
+            "kernel_shape": [
+              3
+            ],
+            "pads": [
+              1,
+              1
+            ],
+            "strides": [
+              1
+            ]
+          }
+        },
+        {
+          "index": 40,
+          "op_type": "Relu",
+          "name": "16k//encoder/encoder.0/activation/Relu",
+          "inputs": [
+            "16k//encoder/encoder.0/reparam_conv/Conv_output_0"
+          ],
+          "outputs": [
+            "16k//encoder/encoder.0/activation/Relu_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 41,
+          "op_type": "Conv",
+          "name": "16k//encoder/encoder.1/reparam_conv/Conv",
+          "inputs": [
+            "16k//encoder/encoder.0/activation/Relu_output_0",
+            "16k/encoder.1.reparam_conv.weight",
+            "16k/encoder.1.reparam_conv.bias"
+          ],
+          "outputs": [
+            "16k//encoder/encoder.1/reparam_conv/Conv_output_0"
+          ],
+          "attributes": {
+            "dilations": [
+              1
+            ],
+            "group": 1,
+            "kernel_shape": [
+              3
+            ],
+            "pads": [
+              1,
+              1
+            ],
+            "strides": [
+              2
+            ]
+          }
+        },
+        {
+          "index": 42,
+          "op_type": "Relu",
+          "name": "16k//encoder/encoder.1/activation/Relu",
+          "inputs": [
+            "16k//encoder/encoder.1/reparam_conv/Conv_output_0"
+          ],
+          "outputs": [
+            "16k//encoder/encoder.1/activation/Relu_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 43,
+          "op_type": "Conv",
+          "name": "16k//encoder/encoder.2/reparam_conv/Conv",
+          "inputs": [
+            "16k//encoder/encoder.1/activation/Relu_output_0",
+            "16k/encoder.2.reparam_conv.weight",
+            "16k/encoder.2.reparam_conv.bias"
+          ],
+          "outputs": [
+            "16k//encoder/encoder.2/reparam_conv/Conv_output_0"
+          ],
+          "attributes": {
+            "dilations": [
+              1
+            ],
+            "group": 1,
+            "kernel_shape": [
+              3
+            ],
+            "pads": [
+              1,
+              1
+            ],
+            "strides": [
+              2
+            ]
+          }
+        },
+        {
+          "index": 44,
+          "op_type": "Relu",
+          "name": "16k//encoder/encoder.2/activation/Relu",
+          "inputs": [
+            "16k//encoder/encoder.2/reparam_conv/Conv_output_0"
+          ],
+          "outputs": [
+            "16k//encoder/encoder.2/activation/Relu_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 45,
+          "op_type": "Conv",
+          "name": "16k//encoder/encoder.3/reparam_conv/Conv",
+          "inputs": [
+            "16k//encoder/encoder.2/activation/Relu_output_0",
+            "16k/encoder.3.reparam_conv.weight",
+            "16k/encoder.3.reparam_conv.bias"
+          ],
+          "outputs": [
+            "16k//encoder/encoder.3/reparam_conv/Conv_output_0"
+          ],
+          "attributes": {
+            "dilations": [
+              1
+            ],
+            "group": 1,
+            "kernel_shape": [
+              3
+            ],
+            "pads": [
+              1,
+              1
+            ],
+            "strides": [
+              1
+            ]
+          }
+        },
+        {
+          "index": 46,
+          "op_type": "Relu",
+          "name": "16k//encoder/encoder.3/activation/Relu",
+          "inputs": [
+            "16k//encoder/encoder.3/reparam_conv/Conv_output_0"
+          ],
+          "outputs": [
+            "16k//encoder/encoder.3/activation/Relu_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 47,
+          "op_type": "Gather",
+          "name": "16k//Gather",
+          "inputs": [
+            "16k//encoder/encoder.3/activation/Relu_output_0",
+            "16k//stft/Constant_2_output_0"
+          ],
+          "outputs": [
+            "16k//Gather_output_0"
+          ],
+          "attributes": {
+            "axis": 2
+          }
+        },
+        {
+          "index": 48,
+          "op_type": "Gather",
+          "name": "16k//decoder/Gather",
+          "inputs": [
+            "state",
+            "16k//stft/Constant_2_output_0"
+          ],
+          "outputs": [
+            "16k//decoder/Gather_output_0"
+          ],
+          "attributes": {
+            "axis": 0
+          }
+        },
+        {
+          "index": 49,
+          "op_type": "Gather",
+          "name": "16k//decoder/Gather_1",
+          "inputs": [
+            "state",
+            "16k//stft/Constant_output_0"
+          ],
+          "outputs": [
+            "16k//decoder/Gather_1_output_0"
+          ],
+          "attributes": {
+            "axis": 0
+          }
+        },
+        {
+          "index": 50,
+          "op_type": "Gemm",
+          "name": "16k//decoder/rnn/Gemm",
+          "inputs": [
+            "16k//decoder/Gather_output_0",
+            "16k/decoder.rnn.weight_hh",
+            "16k/decoder.rnn.bias_hh"
+          ],
+          "outputs": [
+            "16k//decoder/rnn/Gemm_output_0"
+          ],
+          "attributes": {
+            "alpha": 1.0,
+            "beta": 1.0,
+            "transB": 1
+          }
+        },
+        {
+          "index": 51,
+          "op_type": "Gemm",
+          "name": "16k//decoder/rnn/Gemm_1",
+          "inputs": [
+            "16k//Gather_output_0",
+            "16k/decoder.rnn.weight_ih",
+            "16k/decoder.rnn.bias_ih"
+          ],
+          "outputs": [
+            "16k//decoder/rnn/Gemm_1_output_0"
+          ],
+          "attributes": {
+            "alpha": 1.0,
+            "beta": 1.0,
+            "transB": 1
+          }
+        },
+        {
+          "index": 52,
+          "op_type": "Add",
+          "name": "16k//decoder/rnn/Add",
+          "inputs": [
+            "16k//decoder/rnn/Gemm_output_0",
+            "16k//decoder/rnn/Gemm_1_output_0"
+          ],
+          "outputs": [
+            "16k//decoder/rnn/Add_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 53,
+          "op_type": "Constant",
+          "name": "16k//decoder/rnn/Constant",
+          "inputs": [],
+          "outputs": [
+            "16k//decoder/rnn/Constant_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 54,
+          "op_type": "Split",
+          "name": "16k//decoder/rnn/Split",
+          "inputs": [
+            "16k//decoder/rnn/Add_output_0",
+            "16k//decoder/rnn/Constant_output_0"
+          ],
+          "outputs": [
+            "16k//decoder/rnn/Split_output_0",
+            "16k//decoder/rnn/Split_output_1",
+            "16k//decoder/rnn/Split_output_2",
+            "16k//decoder/rnn/Split_output_3"
+          ],
+          "attributes": {
+            "axis": 1
+          }
+        },
+        {
+          "index": 55,
+          "op_type": "Sigmoid",
+          "name": "16k//decoder/rnn/Sigmoid",
+          "inputs": [
+            "16k//decoder/rnn/Split_output_0"
+          ],
+          "outputs": [
+            "16k//decoder/rnn/Sigmoid_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 56,
+          "op_type": "Sigmoid",
+          "name": "16k//decoder/rnn/Sigmoid_1",
+          "inputs": [
+            "16k//decoder/rnn/Split_output_1"
+          ],
+          "outputs": [
+            "16k//decoder/rnn/Sigmoid_1_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 57,
+          "op_type": "Tanh",
+          "name": "16k//decoder/rnn/Tanh",
+          "inputs": [
+            "16k//decoder/rnn/Split_output_2"
+          ],
+          "outputs": [
+            "16k//decoder/rnn/Tanh_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 58,
+          "op_type": "Sigmoid",
+          "name": "16k//decoder/rnn/Sigmoid_2",
+          "inputs": [
+            "16k//decoder/rnn/Split_output_3"
+          ],
+          "outputs": [
+            "16k//decoder/rnn/Sigmoid_2_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 59,
+          "op_type": "Mul",
+          "name": "16k//decoder/rnn/Mul",
+          "inputs": [
+            "16k//decoder/rnn/Sigmoid_1_output_0",
+            "16k//decoder/Gather_1_output_0"
+          ],
+          "outputs": [
+            "16k//decoder/rnn/Mul_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 60,
+          "op_type": "Mul",
+          "name": "16k//decoder/rnn/Mul_1",
+          "inputs": [
+            "16k//decoder/rnn/Sigmoid_output_0",
+            "16k//decoder/rnn/Tanh_output_0"
+          ],
+          "outputs": [
+            "16k//decoder/rnn/Mul_1_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 61,
+          "op_type": "Add",
+          "name": "16k//decoder/rnn/Add_1",
+          "inputs": [
+            "16k//decoder/rnn/Mul_output_0",
+            "16k//decoder/rnn/Mul_1_output_0"
+          ],
+          "outputs": [
+            "16k//decoder/rnn/Add_1_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 62,
+          "op_type": "Tanh",
+          "name": "16k//decoder/rnn/Tanh_1",
+          "inputs": [
+            "16k//decoder/rnn/Add_1_output_0"
+          ],
+          "outputs": [
+            "16k//decoder/rnn/Tanh_1_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 63,
+          "op_type": "Mul",
+          "name": "16k//decoder/rnn/Mul_2",
+          "inputs": [
+            "16k//decoder/rnn/Sigmoid_2_output_0",
+            "16k//decoder/rnn/Tanh_1_output_0"
+          ],
+          "outputs": [
+            "16k//decoder/rnn/Mul_2_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 64,
+          "op_type": "Constant",
+          "name": "16k//decoder/Constant",
+          "inputs": [],
+          "outputs": [
+            "16k//decoder/Constant_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 65,
+          "op_type": "Unsqueeze",
+          "name": "16k//decoder/Unsqueeze",
+          "inputs": [
+            "16k//decoder/rnn/Mul_2_output_0",
+            "16k//decoder/Constant_output_0"
+          ],
+          "outputs": [
+            "16k//decoder/Unsqueeze_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 66,
+          "op_type": "Cast",
+          "name": "16k//decoder/Cast",
+          "inputs": [
+            "16k//decoder/Unsqueeze_output_0"
+          ],
+          "outputs": [
+            "16k//decoder/Cast_output_0"
+          ],
+          "attributes": {
+            "to": 1
+          }
+        },
+        {
+          "index": 67,
+          "op_type": "Constant",
+          "name": "16k//decoder/Constant_1",
+          "inputs": [],
+          "outputs": [
+            "16k//decoder/Constant_1_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 68,
+          "op_type": "Unsqueeze",
+          "name": "16k//decoder/Unsqueeze_1",
+          "inputs": [
+            "16k//decoder/rnn/Mul_2_output_0",
+            "16k//decoder/Constant_1_output_0"
+          ],
+          "outputs": [
+            "16k//decoder/Unsqueeze_1_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 69,
+          "op_type": "Constant",
+          "name": "16k//decoder/Constant_2",
+          "inputs": [],
+          "outputs": [
+            "16k//decoder/Constant_2_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 70,
+          "op_type": "Unsqueeze",
+          "name": "16k//decoder/Unsqueeze_2",
+          "inputs": [
+            "16k//decoder/rnn/Add_1_output_0",
+            "16k//decoder/Constant_2_output_0"
+          ],
+          "outputs": [
+            "16k//decoder/Unsqueeze_2_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 71,
+          "op_type": "Concat",
+          "name": "16k//decoder/Concat",
+          "inputs": [
+            "16k//decoder/Unsqueeze_1_output_0",
+            "16k//decoder/Unsqueeze_2_output_0"
+          ],
+          "outputs": [
+            "16k/stateN"
+          ],
+          "attributes": {
+            "axis": 0
+          }
+        },
+        {
+          "index": 72,
+          "op_type": "Relu",
+          "name": "16k//decoder/decoder/decoder.1/Relu",
+          "inputs": [
+            "16k//decoder/Cast_output_0"
+          ],
+          "outputs": [
+            "16k//decoder/decoder/decoder.1/Relu_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 73,
+          "op_type": "Conv",
+          "name": "16k//decoder/decoder/decoder.2/Conv",
+          "inputs": [
+            "16k//decoder/decoder/decoder.1/Relu_output_0",
+            "16k/decoder.decoder.2.weight",
+            "16k/decoder.decoder.2.bias"
+          ],
+          "outputs": [
+            "16k//decoder/decoder/decoder.2/Conv_output_0"
+          ],
+          "attributes": {
+            "dilations": [
+              1
+            ],
+            "group": 1,
+            "kernel_shape": [
+              1
+            ],
+            "pads": [
+              0,
+              0
+            ],
+            "strides": [
+              1
+            ]
+          }
+        },
+        {
+          "index": 74,
+          "op_type": "Sigmoid",
+          "name": "16k//decoder/decoder/decoder.3/Sigmoid",
+          "inputs": [
+            "16k//decoder/decoder/decoder.2/Conv_output_0"
+          ],
+          "outputs": [
+            "16k//decoder/decoder/decoder.3/Sigmoid_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 75,
+          "op_type": "Constant",
+          "name": "16k//Constant",
+          "inputs": [],
+          "outputs": [
+            "16k//Constant_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 76,
+          "op_type": "Squeeze",
+          "name": "16k//Squeeze",
+          "inputs": [
+            "16k//decoder/decoder/decoder.3/Sigmoid_output_0",
+            "16k//Constant_output_0"
+          ],
+          "outputs": [
+            "16k//Squeeze_output_0"
+          ],
+          "attributes": {}
+        },
+        {
+          "index": 77,
+          "op_type": "ReduceMean",
+          "name": "16k//ReduceMean",
+          "inputs": [
+            "16k//Squeeze_output_0"
+          ],
+          "outputs": [
+            "16k//ReduceMean_output_0"
+          ],
+          "attributes": {
+            "axes": [
+              1
+            ],
+            "keepdims": 0
+          }
+        },
+        {
+          "index": 78,
+          "op_type": "Constant",
+          "name": "16k//Constant_1",
+          "inputs": [],
+          "outputs": [
+            "16k//Constant_1_output_0"
+          ],
+          "attributes": {
+            "value": "<attr type 4>"
+          }
+        },
+        {
+          "index": 79,
+          "op_type": "Unsqueeze",
+          "name": "16k//Unsqueeze",
+          "inputs": [
+            "16k//ReduceMean_output_0",
+            "16k//Constant_1_output_0"
+          ],
+          "outputs": [
+            "16k/output"
+          ],
+          "attributes": {}
+        }
+      ],
+      "subgraphs": []
+    }
+  ],
+  "ir_version": 8,
+  "producer_name": "silero",
+  "producer_version": "",
+  "opset_imports": [
+    {
+      "domain": "ai.onnx",
+      "version": 16
+    }
+  ],
+  "onnx_python_version": "1.17.0",
+  "recursive_summary": {
+    "graph_count": 3,
+    "node_count": 163,
+    "initializer_count": 30,
+    "initializer_values": 545282,
+    "initializer_bytes": 2181128,
+    "op_counts": {
+      "Add": 6,
+      "Cast": 8,
+      "Concat": 4,
+      "Constant": 55,
+      "ConstantOfShape": 2,
+      "Conv": 12,
+      "Equal": 1,
+      "Gather": 6,
+      "Gemm": 4,
+      "If": 1,
+      "Mul": 6,
+      "Pad": 2,
+      "Pow": 4,
+      "ReduceMean": 2,
+      "Relu": 10,
+      "Reshape": 4,
+      "Sigmoid": 8,
+      "Slice": 6,
+      "Split": 2,
+      "Sqrt": 2,
+      "Squeeze": 2,
+      "Tanh": 4,
+      "Transpose": 2,
+      "Unsqueeze": 10
+    }
+  }
+}

@@ -1,0 +1,50 @@
+flowchart TB
+  subgraph Artifact["en-ru-uk.tzf — TZF3 / 38,257,705 bytes / 805 tensors"]
+    CFG["config\nvocab=3104 shared=32 lang_size=1024\nblank=0 context=2\nleft_context=128 chunk=16"]
+    EMB["encoder_embed\nconv frontend\n611,953 values / 619,532 stored bytes"]
+    S0["stack 0\n2 layers dim192 ds1\n2.119M values"]
+    S1["stack 1\n2 layers dim256 ds2\n3.907M values"]
+    S2["stack 2\n3 layers dim384 ds4\n11.754M values"]
+    S3["stack 3\n3 layers dim512 ds8\n22.877M values"]
+    S4["stack 4\n3 layers dim384 ds4\n11.754M values"]
+    S5["stack 5\n2 layers dim256 ds2\n3.907M values"]
+    JOINER["joiner dim512\noutput_linear [3104,512]\nduration_linear [5,512]\n2.12M values"]
+    DECODER["decoder context=2 + LSTM hidden512\nembedding [3104,512]\n3.96M values"]
+    EOU["EOU head\nlast <=50 encoder frames + decoder state\n0.25M values"]
+    LANGV["language embedding\ntensor [16,192]\nfirst 3 rows used for en/ru/uk\n3,072 values"]
+    PIECES["pieces\n0-31 shared\n32-1055 en\n1056-2079 ru\n2080-3103 uk"]
+  end
+
+  subgraph Layer["Each Zipformer encoder layer"]
+    SA1["self_attn1"]
+    SA2["self_attn2"]
+    SAW["self_attn_weights"]
+    NL["nonlin_attention"]
+    FF1["feed_forward1"]
+    FF2["feed_forward2"]
+    FF3["feed_forward3"]
+    CM1["conv_module1"]
+    CM2["conv_module2"]
+    NORM["norm + bypass scales"]
+  end
+
+  subgraph Decode["TDT decode"]
+    ENCOUT["encoder output\n25 Hz x 512"]
+    DECSTATE["decoder context last 2 tokens\n+ LSTM h/c"]
+    COMBINE["encoder_proj + decoder_proj\ntanh"]
+    TOKENLOGITS["token logits\nallowed ids only"]
+    DUR["duration logits\n0,1,2,3,4 encoder frames\n1 frame = 40 ms output time"]
+  end
+
+  CFG --> EMB --> S0 --> S1 --> S2 --> S3 --> S4 --> S5 --> ENCOUT
+  LANGV --> EMB
+  PIECES --> DECODER
+  DECODER --> DECSTATE
+  ENCOUT --> COMBINE
+  DECSTATE --> COMBINE
+  COMBINE --> TOKENLOGITS
+  COMBINE --> DUR
+  S0 -.layer composition.-> Layer
+  JOINER -.shapes.-> COMBINE
+  EOU -.reads.-> ENCOUT
+  EOU -.reads.-> DECSTATE

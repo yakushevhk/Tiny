@@ -1,0 +1,77 @@
+{
+  "generated_by": "manual audit of public model card and bundled training examples; audit-only",
+  "public_sources": [
+    {
+      "path": "research/tinyasr-reverse/reference/hf-README.md",
+      "sha256": "2ba039c77321cbb67d99383ad79917cdf24b21b6ced1c2d3e207a427764d90aa",
+      "source": "https://huggingface.co/TelegramMessenger/TinyASR",
+      "license_field": "apache-2.0"
+    },
+    {
+      "path": "research/tinyasr-reverse/reference/train/README.md",
+      "sha256": "392c8451443ac175bc984c9545a98e320ac357638b9b0c5d0621daf4b1e2af27"
+    },
+    {
+      "path": "research/tinyasr-reverse/reference/train/recipes/zipformer_tdt.json",
+      "sha256": "d881d98d1ce2a28303cc299b2e7b81822566cd8bd59db78c41b2bc4613b71c6a"
+    },
+    {
+      "path": "research/tinyasr-reverse/reference/hf-manifest.json",
+      "sha256": "34762d8897328bf4c24d93aca63943fe1aab115da1a06256ec40ebf82d147ddb"
+    }
+  ],
+  "artifact_provenance": {
+    "runtime_model": "models/en-ru-uk.tzf.gz in TelegramMessenger/TinyASR",
+    "architecture": "zipformer",
+    "weight_origin": "original",
+    "float32_checkpoint": "checkpoints/float32/en-ru-uk/model.safetensors",
+    "float32_checkpoint_bytes": 264887600,
+    "float32_checkpoint_sha256": "e5c47d158af0c31fe0dde7471876b967f6b0cadb99964caa9e2e3108dc72f461",
+    "runtime_compressed_sha256": "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53",
+    "runtime_uncompressed_sha256": "78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69"
+  },
+  "published_metrics_from_model_card": {
+    "russian_fleurs_wer_cer": "5.1 / 1.4",
+    "russian_commonvoice17_wer_cer": "7.6 / 2.1",
+    "note": "published numbers are not comparable to Tiny local corpus numbers unless audio, normalization, hardware-independent decoding settings and split exactly match"
+  },
+  "training_recipe_facts": {
+    "recipe": "zipformer_v9a",
+    "tokenizer_size_per_language": 1024,
+    "use_ctc": 0,
+    "use_transducer": 1,
+    "use_attention_decoder": 0,
+    "tdt_durations": "0,1,2,3,4",
+    "tdt_sigma": 0.05,
+    "chunk_size_training_schedule": "16,32,64,-1",
+    "left_context_training_schedule": "64,128,256,-1",
+    "num_encoder_layers": "2,2,3,3,3,2",
+    "context_size": 2,
+    "lstm_hidden": 512,
+    "v5_max_dur_seconds": 30.5,
+    "enable_musan_in_recipe_json": 0,
+    "training_audio_format": "mono 16 kHz; transcripts retain capitalization and punctuation",
+    "training_readme_note": "training scripts are examples for user-provided JSONL/cuts, not a published training corpus manifest"
+  },
+  "augmentation_code_evidence": {
+    "musan_optional": "zipformer_v9a/asr_datamodule.py:210-245 can mix MUSAN at p=0.5 SNR 10-20 when enabled, but recipe JSON sets enable-musan 0",
+    "speed_optional_env": "zipformer_v9a/asr_datamodule.py:247-252 supports V9_SPEED PerturbSpeed only when environment is set",
+    "rir_optional_env": "zipformer_v9a/asr_datamodule.py:253-258 supports V9_RIR reverberation only when environment is set",
+    "specaug_code": "zipformer_v9a/train.py:794-809 defines SpecAugment settings; exact use depends on trainer path and recipe flags",
+    "unknown": "whether the original en-ru-uk checkpoint used V9_SPEED/V9_RIR or a different mixture is not published in inspected artifacts"
+  },
+  "training_corpus_unknowns": [
+    "exact Russian corpus names and hours",
+    "speaker/domain/accent distribution",
+    "train/dev/test split construction and deduplication against FLEURS/Common Voice",
+    "amount of synthetic TTS or noisy/far-field/telephony data, if any",
+    "exact text normalization/inverse text normalization data policy for digits, money, names and code-switching",
+    "whisper/quiet speech representation, if any",
+    "consent/license manifest for original training audio"
+  ],
+  "distribution_shift_implications": [
+    "Public metrics cover FLEURS/Common Voice style read/donated speech, not necessarily rapid conversational Russian, whisper, silent articulation, Telegram microphone noise, or jargon-heavy speech.",
+    "Tokenizer probes show heavy fragmentation of digits, money words, names, uppercase and Latin fragments even before acoustic evaluation; entity errors cannot be attributed to acoustics alone.",
+    "Because original corpus composition is unpublished, fast speech/whisper weakness cannot be proven to be a training-data absence; it remains a testable hypothesis."
+  ]
+}

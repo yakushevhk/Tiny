@@ -1,0 +1,66 @@
+{
+  "retrieved_utc": "2026-12-30T09:03:51Z",
+  "api": "https://huggingface.co/api/models/TelegramMessenger/TinyASR?blobs=true",
+  "id": "TelegramMessenger/TinyASR",
+  "sha": "0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239",
+  "lastModified": "2026-12-29T14:22:39.000Z",
+  "private": false,
+  "gated": false,
+  "library_name": "tinyasr",
+  "license_tag": [
+    "license:apache-2.0"
+  ],
+  "files": {
+    "LICENSE": {
+      "rfilename": "LICENSE",
+      "blobId": "7a4a3ea2424c09fbe48d455aed1eaa94d9124835",
+      "size": 11357
+    },
+    "README.md": {
+      "rfilename": "README.md",
+      "blobId": "180e347c2ad8a54ef403194d505b3045ed923c68",
+      "size": 29721
+    },
+    "checkpoints/float32/en-ru-uk/model.safetensors": {
+      "rfilename": "checkpoints/float32/en-ru-uk/model.safetensors",
+      "blobId": "14406f4ba7198188ae1dc8dda1dec7f74832a145",
+      "size": 264887600,
+      "lfs": {
+        "sha256": "e5c47d158af0c31fe0dde7471876b967f6b0cadb99964caa9e2e3108dc72f461",
+        "size": 264887600,
+        "pointerSize": 134
+      }
+    },
+    "models/en-ru-uk.tzf.gz": {
+      "rfilename": "models/en-ru-uk.tzf.gz",
+      "blobId": "420270c4c45d7e0a53cfb4145615fa6156e19c8e",
+      "size": 33400935,
+      "lfs": {
+        "sha256": "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53",
+        "size": 33400935,
+        "pointerSize": 133
+      }
+    },
+    "models/silero_vad.onnx.gz": {
+      "rfilename": "models/silero_vad.onnx.gz",
+      "blobId": "a38a12df11f1782244fd0d90986c25a6c2b86ed1",
+      "size": 1936861,
+      "lfs": {
+        "sha256": "4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13",
+        "size": 1936861,
+        "pointerSize": 132
+      }
+    },
+    "models/tinypar.tpar.gz": {
+      "rfilename": "models/tinypar.tpar.gz",
+      "blobId": "f057e2680a314124591481726eba4f75accd076c",
+      "size": 714826,
+      "lfs": {
+        "sha256": "cc84c450dd4e4fd84932e09f1e4154cced22ce2026a2e949d26ceeca072a4d50",
+        "size": 714826,
+        "pointerSize": 131
+      }
+    }
+  },
+  "note": "HF main is mutable; this repository revision sha plus artifact LFS SHA256 pins the exact public release state observed by the audit."
+}

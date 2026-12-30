@@ -1,0 +1,201 @@
+{
+  "generated_by": "research/model-forensics/scripts/summarize_tempo_variants.py",
+  "input": "/home/ubuntu/repos/Tiny/research/model-forensics/results/tempo-file-results.jsonl",
+  "caveat": "digital tempo perturbation of Piper synthetic speech, not naturally fast/slow human speech",
+  "variants": {
+    "clean16k": {
+      "n": 16,
+      "pooled_wer": 0.1889400921658986,
+      "mean_row_wer": 0.17927417761976586,
+      "wer_mean_ci95": [
+        0.10855912877971699,
+        0.25497311103928755
+      ],
+      "cer_mean": 0.07226162121051771,
+      "digit_exact_accuracy": 0.7222222222222222,
+      "digit_content_mean": 0.9604166666666667,
+      "proper_name_accuracy": 0.47368421052631576,
+      "first_missing": 0,
+      "last_missing": 0,
+      "empty_hyp": 0,
+      "duplicate_pairs": 0,
+      "timestamp_bad": 0,
+      "rtf_p50": 31.9565285,
+      "rtf_p95": 42.2364515,
+      "elapsed_p50": 0.15742613500000002,
+      "elapsed_p95": 0.20616031499999998
+    },
+    "fast115": {
+      "n": 16,
+      "pooled_wer": 0.20276497695852536,
+      "mean_row_wer": 0.21111156000861883,
+      "wer_mean_ci95": [
+        0.13799221611721615,
+        0.2853446186166774
+      ],
+      "cer_mean": 0.09802346465130148,
+      "digit_exact_accuracy": 0.7222222222222222,
+      "digit_content_mean": 0.9916666666666667,
+      "proper_name_accuracy": 0.5263157894736842,
+      "first_missing": 0,
+      "last_missing": 0,
+      "empty_hyp": 0,
+      "duplicate_pairs": 0,
+      "timestamp_bad": 0,
+      "rtf_p50": 30.1538015,
+      "rtf_p95": 39.61023875,
+      "elapsed_p50": 0.140902775,
+      "elapsed_p95": 0.18208608999999998
+    },
+    "fast160": {
+      "n": 16,
+      "pooled_wer": 0.271889400921659,
+      "mean_row_wer": 0.28500811382245206,
+      "wer_mean_ci95": [
+        0.18087225274725274,
+        0.4000271021870287
+      ],
+      "cer_mean": 0.14197656071052428,
+      "digit_exact_accuracy": 0.7222222222222222,
+      "digit_content_mean": 0.9520833333333334,
+      "proper_name_accuracy": 0.3684210526315789,
+      "first_missing": 0,
+      "last_missing": 0,
+      "empty_hyp": 0,
+      "duplicate_pairs": 0,
+      "timestamp_bad": 0,
+      "rtf_p50": 25.8667095,
+      "rtf_p95": 35.034702249999995,
+      "elapsed_p50": 0.12052451,
+      "elapsed_p95": 0.19206911000000002
+    },
+    "slow70": {
+      "n": 16,
+      "pooled_wer": 0.1889400921658986,
+      "mean_row_wer": 0.1940298314838756,
+      "wer_mean_ci95": [
+        0.1238642331932773,
+        0.2657547313797314
+      ],
+      "cer_mean": 0.09288240721969294,
+      "digit_exact_accuracy": 0.7222222222222222,
+      "digit_content_mean": 0.9916666666666667,
+      "proper_name_accuracy": 0.42105263157894735,
+      "first_missing": 0,
+      "last_missing": 0,
+      "empty_hyp": 0,
+      "duplicate_pairs": 0,
+      "timestamp_bad": 0,
+      "rtf_p50": 57.911212,
+      "rtf_p95": 67.969815,
+      "elapsed_p50": 0.12923296,
+      "elapsed_p95": 0.23133867
+    },
+    "slow85": {
+      "n": 16,
+      "pooled_wer": 0.20276497695852536,
+      "mean_row_wer": 0.2057660884866767,
+      "wer_mean_ci95": [
+        0.1339635854341737,
+        0.28102375565610865
+      ],
+      "cer_mean": 0.0893024367633771,
+      "digit_exact_accuracy": 0.7222222222222222,
+      "digit_content_mean": 0.9916666666666667,
+      "proper_name_accuracy": 0.5263157894736842,
+      "first_missing": 0,
+      "last_missing": 0,
+      "empty_hyp": 0,
+      "duplicate_pairs": 0,
+      "timestamp_bad": 0,
+      "rtf_p50": 43.95883,
+      "rtf_p95": 55.23771975,
+      "elapsed_p50": 0.13717204,
+      "elapsed_p95": 0.229816315
+    }
+  },
+  "paired_comparisons": {
+    "fast115_minus_clean16k": {
+      "paired_scripts": 16,
+      "mean_row_wer_delta": 0.031837382388852975,
+      "delta_mean_ci95": [
+        -0.027331573655103074,
+        0.0998015873015873
+      ],
+      "note": "positive means worse than clean16k on the same synthetic script"
+    },
+    "fast160_minus_clean16k": {
+      "paired_scripts": 16,
+      "mean_row_wer_delta": 0.1057339362026862,
+      "delta_mean_ci95": [
+        0.03544146825396825,
+        0.20052560286935292
+      ],
+      "note": "positive means worse than clean16k on the same synthetic script"
+    },
+    "slow70_minus_clean16k": {
+      "paired_scripts": 16,
+      "mean_row_wer_delta": 0.014755653864109744,
+      "delta_mean_ci95": [
+        -0.04221011321195145,
+        0.0817002442002442
+      ],
+      "note": "positive means worse than clean16k on the same synthetic script"
+    },
+    "slow85_minus_clean16k": {
+      "paired_scripts": 16,
+      "mean_row_wer_delta": 0.02649191086691087,
+      "delta_mean_ci95": [
+        -0.020928724053724045,
+        0.09251373626373627
+      ],
+      "note": "positive means worse than clean16k on the same synthetic script"
+    }
+  },
+  "splits": {
+    "dev": {
+      "n": 50,
+      "pooled_wer": 0.18129496402877698,
+      "mean_row_wer": 0.17631929181929182,
+      "wer_mean_ci95": [
+        0.137259768009768,
+        0.21597405372405373
+      ],
+      "cer_mean": 0.06562664211215974,
+      "digit_exact_accuracy": 1.0,
+      "digit_content_mean": 0.98,
+      "proper_name_accuracy": 0.4714285714285714,
+      "first_missing": 0,
+      "last_missing": 0,
+      "empty_hyp": 0,
+      "duplicate_pairs": 0,
+      "timestamp_bad": 0,
+      "rtf_p50": 34.0743425,
+      "rtf_p95": 58.90806810000001,
+      "elapsed_p50": 0.14048037000000002,
+      "elapsed_p95": 0.22432988949999993
+    },
+    "heldout": {
+      "n": 30,
+      "pooled_wer": 0.2641025641025641,
+      "mean_row_wer": 0.2795690583925878,
+      "wer_mean_ci95": [
+        0.2071342383107089,
+        0.35230015082956256
+      ],
+      "cer_mean": 0.15432705810928762,
+      "digit_exact_accuracy": 0.4444444444444444,
+      "digit_content_mean": 0.9733333333333334,
+      "proper_name_accuracy": 0.44,
+      "first_missing": 0,
+      "last_missing": 0,
+      "empty_hyp": 0,
+      "duplicate_pairs": 0,
+      "timestamp_bad": 0,
+      "rtf_p50": 33.262846999999994,
+      "rtf_p95": 63.51844895,
+      "elapsed_p50": 0.12957389,
+      "elapsed_p95": 0.190987119
+    }
+  }
+}
