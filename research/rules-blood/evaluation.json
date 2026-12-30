@@ -1,27 +1,33 @@
 {
-  "status": "infrastructure prototype only",
+  "status": "explicit infrastructure plus synthetic finite-lexicon scaffold; no Russian recognizer",
   "blood_check": "pass",
-  "blood_tests_passed": 9,
+  "blood_tests_passed": 23,
   "blood_tests_failed": 0,
   "real_word_recognition": false,
-  "recognition_coverage": 0.0,
-  "false_accepts": "not measurable: no recognition decisions implemented",
-  "rejection_rate": "not measurable: no rejection policy implemented",
-  "heldout_wer": "not measurable: no recognizer output",
-  "latency": "not measurable: no recognizer runtime path",
+  "recognition_coverage": "0.0 for Russian words; exact synthetic tone template is only infrastructure evidence",
+  "false_accepts": "not measurable as a rate: no recognition corpus; silence rejection only unit-tested",
+  "rejection_rate": "not measurable as a corpus rate: explicit rejection policy exists but no evaluation corpus",
+  "heldout_wer": "not measurable: no Russian recognizer output or broad lexicon",
+  "latency": "not measured: synthetic scaffold latency would not represent a Russian recognizer",
   "exact_global_equivalence": false,
   "exact_joiner_rule_scope": "linear argmax inequalities are exact only after neural encoder/decoder hidden state h exists; they are not a standalone non-neural recognizer",
   "implemented_explicit_parts": [
     "TZF3 container parser",
     "PCM16 mono WAV parser",
     "mean-square energy and zero-crossing frames",
-    "explicit DTW/template matching scaffold"
+    "deterministic Taylor sin/cos and natural-log approximations",
+    "explicit radix-2 Fourier power spectrum",
+    "deterministic mel-frequency triangular filterbank log energies and DCT-II MFCC-style cepstral features",
+    "deterministic energy/ZCR voice activity and offline segmentation",
+    "explicit DTW/template matching with distance/margin rejection",
+    "finite-lexicon isolated synthetic-tone recognition scaffold",
+    "streaming partial/commit/final finite-state simulation over deterministic frames"
   ],
   "missing_before_quality_metrics_are_meaningful": [
-    "deterministic spectral features such as FFT/filterbank/MFCC-like explicit transforms",
-    "voice activity/rejection policy",
-    "phonetic or word templates derived/licensed appropriately",
-    "finite-state lexicon and partial/commit/final semantics",
-    "heldout speaker/word evaluation including unseen words"
-  ]
+    "external MFCC reference parity corpus and parameterization for non-16 kHz inputs",
+    "licensed or owner-consented template/induction corpus",
+    "phonetic or Russian word templates with speaker/heldout coverage",
+    "coverage, false-accept, rejection, WER and latency measurement on real heldout speech including unseen words"
+  ],
+  "synthetic_tone_lexicon_test": "exact synthetic tone accepted and committed after bounded silence in streaming simulation; silence rejection unit-tested, not a corpus false-accept rate"
 }

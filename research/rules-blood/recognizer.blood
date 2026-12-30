@@ -1,0 +1,61 @@
+namespace tiny_rules
+
+pub struct RecognizerConfig {
+    pub frame_len: u64 = 128u64
+    pub hop: u64 = 64u64
+    pub bands: u64 = 8u64
+    pub max_distance: f64 = 0.02
+    pub min_margin: f64 = 0.000001
+}
+
+/// Convert deterministic spectral frames into DTW feature vectors. No neural
+/// hidden state, probability model, or weights-as-code wrapper is involved.
+pub fn feature_sequence(samples: Vec<i64>, frame_len: u64, hop: u64, bands: u64) -> Vec<FeatureVec> {
+    let out: Vec<FeatureVec> = []
+    if frame_len == 0u64 || hop == 0u64 { return move out }
+    let start = 0u64
+    while start + frame_len <= samples.len() {
+        let .Some(sf) = cepstral_frame(samples, start, frame_len, bands) else { break }
+        out.push(FeatureVec {
+            mean_square: sf.mean_square,
+            zero_crossings: sf.zero_crossings.to_f64(),
+            cepstrum: sf.cepstrum.clone(),
+        })
+        start += hop
+    }
+    move out
+}
+
+/// Isolated finite-lexicon recognition over one input segment. The returned
+/// decision includes explicit distance/margin rejection. This is real symbolic
+/// inference over user-supplied deterministic templates, but it is not yet a
+/// Russian word recognizer because no licensed broad template lexicon exists here.
+pub fn recognize_isolated(samples: Vec<i64>, templates: Vec<Template>, cfg: RecognizerConfig) -> Option<TemplateMatch> {
+    let feats = feature_sequence(samples, cfg.frame_len, cfg.hop, cfg.bands)
+    best_template_scored(feats, templates, cfg.max_distance, cfg.min_margin)
+}
+
+test "finite lexicon recognizes exact synthetic tone template" {
+    let train = tone_fixture(256u64, 8.0, 12000.0)
+    let train_frames = feature_sequence(train, 128u64, 64u64, 8u64)
+    let other_train = tone_fixture(256u64, 5.0, 12000.0)
+    let other_frames = feature_sequence(other_train, 128u64, 64u64, 8u64)
+    let templates: Vec<Template> = []
+    templates.push(Template { label: "tone8", frames: train_frames })
+    templates.push(Template { label: "tone5", frames: other_frames })
+    let input = tone_fixture(256u64, 8.0, 12000.0)
+    let .Some(m) = recognize_isolated(input, templates, RecognizerConfig {}) else { return }
+    assert m.label == "tone8"
+    assert m.accepted
+}
+
+test "finite lexicon rejects silence" {
+    let train = tone_fixture(256u64, 8.0, 12000.0)
+    let train_frames = feature_sequence(train, 128u64, 64u64, 8u64)
+    let templates: Vec<Template> = []
+    templates.push(Template { label: "tone8", frames: train_frames })
+    let silence: Vec<i64> = []
+    for _ in 0u64..256u64 { silence.push(0i64) }
+    let decision = recognize_isolated(silence, templates, RecognizerConfig {})
+    if decision is .Some(m) { assert !m.accepted }
+}

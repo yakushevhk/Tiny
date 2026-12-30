@@ -87,12 +87,12 @@ a prioritized microbenchmark experiment, not an unproven performance claim.
 
 ## Symbolic rules prototype
 
-`research/rules-blood/` is isolated R&D. It currently has a pure Blood TZF parser, deterministic PCM16 WAV/energy/zero-crossing extraction, and an explicit DTW/template matching scaffold with
-9/9 Blood tests. Exact local parse evidence for the pinned artifact: TZF3, 805 tensors,
+`research/rules-blood/` is isolated R&D. It currently has a pure Blood TZF parser, deterministic PCM16 WAV/energy/zero-crossing extraction, explicit Taylor sin/cos/log arithmetic, radix-2 Fourier power, mel-filterbank/DCT MFCC-style cepstral features, energy/ZCR segmentation, DTW template matching with distance/margin rejection, and a finite-lexicon isolated/streaming synthetic-tone scaffold with
+23/23 Blood tests. Exact local parse evidence for the pinned artifact: TZF3, 805 tensors,
 382 integer tensors, 63,260,574 logical values, 3,104 pieces, 66 numeric settings and 4
 text settings. Offline joiner analysis extracted the exact linear argmax rule form for
 Russian output rows, but those rules require a neural encoder/decoder hidden vector and
-therefore are not yet a non-neural recognizer. No real word recognition is claimed.
+therefore are not yet a non-neural recognizer. Russian word recognition coverage remains 0%; the synthetic tone test is only infrastructure evidence, not speech quality evidence.
 
 ## Upstream local fast14 reproduction
 
@@ -229,9 +229,11 @@ Theory/inference, not measurement:
    within long monologues, and immediate refresh after correction/uncertainty rather than fixed time.
 5. Profile integer GEMM memory bandwidth/cache blocking on exact target hardware; compare ARM only
    on an authorized runner, never extrapolating from this x86 VM.
-6. Continue Rules-Blood independently: implement explicit FFT/filterbank features, rejection,
-   lexicon/templates, and only then measure coverage/false accepts/WER/latency. Current recognition
-   coverage is 0%; exact global equivalence is not guaranteed.
+6. Continue Rules-Blood independently: implement external MFCC parity/non-16k parameterization, licensed broad
+   Russian template induction, only then measure
+   coverage/false accepts/WER/latency. Current Russian word recognition coverage is 0%; exact
+   global equivalence is not guaranteed. The existing synthetic tone finite-lexicon test is only
+   infrastructure evidence.
 
 ## Exact reproduction entry points
 
