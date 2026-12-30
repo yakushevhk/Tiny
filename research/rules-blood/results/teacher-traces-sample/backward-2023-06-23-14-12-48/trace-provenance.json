@@ -1,0 +1,87 @@
+{
+  "artifact": "teacher-trace-sample-v1",
+  "audio": {
+    "dataset": "MSC Russian raw CC-BY-4.0 rehost revision 0a1e90d8c6783dc5376ecc9089d32dd75f44ed99",
+    "label": "backward",
+    "path": "/tmp/msc-raw/ru/backward/2023-06-23-14-12-48.wav",
+    "reference": "назад",
+    "sha256": "5ae5c4037fbddc193b8d9aae8f48941e55e5135b6f54654ed5dd1c34462dd81a"
+  },
+  "files": [
+    {
+      "bytes": 15975,
+      "file": "backward-beam1.events.jsonl",
+      "sha256": "10f65881de74492727e9df50464577fe01e2d20c04f8b47f72bcb6711b9939dc"
+    },
+    {
+      "bytes": 615,
+      "file": "backward-beam1.final.json",
+      "sha256": "2159311cf5591d6e1a13986688a21afa3a7f479fa570f12be04a8e853e2c3646"
+    },
+    {
+      "bytes": 190892,
+      "file": "backward-beam4.events.jsonl",
+      "sha256": "e8f436ddbe993c5981190a1ff8f67e2a9408e5c71d5251caff095227fd9c5836"
+    },
+    {
+      "bytes": 616,
+      "file": "backward-beam4.final.json",
+      "sha256": "1ce9c2d7b306052d04d927fb0a3f3984182e83b07dde005ef97c3f1475613c3d"
+    },
+    {
+      "bytes": 47104,
+      "file": "backward-encoder_output.f32bin",
+      "sha256": "2105fbcfafabe78e592280d9aad225c49d68df500270ed71a9ec2b83f1d537f8"
+    },
+    {
+      "bytes": 94208,
+      "file": "backward-encoder_pre_downsample_full.f32bin",
+      "sha256": "0ac3df0ca7c8cd9525a5ed2ae666c7145ba841ea176f30117857fed49de58bcb"
+    },
+    {
+      "bytes": 47104,
+      "file": "backward-encoder_projection.f32bin",
+      "sha256": "50959885f005a8dd9d4f96d79f068e80fad435075372f4505bf4d5b54e1702c4"
+    },
+    {
+      "bytes": 35328,
+      "file": "backward-encoder_stack0.f32bin",
+      "sha256": "e1d37121fbdcb81015f28f54bc5d373823d8a997173d5ca119c8f55bf3e874cd"
+    },
+    {
+      "bytes": 47104,
+      "file": "backward-encoder_stack1.f32bin",
+      "sha256": "60bdf56094021304f69f424f680c1cbb69722882125fbbf9f21ff02e5cdeffc6"
+    },
+    {
+      "bytes": 70656,
+      "file": "backward-encoder_stack2.f32bin",
+      "sha256": "214055111820aeac6e6bf39c8f05eeff11afb976a2f1155d849dab6bc8eb6573"
+    },
+    {
+      "bytes": 94208,
+      "file": "backward-encoder_stack3.f32bin",
+      "sha256": "7df5231a4cc9cabc0aeaad623024d540a89bdb02a128f79bf791c6a8c1edf294"
+    },
+    {
+      "bytes": 70656,
+      "file": "backward-encoder_stack4.f32bin",
+      "sha256": "3ca36de8e929cdfd956fe86290ee37746e751eb4df16158b414d378090d4f08c"
+    },
+    {
+      "bytes": 47104,
+      "file": "backward-encoder_stack5.f32bin",
+      "sha256": "645d2625896f2053faef49f6db03a4b0520c32228f15c2a7273955f49e3532ca"
+    }
+  ],
+  "instrumented_source": "research/tinyasr-instrumented, isolated copy; production vendor/tinyasr unchanged",
+  "model": {
+    "path": "models/en-ru-uk.tzf",
+    "sha256": "78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69"
+  },
+  "notes": [
+    "beam1 and beam4 share identical encoder binaries in this sample; binaries copied once",
+    "beam4 events include per-hypothesis top-k/candidate transitions and are intentionally verbose",
+    "token id 12 appears as stored quote piece while upstream text output treats it as EOU sentinel"
+  ]
+}

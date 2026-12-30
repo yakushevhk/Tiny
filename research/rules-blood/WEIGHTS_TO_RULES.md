@@ -105,6 +105,25 @@ Validation against an isolated compile-only copy of upstream `context.rs` (produ
 
 Interpretation boundary: universal encodability is not vocabulary quality or acoustic recognition. Most Russian words are fragmented into multiple BPE pieces; pieces are subword text symbols, not phones, words, or acoustic rules.
 
+## 2.2 Offline instrumented teacher tracing
+
+`research/tinyasr-instrumented` is an isolated copy of the pinned Apache-2.0 TinyASR sources. Production `vendor/tinyasr`, the bridge, model and weights are unchanged. The copy makes `model` visible to a research binary and adds opt-in trace output for:
+
+- every encoder stack output, pre-downsample full hidden matrix, final 25 Hz encoder output and joiner encoder projection as raw little-endian f32 binaries plus shape/statistics;
+- initial/emitted decoder output summaries and LSTM norm;
+- greedy/beam TDT joiner evaluations: top-8 token ids/pieces/raw logits/logprobs/margins, all five duration logits/logprobs, frame/hypothesis/round;
+- beam candidate token-duration transitions and greedy token/blank duration transitions.
+
+Validation of the instrumented copy itself: `cargo test --release` passed 35/35 unit tests plus 2/2 doctests; `trace_teacher` builds. A 1-second MSC file traced in `wall=0.34s, cpu=0.24s, maxrss=54,240KiB` on this VM after the binary was built.
+
+Representative raw sample: `results/teacher-traces-sample/backward-2023-06-23-14-12-48/`, with checksums in `trace-provenance.json`. Input is licensed MSC Russian `backward/2023-06-23-14-12-48.wav` (`назад`). The same encoder binaries are shared by beam1/beam4. Observed token alignment difference:
+
+- beam1: `▁На` frame 8 (0.32s), `за` frame 12 (0.48s), `д` frame 16 (0.64s), `.` frame 20, quote/EOU-id12 frame 21;
+- beam4: `▁На` frame 10 (0.40s), `за` frame 14 (0.56s), `д` frame 18 (0.72s), `.` also frame 18, quote/EOU-id12 frame 21;
+- beam4 events contain 95 joiner steps and 380 beam candidates for this one-second file, enough for top-k/margin/duration analysis.
+
+Important interpretation boundary: these activations and logits are teacher neural internals. They are offline supervision/provenance for extraction experiments, not a valid runtime mechanism for the Pure Blood recognizer.
+
 ## 3. Corpus, split, license, provenance
 
 Corpus: raw Russian subset of Multilingual Speech Commands, rehost `artur-muratov/multilingual-speech-commands-3lang-raw`, revision `0a1e90d8c6783dc5376ecc9089d32dd75f44ed99`, license metadata CC-BY-4.0. Audio is not vendored. `data/msc-ru-manifest.jsonl` contains per-file SHA256, duration, split, Russian canonical text, phoneme-like broad tokens, source/provenance fields.
@@ -145,7 +164,7 @@ Result: negative. Best validation depth 8 tree:
 
 Conclusion: sparse global aggregate threshold trees are interpretable but far too weak for this 35-way task. They are retained as a negative result, not as the product runtime.
 
-Activation-prototype extraction is additionally bounded by API encapsulation: the public `tinyasr::Models` interface does not expose `encode_audio`; the encoder-output method exists only on the private internal `model::Model` (`vendor/tinyasr/src/model.rs`). Extracting activations would require a research-only source patch or copying private internals. I did not change the verified neural path for this experiment. Even if extracted, activation-threshold rules would still require running the neural encoder at runtime, so they cannot satisfy the final Pure Blood non-neural constraint; they are useful only as offline error analysis, not as a valid final extraction route.
+Activation-prototype extraction was initially bounded by API encapsulation: the public `tinyasr::Models` interface does not expose `encode_audio`; the encoder-output method exists only on the private internal `model::Model` (`vendor/tinyasr/src/model.rs`). That boundary is now handled explicitly in an isolated research-only copy, not in production: see section 2.2. Even with traces, activation-threshold rules cannot be executed at runtime without either the neural encoder or a proven DSP bridge to equivalent discrete states; they are supervision/extraction evidence, not valid hidden neural inference in the final runtime.
 
 ### Hypothesis C: finite lexicon + explicit MFCC/delta templates + DTW + reject
 
