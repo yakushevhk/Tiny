@@ -1,0 +1,17 @@
+{
+  "rows": 1801,
+  "simulated_audio_seconds": 1800.9964999999993,
+  "wall_seconds": 56.481595039367676,
+  "cpu_seconds": 56.474070999999995,
+  "cpu_per_audio_second": 0.031357124236499084,
+  "maxrss_kib_children": 17024,
+  "completed_row_ids": 1801,
+  "missing_rows": 0,
+  "events": 12167,
+  "stable_events": 1209,
+  "final_events": 1373,
+  "unknown_events": 463,
+  "returncode": 0,
+  "stderr": "",
+  "note": "accelerated deterministic injected-file soak; it proves no row loss in offline streaming simulation, not realtime microphone behavior"
+}

@@ -1,0 +1,395 @@
+# TinyASR weights-to-rules / Pure Blood proof-of-concept
+
+Дата измерений: 2026-12-30. Ветка/PR: существующий Tiny PR #1, база этапа `9566acd493753692fe70c6d21a859dc5cde16934`. Этот каталог изолирован от проверенного нейросетевого пути: веса, bridge и модель не изменялись.
+
+## 1. Что именно построено
+
+`research/rules-blood` теперь содержит исполняемый offline proof-of-concept распознавания ограниченного русского лексикона на чистом Blood:
+
+- вход: mono PCM16 WAV 16 kHz или raw s16le `.pcm`;
+- CLI: `recognize`, `batch`, `stream`, `batch-stream`, `inspect-tzf`, `deps`;
+- streaming simulation: chunks 10/20/40 ms, energy/VAD gate, partials, stable, final, unknown/reject;
+- runtime не вызывает TinyASR, Python, Rust ASR, ONNX, ML/LLM runtime, сеть или внешние model files;
+- machine-readable rules artifacts:
+  - `artifacts/rules-c-dtw.json`, SHA256 `3130e6a965c5541acd0576812d341bd3ba5b1d66b9d9386ae4501d5bdc727782`, 797,205 bytes;
+  - `artifacts/rules-b-tree.json`, SHA256 `38a5f2481c1381aaad166e74970327520668e06ec94ff78104edf1236de41627`, 20,748 bytes;
+  - `artifacts/rules-generation-provenance.json`, machine-readable script/input/license/output hashes and the explicit boundary that runtime DTW/tree artifacts are speech-derived while tensor-derived joiner inequalities remain analysis-only;
+- test binary used for measurements: SHA256 `123adc531ba80241d7e4a91fdc24a0cd1881d581def5df45cfa5c7bf48afddcf`, 391,352 bytes; a repeated local `blood build` produced the identical SHA256; `ldd` shows only libc/loader/vdso.
+
+Explicit dependency-surface output:
+
+```json
+{"type":"deps","ml_runtime":false,"llm":false,"onnx":false,"rust_asr":false,"python_asr":false,"network":false,"teacher_runtime":false,"requires_model_files":false}
+```
+
+Interface smoke evidence is in `results/rules-interface-smoke.json`: raw `.pcm` recognition returns `backward/назад` accepted, and chunk sizes 10/20/40 ms each reach stable+final; 10/20 ms produce identical timestamps on the smoke file, 40 ms quantizes stable 20 ms later as expected.
+
+Важно: это не open-vocabulary ASR и не доказательство эквивалентности TinyASR. Это limited-vocabulary Russian command recognizer с 35 классами, построенный из явных акустических правил и лицензированной речи. TinyASR использовался только для offline анализа весов и как teacher/benchmark baseline.
+
+## 2. Полная карта TinyASR/TZF3 и извлекаемость весов
+
+Machine-readable полная карта всех 805 tensors: `inventory/tensor-operation-map.json` и `.csv`. Поля: tensor, module, operation, purpose, symbolic extractability, source evidence, raw/scale offsets. Diagrams: `diagrams/tinyasr-weight-extraction-boundary.mmd` и `diagrams/rules-runtime-pipeline.mmd`.
+
+Классы извлекаемости:
+
+| class | tensors | вывод |
+|---|---:|---|
+| `neural_hidden` | 416 | dense/nonlinear hidden computation; не является самостоятельными symbolic rules |
+| `latent_temporal_kernel` | 270 | точные temporal kernels, но каналы latent, не фонемы/слова |
+| `numeric_scalar_rule` | 56 | точные scalars/mixtures; полезны как numeric evidence, не акустическая модель |
+| `normalization` | 32 | channel gains/biases, не decision rules |
+| `hidden_affine` | 10 | exact affine coefficients над neural hidden states |
+| `acoustic_kernel` | 8 | точные frontend kernels; частично interpretable, но не полный recognizer |
+| `recurrent_hidden` | 6 | recurrent nonlinear state; symbolic exact extraction не получается |
+| `exact_margin_rule` | 4 | exact pairwise linear inequalities in joiner hidden space |
+| `token_prototype` | 1 | embedding vectors/neighbors можно audit'ить |
+| `symbolic_token_kernel` | 1 | token-history kernel auditable, но не acoustic frontend |
+| `conditioning_vector` | 1 | language conditioning vector |
+
+Concrete examples are in `inventory/weight-rule-examples.json` and `inventory/joiner-margin-feasibility.json`:
+
+- decoder LSTM interpolation gate: `0.15478265285491943` (`decoder.lstm_gate_m.g`);
+- encoder final downsample softmax: `[0.009267890351764903, 0.9907321096482351]`;
+- duration0-vs-duration1 margin bias `0.41170167922973633`, unit-box bound `[-92.80152130126953, 93.62493133544922]`, top hidden indices `[102,338,436,425,375]`;
+- `joiner.output_linear.weight` provenance: int8 tensor, shape `3104x512`, group 512, row scales; exact decoded algebra is documented with raw/scale offsets in the inventory.
+
+### Hypothesis A: exact joiner inequalities
+
+Exact rule form:
+
+```text
+A beats B iff dot(W[A]-W[B], tanh(encoder_projection+decoder_projection)) + bias_delta > 0
+```
+
+Every hidden component is bounded to `(-1,1)`, so a worst-case interval can be computed exactly from stored weights. Example `▁время` token 1570 vs `▁да` token 1167:
+
+- bias delta `-0.06612038612365723`;
+- unit-box interval `[-157.77800393104553, 157.64576315879822]`;
+- L1 mass `157.71188354492188`;
+- not decisive under the unit box;
+- even keeping 384/512 largest coefficients leaves worst-case omitted L1 `6.547965049743652`; only all 512 coefficients are exact without a hidden-state distribution.
+
+Sampled audit over 5,000 Cyrillic-token pairs:
+
+- always-decisive pairs: `0/5000` (`0.0`);
+- bias-dominated pairs: `0/5000`;
+- mean pairwise L1 `173.0179`, p95 `203.9722`; mean absolute bias delta only `0.0527`.
+
+Negative conclusion: the inequalities are mathematically real and exactly weight-derived, but they are not standalone non-neural speech rules. Their input is still a neural hidden vector. Pruning them without a distribution over hidden activations is not exact; deriving such a distribution empirically becomes a speech/statistical model rather than pure weight extraction. Dense AOT lowering of the network was not used and would not count as rule extraction.
+
+## 3. Corpus, split, license, provenance
+
+Corpus: raw Russian subset of Multilingual Speech Commands, rehost `artur-muratov/multilingual-speech-commands-3lang-raw`, revision `0a1e90d8c6783dc5376ecc9089d32dd75f44ed99`, license metadata CC-BY-4.0. Audio is not vendored. `data/msc-ru-manifest.jsonl` contains per-file SHA256, duration, split, Russian canonical text, phoneme-like broad tokens, source/provenance fields.
+
+- rows: 1,625;
+- labels/commands: 35;
+- all files verified mono PCM16 WAV 16 kHz;
+- train/validation/heldout rows: 1,010/359/256;
+- recording-session proxies: 21/7/7;
+- manifest SHA256 `1c46989de4fe49db9dace0aa855125d72e5bdee482bd264ee03821f63aa0100f`.
+
+Speaker-metadata limitation: the released Russian filenames expose recording timestamps, not verified speaker IDs. The split is contiguous-recording-session-proxy disjoint, not proven speaker-disjoint. This is a real BLOCKED caveat; do not call it exact speaker-disjoint evidence.
+
+The finite lexicon is the 35-command set (`назад`, `вперед`, `направо`, `налево`, `вниз`, `вверх`, `иди`, `стой`, digits, short nouns/commands, etc.). `phonemes` in the manifest are broad orthography-inspired tokens for audit/FSM inspection, not a validated phonetic transcription standard.
+
+## 3.1 Hypothesis comparison at a glance
+
+| hypothesis / variant | standalone Pure Blood possible? | best measured heldout evidence | verdict |
+|---|---|---:|---|
+| A exact joiner margins/pruned inequalities | no: input remains neural hidden vector | 0/5000 sampled Cyrillic pairs universally decisive; pruning not exact without hidden distribution | mathematically exact but negative as standalone ASR |
+| B sparse aggregate decision tree | yes | validation 0.2841, heldout 0.2422 | implemented, negative quality |
+| C concatenative orthographic-unit FSM composition | yes in principle | validation 0.47075, heldout 0.42188 | implemented offline, negative versus whole-word templates |
+| C whole-word finite-lexicon DBA2 + DTW + reject | yes | validation 0.938719, heldout raw top1 0.90625, accepted coverage 0.78906 | selected limited-domain proof-of-concept |
+
+## 4. Hypotheses B and C implementations
+
+### Hypothesis B: sparse decision trees over aggregate acoustic statistics
+
+Implemented in `scripts/build_rule_artifacts.py` and executable in Blood through `mode:"tree"` in `rules-b-tree.json`.
+
+Explicit aggregate features: length, peak energy, mean/std/min/max of 13 cepstral coefficients (54 features). sklearn is used only offline to induce thresholds; the exported artifact is explicit tree nodes `(feature, threshold, left,right,label)`, and execution is pure Blood.
+
+Result: negative. Best validation depth 8 tree:
+
+- validation accuracy `0.2841`;
+- heldout screening accuracy `0.2422`;
+- Pure Blood runtime reproduced the same heldout accuracy `0.2421875`, confirming implementation parity; raw output `results/rules-heldout-tree-blood.jsonl`.
+
+Conclusion: sparse global aggregate threshold trees are interpretable but far too weak for this 35-way task. They are retained as a negative result, not as the product runtime.
+
+Activation-prototype extraction is additionally bounded by API encapsulation: the public `tinyasr::Models` interface does not expose `encode_audio`; the encoder-output method exists only on the private internal `model::Model` (`vendor/tinyasr/src/model.rs`). Extracting activations would require a research-only source patch or copying private internals. I did not change the verified neural path for this experiment. Even if extracted, activation-threshold rules would still require running the neural encoder at runtime, so they cannot satisfy the final Pure Blood non-neural constraint; they are useful only as offline error analysis, not as a valid final extraction route.
+
+### Hypothesis C: finite lexicon + explicit MFCC/delta templates + DTW + reject
+
+Implemented as the main runtime:
+
+1. pre-emphasis `0.97`;
+2. 25 ms frames / 10 ms hop;
+3. explicit radix-2 FFT length 512;
+4. 26 triangular mel filters;
+5. 13 cepstral coefficients;
+6. utterance mean+variance normalization;
+7. first-order delta coefficients appended explicitly (26 dimensions total);
+8. deterministic energy trimming and absolute-energy silence gate;
+9. finite set of DTW prototypes/templates;
+10. label-level nearest distance, margin, max-distance/min-margin reject;
+11. online partial/stable/final simulation.
+
+The final CLI reuses already computed UV/delta frontend frames for final recognition (`recognize_samples_prefetched`) instead of running the frontend twice; this is an implementation optimization only and does not change distances/predictions. Streaming partials still intentionally recompute the bounded prefix because incremental frontend caching is future work.
+
+Artifact `rules-c-dtw.json` uses `dba2`: two deterministic DTW-barycenter prototypes per label, 70 templates total. Each template carries source recording IDs+SHA256 provenance in `sources`; centroids are derived offline from licensed train speech. No teacher hidden activations are used in this artifact.
+
+Validation candidate comparison before final heldout evaluation:
+
+| candidate | templates | validation accuracy |
+|---|---:|---:|
+| all train recordings | 1010 | 0.924791 |
+| medoid12 | 420 | 0.824513 |
+| medoid16 | 560 | 0.844011 |
+| medoid24 | 840 | 0.913649 |
+| even12 | 420 | 0.857939 |
+| even16 | 560 | 0.863510 |
+| even24 | 840 | 0.896936 |
+| DBA1 | 35 | 0.924791 |
+| DBA2 | 70 | 0.938719 |
+| DBA3 | 105 | 0.944290 |
+| DBA4 | 140 | 0.938719 |
+
+`dba2` was selected as the smallest candidate within 1 percentage point of the best validation result. Because this research iterated interactively, heldout is not a pristine one-shot statistical confirmatory split; treat it as measured heldout evidence, not proof of future distribution generalization.
+
+#### Concatenative orthographic-unit FSM ablation
+
+A separate offline experiment (`scripts/evaluate_phoneme_fsm.py`, raw summary `results/msc-phoneme-fsm-results.json`) tests the FSM/WFST-like composition part of hypothesis C. It is intentionally explicit and non-neural: broad orthography-inspired units are uniformly segmented inside isolated training words, resampled to 8 frames per unit, averaged into unit prototypes, then concatenated according to a finite-state lexicon. It is **not** a validated phonetic WFST because MSC has no aligned phonetic transcript.
+
+| composition variant | units | covered labels | validation acc | heldout acc |
+|---|---:|---:|---:|---:|
+| plain units | 24 | 35/35 | 0.33426 | 0.25781 |
+| position-conditioned units | 46 | 35/35 | 0.47075 | 0.42188 |
+
+Artifacts: `artifacts/rules-c-phoneme-fsm-plain.json` SHA256 `e67a6dcb09a8f3c9607fd226268f1769f267fed7d401b5e370d97ca69084df7d`, and `artifacts/rules-c-phoneme-fsm-positioned.json` SHA256 `ce82b233e2c93ec7cfce9c238dc2b564edaeda48bc804f3183f822cc4641eb3c`.
+
+Negative conclusion: compositional orthographic-unit templates are much worse than whole-word DBA templates (`25.8–42.2%` vs `90.625%` raw heldout). Uniform segmentation destroys coarticulation and timing. A real phoneme/WFST route needs aligned phonetic transcripts or evidence-backed segmentation; current data do not justify claiming a valid symbolic phoneme model.
+
+## 5. Pure Blood correctness and parity evidence
+
+Blood unit/compile status during final local development:
+
+- `blood check`: pass;
+- `blood lint`: zero findings; `blood-lint.json` explicitly allows `unwired_export` because this research package intentionally exposes audited exact-rule helpers that are not part of the selected DTW runtime, plus one positional CLI-argument style advisory;
+- `blood test`: 15/15 pass in the current slimmed package (the older infrastructure-only scaffold is preserved uncompiled under `legacy/`);
+- native `blood build`: pass.
+
+Frontend parity against the offline Python extraction harness on heldout:
+
+- predictions differing: `0/256`;
+- max absolute DTW-distance difference: `5.807095346810343e-07`;
+- mean absolute difference: `1.438380492317648e-07`.
+
+This validates that Blood FFT/mel/DCT/UV/delta implementation is numerically equivalent within float approximation error; it is not merely a tone-test infrastructure demo.
+
+## 6. Locked heldout results, clean isolated commands
+
+Raw rows: `results/rules-heldout-blood.jsonl`; summary: `results/rules-runtime-summary.json`; offline induction summary: `results/msc-rule-benchmark-summary.json`.
+
+| metric | Pure Blood rules C |
+|---|---:|
+| heldout rows | 256 |
+| top-1 raw accuracy before reject | **0.90625** |
+| accepted coverage | 0.7890625 |
+| accepted accuracy | 0.9554455 |
+| false accepts | 9/202 accepted |
+| false-accept rate among accepted | **0.0445545** |
+| overall accepted-correct / all rows | 0.75390625 |
+| WER-like error counting reject as error | 0.24609375 |
+| CER-like error counting reject as error | 0.24082031 |
+| rejected rows | 54 |
+
+Interpretation: the >=85% limited-lexicon ambition is met for raw top-1 accuracy (`90.625%`) and false accept among accepted is `<5%` (`4.455%`), but only barely for false accept. If accuracy is defined as correct accepted over all inputs including rejects, the system is `75.39%`; coverage/reject tradeoff is explicit, not hidden.
+
+## 7. Negative/OOV controls
+
+`results/rules-negative-controls.json`: 100 controls.
+
+| control kind | rows | false accepts |
+|---|---:|---:|
+| digital silence | 4 | 0 |
+| deterministic white noise | 36 | 0 |
+| tones (infrastructure controls only, not speech evidence) | 10 | 0 |
+| continuous Russian FLEURS validation speech outside the finite lexicon | 50 | 0 |
+| total | 100 | **0** |
+
+An accepted in-vocabulary output on any of these inputs would count as false accept. None occurred with the selected reject thresholds and absolute-energy gate.
+
+## 8. Digital robustness stress
+
+`results/rules-robustness.json`, 2,560 rows. These are controlled digital transformations only: quiet is not whisper, tempo is not natural fast speech, noise is synthetic additive white noise.
+
+| variant | top1 raw | coverage | accepted acc | accepted FA rate |
+|---|---:|---:|---:|---:|
+| clean | 0.90625 | 0.78906 | 0.95545 | 0.04455 |
+| quiet gain 0.5 | 0.90625 | 0.78906 | 0.95545 | 0.04455 |
+| quiet gain 0.25 | 0.90234 | 0.80078 | 0.95610 | 0.04390 |
+| clipped | 0.89844 | 0.75781 | 0.95876 | 0.04124 |
+| noise 20 dB | 0.85547 | 0.73828 | 0.90476 | 0.09524 |
+| noise 10 dB | 0.77344 | 0.48047 | 0.86992 | 0.13008 |
+| noise 0 dB | 0.12500 | 0.0 | n/a no accepts | 0.0 |
+| digital slow 0.8x | 0.64062 | 0.41797 | 0.88785 | 0.11215 |
+| digital fast 1.2x | 0.71484 | 0.55078 | 0.85106 | 0.14894 |
+| digital fast 1.4x | 0.36328 | 0.17969 | 0.58696 | 0.41304 |
+
+Clear boundary: white noise at 10–20 dB degrades precision/coverage; digital tempo changes degrade sharply because templates are duration/shape dependent; 1.4x is not acceptable. UV normalization makes simple digital gain nearly invariant, as expected.
+
+## 9. Streaming latency and CPU/resource evidence
+
+Deterministic injected-WAV simulation, 20 ms chunks, endpoint 100 ms, partial cadence 80 ms. Timestamps are input-timeline positions and exclude wall-clock scheduling jitter; CPU/audio is measured separately. Not microphone capture.
+
+`results/rules-stream-eval.json` / `rules-runtime-summary.json`:
+
+| metric | value |
+|---|---:|
+| first accepted partial coverage | 0.785156 |
+| first correct partial coverage | 0.738281 |
+| correct stable coverage | 0.449219 |
+| first stable wrong count/rate | 1 / 0.003906 |
+| final correct coverage | 0.726562 |
+| unknown/reject rate in streaming | 0.253906 |
+| mean revision count | 1.8047 |
+| mean wrong partial count | 2.3906 |
+| word-end→correct stable p50/p95 | **0.045s / 0.138s** |
+| word-end→final p50/p95 | 0.195s / 0.375s |
+| EOF→final p95 | 0.0s (usually finalized before file EOF) |
+
+Stability rule is validation-calibrated: two equal accepted partials with margin >=1, or one accepted partial with margin >=2. It trades lower coverage for very low false-stable rate. The stable-word p95 target `<=250ms` is met for emitted correct stable events in this limited domain (`138ms`), but correct stable coverage is only `44.9%`; this is not a complete solution for every utterance.
+
+CPU/process measurements on 255.9995 audio seconds:
+
+| mode | CPU sec | CPU/audio second | wall | max RSS observed |
+|---|---:|---:|---:|---:|
+| batch final-only recognition | 1.361392 | **0.005318** | 1.362077s | 16,384 KiB child max |
+| batch streaming simulation incl. partials | 6.798834 | **0.026558** | 6.800148s | 16,384 KiB child max |
+
+Binary startup without rules parse: mean ~0.731ms, p95 ~1.099ms over 20 runs. Process startup+rules JSON parse measured separately around p50 ~6.9ms/p95 ~14.6ms. Rules artifact is 797,205 bytes; binary 391,352 bytes.
+
+## 10. Controlled teacher comparison on identical heldout files
+
+Teacher: pinned Telegram TinyASR through existing Rust bridge, beam4, file mode. This is an open-vocabulary neural ASR system, not a finite-command classifier; comparison is therefore deliberately unfair in both directions and is only a controlled boundary/benchmark. Raw teacher output is in `results/teacher-msc-heldout/`.
+
+| metric | TinyASR teacher file mode | Pure Blood rules |
+|---|---:|---:|
+| rows | 256 | 256 |
+| exact normalized single-command match | 0.58203125 | raw top1 0.90625; accepted-correct/all 0.75390625 |
+| empty hypotheses | 100 | 0 final recognitions, 54 rejects |
+| WER reported by existing harness | 0.416015625 | 0.24609375 counting reject as error |
+| elapsed mean per file | 0.04222s wall/file | batch process CPU/audio 0.005318; streaming simulation CPU/audio 0.026558 |
+| CPU user+sys for full 256-file run | 27.47 CPU-s | 1.361392 CPU-s final-only; 6.798834 CPU-s streaming simulation |
+| CPU/audio second | ~0.1073 | **0.005318 final-only / 0.026558 streaming** |
+
+Rules runtime therefore shows approximately **4.04x lower CPU than teacher** in streaming simulation and ~20.2x lower in final-only batch on this narrow corpus. This does **not** imply general ASR superiority: teacher open-vocabulary accuracy/domain and endpoint behavior on 1-second isolated commands are a difficult mismatch; rules runtime knows a closed 35-word lexicon and rejects everything else.
+
+A permissive teacher VAD variant (`teacher-msc-heldout-vad001`) was worse on these clips: exact `0.4258`, empty 144, mean elapsed `0.0953s`; retained as negative/control evidence.
+
+### Paired realtime-injected same-recording comparison, n=100
+
+`results/rules-vs-teacher-live-paired100.json` compares identical MSC recording IDs. Teacher numbers are wall-clock injected realtime values including process scheduling; rule numbers are deterministic input-timeline event positions excluding scheduling jitter. This comparison is therefore useful but not a strict wall-clock equivalence proof.
+
+| metric | teacher adaptive beam3 | Pure Blood rules C |
+|---|---:|---:|
+| row-wise WER / error counting reject | 0.43 | 0.24 |
+| empty/no output rate | 0.27 | implicit in error/reject; accepted coverage 0.80 |
+| first partial/correct-partial coverage | 74/100 any partial | 73/100 correct accepted partial |
+| first partial/correct partial after onset p50/p95 | 0.401s / 0.650s | 0.350s / 0.530s |
+| stable-word/correct-stable coverage | 65/100 stable-to-final first word | 40/100 correct stable |
+| stable after onset p50/p95 | 0.454s / 0.674s | 0.455s / 0.594s |
+| correct stable after word end p50/p95 | not measured in teacher harness | 0.045s / 0.145s |
+| final after input EOF p50/p95 | 0.076s / 0.113s | rule endpoint usually finalizes before file EOF; not directly comparable |
+| overflow rows | 0 | 0 in deterministic simulation |
+
+Do not interpret this as overall ASR superiority. Teacher remains open-vocabulary; rules runtime is closed-vocabulary and gains accuracy/latency partly by rejecting/outscoping everything outside 35 isolated commands.
+
+## 11. 30-minute injected soak
+
+The soak script performs an accelerated deterministic injected-file streaming simulation over repeated heldout clips. It is not realtime microphone capture and does not prove hardware drop behavior. Measured summary in `results/rules-soak-30min-summary.json`; raw events in `results/rules-soak-30min-events.jsonl`:
+
+- rows repeated: 1,801;
+- simulated input audio: 1,800.9965 seconds;
+- wall time: 56.4816 seconds, CPU time: 56.4741 seconds;
+- CPU/audio second: 0.03136;
+- completed row IDs: 1,801/1,801, missing rows 0;
+- child max RSS: 17,024 KiB;
+- events: 12,167 total, 1,209 stable, 1,373 final, 463 unknown;
+- return code 0 and empty stderr.
+
+This proves no row loss in the accelerated offline streaming harness; it is explicitly not realtime microphone capture.
+
+## 12. Exact reproduction commands
+
+From repository root, with Blood v0.0.26 and `BLOOD_CC=/usr/bin/clang-19`:
+
+```sh
+# corpus manifest/provenance; expects raw MSC cache at /tmp/msc-raw/ru
+python3 research/rules-blood/scripts/build_msc_corpus.py
+
+# tensor/operator map and concrete joiner examples
+python3 research/rules-blood/scripts/build_weight_rule_map.py
+python3 research/rules-blood/scripts/analyze_joiner_rules.py
+
+# offline induction and machine-readable artifacts
+python3 research/rules-blood/scripts/build_rule_artifacts.py
+
+# hypothesis-C concatenative orthographic-unit FSM ablation/negative evidence
+python3 research/rules-blood/scripts/evaluate_phoneme_fsm.py
+
+# pure Blood build/test
+cd research/rules-blood
+blood check .
+blood lint .
+blood test .
+blood build . -o /tmp/tiny-rules
+cd ../..
+
+# final heldout/runtime evidence
+python3 research/rules-blood/scripts/run_rule_evaluation.py --binary /tmp/tiny-rules
+python3 research/rules-blood/scripts/run_negative_controls.py --binary /tmp/tiny-rules
+python3 research/rules-blood/scripts/run_rules_robustness.py --binary /tmp/tiny-rules
+python3 research/rules-blood/scripts/run_rules_soak.py --binary /tmp/tiny-rules
+python3 research/rules-blood/scripts/compare_rules_teacher_live.py
+
+# teacher comparison inputs: semantically identical committed manifest
+# data/msc-heldout-teacher-manifest.jsonl, 256 rows,
+# SHA256 7da4308345de9854a8c6d4b870289e915e2371416e0c9ec3d891d090694017c7
+python3 research/rules-blood/scripts/build_teacher_manifest.py
+python3 scripts/benchmark_file.py research/rules-blood/data/msc-heldout-teacher-manifest.jsonl --split all --out /tmp/teacher-msc-heldout
+python3 scripts/benchmark_file.py research/rules-blood/data/msc-heldout-teacher-manifest.jsonl --split all --vad-on 0.01 --out /tmp/teacher-msc-heldout-vad001
+python3 scripts/benchmark_live_injected.py research/rules-blood/data/msc-heldout-teacher-manifest.jsonl \
+  --split all --per-lang 100 --out /tmp/teacher-live-msc-heldout --realtime --low-cpu \
+  --redecode-onset-ms 80 --redecode-refresh-ms 80 --redecode-warmup-ms 800 \
+  --redecode-backoff-ms 640 --final-beam 3 --stable-partials
+
+# single-file usage
+/tmp/tiny-rules deps
+/tmp/tiny-rules recognize research/rules-blood/artifacts/rules-c-dtw.json input.wav
+/tmp/tiny-rules stream research/rules-blood/artifacts/rules-c-dtw.json input.wav 20 100
+```
+
+## 13. Honest BLOCKED/boundaries
+
+- Not open-vocabulary parity. Finite 35-command isolated lexicon only.
+- Not exact speaker-disjoint proof: raw MSC redistribution lacks speaker IDs; split is recording-session-proxy disjoint.
+- Not real microphone evidence: all measurements are injected files/offline simulation.
+- Human whisper, accented Russian, natural exceptionally-fast human speech: BLOCKED/no licensed labelled corpus in this environment; digital quiet/tempo stress is not a substitute.
+- Natural continuous free speech: FLEURS continuous speech is used only as OOV negative evidence; segmenting/transcribing it with this finite recognizer is out of scope.
+- Exact global weight-to-rules equivalence: impossible/not achieved; hypothesis A is negative for standalone use.
+- Decision trees: implemented but negative (~24–28% accuracy).
+- DTW template system is sensitive to digital tempo/noise; noise 0dB is mostly rejected, tempo1.4 false accepts are unacceptable.
+- Stable correct coverage is 44.9%, so low stable latency is conditional on emitted stable events.
+- Raw speech-derived rules are licensed data-derived prototypes, not rules extracted solely from TinyASR weights. Weight-derived joiner inequalities are documented separately and do not drive runtime.
+
+## 14. Prioritized roadmap
+
+1. Obtain/licence isolated Russian speech with exact speaker IDs and more speakers; rerun a truly speaker-disjoint split.
+2. Expand lexicon gradually 35→50→100 only if heldout and false-accept gates remain green; do not jump to free speech.
+3. Learn/derive explicit duration-invariant alignment or adaptive endpointing; digital tempo stress shows the current largest robustness boundary.
+4. Improve rejection calibration with speaker-independent validation and per-class thresholds plus shrinkage, while tracking coverage.
+5. Implement incremental frontend/template caching in Blood for lower streaming CPU; current CPU already passes the narrow 2x target but recomputes prefixes.
+6. Investigate phoneme/subword templates only after validating phonetic transcripts; current phoneme-like tokens are orthographic proxies, not a true WFST phoneme model.
+7. Use teacher TinyASR offline for error analysis/curriculum comparison only; never as hidden runtime fallback.

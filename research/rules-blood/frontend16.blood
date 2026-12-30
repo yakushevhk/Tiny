@@ -1,0 +1,357 @@
+namespace tiny_rules
+
+pub const FE_FRAME_LEN: u64 = 400u64
+pub const FE_HOP: u64 = 160u64
+pub const FE_FFT_LEN: u64 = 512u64
+pub const FE_BANDS: u64 = 26u64
+pub const FE_CEP: u64 = 13u64
+pub const FE_PREEMPH: f64 = 0.97
+
+pub struct FrontendFrame {
+    pub start_sample: u64 = 0u64
+    pub mean_square: f64 = 0.0
+    pub log_mean_square: f64 = 0.0
+    pub zero_crossing_rate: f64 = 0.0
+    pub cepstrum: Vec<f64> = []
+}
+
+fn hamming_weight(i: u64, len: u64) -> f64 {
+    0.54 - 0.46 * cos_approx(2.0 * PI * i.to_f64() / (len - 1u64).to_f64())
+}
+
+pub struct FrontendTables {
+    pub rev: Vec<u64> = []
+    pub hamming: Vec<f64> = []
+    pub twiddle_cos: Vec<f64> = []
+    pub twiddle_sin: Vec<f64> = []
+    pub twiddle_offsets: Vec<u64> = []
+    pub mel_matrix: Vec<f64> = []
+    pub dct_matrix: Vec<f64> = []
+}
+
+pub fn frontend_tables() -> FrontendTables {
+    let rev: Vec<u64> = []
+    for i in 0u64..FE_FFT_LEN { rev.push(reverse_index(i, 9u64)) }
+    let hamming: Vec<f64> = []
+    for i in 0u64..FE_FRAME_LEN { hamming.push(hamming_weight(i, FE_FRAME_LEN)) }
+    let twc: Vec<f64> = []
+    let tws: Vec<f64> = []
+    let offs: Vec<u64> = []
+    let size = 2u64
+    while size <= FE_FFT_LEN {
+        offs.push(twc.len())
+        for j in 0u64..size / 2u64 {
+            let angle = -2.0 * PI * j.to_f64() / size.to_f64()
+            twc.push(cos_approx(angle))
+            tws.push(sin_approx(angle))
+        }
+        size *= 2u64
+    }
+    let mel_matrix: Vec<f64> = []
+    for b in 0u64..FE_BANDS {
+        for i in 0u64..FE_FFT_LEN / 2u64 + 1u64 {
+            let freq = i.to_f64() * 16000.0 / FE_FFT_LEN.to_f64()
+            mel_matrix.push(mel_filter_weight(freq, b))
+        }
+    }
+    let dct_matrix: Vec<f64> = []
+    for k in 0u64..FE_CEP {
+        for b in 0u64..FE_BANDS {
+            dct_matrix.push(cos_approx(PI * k.to_f64() * (b.to_f64() + 0.5) / FE_BANDS.to_f64()))
+        }
+    }
+    FrontendTables { rev: move rev, hamming: move hamming, twiddle_cos: move twc, twiddle_sin: move tws, twiddle_offsets: move offs, mel_matrix: move mel_matrix, dct_matrix: move dct_matrix }
+}
+
+fn fft_power_frontend_tables(pre: Vec<f64>, start: u64, tables: FrontendTables) -> Option<Vec<f64>> {
+    if start + FE_FRAME_LEN > pre.len() { return .None }
+    let re: Vec<f64> = []
+    let im: Vec<f64> = []
+    for i in 0u64..FE_FFT_LEN {
+        let src = tables.rev[i]
+        if src < FE_FRAME_LEN {
+            re.push(pre[start + src] * tables.hamming[src])
+        } else {
+            re.push(0.0)
+        }
+        im.push(0.0)
+    }
+    let stage = 0u64
+    let size = 2u64
+    while size <= FE_FFT_LEN {
+        let half = size / 2u64
+        let base = 0u64
+        while base < FE_FFT_LEN {
+            let j = 0u64
+            while j < half {
+                let ti = tables.twiddle_offsets[stage] + j
+                let c = tables.twiddle_cos[ti]
+                let sn = tables.twiddle_sin[ti]
+                let even = base + j
+                let odd = even + half
+                let tr = c * re[odd] - sn * im[odd]
+                let ti2 = c * im[odd] + sn * re[odd]
+                re[odd] = re[even] - tr
+                im[odd] = im[even] - ti2
+                re[even] += tr
+                im[even] += ti2
+                j += 1u64
+            }
+            base += size
+        }
+        stage += 1u64
+        size *= 2u64
+    }
+    let out: Vec<f64> = []
+    for k in 0u64..FE_FFT_LEN / 2u64 + 1u64 {
+        out.push(re[k] * re[k] + im[k] * im[k])
+    }
+    .Some(move out)
+}
+
+fn fft_power_frontend(pre: Vec<f64>, start: u64) -> Option<Vec<f64>> {
+    if start + FE_FRAME_LEN > pre.len() { return .None }
+    let bits = 9u64
+    let re: Vec<f64> = []
+    let im: Vec<f64> = []
+    for i in 0u64..FE_FFT_LEN {
+        let src = reverse_index(i, bits)
+        if src < FE_FRAME_LEN {
+            re.push(pre[start + src] * hamming_weight(src, FE_FRAME_LEN))
+        } else {
+            re.push(0.0)
+        }
+        im.push(0.0)
+    }
+    let size = 2u64
+    while size <= FE_FFT_LEN {
+        let half = size / 2u64
+        let base = 0u64
+        while base < FE_FFT_LEN {
+            let j = 0u64
+            while j < half {
+                let angle = -2.0 * PI * j.to_f64() / size.to_f64()
+                let c = cos_approx(angle)
+                let s = sin_approx(angle)
+                let even = base + j
+                let odd = even + half
+                let tr = c * re[odd] - s * im[odd]
+                let ti = c * im[odd] + s * re[odd]
+                re[odd] = re[even] - tr
+                im[odd] = im[even] - ti
+                re[even] += tr
+                im[even] += ti
+                j += 1u64
+            }
+            base += size
+        }
+        size *= 2u64
+    }
+    let out: Vec<f64> = []
+    for k in 0u64..FE_FFT_LEN / 2u64 + 1u64 {
+        out.push(re[k] * re[k] + im[k] * im[k])
+    }
+    .Some(move out)
+}
+
+fn mel_filter_weight(freq: f64, band: u64) -> f64 {
+    let lo = 20.0
+    let hi = 8000.0
+    let m0 = mel(lo) + (mel(hi) - mel(lo)) * band.to_f64() / (FE_BANDS + 1u64).to_f64()
+    let m1 = mel(lo) + (mel(hi) - mel(lo)) * (band + 1u64).to_f64() / (FE_BANDS + 1u64).to_f64()
+    let m2 = mel(lo) + (mel(hi) - mel(lo)) * (band + 2u64).to_f64() / (FE_BANDS + 1u64).to_f64()
+    let f0 = inverse_mel(m0)
+    let f1 = inverse_mel(m1)
+    let f2 = inverse_mel(m2)
+    if freq > f0 && freq <= f1 { return (freq - f0) / (f1 - f0) }
+    if freq > f1 && freq < f2 { return (f2 - freq) / (f2 - f1) }
+    0.0
+}
+
+pub fn frontend_frame_tables(samples: Vec<i64>, pre: Vec<f64>, start: u64, tables: FrontendTables) -> Option<FrontendFrame> {
+    if start + FE_FRAME_LEN > samples.len() { return .None }
+    let .Some(power) = fft_power_frontend_tables(pre, start, tables) else { return .None }
+    let sum = 0.0
+    let zc = 0u64
+    let prev = samples[start]
+    for i in 0u64..FE_FRAME_LEN {
+        let x = samples[start + i].to_f64() / 32768.0
+        sum += x * x
+        let cur = samples[start + i]
+        if i > 0u64 && ((cur >= 0i64 && prev < 0i64) || (cur < 0i64 && prev >= 0i64)) { zc += 1u64 }
+        prev = cur
+    }
+    let logs: Vec<f64> = []
+    let width = FE_FFT_LEN / 2u64 + 1u64
+    for b in 0u64..FE_BANDS {
+        let energy = 0.0
+        for i in 0u64..width {
+            energy += tables.mel_matrix[b * width + i] * power[i]
+        }
+        logs.push(ln_approx(energy.max(1.0e-12)))
+    }
+    let cep: Vec<f64> = []
+    for k in 0u64..FE_CEP {
+        let acc = 0.0
+        for b in 0u64..FE_BANDS {
+            acc += tables.dct_matrix[k * FE_BANDS + b] * logs[b]
+        }
+        cep.push(acc)
+    }
+    let ms = sum / FE_FRAME_LEN.to_f64() + 0.000000000000001
+    .Some(FrontendFrame {
+        start_sample: start,
+        mean_square: ms,
+        log_mean_square: ln_approx(ms),
+        zero_crossing_rate: zc.to_f64() / (FE_FRAME_LEN - 1u64).to_f64(),
+        cepstrum: move cep,
+    })
+}
+
+pub fn frontend_frame(samples: Vec<i64>, pre: Vec<f64>, start: u64) -> Option<FrontendFrame> {
+    frontend_frame_tables(samples, pre, start, frontend_tables())
+}
+
+pub fn frontend_frames(samples: Vec<i64>) -> Vec<FrontendFrame> {
+    let pre: Vec<f64> = []
+    if samples.is_empty() { return [] }
+    pre.push(samples[0u64].to_f64() / 32768.0)
+    for i in 1u64..samples.len() {
+        let x = samples[i].to_f64() / 32768.0
+        let p = samples[i - 1u64].to_f64() / 32768.0
+        pre.push(x - FE_PREEMPH * p)
+    }
+    let out: Vec<FrontendFrame> = []
+    if samples.len() < FE_FRAME_LEN { return move out }
+    let tables = frontend_tables()
+    let count = 1u64 + (samples.len() - FE_FRAME_LEN) / FE_HOP
+    for fi in 0u64..count {
+        let start = fi * FE_HOP
+        if frontend_frame_tables(samples, pre, start, tables) is .Some(f) { out.push(move f) }
+    }
+    move out
+}
+
+pub fn trim_speech_frames(move frames: Vec<FrontendFrame>, rel: f64, pad: u64) -> Vec<FrontendFrame> {
+    if frames.is_empty() { return frames }
+    let best = frames[0u64].log_mean_square
+    for fi in 0u64..frames.len() { if frames[fi].log_mean_square > best { best = frames[fi].log_mean_square } }
+    let threshold = best + ln_approx(rel)
+    let first: Option<u64> = .None
+    let last: Option<u64> = .None
+    for i in 0u64..frames.len() {
+        if frames[i].log_mean_square >= threshold {
+            if first is .None { first = .Some(i) }
+            last = .Some(i)
+        }
+    }
+    if first is .None || last is .None { return frames }
+    let .Some(f0) = first else { return frames }
+    let .Some(f1) = last else { return frames }
+    let start = if f0 > pad { f0 - pad } else { 0u64 }
+    let end0 = f1 + pad + 1u64
+    let end = if end0 < frames.len() { end0 } else { frames.len() }
+    let out: Vec<FrontendFrame> = []
+    for i in start..end { out.push(frames[i].clone()) }
+    move out
+}
+
+pub fn cmvn_frontend(move frames: Vec<FrontendFrame>) -> Vec<FrontendFrame> {
+    if frames.is_empty() { return frames }
+    let means: Vec<f64> = []
+    for _ in 0u64..FE_CEP { means.push(0.0) }
+    for fi in 0u64..frames.len() {
+        for i in 0u64..FE_CEP { means[i] += frames[fi].cepstrum[i] }
+    }
+    for i in 0u64..FE_CEP { means[i] /= frames.len().to_f64() }
+    let out: Vec<FrontendFrame> = []
+    for f0 in frames {
+        let f = f0.clone()
+        for i in 0u64..FE_CEP { f.cepstrum[i] -= means[i] }
+        out.push(move f)
+    }
+    move out
+}
+
+fn sqrt_approx(x: f64) -> f64 {
+    if x <= 0.0 { return 0.0 }
+    let y = if x < 1.0 { 1.0 } else { x }
+    for _ in 0u64..24u64 { y = 0.5 * (y + x / y) }
+    y
+}
+
+/// Mean and variance normalization over the thirteen cepstral coefficients.
+/// This is the `uv` preprocessing selected by the offline validation sweep.
+pub fn uv_normalize_frontend(move frames: Vec<FrontendFrame>) -> Vec<FrontendFrame> {
+    if frames.is_empty() { return frames }
+    let means: Vec<f64> = []
+    for _ in 0u64..FE_CEP { means.push(0.0) }
+    for fi in 0u64..frames.len() {
+        for i in 0u64..FE_CEP { means[i] += frames[fi].cepstrum[i] }
+    }
+    for i in 0u64..FE_CEP { means[i] /= frames.len().to_f64() }
+    let vars: Vec<f64> = []
+    for _ in 0u64..FE_CEP { vars.push(0.0) }
+    for fi in 0u64..frames.len() {
+        for i in 0u64..FE_CEP {
+            let d = frames[fi].cepstrum[i] - means[i]
+            vars[i] += d * d
+        }
+    }
+    let out: Vec<FrontendFrame> = []
+    for f0 in frames {
+        let f = f0.clone()
+        for i in 0u64..FE_CEP {
+            let sd = sqrt_approx(vars[i] / frames.len().to_f64()) + 0.000001
+            f.cepstrum[i] = (f.cepstrum[i] - means[i]) / sd
+        }
+        out.push(move f)
+    }
+    move out
+}
+
+pub fn append_delta_cepstrum(move frames: Vec<FrontendFrame>) -> Vec<FrontendFrame> {
+    if frames.is_empty() { return frames }
+    let base: Vec<Vec<f64>> = []
+    for f in frames { base.push(f.cepstrum.clone()) }
+    let out: Vec<FrontendFrame> = []
+    for fi in 0u64..frames.len() {
+        let f = frames[fi].clone()
+        let pi = if fi > 0u64 { fi - 1u64 } else { 0u64 }
+        let ni0 = fi + 1u64
+        let ni = if ni0 < frames.len() { ni0 } else { frames.len() - 1u64 }
+        for i in 0u64..FE_CEP {
+            f.cepstrum.push((base[ni][i] - base[pi][i]) * 0.5)
+        }
+        out.push(move f)
+    }
+    move out
+}
+
+pub fn frontend_sequence_uv(samples: Vec<i64>) -> Vec<FrontendFrame> {
+    append_delta_cepstrum(move uv_normalize_frontend(move trim_speech_frames(move frontend_frames(samples), 0.08, 3u64)))
+}
+
+pub fn frontend_sequence(samples: Vec<i64>) -> Vec<FrontendFrame> {
+    cmvn_frontend(move trim_speech_frames(move frontend_frames(samples), 0.08, 3u64))
+}
+
+pub fn frontend_sequence_raw(samples: Vec<i64>) -> Vec<FrontendFrame> {
+    trim_speech_frames(move frontend_frames(samples), 0.08, 3u64)
+}
+
+fn frontend_tone_fixture(len: u64, cycles: f64, amplitude: f64) -> Vec<i64> {
+    let out: Vec<i64> = []
+    for i in 0u64..len {
+        let x = sin_approx(2.0 * PI * cycles * i.to_f64() / len.to_f64()) * amplitude
+        out.push(x.to_i64())
+    }
+    move out
+}
+
+test "frontend sequence has deterministic cepstrum size" {
+    let s = frontend_tone_fixture(1600u64, 16.0, 12000.0)
+    let f = frontend_sequence_uv(s)
+    assert f.len() > 0u64
+    assert f[0u64].cepstrum.len() == FE_CEP * 2u64
+}

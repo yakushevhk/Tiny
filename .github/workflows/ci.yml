@@ -61,6 +61,17 @@ jobs:
           blood test transcript_tests.blood
           blood build -o tiny
 
+      - name: Isolated Rules-Blood checks
+        working-directory: research/rules-blood
+        env:
+          BLOOD_CC: clang
+        run: |
+          blood check .
+          blood lint .
+          blood test .
+          blood build . -o /tmp/tiny-rules-ci
+          /tmp/tiny-rules-ci deps
+
       - name: Bridge end-to-end smoke and stress
         run: |
           python3 scripts/bridge_smoke.py --audio fixtures/piper-ru-digits.opus --live-seconds 1
@@ -126,6 +137,17 @@ jobs:
           blood lint
           blood test transcript_tests.blood
           blood build -o tiny
+
+      - name: Isolated Rules-Blood checks
+        working-directory: research/rules-blood
+        env:
+          BLOOD_CC: clang
+        run: |
+          blood check .
+          blood lint .
+          blood test .
+          blood build . -o /tmp/tiny-rules-ci
+          /tmp/tiny-rules-ci deps
 
       - name: Bridge end-to-end injected smoke
         env:

@@ -147,4 +147,4 @@ See `RELEASE_NOTES.md` for the current unreleased development snapshot, implemen
 
 ## Licensing
 
-Tiny is Apache-2.0. TinyASR runtime code/model attribution and third-party notices are in `NOTICE` and `vendor/tinyasr/LICENSE`. The reverse-engineering notes and diagnostic harness are preserved in `research/tinyasr-reverse/` for reproducibility; large evaluation media are deliberately not committed.
+Tiny is Apache-2.0. TinyASR runtime code/model attribution and third-party notices are in `NOTICE` and `vendor/tinyasr/LICENSE`. The reverse-engineering notes and diagnostic harness are preserved in `research/tinyasr-reverse/` for reproducibility; large evaluation media are deliberately not committed. The isolated non-neural weights-to-rules research prototype and evidence report are in `research/rules-blood/` (`WEIGHTS_TO_RULES.md`); it is not part of the production transcription path.

@@ -1,0 +1,29 @@
+{
+  "note": "crude orthographic acoustic units uniformly segmented; no aligned phonetic transcript or true WFST weights; offline experiment only",
+  "plain-units": {
+    "unit_count": 24,
+    "covered_labels": 35,
+    "missing_labels": {},
+    "validation_accuracy": 0.3342618384401114,
+    "heldout_accuracy": 0.2578125,
+    "template_frames_per_word": "8 frames per unit"
+  },
+  "position-conditioned": {
+    "unit_count": 46,
+    "covered_labels": 35,
+    "missing_labels": {},
+    "validation_accuracy": 0.47075208913649025,
+    "heldout_accuracy": 0.421875,
+    "template_frames_per_word": "8 frames per unit"
+  },
+  "artifacts": {
+    "rules-c-phoneme-fsm-plain.json": {
+      "sha256": "e67a6dcb09a8f3c9607fd226268f1769f267fed7d401b5e370d97ca69084df7d",
+      "bytes": 60646
+    },
+    "rules-c-phoneme-fsm-positioned.json": {
+      "sha256": "ce82b233e2c93ec7cfce9c238dc2b564edaeda48bc804f3183f822cc4641eb3c",
+      "bytes": 105001
+    }
+  }
+}

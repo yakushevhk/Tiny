@@ -1,0 +1,281 @@
+{
+  "rows": 100,
+  "valid": 100,
+  "simulated_input": true,
+  "not_microphone": true,
+  "note": "injected files are paced by the test harness and are not genuine microphone latency",
+  "gain_mode": "off",
+  "low_cpu": true,
+  "threads": 4,
+  "vad_dynamic": false,
+  "vad_on": null,
+  "vad_off": null,
+  "silence_stop_ms": 0,
+  "redecode_onset_ms": 80,
+  "redecode_refresh_ms": 80,
+  "redecode_backoff_ms": 640,
+  "redecode_warmup_ms": 800,
+  "stable_partials": true,
+  "hide_stream_tail": false,
+  "live_beam": 0,
+  "final_beam": 3,
+  "inject_chunk_ms": 0,
+  "realtime_paced": true,
+  "overall": {
+    "n": 100,
+    "ttfp_p50": 0.6471908092498779,
+    "ttfp_p95": 0.8760508060455321,
+    "ttfp_onset_p50": 0.40108872413635255,
+    "ttfp_onset_p95": 0.6496535401344299,
+    "ttfsw_p50": 0.679023265838623,
+    "ttfsw_p95": 0.8935750484466554,
+    "ttfsw_onset_p50": 0.45419672012329104,
+    "ttfsw_onset_p95": 0.6739049205780029,
+    "ttfsp_p50": 0.679023265838623,
+    "ttfsp_p95": 0.8935750484466554,
+    "ttfsp_onset_p50": 0.45419672012329104,
+    "ttfsp_onset_p95": 0.6739049205780029,
+    "ttf_p50": 1.0763546228408813,
+    "ttf_p95": 1.1125732302665712,
+    "ttfa_p50": 0.07635462284088135,
+    "ttfa_p95": 0.11257323026657104,
+    "audio_rtf_p50": 0.92938505,
+    "partials_mean": 2.88,
+    "partial_edit_mean": 0.7873333333333333,
+    "partial_revision_per_final_word_mean": 1.885,
+    "partial_revision_per_audio_minute_mean": 121.20026251640728,
+    "partial_revision_per_audio_minute_p50": 120.0,
+    "partial_revision_per_audio_minute_p95": 242.99999999999983,
+    "replaces_total": 0,
+    "replace_edit_total": 0,
+    "replace_corrected_rows": 0,
+    "wer_ci95": [
+      0.33,
+      0.54
+    ],
+    "ttfp_mean_ci95": [
+      0.6268236927084021,
+      0.6874731489129968
+    ],
+    "ttfp_onset_mean_ci95": [
+      0.3704244783762337,
+      0.43668585326220544
+    ],
+    "ttfsw_onset_mean_ci95": [
+      0.4109602256188026,
+      0.47847103676429165
+    ],
+    "ttfsp_onset_mean_ci95": [
+      0.4109602256188026,
+      0.47847103676429165
+    ],
+    "ttf_mean_ci95": [
+      1.0744406414031982,
+      1.0815292477607727
+    ],
+    "ttfa_mean_ci95": [
+      0.07444314140319824,
+      0.08153112276077272
+    ],
+    "silence_stop_rows": 0,
+    "overflow_rows": 0,
+    "wer": 0.43,
+    "first_missing": 0,
+    "last_missing": 0,
+    "empty_hyp": 27
+  },
+  "non_speech": {
+    "n": 0,
+    "ttfp_p50": 0.0,
+    "ttfp_p95": 0.0,
+    "ttfp_onset_p50": 0.0,
+    "ttfp_onset_p95": 0.0,
+    "ttfsw_p50": 0.0,
+    "ttfsw_p95": 0.0,
+    "ttfsw_onset_p50": 0.0,
+    "ttfsw_onset_p95": 0.0,
+    "ttfsp_p50": 0.0,
+    "ttfsp_p95": 0.0,
+    "ttfsp_onset_p50": 0.0,
+    "ttfsp_onset_p95": 0.0,
+    "ttf_p50": 0.0,
+    "ttf_p95": 0.0,
+    "ttfa_p50": 0.0,
+    "ttfa_p95": 0.0,
+    "audio_rtf_p50": 0.0,
+    "partials_mean": 0,
+    "partial_edit_mean": 0,
+    "partial_revision_per_final_word_mean": 0,
+    "partial_revision_per_audio_minute_mean": 0,
+    "partial_revision_per_audio_minute_p50": 0.0,
+    "partial_revision_per_audio_minute_p95": 0.0,
+    "replaces_total": 0,
+    "replace_edit_total": 0,
+    "replace_corrected_rows": 0,
+    "wer_ci95": [
+      0.0,
+      0.0
+    ],
+    "ttfp_mean_ci95": [
+      0.0,
+      0.0
+    ],
+    "ttfp_onset_mean_ci95": [
+      0.0,
+      0.0
+    ],
+    "ttfsw_onset_mean_ci95": [
+      0.0,
+      0.0
+    ],
+    "ttfsp_onset_mean_ci95": [
+      0.0,
+      0.0
+    ],
+    "ttf_mean_ci95": [
+      0.0,
+      0.0
+    ],
+    "ttfa_mean_ci95": [
+      0.0,
+      0.0
+    ],
+    "silence_stop_rows": 0,
+    "overflow_rows": 0,
+    "wer": 0.0,
+    "first_missing": 0,
+    "last_missing": 0,
+    "empty_hyp": 0
+  },
+  "by_lang": {
+    "ru": {
+      "n": 100,
+      "ttfp_p50": 0.6471908092498779,
+      "ttfp_p95": 0.8760508060455321,
+      "ttfp_onset_p50": 0.40108872413635255,
+      "ttfp_onset_p95": 0.6496535401344299,
+      "ttfsw_p50": 0.679023265838623,
+      "ttfsw_p95": 0.8935750484466554,
+      "ttfsw_onset_p50": 0.45419672012329104,
+      "ttfsw_onset_p95": 0.6739049205780029,
+      "ttfsp_p50": 0.679023265838623,
+      "ttfsp_p95": 0.8935750484466554,
+      "ttfsp_onset_p50": 0.45419672012329104,
+      "ttfsp_onset_p95": 0.6739049205780029,
+      "ttf_p50": 1.0763546228408813,
+      "ttf_p95": 1.1125732302665712,
+      "ttfa_p50": 0.07635462284088135,
+      "ttfa_p95": 0.11257323026657104,
+      "audio_rtf_p50": 0.92938505,
+      "partials_mean": 2.88,
+      "partial_edit_mean": 0.7873333333333333,
+      "partial_revision_per_final_word_mean": 1.885,
+      "partial_revision_per_audio_minute_mean": 121.20026251640728,
+      "partial_revision_per_audio_minute_p50": 120.0,
+      "partial_revision_per_audio_minute_p95": 242.99999999999983,
+      "replaces_total": 0,
+      "replace_edit_total": 0,
+      "replace_corrected_rows": 0,
+      "wer_ci95": [
+        0.33,
+        0.54
+      ],
+      "ttfp_mean_ci95": [
+        0.6268236927084021,
+        0.6874731489129968
+      ],
+      "ttfp_onset_mean_ci95": [
+        0.3704244783762337,
+        0.43668585326220544
+      ],
+      "ttfsw_onset_mean_ci95": [
+        0.4109602256188026,
+        0.47847103676429165
+      ],
+      "ttfsp_onset_mean_ci95": [
+        0.4109602256188026,
+        0.47847103676429165
+      ],
+      "ttf_mean_ci95": [
+        1.0744406414031982,
+        1.0815292477607727
+      ],
+      "ttfa_mean_ci95": [
+        0.07444314140319824,
+        0.08153112276077272
+      ],
+      "silence_stop_rows": 0,
+      "overflow_rows": 0,
+      "wer": 0.43,
+      "first_missing": 0,
+      "last_missing": 0,
+      "empty_hyp": 27
+    }
+  },
+  "by_variant": {
+    "clean": {
+      "n": 100,
+      "ttfp_p50": 0.6471908092498779,
+      "ttfp_p95": 0.8760508060455321,
+      "ttfp_onset_p50": 0.40108872413635255,
+      "ttfp_onset_p95": 0.6496535401344299,
+      "ttfsw_p50": 0.679023265838623,
+      "ttfsw_p95": 0.8935750484466554,
+      "ttfsw_onset_p50": 0.45419672012329104,
+      "ttfsw_onset_p95": 0.6739049205780029,
+      "ttfsp_p50": 0.679023265838623,
+      "ttfsp_p95": 0.8935750484466554,
+      "ttfsp_onset_p50": 0.45419672012329104,
+      "ttfsp_onset_p95": 0.6739049205780029,
+      "ttf_p50": 1.0763546228408813,
+      "ttf_p95": 1.1125732302665712,
+      "ttfa_p50": 0.07635462284088135,
+      "ttfa_p95": 0.11257323026657104,
+      "audio_rtf_p50": 0.92938505,
+      "partials_mean": 2.88,
+      "partial_edit_mean": 0.7873333333333333,
+      "partial_revision_per_final_word_mean": 1.885,
+      "partial_revision_per_audio_minute_mean": 121.20026251640728,
+      "partial_revision_per_audio_minute_p50": 120.0,
+      "partial_revision_per_audio_minute_p95": 242.99999999999983,
+      "replaces_total": 0,
+      "replace_edit_total": 0,
+      "replace_corrected_rows": 0,
+      "wer_ci95": [
+        0.33,
+        0.54
+      ],
+      "ttfp_mean_ci95": [
+        0.6268236927084021,
+        0.6874731489129968
+      ],
+      "ttfp_onset_mean_ci95": [
+        0.3704244783762337,
+        0.43668585326220544
+      ],
+      "ttfsw_onset_mean_ci95": [
+        0.4109602256188026,
+        0.47847103676429165
+      ],
+      "ttfsp_onset_mean_ci95": [
+        0.4109602256188026,
+        0.47847103676429165
+      ],
+      "ttf_mean_ci95": [
+        1.0744406414031982,
+        1.0815292477607727
+      ],
+      "ttfa_mean_ci95": [
+        0.07444314140319824,
+        0.08153112276077272
+      ],
+      "silence_stop_rows": 0,
+      "overflow_rows": 0,
+      "wer": 0.43,
+      "first_missing": 0,
+      "last_missing": 0,
+      "empty_hyp": 27
+    }
+  },
+  "stderr": ""
+}

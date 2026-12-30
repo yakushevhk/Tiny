@@ -1,0 +1,297 @@
+namespace tiny_rules
+
+@derive(std.Json)
+pub struct RuleLabelJ {
+    pub id: str = ""
+    pub text: str = ""
+    pub phonemes: Vec<str> = []
+}
+
+@derive(std.Json)
+pub struct RuleTemplateJ {
+    pub label: str = ""
+    pub source: str = ""
+    pub sources: Vec<str> = []
+    pub frames: Vec<Vec<f64>> = []
+}
+
+@derive(std.Json, Copy)
+pub struct RuleRejectJ {
+    pub max_distance: f64 = 1000000000.0
+    pub min_margin: f64 = 0.0
+}
+
+@derive(std.Json)
+pub struct RuleTreeNodeJ {
+    pub feature: u64 = 0u64
+    pub threshold: f64 = 0.0
+    pub left: u64 = 0u64
+    pub right: u64 = 0u64
+    pub label: str = ""
+}
+
+@derive(std.Json)
+pub struct RulesArtifactJ {
+    pub format: str = ""
+    pub mode: str = "dtw"
+    pub license: str = ""
+    pub attribution: str = ""
+    pub frontend: str = ""
+    pub labels: Vec<RuleLabelJ> = []
+    pub templates: Vec<RuleTemplateJ> = []
+    pub tree_nodes: Vec<RuleTreeNodeJ> = []
+    pub reject: RuleRejectJ
+}
+
+pub struct RuleMatch {
+    pub label: str = ""
+    pub text: str = ""
+    pub distance: f64 = 0.0
+    pub margin: f64 = 0.0
+    pub accepted: bool = false
+    pub rejected: bool = false
+}
+
+pub fn parse_rules_artifact(data: [u8]) -> Option<RulesArtifactJ> {
+    let text = std.text.from_utf8_lossy(data)
+    try { .Some(std.json.decode<RulesArtifactJ>(text)?) } catch { std.json.Bad { .. } => .None }
+}
+
+fn dtw_cost(a: Vec<f64>, b: Vec<f64>) -> f64 {
+    if a.len() != b.len() { return 1.0e100 }
+    let cost = 0.0
+    for k in 0u64..a.len() {
+        let d = a[k] - b[k]
+        cost += d * d
+    }
+    cost
+}
+
+pub fn dtw_frames(a: Vec<Vec<f64>>, b: Vec<Vec<f64>>) -> f64 {
+    if a.is_empty() || b.is_empty() { return 1.0e100 }
+    let width = b.len() + 1u64
+    let prev: Vec<f64> = []
+    let cur: Vec<f64> = []
+    for _ in 0u64..width { prev.push(1.0e100); cur.push(1.0e100) }
+    prev[0u64] = 0.0
+    for i in 1u64..=a.len() {
+        cur[0u64] = 1.0e100
+        for j in 1u64..=b.len() {
+            let cost = dtw_cost(a[i - 1u64], b[j - 1u64])
+            let best = prev[j].min(prev[j - 1u64]).min(cur[j - 1u64])
+            cur[j] = cost + best
+        }
+        for j in 0u64..width { prev[j] = cur[j] }
+    }
+    prev[b.len()] / (a.len() + b.len()).to_f64()
+}
+
+fn label_index(labels: Vec<RuleLabelJ>, id: str) -> Option<u64> {
+    for i in 0u64..labels.len() {
+        if labels[i].id == id { return .Some(i) }
+    }
+    .None
+}
+
+fn dtw_frames_reuse(a: Vec<Vec<f64>>, b: Vec<Vec<f64>>, mut prev: Vec<f64>, mut cur: Vec<f64>, cutoff: f64) -> f64 {
+    if a.is_empty() || b.is_empty() { return 1.0e100 }
+    let width = b.len() + 1u64
+    for j in 0u64..width { prev[j] = 1.0e100;cur[j] = 1.0e100 }
+    prev[0u64] = 0.0
+    let norm = (a.len() + b.len()).to_f64()
+    for i in 1u64..=a.len() {
+        cur[0u64] = 1.0e100
+        for j in 1u64..=b.len() {
+            let cost = dtw_cost(a[i - 1u64], b[j - 1u64])
+            let best = prev[j].min(prev[j - 1u64]).min(cur[j - 1u64])
+            cur[j] = cost + best
+        }
+        if cutoff < 1.0e90 {
+            let lower = cur[1u64]
+            for j in 2u64..=b.len() { if cur[j] < lower { lower = cur[j] } }
+            if lower / norm > cutoff { return cutoff + 1.0 }
+        }
+        for j in 0u64..width { prev[j] = cur[j] }
+    }
+    prev[b.len()] / norm
+}
+
+fn second_smallest(values: Vec<f64>) -> f64 {
+    if values.len() < 2u64 { return 1.0e100 }
+    let first = 1.0e100
+    let second = 1.0e100
+    for x in values {
+        if x < first {
+            second = first
+            first = x
+        } else if x < second {
+            second = x
+        }
+    }
+    second
+}
+
+pub fn recognize_frames(input: Vec<Vec<f64>>, rules: RulesArtifactJ) -> Option<RuleMatch> {
+    if input.is_empty() || input.len() > 100u64 || rules.templates.is_empty() { return .None }
+    let best: Vec<f64> = []
+    let best_i: Vec<u64> = []
+    for _ in 0u64..rules.labels.len() { best.push(1.0e100);best_i.push(0u64) }
+    let maxlen = 1u64
+    for t in rules.templates { if t.frames.len() >= maxlen { maxlen = t.frames.len() + 1u64 } }
+    let prev: Vec<f64> = []
+    let cur: Vec<f64> = []
+    for _ in 0u64..maxlen { prev.push(1.0e100);cur.push(1.0e100) }
+    let seen_labels = 0u64
+    for ti in 0u64..rules.templates.len() {
+        let t = rules.templates[ti].clone()
+        // Once every label has at least one candidate, the second-best label
+        // distance is a safe exact cutoff: non-negative future DTW cost can
+        // never make an already-worse template enter the top two labels.
+        let cutoff = if seen_labels == rules.labels.len() { second_smallest(best) } else { 1.0e100 }
+        let d = dtw_frames_reuse(input, t.frames, mut prev, mut cur, cutoff)
+        if label_index(rules.labels, t.label) is .Some(li) {
+            if best[li] >= 1.0e90 { seen_labels += 1u64 }
+            if d < best[li] {
+                best[li] = d
+                best_i[li] = ti
+            }
+        }
+    }
+    let bi = 0u64
+    let bv = 1.0e100
+    let b2 = 1.0e100
+    for i in 0u64..best.len() {
+        if best[i] < bv {
+            b2 = bv
+            bv = best[i]
+            bi = i
+        } else if best[i] < b2 {
+            b2 = best[i]
+        }
+    }
+    if best[bi] >= 1.0e90 { return .None }
+    let template = rules.templates[best_i[bi]].clone()
+    let margin = b2 - best[bi]
+    let label = rules.labels[bi].clone()
+    let accepted = best[bi] <= rules.reject.max_distance && margin >= rules.reject.min_margin
+    .Some(RuleMatch {
+        label: template.label,
+        text: label.text,
+        distance: best[bi],
+        margin,
+        accepted,
+        rejected: !accepted,
+    })
+}
+
+pub fn aggregate_raw_features(frames: Vec<FrontendFrame>) -> Vec<f64> {
+    let out: Vec<f64> = []
+    if frames.is_empty() {
+        for _ in 0u64..54u64 { out.push(0.0) }
+        return move out
+    }
+    out.push(frames.len().to_f64())
+    let peak = frames[0u64].log_mean_square
+    for i in 1u64..frames.len() { if frames[i].log_mean_square > peak { peak = frames[i].log_mean_square } }
+    out.push(exp_approx(peak))
+    let means: Vec<f64> = []
+    let vars: Vec<f64> = []
+    let mins: Vec<f64> = []
+    let maxs: Vec<f64> = []
+    for i in 0u64..FE_CEP {
+        means.push(0.0);vars.push(0.0);mins.push(frames[0u64].cepstrum[i]);maxs.push(frames[0u64].cepstrum[i])
+    }
+    for f in frames {
+        for i in 0u64..FE_CEP {
+            let x = f.cepstrum[i]
+            means[i] += x
+            if x < mins[i] { mins[i] = x }
+            if x > maxs[i] { maxs[i] = x }
+        }
+    }
+    for i in 0u64..FE_CEP { means[i] /= frames.len().to_f64() }
+    for f in frames {
+        for i in 0u64..FE_CEP {
+            let d = f.cepstrum[i] - means[i]
+            vars[i] += d * d
+        }
+    }
+    for i in 0u64..FE_CEP { out.push(means[i]) }
+    for i in 0u64..FE_CEP { out.push(sqrt_approx(vars[i] / frames.len().to_f64())) }
+    for i in 0u64..FE_CEP { out.push(mins[i]) }
+    for i in 0u64..FE_CEP { out.push(maxs[i]) }
+    move out
+}
+
+pub fn eval_tree_rules(features: Vec<f64>, rules: RulesArtifactJ) -> Option<RuleMatch> {
+    if rules.tree_nodes.is_empty() { return .None }
+    let node_i = 0u64
+    let steps = 0u64
+    while steps < 128u64 {
+        let n = rules.tree_nodes[node_i].clone()
+        if !n.label.is_empty() {
+            let text = if label_index(rules.labels, n.label) is .Some(li) { rules.labels[li].text.clone() } else { n.label.clone() }
+            return .Some(RuleMatch { label: n.label.clone(), text, distance: 0.0, margin: 0.0, accepted: true, rejected: false })
+        }
+        if n.feature >= features.len() { return .None }
+        node_i = if features[n.feature] <= n.threshold { n.left } else { n.right }
+        if node_i >= rules.tree_nodes.len() { return .None }
+        steps += 1u64
+    }
+    .None
+}
+
+pub fn frontend_vectors(frames: Vec<FrontendFrame>) -> Vec<Vec<f64>> {
+    let out: Vec<Vec<f64>> = []
+    for f in frames { out.push(f.cepstrum.clone()) }
+    move out
+}
+
+pub fn recognize_samples(samples: Vec<i64>, rules: RulesArtifactJ) -> Option<RuleMatch> {
+    let frames = frontend_sequence_uv(samples)
+    recognize_frames(frontend_vectors(frames), rules)
+}
+
+pub fn recognize_samples_prefetched(samples: Vec<i64>, frames: Vec<FrontendFrame>, rules: RulesArtifactJ) -> Option<RuleMatch> {
+    // Absolute-energy VAD/reject gate. UV normalization intentionally removes
+    // recording gain, so without this gate digital silence could acquire a
+    // meaningless cepstral shape. Threshold is mean-square 1e-6 (~1 mRMS).
+    let ms = 0.0
+    for x in samples {
+        let v = x.to_f64() / 32768.0
+        ms += v * v
+    }
+    if samples.is_empty() || ms / samples.len().to_f64() < 0.000001 { return .None }
+    if rules.mode == "tree" {
+        let raw = frontend_sequence_raw(samples)
+        eval_tree_rules(aggregate_raw_features(raw), rules)
+    } else {
+        recognize_frames(frontend_vectors(frames), rules)
+    }
+}
+
+pub fn recognize_samples_any(samples: Vec<i64>, rules: RulesArtifactJ) -> Option<RuleMatch> {
+    if rules.mode == "tree" {
+        recognize_samples_prefetched(samples, [], rules)
+    } else {
+        let frames = frontend_sequence_uv(samples)
+        recognize_samples_prefetched(samples, frames, rules)
+    }
+}
+
+test "json artifact parser accepts nested templates" {
+    let text = "{\"format\":\"tiny-rules-v1\",\"license\":\"x\",\"attribution\":\"y\",\"frontend\":\"uv\",\"labels\":[{\"id\":\"yes\",\"text\":\"да\",\"phonemes\":[\"d\",\"a\"]}],\"templates\":[{\"label\":\"yes\",\"source\":\"fixture\",\"frames\":[[1.0,2.0],[1.1,2.1]]}],\"reject\":{\"max_distance\":1.0,\"min_margin\":0.0}}"
+    let assert .Some(r) = parse_rules_artifact(std.bytes.of_str(text).view_of())
+    assert r.labels.len() == 1u64
+    assert r.templates.len() == 1u64
+    assert r.templates[0u64].frames.len() == 2u64
+}
+
+test "dtw exact nested frames wins correct label" {
+    let text = "{\"format\":\"tiny-rules-v1\",\"license\":\"x\",\"attribution\":\"y\",\"frontend\":\"uv\",\"labels\":[{\"id\":\"yes\",\"text\":\"да\",\"phonemes\":[]},{\"id\":\"no\",\"text\":\"нет\",\"phonemes\":[]}],\"templates\":[{\"label\":\"yes\",\"source\":\"fixture\",\"frames\":[[1.0,2.0],[1.1,2.1]]},{\"label\":\"no\",\"source\":\"fixture\",\"frames\":[[9.0,8.0],[9.1,8.1]]}],\"reject\":{\"max_distance\":1.0,\"min_margin\":0.0}}"
+    let assert .Some(r) = parse_rules_artifact(std.bytes.of_str(text).view_of())
+    let input: Vec<Vec<f64>> = [[1.0,2.0],[1.1,2.1]]
+    let .Some(m) = recognize_frames(input, r) else { return }
+    assert m.label == "yes"
+    assert m.accepted
+}

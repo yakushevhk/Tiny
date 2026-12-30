@@ -170,7 +170,7 @@ test "rejects truncated tensor payload" {
 }
 
 test "counts explicit tensor inventory" {
-    let .Some(x) = parse_tzf(synthetic_tzf3()) else { return }
+    let assert .Some(x) = parse_tzf(synthetic_tzf3())
     assert integer_tensor_count(x) == 1u64
     assert logical_value_count(x) == 4u64
     assert stored_byte_count(x) == 8u64

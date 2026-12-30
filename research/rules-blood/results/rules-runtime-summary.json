@@ -1,0 +1,118 @@
+{
+  "binary": "/tmp/tiny-rules-final3",
+  "binary_sha256": "123adc531ba80241d7e4a91fdc24a0cd1881d581def5df45cfa5c7bf48afddcf",
+  "binary_bytes": 391352,
+  "rules": "/home/ubuntu/repos/Tiny/research/rules-blood/artifacts/rules-c-dtw.json",
+  "rules_sha256": "3130e6a965c5541acd0576812d341bd3ba5b1d66b9d9386ae4501d5bdc727782",
+  "rules_bytes": 797205,
+  "batch_process": {
+    "cmd": [
+      "/tmp/tiny-rules-final3",
+      "batch",
+      "/home/ubuntu/repos/Tiny/research/rules-blood/artifacts/rules-c-dtw.json",
+      "/home/ubuntu/repos/Tiny/research/rules-blood/data/msc-ru-manifest.jsonl",
+      "heldout"
+    ],
+    "returncode": 0,
+    "wall": 1.362076759338379,
+    "cpu": 1.361392,
+    "maxrss_kib": 16384,
+    "stderr": ""
+  },
+  "stream_process": {
+    "cmd": [
+      "/tmp/tiny-rules-final3",
+      "batch-stream",
+      "/home/ubuntu/repos/Tiny/research/rules-blood/artifacts/rules-c-dtw.json",
+      "/home/ubuntu/repos/Tiny/research/rules-blood/data/msc-ru-manifest.jsonl",
+      "heldout",
+      "20",
+      "100"
+    ],
+    "returncode": 0,
+    "wall": 6.800147771835327,
+    "cpu": 6.798834,
+    "maxrss_kib": 16384,
+    "stderr": ""
+  },
+  "heldout_rows": 256,
+  "audio_seconds": 255.99949999999995,
+  "accuracy": {
+    "top1_raw": 0.90625,
+    "wer_counting_reject_as_error": 0.24609375,
+    "cer_counting_reject_as_error": 0.24082031250000002,
+    "coverage": 0.7890625,
+    "accepted_accuracy": 0.9554455445544554,
+    "false_accepts": 9,
+    "false_accept_rate_of_accepted": 0.04455445544554455,
+    "overall_correct_accepted_over_all": 0.75390625,
+    "rejected": 54,
+    "unknown": 0
+  },
+  "cpu_per_audio_second_batch": 0.005317947886616966,
+  "cpu_per_audio_second_stream_simulation": 0.026557997183588256,
+  "startup_seconds": {
+    "n": 20,
+    "mean": 0.0007305264472961426,
+    "p50": 0.0006513595581054688,
+    "p95": 0.0010988235473632813,
+    "max": 0.0011386871337890625
+  },
+  "stream": {
+    "rows": 256,
+    "missing": 0,
+    "first_any_coverage": 0.78515625,
+    "first_correct_coverage": 0.73828125,
+    "stable_correct_coverage": 0.44921875,
+    "final_correct_coverage": 0.7265625,
+    "unknown_rate": 0.25390625,
+    "first_stable_wrong_count": 1,
+    "first_stable_wrong_rate": 0.00390625,
+    "first_stable_correct_count": 114,
+    "revision_mean": 1.8046875,
+    "wrong_partial_mean": 2.390625,
+    "latency": {
+      "onset_to_first_any": {
+        "n": 201,
+        "mean": 0.3161194029850746,
+        "p50": 0.30000000000000004,
+        "p95": 0.54,
+        "max": 0.6699999999999999
+      },
+      "onset_to_first_correct": {
+        "n": 189,
+        "mean": 0.34534391534391534,
+        "p50": 0.34,
+        "p95": 0.54,
+        "max": 0.6699999999999999
+      },
+      "word_end_to_stable_correct": {
+        "n": 115,
+        "mean": 0.029695652173913047,
+        "p50": 0.04499999999999993,
+        "p95": 0.13799999999999996,
+        "max": 0.17499999999999993
+      },
+      "word_end_to_final": {
+        "n": 195,
+        "mean": 0.2153076923076923,
+        "p50": 0.19499999999999995,
+        "p95": 0.375,
+        "max": 0.615
+      },
+      "eof_to_final": {
+        "n": 195,
+        "mean": -0.1091275641025641,
+        "p50": -0.12,
+        "p95": 0.0,
+        "max": 0.0
+      }
+    },
+    "note": "Event timestamps are deterministic input-timeline positions from injected offline WAV. They exclude wall-clock processing jitter; CPU/audio evidence is reported separately."
+  },
+  "notes": [
+    "batch/stream are deterministic injected-file simulations, not microphone capture",
+    "stream CPU includes all partial recognitions and one rules-file parse for the whole batch",
+    "rejection is counted as error in WER-like overall metrics and separately as coverage"
+  ]
+}

@@ -5,6 +5,7 @@ pub struct Pcm16 {
     pub samples: Vec<i64> = []
 }
 
+@derive(Copy)
 pub struct FrameFeatures {
     pub start_sample: u64 = 0u64
     pub mean_square: f64 = 0.0
@@ -96,7 +97,7 @@ fn wav_fixture() -> Vec<u8> {
 }
 
 test "parses mono pcm16 wav" {
-    let .Some(w) = parse_wav_pcm16(wav_fixture()) else { return }
+    let assert .Some(w) = parse_wav_pcm16(wav_fixture())
     assert w.sample_rate == 16000u64
     assert w.samples.len() == 5u64
     assert w.samples[1u64] == 1000i64
@@ -104,8 +105,8 @@ test "parses mono pcm16 wav" {
 }
 
 test "computes deterministic energy and zero crossings" {
-    let .Some(w) = parse_wav_pcm16(wav_fixture()) else { return }
-    let .Some(f) = frame_features(w.samples, 0u64, 5u64) else { return }
+    let assert .Some(w) = parse_wav_pcm16(wav_fixture())
+    let assert .Some(f) = frame_features(w.samples, 0u64, 5u64)
     assert f.zero_crossings == 3u64
     assert f.mean_square > 0.0007 && f.mean_square < 0.0008
     assert voiced_by_energy(f, 0.0001)

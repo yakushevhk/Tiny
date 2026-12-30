@@ -1,0 +1,346 @@
+{
+  "corpus": "MSC raw Russian isolated commands",
+  "manifest_sha256": "1c46989de4fe49db9dace0aa855125d72e5bdee482bd264ee03821f63aa0100f",
+  "speaker_note": "exact speaker IDs absent; split is recording-session-proxy disjoint, not verified speaker-disjoint",
+  "hypothesis_c": {
+    "selected": "dba2",
+    "templates": 70,
+    "validation_accuracy": 0.9387186629526463,
+    "heldout_accuracy": 0.90625,
+    "heldout_rows": 256,
+    "validation_candidates": {
+      "all_train": {
+        "accuracy": 0.924791086350975,
+        "rows": 359,
+        "templates": 1010
+      },
+      "medoid12": {
+        "accuracy": 0.8245125348189415,
+        "rows": 359,
+        "templates": 420
+      },
+      "medoid16": {
+        "accuracy": 0.8440111420612814,
+        "rows": 359,
+        "templates": 560
+      },
+      "medoid24": {
+        "accuracy": 0.9136490250696379,
+        "rows": 359,
+        "templates": 840
+      },
+      "even12": {
+        "accuracy": 0.8579387186629527,
+        "rows": 359,
+        "templates": 420
+      },
+      "even16": {
+        "accuracy": 0.8635097493036211,
+        "rows": 359,
+        "templates": 560
+      },
+      "even24": {
+        "accuracy": 0.8969359331476323,
+        "rows": 359,
+        "templates": 840
+      },
+      "dba1": {
+        "accuracy": 0.924791086350975,
+        "rows": 359,
+        "templates": 35
+      },
+      "dba2": {
+        "accuracy": 0.9387186629526463,
+        "rows": 359,
+        "templates": 70
+      },
+      "dba3": {
+        "accuracy": 0.9442896935933147,
+        "rows": 359,
+        "templates": 105
+      },
+      "dba4": {
+        "accuracy": 0.9387186629526463,
+        "rows": 359,
+        "templates": 140
+      }
+    },
+    "rejection": {
+      "coverage": 0.9303621169916435,
+      "accepted_accuracy": 0.9580838323353293,
+      "accepted": 334,
+      "rows": 359,
+      "false_accept_in_vocab": 14,
+      "rejected": 25,
+      "max_distance": 6.95988966766521,
+      "min_margin": 0.007180113999039506,
+      "correct_distance_quantile": 0.95,
+      "correct_margin_quantile": 0.0
+    },
+    "operating_points": [
+      {
+        "coverage": 0.47075208913649025,
+        "accepted_accuracy": 1.0,
+        "accepted": 169,
+        "rows": 359,
+        "false_accept_in_vocab": 0,
+        "rejected": 190,
+        "max_distance": 5.7194388857090805,
+        "min_margin": 0.007180113999039506,
+        "correct_distance_quantile": 0.5,
+        "correct_margin_quantile": 0.0
+      },
+      {
+        "coverage": 0.4623955431754875,
+        "accepted_accuracy": 1.0,
+        "accepted": 166,
+        "rows": 359,
+        "false_accept_in_vocab": 0,
+        "rejected": 193,
+        "max_distance": 5.7194388857090805,
+        "min_margin": 0.5724754780223682,
+        "correct_distance_quantile": 0.5,
+        "correct_margin_quantile": 0.1
+      },
+      {
+        "coverage": 0.45125348189415043,
+        "accepted_accuracy": 1.0,
+        "accepted": 162,
+        "rows": 359,
+        "false_accept_in_vocab": 0,
+        "rejected": 197,
+        "max_distance": 5.7194388857090805,
+        "min_margin": 0.859981352745466,
+        "correct_distance_quantile": 0.5,
+        "correct_margin_quantile": 0.2
+      },
+      {
+        "coverage": 0.6685236768802229,
+        "accepted_accuracy": 0.9833333333333333,
+        "accepted": 240,
+        "rows": 359,
+        "false_accept_in_vocab": 4,
+        "rejected": 119,
+        "max_distance": 6.131345658030134,
+        "min_margin": 0.007180113999039506,
+        "correct_distance_quantile": 0.7,
+        "correct_margin_quantile": 0.0
+      },
+      {
+        "coverage": 0.6350974930362117,
+        "accepted_accuracy": 0.9912280701754386,
+        "accepted": 228,
+        "rows": 359,
+        "false_accept_in_vocab": 2,
+        "rejected": 131,
+        "max_distance": 6.131345658030134,
+        "min_margin": 0.5724754780223682,
+        "correct_distance_quantile": 0.7,
+        "correct_margin_quantile": 0.1
+      },
+      {
+        "coverage": 0.596100278551532,
+        "accepted_accuracy": 1.0,
+        "accepted": 214,
+        "rows": 359,
+        "false_accept_in_vocab": 0,
+        "rejected": 145,
+        "max_distance": 6.131345658030134,
+        "min_margin": 0.859981352745466,
+        "correct_distance_quantile": 0.7,
+        "correct_margin_quantile": 0.2
+      },
+      {
+        "coverage": 0.7688022284122563,
+        "accepted_accuracy": 0.9746376811594203,
+        "accepted": 276,
+        "rows": 359,
+        "false_accept_in_vocab": 7,
+        "rejected": 83,
+        "max_distance": 6.345724844928415,
+        "min_margin": 0.007180113999039506,
+        "correct_distance_quantile": 0.8,
+        "correct_margin_quantile": 0.0
+      },
+      {
+        "coverage": 0.7186629526462396,
+        "accepted_accuracy": 0.9883720930232558,
+        "accepted": 258,
+        "rows": 359,
+        "false_accept_in_vocab": 3,
+        "rejected": 101,
+        "max_distance": 6.345724844928415,
+        "min_margin": 0.5724754780223682,
+        "correct_distance_quantile": 0.8,
+        "correct_margin_quantile": 0.1
+      },
+      {
+        "coverage": 0.6601671309192201,
+        "accepted_accuracy": 1.0,
+        "accepted": 237,
+        "rows": 359,
+        "false_accept_in_vocab": 0,
+        "rejected": 122,
+        "max_distance": 6.345724844928415,
+        "min_margin": 0.859981352745466,
+        "correct_distance_quantile": 0.8,
+        "correct_margin_quantile": 0.2
+      },
+      {
+        "coverage": 0.871866295264624,
+        "accepted_accuracy": 0.9680511182108626,
+        "accepted": 313,
+        "rows": 359,
+        "false_accept_in_vocab": 10,
+        "rejected": 46,
+        "max_distance": 6.695675976330275,
+        "min_margin": 0.007180113999039506,
+        "correct_distance_quantile": 0.9,
+        "correct_margin_quantile": 0.0
+      },
+      {
+        "coverage": 0.7910863509749304,
+        "accepted_accuracy": 0.9859154929577465,
+        "accepted": 284,
+        "rows": 359,
+        "false_accept_in_vocab": 4,
+        "rejected": 75,
+        "max_distance": 6.695675976330275,
+        "min_margin": 0.5724754780223682,
+        "correct_distance_quantile": 0.9,
+        "correct_margin_quantile": 0.1
+      },
+      {
+        "coverage": 0.7103064066852368,
+        "accepted_accuracy": 1.0,
+        "accepted": 255,
+        "rows": 359,
+        "false_accept_in_vocab": 0,
+        "rejected": 104,
+        "max_distance": 6.695675976330275,
+        "min_margin": 0.859981352745466,
+        "correct_distance_quantile": 0.9,
+        "correct_margin_quantile": 0.2
+      },
+      {
+        "coverage": 0.9303621169916435,
+        "accepted_accuracy": 0.9580838323353293,
+        "accepted": 334,
+        "rows": 359,
+        "false_accept_in_vocab": 14,
+        "rejected": 25,
+        "max_distance": 6.95988966766521,
+        "min_margin": 0.007180113999039506,
+        "correct_distance_quantile": 0.95,
+        "correct_margin_quantile": 0.0
+      },
+      {
+        "coverage": 0.8217270194986073,
+        "accepted_accuracy": 0.9864406779661017,
+        "accepted": 295,
+        "rows": 359,
+        "false_accept_in_vocab": 4,
+        "rejected": 64,
+        "max_distance": 6.95988966766521,
+        "min_margin": 0.5724754780223682,
+        "correct_distance_quantile": 0.95,
+        "correct_margin_quantile": 0.1
+      },
+      {
+        "coverage": 0.7381615598885793,
+        "accepted_accuracy": 1.0,
+        "accepted": 265,
+        "rows": 359,
+        "false_accept_in_vocab": 0,
+        "rejected": 94,
+        "max_distance": 6.95988966766521,
+        "min_margin": 0.859981352745466,
+        "correct_distance_quantile": 0.95,
+        "correct_margin_quantile": 0.2
+      },
+      {
+        "coverage": 1.0,
+        "accepted_accuracy": 0.9387186629526463,
+        "accepted": 359,
+        "rows": 359,
+        "false_accept_in_vocab": 22,
+        "rejected": 0,
+        "max_distance": 8.82308613501136,
+        "min_margin": 0.007180113999039506,
+        "correct_distance_quantile": 1.0,
+        "correct_margin_quantile": 0.0
+      },
+      {
+        "coverage": 0.8607242339832869,
+        "accepted_accuracy": 0.9838187702265372,
+        "accepted": 309,
+        "rows": 359,
+        "false_accept_in_vocab": 5,
+        "rejected": 50,
+        "max_distance": 8.82308613501136,
+        "min_margin": 0.5724754780223682,
+        "correct_distance_quantile": 1.0,
+        "correct_margin_quantile": 0.1
+      },
+      {
+        "coverage": 0.7520891364902507,
+        "accepted_accuracy": 1.0,
+        "accepted": 270,
+        "rows": 359,
+        "false_accept_in_vocab": 0,
+        "rejected": 89,
+        "max_distance": 8.82308613501136,
+        "min_margin": 0.859981352745466,
+        "correct_distance_quantile": 1.0,
+        "correct_margin_quantile": 0.2
+      }
+    ]
+  },
+  "hypothesis_b": {
+    "validation_accuracy": 0.2841225626740947,
+    "depth": 8,
+    "heldout_accuracy": 0.2421875,
+    "note": "heldout number is screening evidence because depth was compared there in early ad-hoc exploration; treat as approximate, not a locked single-use confirmatory result"
+  },
+  "tree_depths": [
+    {
+      "depth": 3,
+      "validation_accuracy": 0.1615598885793872,
+      "heldout_accuracy_screening": 0.12890625
+    },
+    {
+      "depth": 4,
+      "validation_accuracy": 0.23119777158774374,
+      "heldout_accuracy_screening": 0.18359375
+    },
+    {
+      "depth": 5,
+      "validation_accuracy": 0.2479108635097493,
+      "heldout_accuracy_screening": 0.234375
+    },
+    {
+      "depth": 6,
+      "validation_accuracy": 0.26740947075208915,
+      "heldout_accuracy_screening": 0.21875
+    },
+    {
+      "depth": 8,
+      "validation_accuracy": 0.2841225626740947,
+      "heldout_accuracy_screening": 0.2421875
+    },
+    {
+      "depth": 12,
+      "validation_accuracy": 0.27298050139275765,
+      "heldout_accuracy_screening": 0.25
+    }
+  ],
+  "artifact_sha256": {
+    "rules-c-dtw.json": "3130e6a965c5541acd0576812d341bd3ba5b1d66b9d9386ae4501d5bdc727782",
+    "rules-b-tree.json": "38a5f2481c1381aaad166e74970327520668e06ec94ff78104edf1236de41627"
+  },
+  "artifact_bytes": {
+    "rules-c-dtw.json": 797205,
+    "rules-b-tree.json": 20748
+  },
+  "method_boundary": "DTW/templates and tree thresholds are speech-derived explicit acoustic rules. Joiner weight margins are separately analyzed but cannot create standalone acoustic recognition because encoder/joiner hidden activations are neural."
+}

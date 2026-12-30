@@ -1,36 +1,30 @@
 # TinyASR Rules/Blood R&D prototype (isolated)
 
-This is a separate symbolic-recognition research prototype, not part of the production
-Tiny application and not a neural-runtime replacement. The current implementation is an
-explicit TZF container parser in pure Blood plus deterministic PCM16 WAV/energy/zero-crossing feature extraction, and an explicit DTW/template matching scaffold, currently 25 passing tests. Against the pinned local
-`en-ru-uk.tzf` it reports TZF3, 805 tensors, 382 integer tensors, 63,260,574 logical
-values, 3,104 pieces, 66 numeric settings and 4 text settings. The artifact file size is
-38,257,705 bytes; summed tensor payload bytes excluding headers/padding are 38,167,728.
-It does not perform real Russian word recognition; exact global equivalence with
-TinyASR is not guaranteed. Synthetic finite-lexicon tone tests are infrastructure evidence only.
+This is an isolated symbolic-recognition research prototype, not part of the production Tiny application and not a neural-runtime replacement. The current state is a real limited-vocabulary Russian proof-of-concept in pure Blood, but it is **not** open-vocabulary ASR and not exact TinyASR equivalence.
 
-Planned boundaries:
+See `WEIGHTS_TO_RULES.md` for the full evidence report. In short:
 
-- extraction may inspect upstream weights offline for comparison/rule induction;
-- the final symbolic runtime must not hide matrix/neural inference behind scripts;
-- acoustic features, rejection, decision rules/templates, DTW/lexicon, partial/commit/final
-  behavior, coverage and false accepts must be explicit and benchmarked on heldout data.
+- pure Blood CLI/library: WAV/PCM16 16 kHz, VAD, batch recognition, injected streaming chunks 10/20/40 ms, partial/stable/final/unknown;
+- runtime has no ML/LLM/ONNX/Rust/Python ASR, network, teacher call, hidden dense neural layers, or implicit fallback;
+- 35-command licensed CC-BY-4.0 Russian MSC corpus, 1,625 files, checksummed manifest;
+- main artifact: explicit MFCC+delta/DTW barycenter rules, 70 templates, finite lexicon;
+- measured heldout raw top-1 accuracy 90.625%, accepted coverage 78.906%, accepted accuracy 95.545%, false accept among accepted 4.455%;
+- 100 silence/noise/tone/OOV continuous-Russian controls: zero false accepts;
+- word-end to correct stable p95 138 ms for emitted correct stable events, with correct-stable coverage 44.9% and first-stable wrong rate 0.39%;
+- streaming simulation CPU ~0.0266 CPU-seconds per audio second vs ~0.107 for the teacher file-mode process on identical clips; narrow-domain comparison only.
 
-The current cepstral/DTW layer is infrastructure only: synthetic tone templates can be matched, but there is no licensed broad Russian template lexicon or speaker/heldout evidence, so coverage/false-accept/WER claims would be misleading.
+Important boundaries: recording-session proxy split is not verified speaker-disjoint; digital quiet/tempo tests are not whisper/natural fast human speech; all measurements are injected files, not microphone capture; hypothesis A exact joiner inequalities are real but 0/5000 sampled Cyrillic pairs are universally decisive, so they are not standalone non-neural ASR rules.
 
-## Explicit signal/rule layer added
+Build/test:
 
-The prototype now includes deterministic Taylor sin/cos and log approximations, an explicit
-radix-2 Fourier power spectrum, mel-frequency triangular filterbank log energies, DCT-II MFCC-style cepstral features,
-energy/ZCR voice activity, offline bounded-silence segmentation, DTW template matching with
-distance/margin rejection, finite-lexicon isolated recognition, streaming partial/commit/final simulation, and exact linear joiner-argmax inequality evaluation for externally supplied hidden vectors. It passes 25/25
-pure Blood tests. One exact synthetic tone template is recognized and silence is rejected in
-unit tests; this is not Russian word recognition. External MFCC reference parity, non-16 kHz parameterization, licensed broad
-Russian templates, and real heldout quality metrics remain missing.
+```sh
+cd research/rules-blood
+blood check .
+blood test .
+blood build . -o /tmp/tiny-rules
+/tmp/tiny-rules deps
+/tmp/tiny-rules recognize artifacts/rules-c-dtw.json input.wav
+/tmp/tiny-rules stream artifacts/rules-c-dtw.json input.wav 20 100
+```
 
-## Current evaluation
-
-`evaluation.json` is intentionally harsh: Russian word recognition coverage is 0%. Synthetic
-tone template matching exists only as infrastructure evidence. Corpus false-accept/rejection
-rates, heldout WER and speech latency are therefore not measurable rather than zero/perfect;
-the scaffold must not be represented as a Russian recognizer.
+The earlier infrastructure-only scaffold is preserved as non-compiled text copies under `legacy/` (and in git history at `9566acd493753692fe70c6d21a859dc5cde16934`). The current compiled recognition path is `math16.blood`, `frontend16.blood`, `rules_runtime.blood`, `rules_stream.blood`, and `main.blood`.
