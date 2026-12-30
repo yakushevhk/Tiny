@@ -77,6 +77,34 @@ Sampled audit over 5,000 Cyrillic-token pairs:
 
 Negative conclusion: the inequalities are mathematically real and exactly weight-derived, but they are not standalone non-neural speech rules. Their input is still a neural hidden vector. Pruning them without a distribution over hidden activations is not exact; deriving such a distribution empirically becomes a speech/statistical model rather than pure weight extraction. Dense AOT lowering of the network was not used and would not count as rule extraction.
 
+## 2.1 Tokenizer inventory and exact BPE roundtrip evidence
+
+Full machine-readable artifacts:
+
+- `inventory/tokenizer-vocabulary-3104.json`, SHA256 `c3589b2ddf32bd98e956062d758f2c3345b4400de1a708b41779576c19c0a481` (ordered IDs, exact UTF-8 bytes, offsets, class, storage provenance, embedding/joiner statistics);
+- `inventory/tokenizer-vocabulary-3104.csv` compact ID/piece table;
+- `inventory/tokenizer-roundtrip-validation.json`, SHA256 `0e99ecc885e3f902b946f7abfd90e5bc467c22ea6b270d9584cfb22e106addbd`.
+
+Observed exact format facts:
+
+- 3,104 ordered pieces after the tensor table; pieces region SHA256 `c7b6c3d9d8cac09635d930f7b7ccfbc21aebc23fdd91706de2077b0ef1961daa`; no trailing bytes after the pieces table;
+- strings are `u16le byte length + exact UTF-8 bytes`; IDs are storage order;
+- `blank=0`, `shared=32`, `lang_size=1024`, `n_langs=3`, `context=2`; blocks: shared 0..31, first/English 32..1055, Russian 1056..2079, Ukrainian 2080..3103;
+- upstream Russian emission uses shared+first+Russian blocks and filters Ukrainian-owned `ґҐ` (`vendor/tinyasr/src/model.rs:1712-1733`);
+- BPE encoding for context/hotwords is exact dynamic programming: minimum piece count, tie by lowest token-ID sum, each word prefixed with U+2581 (`vendor/tinyasr/src/context.rs:239-329`);
+- no training frequency table exists in TZF. Low ID is only the upstream tie-break frequency proxy; do not treat IDs as measured frequency counts;
+- concrete anomaly recorded exactly: upstream `text.rs` hard-codes `EOU_TOKEN=12`, but ID 12 in this TZF3 piece table stores the double-quote piece `"`. This is an observed compatibility/semantics collision, not an inferred intent.
+
+Validation against an isolated compile-only copy of upstream `context.rs` (production source unchanged; only visibility/doc-comment mechanical patch in `/tmp`):
+
+- 41/41 deterministic Russian/mixed fixtures encodable;
+- 41/41 exact orthographic roundtrips;
+- 0 mismatches between independent Python byte-level implementation and upstream Rust encoder;
+- MSC command lexicon: 36/36 unique alphanumeric word forms encodable, mean 2.5 pieces, only 6 single-piece words;
+- FLEURS Russian validation reference word forms already present in benchmark artifacts: 1813/1813 encodable, mean 3.568 pieces, only 133 single-piece words.
+
+Interpretation boundary: universal encodability is not vocabulary quality or acoustic recognition. Most Russian words are fragmented into multiple BPE pieces; pieces are subword text symbols, not phones, words, or acoustic rules.
+
 ## 3. Corpus, split, license, provenance
 
 Corpus: raw Russian subset of Multilingual Speech Commands, rehost `artur-muratov/multilingual-speech-commands-3lang-raw`, revision `0a1e90d8c6783dc5376ecc9089d32dd75f44ed99`, license metadata CC-BY-4.0. Audio is not vendored. `data/msc-ru-manifest.jsonl` contains per-file SHA256, duration, split, Russian canonical text, phoneme-like broad tokens, source/provenance fields.
