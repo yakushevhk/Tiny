@@ -1,0 +1,71 @@
+{
+  "paired_rows": 110,
+  "hypotheses_identical": 91,
+  "metrics": {
+    "wer": {
+      "baseline_mean": 0.14925879675879675,
+      "candidate_mean": 0.14719530469530467,
+      "delta_candidate_minus_baseline": -0.002063492063492063,
+      "delta_ci95": [
+        -0.007084027084027083,
+        0.0027039627039627044
+      ],
+      "better": 7,
+      "worse": 4,
+      "same": 99
+    },
+    "cer": {
+      "baseline_mean": 0.05882099412438119,
+      "candidate_mean": 0.05802380276360476,
+      "delta_candidate_minus_baseline": -0.000797191360776424,
+      "delta_ci95": [
+        -0.0020723341376048554,
+        0.00031949746424084625
+      ],
+      "better": 8,
+      "worse": 5,
+      "same": 97
+    },
+    "digit_content_accuracy": {
+      "paired_digit_rows": 55,
+      "baseline_mean": 0.9681818181818181,
+      "candidate_mean": 0.9681818181818181,
+      "delta_candidate_minus_baseline": 0.0,
+      "delta_ci95": [
+        0.0,
+        0.0
+      ],
+      "better": 0,
+      "worse": 0,
+      "same": 55
+    },
+    "digit_exact": {
+      "baseline_total": 99,
+      "candidate_total": 99,
+      "baseline_ref_total": 99,
+      "candidate_ref_total": 99,
+      "delta_rows_mean": 0.0,
+      "delta_rows_ci95": [
+        0.0,
+        0.0
+      ],
+      "better": 0,
+      "worse": 0,
+      "same": 110
+    },
+    "proper_exact": {
+      "baseline_total": 64,
+      "candidate_total": 63,
+      "baseline_ref_total": 154,
+      "candidate_ref_total": 154,
+      "delta_rows_mean": -0.00909090909090909,
+      "delta_rows_ci95": [
+        -0.05454545454545454,
+        0.02727272727272727
+      ],
+      "better": 2,
+      "worse": 3,
+      "same": 105
+    }
+  }
+}

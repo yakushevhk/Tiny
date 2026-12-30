@@ -72,6 +72,6 @@ Actionable upstream need: a documented headless/native smoke test for `FloatingP
 
 Evidence: the official API exposes `Window.register_hotkey` and `KeyIn.Hotkey`, and macOS/Windows host sources contain hotkey slot machinery. In the installed Linux host, both `blood_ui_register_hotkey` and `blood_ui_unregister_hotkey` are capability-gated stubs that ignore their arguments and return `0`; the hotkeys capability bit is not active. Therefore a genuine system-wide hotkey cannot be registered through the official Linux host.
 
-Tiny reproducer/impact: no successful registration is possible; calling the API would return false. Tiny implements keyboard-accessible local shortcuts only: Ctrl+1 file mode, Ctrl+2 live mode, Ctrl+O compact status window. It does not claim global hotkey support.
+Tiny reproducer/impact: no successful registration is possible; calling the API would return false. Tiny implements keyboard-accessible local shortcuts only: Ctrl+1/2/3 file/live/agent mode, Ctrl+Space local push-to-talk toggle, Ctrl+O compact status window. It does not claim global hotkey support.
 
 Actionable upstream need: implement Linux global shortcut registration where the desktop portal/compositor permits it, expose denial/unsupported distinctly, and document whether X11, Wayland, and sandboxed environments differ.

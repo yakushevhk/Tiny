@@ -1,0 +1,188 @@
+{
+  "rows": 110,
+  "overall": {
+    "n": 110,
+    "wer": 0.14925879675879675,
+    "cer": 0.05882099412438119,
+    "digit_accuracy": 1.0,
+    "digit_content_accuracy": 0.9681818181818181,
+    "proper_name_accuracy": 0.4155844155844156,
+    "proper_ref": 154,
+    "proper_exact": 64
+  },
+  "by_variant": {
+    "clean16k": {
+      "n": 10,
+      "wer": 0.14450702075702074,
+      "cer": 0.05395132127034611,
+      "digit_accuracy": 1.0,
+      "digit_content_accuracy": 0.95,
+      "proper_name_accuracy": 0.42857142857142855,
+      "proper_ref": 14,
+      "proper_exact": 6
+    },
+    "fast115": {
+      "n": 10,
+      "wer": 0.13237026862026863,
+      "cer": 0.057411425017880345,
+      "digit_accuracy": 1.0,
+      "digit_content_accuracy": 0.95,
+      "proper_name_accuracy": 0.42857142857142855,
+      "proper_ref": 14,
+      "proper_exact": 6
+    },
+    "fast135": {
+      "n": 10,
+      "wer": 0.14783424908424908,
+      "cer": 0.061879557015481555,
+      "digit_accuracy": 1.0,
+      "digit_content_accuracy": 1.0,
+      "proper_name_accuracy": 0.35714285714285715,
+      "proper_ref": 14,
+      "proper_exact": 5
+    },
+    "fast160": {
+      "n": 10,
+      "wer": 0.1975030525030525,
+      "cer": 0.088771974772931,
+      "digit_accuracy": 1.0,
+      "digit_content_accuracy": 1.0,
+      "proper_name_accuracy": 0.21428571428571427,
+      "proper_ref": 14,
+      "proper_exact": 3
+    },
+    "noise15": {
+      "n": 10,
+      "wer": 0.13799908424908425,
+      "cer": 0.04975908517244588,
+      "digit_accuracy": 1.0,
+      "digit_content_accuracy": 1.0,
+      "proper_name_accuracy": 0.5,
+      "proper_ref": 14,
+      "proper_exact": 7
+    },
+    "noise25": {
+      "n": 10,
+      "wer": 0.13022130647130645,
+      "cer": 0.049784654603679444,
+      "digit_accuracy": 1.0,
+      "digit_content_accuracy": 0.95,
+      "proper_name_accuracy": 0.5,
+      "proper_ref": 14,
+      "proper_exact": 7
+    },
+    "quiet24": {
+      "n": 10,
+      "wer": 0.14450702075702074,
+      "cer": 0.05395132127034611,
+      "digit_accuracy": 1.0,
+      "digit_content_accuracy": 0.95,
+      "proper_name_accuracy": 0.42857142857142855,
+      "proper_ref": 14,
+      "proper_exact": 6
+    },
+    "quiet48": {
+      "n": 10,
+      "wer": 0.16534035409035408,
+      "cer": 0.05837748828887766,
+      "digit_accuracy": 1.0,
+      "digit_content_accuracy": 0.95,
+      "proper_name_accuracy": 0.42857142857142855,
+      "proper_ref": 14,
+      "proper_exact": 6
+    },
+    "rate24k": {
+      "n": 10,
+      "wer": 0.14450702075702074,
+      "cer": 0.05266926998829483,
+      "digit_accuracy": 1.0,
+      "digit_content_accuracy": 0.95,
+      "proper_name_accuracy": 0.42857142857142855,
+      "proper_ref": 14,
+      "proper_exact": 6
+    },
+    "rate441stereo": {
+      "n": 10,
+      "wer": 0.14450702075702074,
+      "cer": 0.05266926998829483,
+      "digit_accuracy": 1.0,
+      "digit_content_accuracy": 0.95,
+      "proper_name_accuracy": 0.42857142857142855,
+      "proper_ref": 14,
+      "proper_exact": 6
+    },
+    "rate8k": {
+      "n": 10,
+      "wer": 0.15255036630036628,
+      "cer": 0.06780556797961557,
+      "digit_accuracy": 1.0,
+      "digit_content_accuracy": 1.0,
+      "proper_name_accuracy": 0.42857142857142855,
+      "proper_ref": 14,
+      "proper_exact": 6
+    }
+  },
+  "by_bucket": {
+    "code switch": {
+      "n": 11,
+      "wer": 0.2159090909090909,
+      "cer": 0.21335807050092767,
+      "digit_accuracy": 0.0,
+      "digit_content_accuracy": null,
+      "proper_name_accuracy": 0.0,
+      "proper_ref": 0,
+      "proper_exact": 0
+    },
+    "digits money dates": {
+      "n": 11,
+      "wer": 0.0,
+      "cer": 0.0,
+      "digit_accuracy": 1.0,
+      "digit_content_accuracy": 1.0,
+      "proper_name_accuracy": 0.0,
+      "proper_ref": 0,
+      "proper_exact": 0
+    },
+    "proper names": {
+      "n": 33,
+      "wer": 0.2364302364302365,
+      "cer": 0.059202334603404135,
+      "digit_accuracy": 0.0,
+      "digit_content_accuracy": null,
+      "proper_name_accuracy": 0.5041322314049587,
+      "proper_ref": 121,
+      "proper_exact": 61
+    },
+    "quiet onset": {
+      "n": 11,
+      "wer": 0.0,
+      "cer": 0.0,
+      "digit_accuracy": 1.0,
+      "digit_content_accuracy": 1.0,
+      "proper_name_accuracy": 0.0,
+      "proper_ref": 0,
+      "proper_exact": 0
+    },
+    "rapid conversational": {
+      "n": 33,
+      "wer": 0.15377585377585384,
+      "cer": 0.05111923986574965,
+      "digit_accuracy": 1.0,
+      "digit_content_accuracy": 0.946969696969697,
+      "proper_name_accuracy": 0.09090909090909091,
+      "proper_ref": 33,
+      "proper_exact": 3
+    },
+    "tongue twister": {
+      "n": 11,
+      "wer": 0.10606060606060605,
+      "cer": 0.0438871473354232,
+      "digit_accuracy": 0.0,
+      "digit_content_accuracy": null,
+      "proper_name_accuracy": 0.0,
+      "proper_ref": 0,
+      "proper_exact": 0
+    }
+  },
+  "normalization": "same primary normalization as benchmark_file: lowercase, ё→е, punctuation stripped; exact digits compare raw digit substrings; digit-content ignores grouping/spacing"
+}

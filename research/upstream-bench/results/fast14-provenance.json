@@ -1,0 +1,11 @@
+{
+  "path": "/tmp/tiny-fast14-ru.wav",
+  "sha256": "0f1e09c65d8b5697a3029b348e33db158a848b3ef315fb6d2b77cc026ad21f6b",
+  "duration_s": 13.96,
+  "construction": "concatenate local synthetic Piper robustness scripts rob-ru-00..03 clean16k, apply ffmpeg atempo=1.6, trim to exactly 13.96 s, 16 kHz mono",
+  "command": "ffmpeg -f concat -safe 0 -i /tmp/fast14-list.txt -af atempo=1.6 -t 13.96 -ar 16000 -ac 1 /tmp/tiny-fast14-ru.wav",
+  "not_owner_clip": true,
+  "not_natural_human_fast_speech": true,
+  "license_note": "100% locally synthesized speech from the pinned Piper Dmitri voice; no copyrighted music or private speech",
+  "reference_note": "The 13.96 s file is trimmed before the end of the fourth source sentence; therefore it is a performance input, not an exact-reference WER fixture."
+}

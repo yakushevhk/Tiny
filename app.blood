@@ -1,7 +1,7 @@
 namespace tiny
 
 @derive(Copy)
-pub enum Mode { Live, File }
+pub enum Mode { Live, File, Agent }
 
 @derive(Copy, Eq, Show)
 pub enum Win { Main, Hud }
@@ -25,6 +25,18 @@ pub enum Msg {
     ToggleDictionary
     ToggleLowCpu
     ToggleConfidence
+    ToggleVadDynamic
+    VadOnText { text: str }
+    VadOffText { text: str }
+    SilenceStopText { text: str }
+    PrepareAgentSend
+    ConfirmAgentSend
+    CancelAgentSend
+    UndoDraft
+    Rerecord
+    PttDown
+    PttUp
+    TogglePtt
     SaveDictionary
     LoadDictionary
     SearchText { text: str }
@@ -64,6 +76,17 @@ pub struct State {
     pub dict_profile: str = "default"
     pub low_cpu: bool = false
     pub include_confidence: bool = false
+    pub vad_on_text: str = "0.08"
+    pub vad_off_text: str = "0.04"
+    pub vad_dynamic: bool = false
+    pub silence_stop_text: str = "0"
+    pub loaded_vad_key: str = ""
+    pub agent_confirming: bool = false
+    pub agent_sent_count: u64 = 0u64
+    pub agent_last_response: str = ""
+    pub undo_stack: Vec<str> = []
+    pub pending_rerecord: bool = false
+    pub ptt_active: bool = false
     pub search: str = ""
     pub lang_choice: u64 = 0u64
     pub device_choice: Option<u64> = .None
@@ -111,7 +134,7 @@ pub fn theme_kind(s: State) -> ui.tokens.Theme {
 }
 
 priv fn mode_index(s: State) -> u64 {
-    match s.mode { .File => 0u64, .Live => 1u64 }
+    match s.mode { .File => 0u64, .Live => 1u64, .Agent => 2u64 }
 }
 
 pub fn lang_code(ix: u64) -> str {
@@ -163,6 +186,7 @@ pub fn load_settings() -> State needs { std.sys.Env, std.sys.Fs } {
         if line == "lang=uk" { s.lang_choice = 2u64 }
         if line == "mode=file" { s.mode = .File }
         if line == "mode=live" { s.mode = .Live }
+        if line == "mode=agent" { s.mode = .Agent }
         if line == "history=0" { s.history_enabled = false }
         if line == "history=1" { s.history_enabled = true }
         if line == "panel=0" { s.overlay_open = false }
@@ -173,7 +197,13 @@ pub fn load_settings() -> State needs { std.sys.Env, std.sys.Fs } {
         if line == "lowcpu=1" { s.low_cpu = true }
         if line == "confidence=0" { s.include_confidence = false }
         if line == "confidence=1" { s.include_confidence = true }
+        if line == "vaddynamic=0" { s.vad_dynamic = false }
+        if line == "vaddynamic=1" { s.vad_dynamic = true }
+        if line.starts_with("vadon=") { s.vad_on_text = line[6u64..].clone() }
+        if line.starts_with("vadoff=") { s.vad_off_text = line[7u64..].clone() }
+        if line.starts_with("silencestop=") { s.silence_stop_text = line[12u64..].clone() }
         if line.starts_with("dictprofile=") { s.dict_profile = line[12u64..].clone() }
+        if line.starts_with("agentcount=") { s.agent_sent_count = std.num.parse_u64(line[11u64..]) ?? 0u64 }
     }
     if valid_dict_profile(s.dict_profile) {
         let path = dictionary_path(s.dict_profile)
@@ -184,6 +214,18 @@ pub fn load_settings() -> State needs { std.sys.Env, std.sys.Fs } {
             }
             if !text.is_empty() { s.hotwords = text.clone() }
         }
+    }
+    let agent_path = agent_log_path()
+    if !agent_path.is_empty() && (std.sys.Fs.exists(agent_path) ?? false) {
+        let text = try { std.sys.Fs.read_text(agent_path)? } catch {
+            std.sys.IoError { .. } => { s.error = "Saved mock-agent log could not be read; persisted send count is kept."; "" },
+            std.Malformed { .. } => { s.error = "Saved mock-agent log is not valid UTF-8; persisted send count is kept."; "" },
+        }
+        let log_count = 0u64
+        for line in text.split("\n") {
+            if !line.trim().is_empty() { log_count += 1u64 }
+        }
+        if log_count > s.agent_sent_count { s.agent_sent_count = log_count }
     }
     s
 }
@@ -213,7 +255,7 @@ pub fn save_settings(s: State) needs { std.sys.Env, std.sys.Fs } {
     text.push("lang=")
     text.push(lang_code(s.lang_choice))
     text.push("\nmode=")
-    text.push(if s.mode is .File { "file" } else { "live" })
+    text.push(if s.mode is .File { "file" } else if s.mode is .Agent { "agent" } else { "live" })
     text.push("\nhistory=")
     text.push(if s.history_enabled { "1" } else { "0" })
     text.push("\npanel=")
@@ -224,10 +266,157 @@ pub fn save_settings(s: State) needs { std.sys.Env, std.sys.Fs } {
     text.push(if s.low_cpu { "1" } else { "0" })
     text.push("\nconfidence=")
     text.push(if s.include_confidence { "1" } else { "0" })
+    text.push("\nvaddynamic=")
+    text.push(if s.vad_dynamic { "1" } else { "0" })
+    text.push("\nvadon=")
+    text.push(s.vad_on_text.trim())
+    text.push("\nvadoff=")
+    text.push(s.vad_off_text.trim())
+    text.push("\nsilencestop=")
+    text.push(s.silence_stop_text.trim())
     text.push("\ndictprofile=")
     text.push(s.dict_profile.trim())
+    text.push("\nagentcount=")
+    text.push("${s.agent_sent_count}")
     text.push("\n")
     let _ = write_text_atomic(path, text, 384u32)
+}
+
+
+@derive(Copy)
+pub struct VadPrefs {
+    pub on: f32 = 0.08
+    pub off: f32 = 0.04
+    pub dynamic: bool = false
+    pub silence_ms: u64 = 0u64
+}
+
+pub fn vad_validation_error(s: State) -> str {
+    let on64 = std.num.parse_f64(s.vad_on_text.trim()) ?? -1.0
+    let off64 = std.num.parse_f64(s.vad_off_text.trim()) ?? -1.0
+    if !on64.is_finite() || !off64.is_finite() { return "VAD thresholds must be finite numbers." }
+    if on64 < 0.0 || on64 > 1.0 || off64 < 0.0 || off64 > 1.0 { return "VAD thresholds must be probabilities in [0, 1]." }
+    if off64 > on64 { return "VAD off threshold must be less than or equal to the on threshold." }
+    let silence = std.num.parse_u64(s.silence_stop_text.trim()) ?? 999999u64
+    if silence != 0u64 && (silence < 500u64 || silence > 10000u64) { return "Silence stop must be 0 (disabled) or 500..10000 ms." }
+    ""
+}
+
+pub fn vad_prefs(s: State) -> VadPrefs {
+    let on64 = std.num.parse_f64(s.vad_on_text.trim()) ?? 0.08
+    let off64 = std.num.parse_f64(s.vad_off_text.trim()) ?? 0.04
+    let silence = std.num.parse_u64(s.silence_stop_text.trim()) ?? 0u64
+    VadPrefs { on: on64.to_f32(), off: off64.to_f32(), dynamic: s.vad_dynamic, silence_ms: silence }
+}
+
+pub fn vad_key(p: VadPrefs) -> str {
+    "${p.on}/${p.off}/${p.dynamic}/${p.silence_ms}"
+}
+
+pub fn agent_dir() -> str needs { std.sys.Env } {
+    let d = settings_dir()
+    if d.is_empty() { return "" }
+    d.push("/agent")
+    d
+}
+
+pub fn agent_log_path() -> str needs { std.sys.Env } {
+    let d = agent_dir()
+    if d.is_empty() { return "" }
+    d.push("/mock-agent.jsonl")
+    d
+}
+
+pub fn capped_jsonl(existing: str, line: str, max_lines: u64) -> str {
+    let rows: Vec<str> = []
+    for row in existing.split("\n") {
+        if !row.trim().is_empty() { rows.push(row.clone()) }
+    }
+    rows.push(line.clone())
+    let start = if rows.len() > max_lines { rows.len() - max_lines } else { 0u64 }
+    let out = ""
+    for row in rows.slice(start, rows.len()) {
+        out.push(row)
+        out.push("\n")
+    }
+    out
+}
+
+pub fn draft_word_count(text: str) -> u64 {
+    let n = 0u64
+    for part in text.split(" ") {
+        if !part.trim().is_empty() { n += 1u64 }
+    }
+    n
+}
+
+pub fn push_undo(mut s: State) {
+    let cur = s.edit_text.clone()
+    let n = s.undo_stack.len()
+    if n > 0u64 && s.undo_stack[n - 1u64] == cur { return }
+    s.undo_stack.push(cur)
+    while s.undo_stack.len() > 32u64 {
+        let _ = s.undo_stack.try_remove(0u64)
+    }
+}
+
+pub fn restore_undo(mut s: State) -> bool {
+    let n = s.undo_stack.len()
+    if n == 0u64 { return false }
+    let ix = n - 1u64
+    let text = s.undo_stack[ix].clone()
+    let _ = s.undo_stack.try_remove(ix)
+    s.edit_text = text
+    s.edit_dirty = true
+    s.agent_confirming = false
+    true
+}
+
+pub fn clear_voice_draft(mut s: State) {
+    s.transcript = ""
+    s.partial = ""
+    s.words.clear()
+    s.edit_text = ""
+    s.edit_dirty = false
+    s.current_commit_words = 0u64
+    s.current_transcript_prefix = ""
+    s.current_edit_prefix = ""
+    s.agent_confirming = false
+}
+
+pub fn send_agent_mock(mut s: State) -> bool needs { std.sys.Env, std.sys.Fs } {
+    let text = s.edit_text.trim()
+    if text.is_empty() { return false }
+    let dir = agent_dir()
+    let path = agent_log_path()
+    if dir.is_empty() || path.is_empty() || !ensure_private_dir(dir) { return false }
+    let existing = try { std.sys.Fs.read_text(path)? } catch {
+        std.sys.IoError { .. } => {
+            // First explicit send normally creates the capped local log. If the file
+            // cannot be created either, the write failure below is treated as no-send.
+            if !write_text_atomic(path, "", 384u32) { return false }
+            ""
+        },
+        std.Malformed { .. } => return false,
+    }
+    let id = s.agent_sent_count + 1u64
+    let rec = AgentRecordJ {
+        id,
+        lang: lang_code(s.lang_choice).clone(),
+        edited: s.edit_dirty,
+        bytes: text.len(),
+        words: draft_word_count(text),
+        text: text.clone(),
+    }
+    let body = capped_jsonl(existing, std.json.encode(rec), 100u64)
+    if !write_text_atomic(path, body, 384u32) { return false }
+    push_undo(mut s)
+    s.agent_sent_count = id
+    s.agent_last_response = "Mock agent accepted local request #$id; no network, no real action, text stored only in the local mock log."
+    s.edit_text = ""
+    s.edit_dirty = false
+    s.agent_confirming = false
+    true
 }
 
 pub fn history_dir() -> str needs { std.sys.Env } {
@@ -436,6 +625,25 @@ priv fn one_decimal(x: f64) -> str {
     std.text.fmt_f64_fixed(x, 1u64)
 }
 
+pub fn draw_ptt_control(s: State, mut v: ui.View<Msg>, width: f32) {
+    let ink = if s.dark { ui.Color.from_rgb(0xffffffu32, 1.0) } else { ui.Color.from_rgb(0x000000u32, 1.0) }
+    let idle = if s.dark { ui.Color.from_rgb(0x182638u32, 1.0) } else { ui.Color.from_rgb(0xdceaffu32, 1.0) }
+    let active = if s.dark { ui.Color.from_rgb(0x4a1616u32, 1.0) } else { ui.Color.from_rgb(0xffd2d2u32, 1.0) }
+    let border = if s.dark { ui.Color.from_rgb(0x7ea7d8u32, 1.0) } else { ui.Color.from_rgb(0x275d94u32, 1.0) }
+    let bg = if s.running { active } else { idle }
+    let st = v.style(ui.Style { bg: .Some(bg), hover_bg: .Some(bg), pressed_bg: .Some(active), color: .Some(ink), border: .Some(border), border_w: 1.0, radius: 7.0, pad: ui.Insets.xy(9.0, 6.0), font: ui.Font.sized(12.0, ui.FACE_SEMIBOLD) })
+    let txt = v.style(ui.Style { color: .Some(ink), font: ui.Font.sized(12.0, ui.FACE_SEMIBOLD) })
+    v.col("ptt${width}", ui.Box { w: ui.Sizing.Fixed { pt: width }, h: ui.Sizing.Fixed { pt: 34.0 }, style: st }) { mut v =>
+        v.text("pttlabel${width}", if s.running { "Hold active · release to stop" } else { "Hold to talk" }, txt)
+    }
+    v.on_input { move e => match e.kind {
+        .Down { button: .Left, .. } => .Send(.PttDown),
+        .Up { button: .Left, .. } => .Send(.PttUp),
+        .Cancel => .Send(.PttUp),
+        _ => .Pass,
+    } }
+}
+
 pub fn draw_overlay(s: State, mut v: ui.View<Msg>) {
     let tk = theme_kind(s)
     let base = if s.dark { ui.Color.from_rgb(0x000000u32, 1.0) } else { ui.Color.from_rgb(0xffffffu32, 1.0) }
@@ -447,14 +655,19 @@ pub fn draw_overlay(s: State, mut v: ui.View<Msg>) {
     let body = v.style(ui.Style { color: .Some(ink), font: ui.Font.sized(12.0, ui.FACE_REGULAR) })
     v.col("hudroot", ui.Box { h: .Fill, gap: 5.0, style: root }) { mut v =>
         v.key(ui.KeyIn.Char { ch: 111u32 }, ui.Mods { cmd: true }, .ToggleOverlay)
+        v.key(ui.KeyIn.Space, ui.Mods { cmd: true }, .TogglePtt)
         v.row("hudhead", ui.Box { align: .Center, gap: 7.0 }) { mut v =>
             v.text("hudtitle", if s.running { "Tiny · recording" } else { "Tiny · idle" }, title)
             v.space()
             v.text("hudtime", "${one_decimal(s.elapsed.to_f64())}s", small)
         }
         ui.kit.progress_bar(mut v, "hudlevel", s.level, 0.0, tk)
+        v.row("hudpttrow", ui.Box { align: .Center, gap: 7.0 }) { mut v =>
+            draw_ptt_control(s, mut v, 176.0)
+            v.text("hudkey", "Ctrl+Space toggle", small)
+        }
         v.text("hudpartial", if s.partial.is_empty() { s.status.clone() } else { s.partial.clone() }, body)
-        v.text("hudhint", "Compact local window · Ctrl+O closes · no upload", small)
+        v.text("hudhint", "Compact local standard window, not a compositor overlay · Ctrl+O closes · no upload", small)
     }
 }
 
@@ -474,6 +687,13 @@ pub fn draw(s: State, mut v: ui.View<Msg>) {
         v.key(ui.KeyIn.Enter, ui.Mods { cmd: true }, if s.mode is .File { .StartFile } else { .StartLive })
         v.key(ui.KeyIn.Char { ch: 49u32 }, ui.Mods { cmd: true }, .PickMode { ix: 0u64 })
         v.key(ui.KeyIn.Char { ch: 50u32 }, ui.Mods { cmd: true }, .PickMode { ix: 1u64 })
+        v.key(ui.KeyIn.Char { ch: 51u32 }, ui.Mods { cmd: true }, .PickMode { ix: 2u64 })
+        v.key(ui.KeyIn.Space, ui.Mods { cmd: true }, .TogglePtt)
+        v.key(ui.KeyIn.Enter, ui.Mods { cmd: true, shift: true }, .PrepareAgentSend)
+        v.key(ui.KeyIn.Char { ch: 115u32 }, ui.Mods { cmd: true, shift: true }, .ConfirmAgentSend)
+        v.key(ui.KeyIn.Char { ch: 117u32 }, ui.Mods { cmd: true }, .UndoDraft)
+        v.key(ui.KeyIn.Char { ch: 114u32 }, ui.Mods { cmd: true, shift: true }, .Rerecord)
+        if s.agent_confirming { v.key(ui.KeyIn.Escape, ui.Mods {}, .CancelAgentSend) }
         v.key(ui.KeyIn.Char { ch: 111u32 }, ui.Mods { cmd: true }, .ToggleOverlay)
         v.key(ui.KeyIn.Char { ch: 116u32 }, ui.Mods { cmd: true }, .ToggleTheme)
         v.key(ui.KeyIn.Char { ch: 120u32 }, ui.Mods { cmd: true }, .ExportTxt)
@@ -481,7 +701,7 @@ pub fn draw(s: State, mut v: ui.View<Msg>) {
         if s.menu_open { v.key(ui.KeyIn.Escape, ui.Mods {}, .ToggleMenu) }
         v.row("head", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
             v.text("title", "Tiny", title)
-            v.text("subtitle", "offline speech transcription · Ctrl+1/2 file/live · Ctrl+O panel · Ctrl+Enter start", small)
+            v.text("subtitle", "offline speech transcription · Ctrl+1/2/3 modes · Ctrl+Space talk · Ctrl+Shift+Enter review · Ctrl+Shift+S send", small)
             v.space()
             ui.kit.button(mut v, "menu", "Menu", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .ToggleMenu)
             ui.kit.button(mut v, "theme", if s.dark { "White" } else { "Black" }, ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .ToggleTheme)
@@ -496,7 +716,7 @@ pub fn draw(s: State, mut v: ui.View<Msg>) {
             }
         }
         v.row("settingsbar", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
-            ui.kit.segments(mut v, "modes", ["File", "Live"], mode_index(s), 150.0, tk, |ix| .PickMode { ix })
+            ui.kit.segments(mut v, "modes", ["File", "Live", "Agent"], mode_index(s), 225.0, tk, |ix| .PickMode { ix })
             ui.kit.segments(mut v, "langs", ["RU", "EN", "UK"], s.lang_choice, 150.0, tk, |ix| .PickLanguage { ix })
             v.field("hotwords", "Dictionary phrases, comma-separated", s.hotwords, ui.FieldSpec { w: .Fill, h: .Fixed(30.0), style: fieldst }, |move text| .HotwordsText { text: move text })
         }
@@ -510,6 +730,13 @@ pub fn draw(s: State, mut v: ui.View<Msg>) {
             ui.kit.button(mut v, "lowcpu", if s.low_cpu { "Fast live on" } else { "Fast live off" }, ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .ToggleLowCpu)
             ui.kit.button(mut v, "conf", if s.include_confidence { "Token logp on" } else { "Token logp off" }, ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .ToggleConfidence)
             v.text("dictnote", if s.dict_enabled { "Local opt-in biasing for next recognition; upstream phrase count is limited. Fast is low-CPU streaming; logp is diagnostic, not calibrated confidence." } else { "Dictionary off: neutral recognition. Fast is low-CPU streaming; logp is diagnostic, not calibrated confidence." }, small)
+        }
+        v.row("vadbar", ui.Box { align: .Center, gap: 6.0 }) { mut v =>
+            ui.kit.button(mut v, "vaddyn", if s.vad_dynamic { "Dynamic VAD on" } else { "Dynamic VAD off" }, ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .ToggleVadDynamic)
+            v.field("vadon", "VAD on", s.vad_on_text, ui.FieldSpec { w: ui.Sizing.Fixed { pt: 70.0 }, h: .Fixed(28.0), style: fieldst }, |move text| .VadOnText { text: move text })
+            v.field("vadoff", "VAD off", s.vad_off_text, ui.FieldSpec { w: ui.Sizing.Fixed { pt: 70.0 }, h: .Fixed(28.0), style: fieldst }, |move text| .VadOffText { text: move text })
+            v.field("silencestop", "Silence stop ms, 0 off", s.silence_stop_text, ui.FieldSpec { w: ui.Sizing.Fixed { pt: 110.0 }, h: .Fixed(28.0), style: fieldst }, |move text| .SilenceStopText { text: move text })
+            v.text("vadnote", "Applied on next recognition; silence auto-stop uses local standalone VAD after speech.", small)
         }
         if s.mode is .File {
             v.row("filebar", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
@@ -549,6 +776,7 @@ pub fn draw(s: State, mut v: ui.View<Msg>) {
                 }
             }
             v.row("livebar", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+                draw_ptt_control(s, mut v, 150.0)
                 if !s.running {
                     ui.kit.button(mut v, "startlive", "Start", ui.kit.ButtonStyle { kind: .Primary, size: .Md, fill: true }, tk, .StartLive)
                 } else {
@@ -564,6 +792,30 @@ pub fn draw(s: State, mut v: ui.View<Msg>) {
             }
             ui.kit.progress_bar(mut v, "level", s.level, 0.0, tk)
             v.text("micnote", if s.live_simulated { if s.running { "Injected fixture input is active; this is not a microphone." } else { "Injected fixture mode; this is not a microphone." } } else { "Microphone starts only after Start. No background capture." }, small)
+            if s.mode is .Agent {
+                let agenttitlest = v.style(ui.Style { color: .Some(ink), font: ui.Font.sized(14.0, ui.FACE_SEMIBOLD) })
+                v.col("agentpanel", ui.Box { gap: 6.0, style: v.style(ui.Style { border: .Some(muted), border_w: 1.0, radius: 8.0, pad: ui.Insets.all(8.0) }) }) { mut v =>
+                    v.text("agenttitle", "Voice to local mock agent", agenttitlest)
+                    v.text("agentnote", "Nothing is sent automatically. Hold push-to-talk or Ctrl+Space, review/edit, then confirm explicitly (Ctrl+Shift+Enter review, Ctrl+Shift+S send, Esc back).", small)
+                    if !s.partial.is_empty() { v.text("agentpartial", "Live partial: ${s.partial}", small) }
+                    v.field("agentdraft", "Draft for mock agent", s.edit_text, ui.FieldSpec { w: .Fill, h: .Fixed(30.0), style: fieldst }, |move text| .EditText { text: move text })
+                    v.row("agentactions", ui.Box { align: .Center, gap: 6.0 }) { mut v =>
+                        ui.kit.button(mut v, "rerecord", "Re-record (Ctrl+Shift+R)", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .Rerecord)
+                        ui.kit.button(mut v, "undo", "Undo (Ctrl+U)", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.undo_stack.len() == 0u64 }, tk, .UndoDraft)
+                        v.space()
+                        ui.kit.button(mut v, "reviewsend", "Review send", ui.kit.ButtonStyle { kind: .Primary, size: .Sm, fill: false, disabled: s.running || s.edit_text.trim().is_empty() }, tk, .PrepareAgentSend)
+                    }
+                    if s.agent_confirming {
+                        v.text("confirmtext", "Confirm exact text to send locally: ${s.edit_text}", body)
+                        v.row("confirmrow", ui.Box { align: .Center, gap: 6.0 }) { mut v =>
+                            ui.kit.button(mut v, "confirmagent", "Confirm send to mock agent", ui.kit.ButtonStyle { kind: .Primary, size: .Sm, fill: true }, tk, .ConfirmAgentSend)
+                            ui.kit.button(mut v, "cancelagent", "Back to edit", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .CancelAgentSend)
+                        }
+                    }
+                    if !s.agent_last_response.is_empty() { v.text("agentresponse", s.agent_last_response, small) }
+                    v.text("agentstorage", "Mock log: local config only, capped at 100 JSONL records. It is not a real agent and performs no action.", small)
+                }
+            }
         }
         v.row("statusrow", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
             v.text("status", s.status, small)
@@ -593,7 +845,7 @@ pub fn draw(s: State, mut v: ui.View<Msg>) {
             ui.kit.button(mut v, "vtt", "VTT", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() }, tk, .ExportVtt)
             ui.kit.button(mut v, "json", "JSON", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() }, tk, .ExportJson)
         }
-        if !s.transcript.is_empty() {
+        if !s.transcript.is_empty() && !(s.mode is .Agent) {
             v.field("edittranscript", "Edit transcript (single-line; timed raw stays below)", s.edit_text, ui.FieldSpec { w: .Fill, h: .Fixed(30.0), style: fieldst }, |move text| .EditText { text: move text })
             v.text("editnote", if s.edit_dirty { "Edited text is used for Copy all and TXT export; SRT/VTT/JSON/history keep the raw timed transcript." } else { "Editing stops automatic updates; raw timed text stays below." }, small)
         }
@@ -644,9 +896,13 @@ pub fn send_bridge_line(mut child: Option<std.sys.IoChild>, line: str) -> bool n
 }
 
 pub fn send_load(mut s: State, mut child: Option<std.sys.IoChild>) -> bool needs { std.sys.Process, std.sys.Env } {
-    if s.bridge_loaded { return true }
+    let prefs = vad_prefs(s)
+    let key = vad_key(prefs)
+    if s.bridge_loaded && s.loaded_vad_key == key { return true }
     let dir = model_dir_default()
-    send_bridge_line(mut child, load_json(join_path(dir, "en-ru-uk.tzf"), join_path(dir, "silero_vad.onnx"), join_path(dir, "tinypar.tpar"), 4u64))
+    let ok = send_bridge_line(mut child, load_json_vad(join_path(dir, "en-ru-uk.tzf"), join_path(dir, "silero_vad.onnx"), join_path(dir, "tinypar.tpar"), 4u64, prefs.on, prefs.off, prefs.dynamic))
+    if ok { s.loaded_vad_key = key }
+    ok
 }
 
 pub fn apply_event(mut s: State, move ev: EventJ) needs { std.sys.Env, std.sys.Fs } {
@@ -671,7 +927,9 @@ pub fn apply_event(mut s: State, move ev: EventJ) needs { std.sys.Env, std.sys.F
             append_words(mut p, ev.tail)
         }
         s.partial = p
+        if s.running { s.agent_confirming = false }
     } else if ev.type == "commit" {
+        s.agent_confirming = false
         if !ev.words.is_empty() {
             let adjusted: Vec<WordJ> = []
             for w in ev.words {
@@ -690,6 +948,7 @@ pub fn apply_event(mut s: State, move ev: EventJ) needs { std.sys.Env, std.sys.F
             for w in adjusted { s.words.push(w.clone()) }
         }
     } else if ev.type == "replace" {
+        s.agent_confirming = false
         let adjusted: Vec<WordJ> = []
         for w in ev.words {
             let x = w.clone()
@@ -718,6 +977,7 @@ pub fn apply_event(mut s: State, move ev: EventJ) needs { std.sys.Env, std.sys.F
     } else if ev.type == "done" {
         s.running = false
         s.paused = false
+        s.ptt_active = false
         s.progress = 1.0
         s.partial = ""
         s.elapsed = ev.audio.to_f32()
@@ -730,6 +990,8 @@ pub fn apply_event(mut s: State, move ev: EventJ) needs { std.sys.Env, std.sys.F
         }
         s.poll_flush = 3u64
         s.status = if ev.cancelled { "Cancelled." } else { "Done: ${one_decimal(ev.audio)}s audio in ${one_decimal(ev.elapsed)}s (${one_decimal(ev.realtime_factor)}x realtime)." }
+        if ev.stop_reason == "silence" { s.status.push(" Stopped by configured VAD silence.") }
+        if !ev.cancelled && s.mode is .Agent { s.status.push(" Review the draft; nothing is sent automatically.") }
         let queue_final = !s.queue_active || s.queue_pos + 1u64 >= s.queue.len()
         if !ev.cancelled && queue_final && s.history_enabled {
             if save_history(s) { s.status.push(" History saved locally.") } else { s.error = "Could not save local history." }
@@ -740,6 +1002,7 @@ pub fn apply_event(mut s: State, move ev: EventJ) needs { std.sys.Env, std.sys.F
         s.poll_flush = 3u64
         s.running = false
         s.paused = false
+        s.ptt_active = false
         if s.queue_active {
             // A bad queued input must not stall later user-selected files.
             if s.queue_pos < s.queue.len() {
@@ -826,6 +1089,8 @@ pub fn start_file_job(mut s: State, mut child: Option<std.sys.IoChild>, mut cmds
 }
 
 pub fn start_live_job(mut s: State, mut child: Option<std.sys.IoChild>, mut cmds: ui.Cmds<Msg>) needs { std.sys.Process, std.sys.Env } {
+    let vaderr = vad_validation_error(s)
+    if !vaderr.is_empty() { s.error = vaderr; return }
     if s.dict_enabled {
         let verr = hotwords_validation_error(s.hotwords)
         if !verr.is_empty() { s.error = verr; return }
@@ -836,7 +1101,8 @@ pub fn start_live_job(mut s: State, mut child: Option<std.sys.IoChild>, mut cmds
     }
     s.request += 1u64
     let device = std.sys.Env.var("TINY_LIVE_DEVICE") ?? if s.device_choice is .Some(ix) && ix < s.devices.len() { s.devices[ix].id.clone() } else { "default" }
-    let line = live_json(s.request, device, lang_code(s.lang_choice), 4u64, active_hotwords(s), s.low_cpu, s.include_confidence)
+    let prefs = vad_prefs(s)
+    let line = live_json(s.request, device, lang_code(s.lang_choice), 4u64, active_hotwords(s), s.low_cpu, s.include_confidence, prefs.silence_ms, prefs.on, prefs.off)
     if send_bridge_line(mut child, line) {
         s.error = ""
         s.running = true
@@ -894,7 +1160,7 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option
             if s.running {
                 s.error = "Stop or cancel the active job before switching modes."
             } else {
-                s.mode = if ix == 0u64 { .File } else { .Live }
+                s.mode = if ix == 0u64 { .File } else if ix == 2u64 { .Agent } else { .Live }
                 s.error = ""
                 save_settings(s)
             }
@@ -952,7 +1218,7 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option
         .ToggleLowCpu => {
             s.low_cpu = !s.low_cpu
             save_settings(s)
-            s.status = if s.low_cpu { "Low CPU live mode enabled for the next session; latency is benchmarked separately." } else { "Normal live decode mode restored." }
+            s.status = if s.low_cpu { "Fast live mode enabled for the next session; it uses lower-latency scheduling and may slightly change recognition quality. Turn it off for conservative decoding." } else { "Conservative live decode mode restored." }
         }
         .ToggleConfidence => {
             s.include_confidence = !s.include_confidence
@@ -990,6 +1256,7 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option
             if control_job(mut s, mut child, "live_resume") { s.paused = false; s.status = "Listening." }
         }
         .StopLive => {
+            s.ptt_active = false
             if control_job(mut s, mut child, "live_stop") { s.status = "Stopping and flushing final audio…" }
         }
         .CancelJob => {
@@ -1042,6 +1309,14 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option
                     s.queue_active = false
                 }
             }
+            if s.pending_rerecord && !s.running && !s.queue_active {
+                s.pending_rerecord = false
+                if s.mode is .File {
+                    s.error = "Re-record is available in Live or Agent mode."
+                } else {
+                    start_live_job(mut s, mut child, mut cmds)
+                }
+            }
             if s.poll_flush > 0u64 { s.poll_flush -= 1u64 }
             let active = s.running || s.advance_queue || s.queue_active || s.poll_flush > 0u64
             if child is .Some(_) && active {
@@ -1050,7 +1325,12 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option
                 cmds.after(std.time.millis(delay.to_i64()), .Tick)
             }
         }
-        .EditText { text } => { s.edit_text = move text; s.edit_dirty = true }
+        .EditText { text } => {
+            if !s.edit_dirty { push_undo(mut s) }
+            s.edit_text = move text
+            s.edit_dirty = true
+            s.agent_confirming = false
+        }
         .CopyParagraph => { s.copy_paragraph_request = true; s.copy_all_request = false }
         .CopyAll => { s.copy_all_request = true; s.copy_paragraph_request = false }
         .QueueRemove { ix } => {
@@ -1093,6 +1373,93 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option
                     s.input_path = path
                     start_file_job(mut s, mut child, mut cmds, true)
                 }
+            }
+        }
+        .ToggleVadDynamic => {
+            s.vad_dynamic = !s.vad_dynamic
+            save_settings(s)
+            s.status = if s.vad_dynamic { "Dynamic quiet-input VAD adjustment enabled for the next recognition." } else { "Fixed VAD thresholds restored for the next recognition." }
+        }
+        .VadOnText { text } => { s.vad_on_text = move text; save_settings(s) }
+        .VadOffText { text } => { s.vad_off_text = move text; save_settings(s) }
+        .SilenceStopText { text } => { s.silence_stop_text = move text; save_settings(s) }
+        .PrepareAgentSend => {
+            if !(s.mode is .Agent) {
+                s.error = "Mock-agent sending is available in Agent mode."
+            } else if s.running {
+                s.error = "Stop recording before reviewing the draft; nothing is sent while input is active."
+            } else if s.edit_text.trim().is_empty() {
+                s.error = "Dictate or type a draft first; empty text is never sent."
+            } else {
+                s.agent_confirming = true
+                s.error = ""
+                s.status = "Review the exact draft. Send requires one more explicit confirmation."
+            }
+        }
+        .ConfirmAgentSend => {
+            if !s.agent_confirming {
+                s.error = "Review the draft first; there is no one-click automatic send."
+            } else if send_agent_mock(mut s) {
+                save_settings(s)
+                s.error = ""
+                s.status = "Sent explicitly to the local mock agent. Use Undo to restore the draft for editing; this does not undo the mock log entry."
+            } else {
+                s.error = "Could not write the local mock-agent log; nothing was sent."
+            }
+        }
+        .CancelAgentSend => {
+            s.agent_confirming = false
+            s.status = "Send cancelled; draft kept for editing."
+        }
+        .UndoDraft => {
+            if restore_undo(mut s) {
+                s.error = ""
+                s.status = "Draft edit undone locally."
+            } else {
+                s.error = "No draft edit is available to undo."
+            }
+        }
+        .Rerecord => {
+            if s.mode is .File {
+                s.error = "Re-record is available in Live or Agent mode."
+            } else {
+                if !s.edit_text.trim().is_empty() { push_undo(mut s) }
+                clear_voice_draft(mut s)
+                if s.running {
+                    if control_job(mut s, mut child, "cancel") {
+                        s.pending_rerecord = true
+                        s.status = "Interrupting current input; recording restarts after cancellation settles."
+                    }
+                } else {
+                    start_live_job(mut s, mut child, mut cmds)
+                }
+            }
+        }
+        .PttDown => {
+            if s.mode is .File {
+                s.error = "Push-to-talk is available in Live or Agent mode."
+            } else if s.running {
+                s.ptt_active = true
+            } else {
+                s.ptt_active = true
+                start_live_job(mut s, mut child, mut cmds)
+            }
+        }
+        .PttUp => {
+            if s.ptt_active || s.running {
+                if control_job(mut s, mut child, "live_stop") { s.status = "Push-to-talk released; finalizing audio." }
+            }
+            s.ptt_active = false
+        }
+        .TogglePtt => {
+            if s.mode is .File {
+                s.error = "Push-to-talk is available in Live or Agent mode."
+            } else if s.running {
+                if control_job(mut s, mut child, "live_stop") { s.status = "Hotkey stop; finalizing audio." }
+                s.ptt_active = false
+            } else {
+                s.ptt_active = true
+                start_live_job(mut s, mut child, mut cmds)
             }
         }
         .ExportTxt => export_current(mut s, "txt")

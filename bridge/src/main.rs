@@ -320,6 +320,18 @@ fn main() {
                 gain_mode,
                 low_cpu,
                 include_confidence,
+                silence_stop_ms,
+                vad_on,
+                vad_off,
+                redecode_onset_ms,
+                redecode_refresh_ms,
+                redecode_backoff_ms,
+                redecode_warmup_ms,
+                stable_partials,
+                hide_stream_tail,
+                live_beam,
+                final_beam,
+                inject_chunk_ms,
             } => {
                 let res: Result<(Arc<tinyasr::Models>, Arc<tinyasr::Vad>, JobControl), String> =
                     (|| {
@@ -344,6 +356,18 @@ fn main() {
                                 gain_mode,
                                 low_cpu,
                                 include_confidence,
+                                silence_stop_ms,
+                                vad_on,
+                                vad_off,
+                                redecode_onset_ms,
+                                redecode_refresh_ms,
+                                redecode_backoff_ms,
+                                redecode_warmup_ms,
+                                stable_partials,
+                                hide_stream_tail,
+                                live_beam,
+                                final_beam,
+                                inject_chunk_ms,
                                 vad,
                             );
                         });
@@ -426,6 +450,16 @@ pub fn paused(ctl: &JobControl) -> bool {
 }
 
 pub fn done(request: u64, audio: f32, started: std::time::Instant, cancelled: bool) {
+    done_with_reason(request, audio, started, cancelled, None);
+}
+
+pub fn done_with_reason(
+    request: u64,
+    audio: f32,
+    started: std::time::Instant,
+    cancelled: bool,
+    stop_reason: Option<String>,
+) {
     let elapsed = started.elapsed().as_secs_f32();
     emit(&EventOut::Done {
         request,
@@ -433,6 +467,7 @@ pub fn done(request: u64, audio: f32, started: std::time::Instant, cancelled: bo
         elapsed,
         realtime_factor: if elapsed > 0.0 { audio / elapsed } else { 0.0 },
         cancelled,
+        stop_reason,
     });
 }
 

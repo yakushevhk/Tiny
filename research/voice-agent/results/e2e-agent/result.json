@@ -1,0 +1,37 @@
+{
+  "simulated_input": true,
+  "not_microphone": true,
+  "mock_agent": true,
+  "fixture": "/home/ubuntu/repos/Tiny/fixtures/piper-ru-digits.opus",
+  "steps": [
+    "agent_mode_key",
+    "ptt_down",
+    "ptt_up"
+  ],
+  "window_id": "58720256",
+  "no_automatic_send": true,
+  "review_alone_no_send": true,
+  "send_log_exists": true,
+  "send_records": 1,
+  "schema_ok": true,
+  "record": {
+    "type": "agent_send",
+    "id": 1,
+    "lang": "ru",
+    "edited": false,
+    "bytes": 52,
+    "words": 5,
+    "text": "Назови число одеске, затем 41."
+  },
+  "log_mode": "0o600",
+  "dir_mode": "0o700",
+  "screenshots": [
+    "/tmp/va-final/e2e-agent/confirm-state.png",
+    "/tmp/va-final/e2e-agent/sent-state.png",
+    "/tmp/va-final/e2e-agent/sent-state-white.png",
+    "/tmp/va-final/e2e-agent/compact-status-white.png"
+  ],
+  "pass": true,
+  "ui_stderr_tail": "error: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\n",
+  "config_dir": "/tmp/tiny-agent-e2e-config-vvubs5d4"
+}

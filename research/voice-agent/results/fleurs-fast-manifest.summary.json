@@ -1,0 +1,12 @@
+{
+  "rows": 24,
+  "min_rate": 2.2337,
+  "max_rate": 2.619,
+  "mean_rate": 2.3913583333333333,
+  "license": "CC-BY-SA-4.0",
+  "not_redistributed": true,
+  "method": "top reference words per audio-duration second within local RU FLEURS validation rows",
+  "asr_span_words_s_mean": 2.870889963659478,
+  "asr_span_words_s_min": 2.0920502092050213,
+  "asr_span_words_s_max": 3.5398230088495577
+}

@@ -1,0 +1,65 @@
+{
+  "note": "screening realtime-injected input delivery chunk sweep; not microphone evidence; model encoder streaming cadence unchanged",
+  "rows": [
+    {
+      "chunk_ms": 40,
+      "wer": 0.16333333333333333,
+      "ttfp_onset_p50": 0.13522353172302246,
+      "ttfp_onset_p95": 0.28378230285644535,
+      "ttfsw_onset_p50": 0.26932416915893553,
+      "ttfsw_onset_p95": 0.4990991592407227,
+      "ttfa_p50": 0.21359115409851048,
+      "ttfa_p95": 0.25631749439239493,
+      "partials_mean": 20.25,
+      "overflow_rows": 0
+    },
+    {
+      "chunk_ms": 80,
+      "wer": 0.16333333333333333,
+      "ttfp_onset_p50": 0.1332930564880371,
+      "ttfp_onset_p95": 0.2456328148841858,
+      "ttfsw_onset_p50": 0.24344860076904296,
+      "ttfsw_onset_p95": 0.5019893884658814,
+      "ttfa_p50": 0.2128711795806879,
+      "ttfa_p95": 0.2670944552421568,
+      "partials_mean": 20.55,
+      "overflow_rows": 0
+    },
+    {
+      "chunk_ms": 100,
+      "wer": 0.16333333333333333,
+      "ttfp_onset_p50": 0.13431622982025146,
+      "ttfp_onset_p95": 0.25839407396316527,
+      "ttfsw_onset_p50": 0.2684917497634888,
+      "ttfsw_onset_p95": 0.4999837398529053,
+      "ttfa_p50": 0.19416628837585392,
+      "ttfa_p95": 0.3519191484451294,
+      "partials_mean": 20.2,
+      "overflow_rows": 0
+    },
+    {
+      "chunk_ms": 160,
+      "wer": 0.16333333333333333,
+      "ttfp_onset_p50": 0.13473453521728515,
+      "ttfp_onset_p95": 0.24963543939590455,
+      "ttfsw_onset_p50": 0.24638900756835935,
+      "ttfsw_onset_p95": 0.5005363583564758,
+      "ttfa_p50": 0.22622542095184306,
+      "ttfa_p95": 0.41063666152954087,
+      "partials_mean": 20.25,
+      "overflow_rows": 0
+    },
+    {
+      "chunk_ms": 320,
+      "wer": 0.16333333333333333,
+      "ttfp_onset_p50": 0.13355472087860107,
+      "ttfp_onset_p95": 0.24221340370178224,
+      "ttfsw_onset_p50": 0.24229894638061522,
+      "ttfsw_onset_p95": 0.5067798852920532,
+      "ttfa_p50": 0.20772598743438664,
+      "ttfa_p95": 0.2948497276306151,
+      "partials_mean": 20.75,
+      "overflow_rows": 0
+    }
+  ]
+}

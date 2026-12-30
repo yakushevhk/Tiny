@@ -1,0 +1,41 @@
+{
+  "method": "positive per-interval process-tree CPU integral",
+  "rows": [
+    {
+      "path": "/tmp/tiny-warmup-screen/warmup200-resources.json",
+      "cpu_seconds": 47.399999999999984,
+      "peak_rss_kib": 128928,
+      "end_rss_kib": 128928,
+      "cpu_percent_p50": 33.179418692630776,
+      "cpu_percent_p95": 83.89528897125452,
+      "duration_wall": 125.08191299438477
+    },
+    {
+      "path": "/tmp/tiny-warmup-screen/warmup400-resources.json",
+      "cpu_seconds": 54.49000000000005,
+      "peak_rss_kib": 130128,
+      "end_rss_kib": 34776,
+      "cpu_percent_p50": 38.879815941423104,
+      "cpu_percent_p95": 93.68411079788962,
+      "duration_wall": 125.798011302948
+    },
+    {
+      "path": "/tmp/tiny-warmup-screen/warmup800-resources.json",
+      "cpu_seconds": 58.52,
+      "peak_rss_kib": 130664,
+      "end_rss_kib": 34744,
+      "cpu_percent_p50": 42.88971345251857,
+      "cpu_percent_p95": 87.79821225224957,
+      "duration_wall": 125.9351418018341
+    },
+    {
+      "path": "/tmp/tiny-chunk-sweep/chunk100-resources.json",
+      "cpu_seconds": 58.52,
+      "peak_rss_kib": 130664,
+      "end_rss_kib": 34744,
+      "cpu_percent_p50": 42.88971345251857,
+      "cpu_percent_p95": 87.79821225224957,
+      "duration_wall": 125.9351418018341
+    }
+  ]
+}

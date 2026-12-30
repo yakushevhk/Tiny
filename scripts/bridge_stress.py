@@ -50,6 +50,17 @@ def wait(ev,pred,timeout=15):
   time.sleep(.01)
  return None
 
+def wait_done(ev,request,timeout=15):
+ end=time.time()+timeout
+ done=None; started=None
+ while time.time()<end:
+  ss=[e for e in ev if e.get('type')=='started' and e.get('request')==request]
+  if ss: started=ss[-1]
+  ds=[e for e in ev if e.get('type')=='done' and e.get('request')==request]
+  if ds: return ds[-1],started
+  time.sleep(.01)
+ return done,started
+
 def main():
  ap=argparse.ArgumentParser(); ap.add_argument('--bridge',default='bridge/target/release/tiny-bridge'); ap.add_argument('--models',default='models'); ap.add_argument('--speech',default='fixtures/piper-ru-digits.opus'); ap.add_argument('--work',default='/tmp/tiny-stress'); a=ap.parse_args()
  silence,noise,bad,unk,trunc=make_inputs(a.work)
@@ -58,6 +69,13 @@ def main():
   lst=Path(a.work)/"concat.txt"; lst.write_text(("file '"+str(Path(a.speech).resolve())+"'\n" )*30)
   try: run(["ffmpeg","-y","-v","error","-f","concat","-safe","0","-i",str(lst),"-c","copy",str(longp)])
   except Exception: longp=Path(a.speech)
+ speech_tail=Path(a.work)/"speech-tail-silence.wav"
+ if not speech_tail.exists():
+  run(["ffmpeg","-y","-v","error","-i",str(Path(a.speech).resolve()),"-af","apad=pad_dur=2","-t","4.4","-ar","16000","-ac","1",str(speech_tail)])
+ speech_gap=Path(a.work)/"speech-gap-speech-brief.wav"
+ if not speech_gap.exists():
+  sp=str(Path(a.speech).resolve())
+  run(["ffmpeg","-y","-v","error","-i",sp,"-f","lavfi","-i","anullsrc=r=16000:cl=mono","-i",sp,"-filter_complex","[0:a]aresample=16000,aformat=sample_fmts=fltp:channel_layouts=mono[a];[1:a]atrim=duration=0.2,asetpts=PTS-STARTPTS[s];[2:a]aresample=16000,aformat=sample_fmts=fltp:channel_layouts=mono[b];[a][s][b]concat=n=3:v=0:a=1[out]","-map","[out]","-ar","16000","-ac","1",str(speech_gap)])
  p,ev,err=start(a.bridge)
  def req(x): send(p,x)
  m=Path(a.models)
@@ -209,6 +227,46 @@ def main():
  errors=[e for e in recent if e.get('type')=='error']
  max_gap=max(gaps or [0.0])
  checks['mock_capture_dropout']={'pass':bool(st and dn and not dn.get('cancelled') and not errors and max_gap>0.7),'mock':True,'not_microphone':True,'simulated_input':bool((st or {}).get('simulated_input')),'max_input_gap':max_gap,'level_events':len(levels),'errors':errors,'done':dn}
+
+ # Configurable standalone-VAD silence auto-stop. Realtime injection is not a
+ # microphone; this checks pipeline termination and the machine-readable reason.
+ if speech_tail.exists():
+  before=len(ev)
+  req({'type':'live_start','request':64,'device':'injectrt:'+str(speech_tail),'lang':'ru','beam':4,'hotwords':[],'silence_stop_ms':700,'vad_on':0.08,'vad_off':0.04})
+  st=wait(ev,lambda e:e.get('type')=='started' and e.get('request')==64,5)
+  dn=wait(ev,lambda e:e.get('type')=='done' and e.get('request')==64,8)
+  recent=[e for e in ev[before:] if e.get('request')==64]
+  checks['vad_silence_autostop']={'pass':bool(st and dn and dn.get('stop_reason')=='silence' and dn.get('audio',99)<4.4 and not dn.get('cancelled')),'simulated_input':bool((st or {}).get('simulated_input')),'not_microphone':True,'audio':(dn or {}).get('audio'),'stop_reason':(dn or {}).get('stop_reason'),'overflow':sum(1 for e in recent if e.get('type')=='overflow')}
+ else:
+  checks['vad_silence_autostop']={'pass':False,'error':'speech tail fixture missing'}
+
+ # Speech after a brief intra-turn silence shorter than the configured stop window
+ # must re-arm the monitor: auto-stop is end-of-input assistance, not truncation of
+ # a later utterance inside the same turn. A genuinely longer silence is supposed to stop.
+ if speech_gap.exists():
+  before=len(ev); req({'type':'live_start','request':129,'device':'injectrt:'+str(speech_gap),'lang':'ru','beam':4,'hotwords':[],'silence_stop_ms':700,'vad_on':0.08,'vad_off':0.04})
+  dn,st=wait_done(ev,129,18)
+  recent=ev[before:]
+  checks['vad_silence_resume_not_truncated']={'pass':bool(st and dn and not dn.get('cancelled') and dn.get('audio',0)>4.8 and dn.get('stop_reason')!='silence'),'simulated_input':bool((st or {}).get('simulated_input')),'not_microphone':True,'audio':(dn or {}).get('audio'),'stop_reason':(dn or {}).get('stop_reason'),'overflow':sum(1 for e in recent if e.get('type')=='overflow')}
+ else:
+  checks['vad_silence_resume_not_truncated']={'pass':False,'error':'speech gap fixture missing'}
+
+ # Invalid silence/VAD values are rejected before capture starts.
+ for request,cfg,key,needle in [
+  (65,{'silence_stop_ms':100},'invalid_silence_rejected','silence_stop_ms'),
+  (66,{'silence_stop_ms':700,'vad_on':0.2,'vad_off':0.8},'invalid_vad_thresholds_rejected','invalid live vad thresholds'),
+  (67,{'redecode_refresh_ms':40},'invalid_redecode_refresh_rejected','redecode_refresh_ms'),
+  (68,{'final_beam':17},'invalid_final_beam_rejected','final_beam'),
+  (69,{'live_beam':17},'invalid_live_beam_rejected','live_beam'),
+  (70,{'redecode_backoff_ms':40},'invalid_redecode_backoff_rejected','redecode_backoff_ms'),
+  (71,{'redecode_warmup_ms':100},'invalid_redecode_warmup_rejected','redecode_warmup_ms'),
+  (72,{'inject_chunk_ms':10},'invalid_inject_chunk_rejected','inject_chunk_ms'),
+ ]:
+  before=len(ev)
+  req({'type':'live_start','request':request,'device':'injectrt:'+str(speech_tail),'lang':'ru','beam':4,'hotwords':[],**cfg})
+  er=wait(ev,lambda e,r=request,n=needle:e.get('type')=='error' and e.get('request')==r and n in e.get('message',''),5)
+  started=any(e.get('type')=='started' and e.get('request')==request for e in ev[before:])
+  checks[key]={'pass':bool(er) and not started,'error':er,'started':started}
 
  # repeated sessions in one process
  ok=0

@@ -1,0 +1,41 @@
+{
+  "note": "screening adaptive warmup sweep; not adoption evidence until paired full n>=100 confirmation",
+  "rows": [
+    {
+      "warmup_ms": 200,
+      "wer": 0.16333333333333333,
+      "ttfp_onset_p50": 0.13405277729034423,
+      "ttfp_onset_p95": 0.2421710844039917,
+      "ttfsw_onset_p50": 0.5120505046844482,
+      "ttfsw_onset_p95": 0.8125120639801027,
+      "ttfa_p50": 0.19672893047332707,
+      "ttfa_p95": 0.28293722677230826,
+      "partials_mean": 15.45,
+      "overflow_rows": 0
+    },
+    {
+      "warmup_ms": 400,
+      "wer": 0.16333333333333333,
+      "ttfp_onset_p50": 0.13323690891265869,
+      "ttfp_onset_p95": 0.24200762462615968,
+      "ttfsw_onset_p50": 0.24237273693084715,
+      "ttfsw_onset_p95": 1.0852707266807555,
+      "ttfa_p50": 0.20952299022674525,
+      "ttfa_p95": 0.35341539192199695,
+      "partials_mean": 17.45,
+      "overflow_rows": 0
+    },
+    {
+      "warmup_ms": 800,
+      "wer": 0.16333333333333333,
+      "ttfp_onset_p50": 0.13431622982025146,
+      "ttfp_onset_p95": 0.25839407396316527,
+      "ttfsw_onset_p50": 0.2684917497634888,
+      "ttfsw_onset_p95": 0.4999837398529053,
+      "ttfa_p50": 0.19416628837585392,
+      "ttfa_p95": 0.3519191484451294,
+      "partials_mean": 20.2,
+      "overflow_rows": 0
+    }
+  ]
+}

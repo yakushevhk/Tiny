@@ -105,3 +105,42 @@ test "dictionary validation enforces upstream limits and opt-in state" {
     s.dict_enabled = true
     assert active_hotwords(s).len() == 2u64
 }
+
+test "voice agent vad validation and defaults are explicit" {
+    let s = State {}
+    assert vad_validation_error(s) == ""
+    let p = vad_prefs(s)
+    assert p.on == 0.08f32 && p.off == 0.04f32 && p.silence_ms == 0u64
+    s.vad_on_text = "0.2"
+    s.vad_off_text = "0.8"
+    assert vad_validation_error(s) != ""
+    s.vad_on_text = "0.08"
+    s.vad_off_text = "0.04"
+    s.silence_stop_text = "100"
+    assert vad_validation_error(s) != ""
+    s.silence_stop_text = "700"
+    assert vad_validation_error(s) == ""
+}
+
+test "draft undo restores edit and confirmation is cleared" {
+    let s = State {}
+    s.edit_text = "первый вариант"
+    push_undo(mut s)
+    s.edit_text = "второй вариант"
+    s.agent_confirming = true
+    assert restore_undo(mut s)
+    assert s.edit_text == "первый вариант"
+    assert s.edit_dirty
+    assert !s.agent_confirming
+    assert !restore_undo(mut s)
+}
+
+test "mock agent jsonl is capped and record schema is machine readable" {
+    let body = capped_jsonl("{\"id\":1}\n{\"id\":2}\n", "{\"id\":3}", 2u64)
+    assert body == "{\"id\":2}\n{\"id\":3}\n"
+    let rec = AgentRecordJ { id: 7u64, lang: "ru", edited: true, bytes: 6u64, words: 1u64, text: "привет" }
+    let js = std.json.encode(rec)
+    assert js.contains("\"type\":\"agent_send\"")
+    assert js.contains("\"id\":7")
+    assert js.contains("привет")
+}

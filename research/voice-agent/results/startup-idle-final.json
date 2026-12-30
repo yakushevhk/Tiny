@@ -1,0 +1,120 @@
+{
+  "simulated_input": false,
+  "not_microphone": true,
+  "ui": {
+    "preexisting_tiny_windows": 0,
+    "startup_to_window_s": 0.0341486930847168,
+    "idle_cpu_percent_p50": 0.0,
+    "idle_cpu_percent_p95": 0.0,
+    "idle_rss_peak_kib": 145928,
+    "idle_rss_end_kib": 145928,
+    "peak_threads": 36,
+    "samples": [
+      {
+        "wall": 0.5028793811798096,
+        "rss_kib": 145928,
+        "threads": 36,
+        "cpu_percent": 107.38171661940608
+      },
+      {
+        "wall": 1.005730152130127,
+        "rss_kib": 145928,
+        "threads": 36,
+        "cpu_percent": 0.0
+      },
+      {
+        "wall": 1.5085692405700684,
+        "rss_kib": 145928,
+        "threads": 36,
+        "cpu_percent": 0.0
+      },
+      {
+        "wall": 2.011676788330078,
+        "rss_kib": 145928,
+        "threads": 36,
+        "cpu_percent": 0.0
+      },
+      {
+        "wall": 2.514606475830078,
+        "rss_kib": 145928,
+        "threads": 36,
+        "cpu_percent": 0.0
+      },
+      {
+        "wall": 3.0174968242645264,
+        "rss_kib": 145928,
+        "threads": 36,
+        "cpu_percent": 0.0
+      },
+      {
+        "wall": 3.520545244216919,
+        "rss_kib": 145928,
+        "threads": 36,
+        "cpu_percent": 0.0
+      },
+      {
+        "wall": 4.0234692096710205,
+        "rss_kib": 145928,
+        "threads": 36,
+        "cpu_percent": 0.0
+      },
+      {
+        "wall": 4.5263988971710205,
+        "rss_kib": 145928,
+        "threads": 36,
+        "cpu_percent": 0.0
+      },
+      {
+        "wall": 5.029385089874268,
+        "rss_kib": 145928,
+        "threads": 36,
+        "cpu_percent": 0.0
+      },
+      {
+        "wall": 5.5322651863098145,
+        "rss_kib": 145928,
+        "threads": 36,
+        "cpu_percent": 0.0
+      },
+      {
+        "wall": 6.035121917724609,
+        "rss_kib": 145928,
+        "threads": 36,
+        "cpu_percent": 0.0
+      },
+      {
+        "wall": 6.5380260944366455,
+        "rss_kib": 145928,
+        "threads": 36,
+        "cpu_percent": 0.0
+      },
+      {
+        "wall": 7.040887832641602,
+        "rss_kib": 145928,
+        "threads": 36,
+        "cpu_percent": 0.0
+      },
+      {
+        "wall": 7.543789625167847,
+        "rss_kib": 145928,
+        "threads": 36,
+        "cpu_percent": 0.0
+      },
+      {
+        "wall": 8.046672582626343,
+        "rss_kib": 145928,
+        "threads": 36,
+        "cpu_percent": 0.0
+      }
+    ],
+    "stderr_tail": "error: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\nerror: XDG_RUNTIME_DIR not set in the environment.\n"
+  },
+  "bridge": {
+    "model_load_wall_s": 0.47700023651123047,
+    "loaded": true,
+    "rss_after_load_kib": 59888,
+    "rss_after_2s_idle_kib": 59888,
+    "threads_after_load": 2,
+    "idle_ticks_delta_2s": 0
+  }
+}

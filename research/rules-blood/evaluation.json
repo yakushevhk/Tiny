@@ -1,0 +1,27 @@
+{
+  "status": "infrastructure prototype only",
+  "blood_check": "pass",
+  "blood_tests_passed": 9,
+  "blood_tests_failed": 0,
+  "real_word_recognition": false,
+  "recognition_coverage": 0.0,
+  "false_accepts": "not measurable: no recognition decisions implemented",
+  "rejection_rate": "not measurable: no rejection policy implemented",
+  "heldout_wer": "not measurable: no recognizer output",
+  "latency": "not measurable: no recognizer runtime path",
+  "exact_global_equivalence": false,
+  "exact_joiner_rule_scope": "linear argmax inequalities are exact only after neural encoder/decoder hidden state h exists; they are not a standalone non-neural recognizer",
+  "implemented_explicit_parts": [
+    "TZF3 container parser",
+    "PCM16 mono WAV parser",
+    "mean-square energy and zero-crossing frames",
+    "explicit DTW/template matching scaffold"
+  ],
+  "missing_before_quality_metrics_are_meaningful": [
+    "deterministic spectral features such as FFT/filterbank/MFCC-like explicit transforms",
+    "voice activity/rejection policy",
+    "phonetic or word templates derived/licensed appropriately",
+    "finite-state lexicon and partial/commit/final semantics",
+    "heldout speaker/word evaluation including unseen words"
+  ]
+}

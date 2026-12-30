@@ -286,11 +286,39 @@ pub struct Options {
     /// Save CPU in live sessions (for low/mid-range devices): run the end-of-turn head once per pause on a shorter
     /// window, count its time against the re-decode budget, and space out periodic re-decodes.
     pub low_cpu: bool,
+    /// Minimum voiced onset evidence, in 40 ms live frames, before a periodic full-context
+    /// re-decode may run. The upstream default is 5 (200 ms); lower values are an opt-in
+    /// latency/cadence experiment and do not change model weights or streaming encoder chunks.
+    pub live_onset_frames: usize,
+    /// Optional floor for periodic full-context re-decode cadence in milliseconds.
+    /// Zero preserves upstream behavior (320 ms normally, 640 ms in low-CPU mode).
+    /// This is an opt-in latency/CPU Pareto control, not a model or streaming-chunk change.
+    pub redecode_refresh_ms: usize,
+    /// When true, live partial display only includes the longest prefix confirmed by
+    /// two consecutive full-context re-decodes and suppresses unconfirmed stream tail
+    /// text behind it. Final recognition is unchanged; this is a UX stability control.
+    pub stable_partials: bool,
+    /// Optional beam width for mid-sentence live re-decodes. Zero preserves upstream
+    /// behavior (beam 1 in low-CPU mode, otherwise `beam`).
+    pub live_beam: usize,
+    /// Optional override for the final/sentence-end full-context beam. Zero preserves
+    /// upstream behavior (`beam` for final passes; beam 1 only for low-CPU mid-sentence
+    /// refreshes). This is an opt-in quality/speed Pareto control, not a weight change.
+    pub final_beam: usize,
+    /// Hide the incremental streaming tail from transient partial display. Full-context
+    /// words and final recognition are unchanged; this is a UX stability experiment.
+    pub hide_stream_tail: bool,
+    /// Optional later-turn re-decode cadence floor in milliseconds when adaptive
+    /// cadence is enabled. Zero disables adaptive backoff.
+    pub redecode_backoff_ms: usize,
+    /// Initial voiced-audio window in milliseconds that uses `redecode_refresh_ms`
+    /// before adaptive backoff. Zero uses 1000 ms when backoff is enabled.
+    pub redecode_warmup_ms: usize,
 }
 
 impl Default for Options {
     fn default() -> Options {
-        Options { clock: None, decode_rtf: 0.1, beam: DEFAULT_BEAM, low_cpu: false }
+        Options { clock: None, decode_rtf: 0.1, beam: DEFAULT_BEAM, low_cpu: false, live_onset_frames: 5, redecode_refresh_ms: 0, stable_partials: false, live_beam: 0, final_beam: 0, hide_stream_tail: false, redecode_backoff_ms: 0, redecode_warmup_ms: 0 }
     }
 }
 

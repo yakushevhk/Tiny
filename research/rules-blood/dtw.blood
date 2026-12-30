@@ -1,0 +1,69 @@
+namespace tiny_rules
+
+pub struct FeatureVec {
+    pub mean_square: f64 = 0.0
+    pub zero_crossings: f64 = 0.0
+}
+
+pub struct Template {
+    pub label: str = ""
+    pub frames: Vec<FeatureVec> = []
+}
+
+fn feature_cost(a: FeatureVec, b: FeatureVec) -> f64 {
+    let de = a.mean_square - b.mean_square
+    let dz = (a.zero_crossings - b.zero_crossings) / 20.0
+    de * de + dz * dz
+}
+
+pub fn dtw_distance(a: Vec<FeatureVec>, b: Vec<FeatureVec>) -> f64 {
+    if a.is_empty() || b.is_empty() { return 1.0e100 }
+    let width = b.len() + 1u64
+    let prev: Vec<f64> = []
+    let cur: Vec<f64> = []
+    for _ in 0u64..width { prev.push(1.0e100); cur.push(1.0e100) }
+    prev[0u64] = 0.0
+    for i in 1u64..=a.len() {
+        cur[0u64] = 1.0e100
+        for j in 1u64..=b.len() {
+            let cost = feature_cost(a[i - 1u64], b[j - 1u64])
+            let best = prev[j].min(prev[j - 1u64]).min(cur[j - 1u64])
+            cur[j] = cost + best
+        }
+        for j in 0u64..width { prev[j] = cur[j] }
+    }
+    prev[b.len()] / (a.len() + b.len()).to_f64()
+}
+
+pub fn best_template(input: Vec<FeatureVec>, templates: Vec<Template>) -> Option<str> {
+    let best_label: Option<str> = .None
+    let best = 1.0e100
+    for t in templates {
+        let d = dtw_distance(input, t.frames)
+        if d < best {
+            best = d
+            best_label = .Some(t.label.clone())
+        }
+    }
+    best_label
+}
+
+fn fv(e: f64, z: f64) -> FeatureVec {
+    FeatureVec { mean_square: e, zero_crossings: z }
+}
+
+test "dtw exact template is closest" {
+    let input: Vec<FeatureVec> = []
+    input.push(fv(0.001, 2.0))
+    input.push(fv(0.002, 3.0))
+    let quiet = Template { label: "quiet", frames: [fv(0.0001, 0.0), fv(0.0001, 0.0)] }
+    let tone = Template { label: "tone", frames: [fv(0.001, 2.0), fv(0.002, 3.0)] }
+    let templates: Vec<Template> = []
+    templates.push(move quiet)
+    templates.push(move tone)
+    assert best_template(input, templates) == .Some("tone")
+}
+
+test "dtw rejects empty input with infinite distance" {
+    assert dtw_distance([], [fv(0.0, 0.0)]) == 1.0e100
+}

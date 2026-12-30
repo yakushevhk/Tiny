@@ -29,12 +29,6 @@ const CTX: i64 = 4 * SR;
 const PAUSE: i64 = 8;
 /// Silence the end-of-turn head is asked after (0.24 s).
 pub(crate) const PAD: i64 = 6;
-/// Re-decode at least this often (0.32 s) while there is new audio: the stream's words are often corrected by the
-/// re-decode, so this is how soon the right word shows. A slow device re-decodes less often: the gap after each one is
-/// twice its time (at most ~1/3 of real time).
-const REFRESH: i64 = 5120;
-/// Frames of speech (0.2 s) a re-decode waits for when a sound begins.
-const ONSET: usize = 5;
 /// Frames of speech (0.4 s) behind words that stay when the next re-decode writes nothing.
 const HEARD: usize = 10;
 /// Audio a re-decode must have heard after a sentence end it writes before that sentence is frozen (s).
@@ -71,6 +65,7 @@ pub struct Session<'m> {
     spoke: bool,
     eou: bool,
     turn0: i64,
+    voice0: i64,
     gap: f64,
     ctx_len: i64,
     ended: bool,
@@ -123,6 +118,7 @@ impl<'m> Session<'m> {
             spoke: false,
             eou: false,
             turn0: 0,
+            voice0: 0,
             gap: 0.0,
             ctx_len: 0,
             ended: true,
@@ -203,7 +199,11 @@ impl<'m> Session<'m> {
             self.frame(&rest);
         }
         self.finished = true;
-        if !self.skip_stream {
+        // Low-CPU live input never uses the tokens returned by the terminal stream
+        // flush in this pinned runtime, and the stream is not read again after finish.
+        // Skip that dead compute there; the final full-beam re-decode still runs, so
+        // normal mode and final recognition semantics remain conservative.
+        if !self.skip_stream && !self.opt.low_cpu {
             self.stream.finish();
         }
         self.redecode(true);
@@ -318,10 +318,30 @@ impl<'m> Session<'m> {
             }
             tw.drain(..k);
         }
+        // Optionally show only the longest prefix two consecutive full-context
+        // re-decodes wrote. Final recognition still uses the complete open region;
+        // this affects only transient partial presentation.
+        let stable_len = if self.opt.stable_partials {
+            self.open
+                .iter()
+                .position(|w| {
+                    !self
+                        .sure
+                        .iter()
+                        .any(|o| (o.te - w.te).abs() < 0.5 && norm(&o.w) == norm(&w.w))
+                })
+                .unwrap_or(self.open.len())
+        } else {
+            self.open.len()
+        };
         // the tail's first letter is capitalized as one string (the first word with a letter)
-        let mut open = self.cap_first(&self.open);
+        let mut open = self.cap_first(&self.open[..stable_len]);
         let from = open.last().map_or(self.last_end, |w| w.end as f64); // the tail goes on after the open words
-        let mut tail: Vec<Word> = self.out(&tw, tw.iter().map(|w| w.w.clone()), from);
+        let mut tail: Vec<Word> = if stable_len < self.open.len() || self.opt.hide_stream_tail {
+            Vec::new()
+        } else {
+            self.out(&tw, tw.iter().map(|w| w.w.clone()), from)
+        };
         if self.open.is_empty() && self.ended {
             if let Some(w) = tail.iter_mut().find(|w| w.text.chars().any(|c| c.is_alphanumeric())) {
                 w.text = cap(&w.text);
@@ -363,7 +383,15 @@ impl<'m> Session<'m> {
         let t0 = self.now();
         // the search on this thread: other threads sleep through its small steps (fewer cycles, a few ms later);
         // in low_cpu mode, mid-sentence live refreshes use greedy (beam 1), while sentence-end / finish use opt.beam
-        let beam = if self.opt.low_cpu && !final_pass { 1 } else { self.opt.beam };
+        let beam = if final_pass && self.opt.final_beam > 0 {
+            self.opt.final_beam
+        } else if !final_pass && self.opt.live_beam > 0 {
+            self.opt.live_beam
+        } else if self.opt.low_cpu && !final_pass {
+            1
+        } else {
+            self.opt.beam
+        };
         let tk = self.m.asr.full(&x, self.lang, beam, true, self.ctx_graph.as_ref());
         let secs = match (t0, self.now()) {
             (Some(a), Some(b)) => b - a,
@@ -554,6 +582,9 @@ impl<'m> Session<'m> {
         // the re-decode hears the word's end (speech before that cancels it); a "no" is asked again at 0.48 s; or
         // after 3 s of silence anyway (without the head: 1.6 s)
         if voiced {
+            if !self.spoke {
+                self.voice0 = self.pos;
+            }
             self.spoke = true;
             self.eou = false;
             self.unfinished = false;
@@ -611,9 +642,23 @@ impl<'m> Session<'m> {
             self.full_dirty = true; // the stream heard something even if the VAD did not say so
         }
         // at most ~1/3 of real time on re-decodes (1/4 in low_cpu): the next one waits for 2x (3x) the audio the last one took
-        let refresh = if self.opt.low_cpu { REFRESH * 2 } else { REFRESH };
+        let base_refresh = if self.opt.redecode_refresh_ms > 0 {
+            self.opt.redecode_refresh_ms
+        } else if self.opt.low_cpu {
+            640
+        } else {
+            320
+        };
+        let mut refresh_ms = base_refresh;
+        if self.opt.redecode_backoff_ms > 0 {
+            let warmup = if self.opt.redecode_warmup_ms > 0 { self.opt.redecode_warmup_ms } else { 1000 };
+            if (self.pos - self.voice0) as f64 / SR as f64 * 1000.0 >= warmup as f64 {
+                refresh_ms = refresh_ms.max(self.opt.redecode_backoff_ms);
+            }
+        }
+        let refresh = (SR as usize * refresh_ms / 1000) as i64;
         // not on the first moments of a sound: the model guesses whole words from 40 ms of it
-        let onset = voiced && self.vf.iter().rev().take(ONSET).any(|v| !v);
+        let onset = voiced && self.vf.iter().rev().take(self.opt.live_onset_frames.max(1)).any(|v| !v);
         if self.full_dirty
             && !onset
             && (self.pos - self.full_at) as f64 >= self.gap

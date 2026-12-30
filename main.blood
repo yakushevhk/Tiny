@@ -39,14 +39,14 @@ pub fn main() -> u8 {
             while r.next(mut s,
                 { state, mut sh => {
                     sh.window_with(.Main, "Tiny", ui.app.WindowSpec {
-                        kind: .Standard { initial_size: ui.Size.new(760.0, 560.0) },
+                        kind: .Standard { initial_size: ui.Size.new(760.0, 720.0) },
                         theme: theme_kind(state),
                     })
                     sh.on_close(.WindowClose)
                     if state.overlay_open {
                         sh.window_with(.Hud, "Tiny Live", ui.app.WindowSpec {
                             kind: .Standard {
-                                initial_size: ui.Size.new(540.0, 104.0),
+                                initial_size: ui.Size.new(540.0, 150.0),
                                 initial_origin: .Some(ui.app.Point.new(24.0, 24.0)),
                                 visible: true,
                             },

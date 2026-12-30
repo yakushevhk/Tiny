@@ -81,6 +81,49 @@ pub enum Command {
         low_cpu: bool,
         #[serde(default)]
         include_confidence: bool,
+        /// Disabled when zero; otherwise automatically finishes live capture after
+        /// this much continuous standalone-VAD silence following detected speech.
+        #[serde(default)]
+        silence_stop_ms: u64,
+        #[serde(default = "default_vad_on")]
+        vad_on: f32,
+        #[serde(default = "default_vad_off")]
+        vad_off: f32,
+        /// Zero keeps the upstream 200 ms onset guard. Otherwise a bounded opt-in
+        /// live re-decode cadence experiment in milliseconds.
+        #[serde(default)]
+        redecode_onset_ms: u64,
+        /// Zero keeps upstream re-decode cadence; nonzero is an explicit cadence floor
+        /// in milliseconds for quality/speed rollback experiments.
+        #[serde(default)]
+        redecode_refresh_ms: u64,
+        /// Optional adaptive later-turn re-decode cadence floor in milliseconds.
+        /// Zero disables adaptive backoff.
+        #[serde(default)]
+        redecode_backoff_ms: u64,
+        /// Optional adaptive fast-cadence warmup after voiced onset in milliseconds.
+        /// Zero selects the library default when backoff is enabled.
+        #[serde(default)]
+        redecode_warmup_ms: u64,
+        /// Show only twice-confirmed live partial prefixes when true. Final output is unchanged.
+        #[serde(default)]
+        stable_partials: bool,
+        /// Hide the incremental streaming tail in transient partial display when true.
+        /// Full-context open words and final output remain visible/unchanged.
+        #[serde(default)]
+        hide_stream_tail: bool,
+        /// Zero keeps upstream mid-sentence beam behavior; nonzero is an explicit live
+        /// re-decode beam-width override.
+        #[serde(default)]
+        live_beam: u64,
+        /// Zero keeps upstream final-beam behavior; nonzero is an explicit final-pass
+        /// beam-width override for quality/speed rollback experiments.
+        #[serde(default)]
+        final_beam: u64,
+        /// Test-only injected-audio chunk size in milliseconds. Zero selects 100 ms.
+        /// Ignored for real capture devices.
+        #[serde(default)]
+        inject_chunk_ms: u64,
     },
     LivePause {
         request: u64,
@@ -111,6 +154,12 @@ fn default_context_score() -> f32 {
 }
 fn default_gain_mode() -> String {
     "off".into()
+}
+fn default_vad_on() -> f32 {
+    0.08
+}
+fn default_vad_off() -> f32 {
+    0.04
 }
 
 #[derive(Debug, Serialize)]
@@ -182,6 +231,8 @@ pub enum EventOut {
         elapsed: f32,
         realtime_factor: f32,
         cancelled: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        stop_reason: Option<String>,
     },
     Error {
         request: u64,

@@ -1,0 +1,28 @@
+namespace tiny_rules
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    let path = std.sys.Env.arg(0u64) ?? ""
+    if path.is_empty() {
+        std.sys.Stdio.eprintln("usage: tiny-rules <model.tzf>")
+        return 2u8
+    }
+    let data = try { std.sys.Fs.read(path)? } catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("cannot read model")
+            return 1u8
+        }
+    }
+    match parse_tzf(data) {
+        .Some(info) => {
+            let integer = integer_tensor_count(info)
+            let values = logical_value_count(info)
+            let stored = stored_byte_count(info)
+            std.sys.Stdio.write_out("magic=${info.magic} tensors=${info.tensors.len()} integer_tensors=${integer} logical_values=${values} stored_bytes=${stored} pieces=${info.pieces} numeric_settings=${info.numeric_settings} text_settings=${info.text_settings}\n") ?? ()
+            0u8
+        }
+        .None => {
+            std.sys.Stdio.eprintln("invalid or unsupported tzf")
+            1u8
+        }
+    }
+}
