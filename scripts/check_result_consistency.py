@@ -10,6 +10,9 @@ def main(root='benchmark/results'):
         if not os.path.exists(sp): continue
         summary=json.load(open(sp,encoding='utf8')); overall=summary.get('overall',{})
         valid=[r for r in rows if not r.get('error') and not r.get('cancelled')]
+        # Current file/live summaries report speech rows in `overall` and expose
+        # non-speech controls separately as `non_speech`.
+        valid=[r for r in valid if r.get('bucket')!='non-speech control']
         for key in ['first_missing','last_missing','empty_hyp']:
             if key in overall:
                 got=sum(bool(r.get(key)) for r in valid)
