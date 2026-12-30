@@ -27,5 +27,5 @@
     "sha256": "1eef08de78a2bf37767eb7261c99315c4c351ceef89becf80fa1cec0e0db1f6e",
     "build": "same adaptive settings now baked for zero-valued low_cpu knobs; adds test-only inject_chunk_ms validation; final source SHA reported after commit"
   },
-  "final_source_commit": "ed14a80 (subject: Expose realtime controls in runtime harnesses); parent eb291ba contains main realtime milestone"
+  "milestone_source_commit": "ed14a80 (subject: Expose realtime controls in runtime harnesses); this provenance-metadata note is amended in the immediately following commit, so exact HEAD is reported in the PR/final report rather than self-referentially here"
 }
