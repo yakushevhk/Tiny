@@ -1,0 +1,338 @@
+{
+  "note": "Validation-only teacher-guided extraction sweep; no heldout rows evaluated. Teacher traces are offline supervision, not runtime.",
+  "results": [
+    {
+      "config": {
+        "method": "curve-dp",
+        "unit_space": "pieces",
+        "unit_context": "none",
+        "feature_mode": "cep-lifter",
+        "offset": -14
+      },
+      "units": 164,
+      "used_rows": 800,
+      "missing_rows": 0,
+      "lexicon": 96,
+      "missing_lexicon": 4,
+      "validation_rows": 800,
+      "validation_correct": 207,
+      "validation_accuracy": 0.25875,
+      "mean_margin": 0.19469215141595428,
+      "missing_examples": [],
+      "missing_unit_examples": {
+        "еще": [
+          "ще"
+        ],
+        "как": [
+          "▁как"
+        ],
+        "мне": [
+          "▁мне"
+        ]
+      },
+      "seconds": 7.527377367019653
+    },
+    {
+      "config": {
+        "method": "activation-center",
+        "unit_space": "pieces",
+        "unit_context": "none",
+        "feature_mode": "cep-lifter",
+        "offset": -14
+      },
+      "units": 168,
+      "used_rows": 800,
+      "missing_rows": 0,
+      "lexicon": 100,
+      "missing_lexicon": 0,
+      "validation_rows": 800,
+      "validation_correct": 358,
+      "validation_accuracy": 0.4475,
+      "mean_margin": 0.2286943060130014,
+      "missing_examples": [],
+      "missing_unit_examples": {},
+      "seconds": 12.228248357772827
+    },
+    {
+      "config": {
+        "method": "activation-center-flux",
+        "unit_space": "pieces",
+        "unit_context": "none",
+        "feature_mode": "cep-lifter",
+        "offset": -14
+      },
+      "units": 168,
+      "used_rows": 800,
+      "missing_rows": 0,
+      "lexicon": 100,
+      "missing_lexicon": 0,
+      "validation_rows": 800,
+      "validation_correct": 325,
+      "validation_accuracy": 0.40625,
+      "mean_margin": 0.22881969229717888,
+      "missing_examples": [],
+      "missing_unit_examples": {},
+      "seconds": 16.47080159187317
+    },
+    {
+      "config": {
+        "method": "duration-back",
+        "unit_space": "pieces",
+        "unit_context": "none",
+        "feature_mode": "cep-lifter",
+        "offset": -14
+      },
+      "units": 167,
+      "used_rows": 800,
+      "missing_rows": 0,
+      "lexicon": 99,
+      "missing_lexicon": 1,
+      "validation_rows": 800,
+      "validation_correct": 111,
+      "validation_accuracy": 0.13875,
+      "mean_margin": 0.1495332609173301,
+      "missing_examples": [],
+      "missing_unit_examples": {
+        "как": [
+          "▁как"
+        ]
+      },
+      "seconds": 18.645546913146973
+    },
+    {
+      "config": {
+        "method": "forced",
+        "unit_space": "pieces",
+        "unit_context": "none",
+        "feature_mode": "cep-lifter",
+        "offset": -14
+      },
+      "units": 168,
+      "used_rows": 800,
+      "missing_rows": 0,
+      "lexicon": 100,
+      "missing_lexicon": 0,
+      "validation_rows": 800,
+      "validation_correct": 162,
+      "validation_accuracy": 0.2025,
+      "mean_margin": 0.1737930896725562,
+      "missing_examples": [],
+      "missing_unit_examples": {},
+      "seconds": 20.82868194580078
+    },
+    {
+      "config": {
+        "method": "curve-dp",
+        "unit_space": "phones",
+        "unit_context": "none",
+        "feature_mode": "cep-lifter",
+        "offset": -14
+      },
+      "units": 167,
+      "used_rows": 800,
+      "missing_rows": 0,
+      "lexicon": 96,
+      "missing_lexicon": 4,
+      "validation_rows": 800,
+      "validation_correct": 219,
+      "validation_accuracy": 0.27375,
+      "mean_margin": 0.20260357689287592,
+      "missing_examples": [],
+      "missing_unit_examples": {
+        "еще": [
+          "ɪ ɕː e"
+        ],
+        "как": [
+          "k a k"
+        ],
+        "мне": [
+          "m ɲ e"
+        ]
+      },
+      "seconds": 24.09700894355774
+    },
+    {
+      "config": {
+        "method": "curve-dp",
+        "unit_space": "phones",
+        "unit_context": "tri",
+        "feature_mode": "cep-lifter",
+        "offset": -14
+      },
+      "units": 265,
+      "used_rows": 800,
+      "missing_rows": 0,
+      "lexicon": 92,
+      "missing_lexicon": 8,
+      "validation_rows": 800,
+      "validation_correct": 246,
+      "validation_accuracy": 0.3075,
+      "mean_margin": 0.2658742915022221,
+      "missing_examples": [],
+      "missing_unit_examples": {
+        "еще": [
+          "<w>|j|ɪ ɕː e",
+          "j|ɪ ɕː e|</w>"
+        ],
+        "как": [
+          "<w>|k a k|</w>"
+        ],
+        "кроме": [
+          "<w>|k|r o"
+        ]
+      },
+      "seconds": 27.48778533935547
+    },
+    {
+      "config": {
+        "method": "activation-center",
+        "unit_space": "phones",
+        "unit_context": "none",
+        "feature_mode": "cep-lifter",
+        "offset": -14
+      },
+      "units": 171,
+      "used_rows": 800,
+      "missing_rows": 0,
+      "lexicon": 100,
+      "missing_lexicon": 0,
+      "validation_rows": 800,
+      "validation_correct": 335,
+      "validation_accuracy": 0.41875,
+      "mean_margin": 0.22878200156681724,
+      "missing_examples": [],
+      "missing_unit_examples": {},
+      "seconds": 30.176086902618408
+    },
+    {
+      "config": {
+        "method": "activation-center",
+        "unit_space": "phones",
+        "unit_context": "tri",
+        "feature_mode": "cep-lifter",
+        "offset": -14
+      },
+      "units": 274,
+      "used_rows": 800,
+      "missing_rows": 0,
+      "lexicon": 99,
+      "missing_lexicon": 1,
+      "validation_rows": 800,
+      "validation_correct": 382,
+      "validation_accuracy": 0.4775,
+      "mean_margin": 0.2873289978480222,
+      "missing_examples": [],
+      "missing_unit_examples": {
+        "слово": [
+          "<w>|s̪|ɫ o"
+        ]
+      },
+      "seconds": 32.72056221961975
+    },
+    {
+      "config": {
+        "method": "activation-center-flux",
+        "unit_space": "phones",
+        "unit_context": "none",
+        "feature_mode": "cep-lifter",
+        "offset": -14
+      },
+      "units": 171,
+      "used_rows": 800,
+      "missing_rows": 0,
+      "lexicon": 100,
+      "missing_lexicon": 0,
+      "validation_rows": 800,
+      "validation_correct": 315,
+      "validation_accuracy": 0.39375,
+      "mean_margin": 0.2261108723639705,
+      "missing_examples": [],
+      "missing_unit_examples": {},
+      "seconds": 35.09453201293945
+    },
+    {
+      "config": {
+        "method": "activation-center-flux",
+        "unit_space": "phones",
+        "unit_context": "tri",
+        "feature_mode": "cep-lifter",
+        "offset": -14
+      },
+      "units": 275,
+      "used_rows": 800,
+      "missing_rows": 0,
+      "lexicon": 100,
+      "missing_lexicon": 0,
+      "validation_rows": 800,
+      "validation_correct": 387,
+      "validation_accuracy": 0.48375,
+      "mean_margin": 0.2755358437603049,
+      "missing_examples": [],
+      "missing_unit_examples": {},
+      "seconds": 37.503668785095215
+    },
+    {
+      "config": {
+        "method": "activation-center",
+        "unit_space": "pieces",
+        "unit_context": "position",
+        "feature_mode": "cep-lifter",
+        "offset": -14
+      },
+      "units": 185,
+      "used_rows": 800,
+      "missing_rows": 0,
+      "lexicon": 100,
+      "missing_lexicon": 0,
+      "validation_rows": 800,
+      "validation_correct": 365,
+      "validation_accuracy": 0.45625,
+      "mean_margin": 0.2323816689436127,
+      "missing_examples": [],
+      "missing_unit_examples": {},
+      "seconds": 40.29952883720398
+    },
+    {
+      "config": {
+        "method": "activation-center",
+        "unit_space": "pieces",
+        "unit_context": "none",
+        "feature_mode": "cep-delta",
+        "offset": -14
+      },
+      "units": 168,
+      "used_rows": 800,
+      "missing_rows": 0,
+      "lexicon": 100,
+      "missing_lexicon": 0,
+      "validation_rows": 800,
+      "validation_correct": 323,
+      "validation_accuracy": 0.40375,
+      "mean_margin": 0.37776606890154424,
+      "missing_examples": [],
+      "missing_unit_examples": {},
+      "seconds": 43.04833960533142
+    },
+    {
+      "config": {
+        "method": "activation-center",
+        "unit_space": "pieces",
+        "unit_context": "none",
+        "feature_mode": "cep-lifter",
+        "offset": 0
+      },
+      "units": 168,
+      "used_rows": 800,
+      "missing_rows": 0,
+      "lexicon": 100,
+      "missing_lexicon": 0,
+      "validation_rows": 800,
+      "validation_correct": 281,
+      "validation_accuracy": 0.35125,
+      "mean_margin": 0.20630385260118178,
+      "missing_examples": [],
+      "missing_unit_examples": {},
+      "seconds": 45.88354134559631
+    }
+  ]
+}

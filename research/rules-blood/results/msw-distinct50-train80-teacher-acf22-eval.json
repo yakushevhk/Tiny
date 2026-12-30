@@ -1,0 +1,6418 @@
+{
+  "validation": {
+    "rows": 400,
+    "correct": 358,
+    "raw_accuracy": 0.895,
+    "mean_margin": 0.5339215035246745,
+    "rows_detail": [
+      {
+        "id": "msw-ru-1990485520801184",
+        "true": "также",
+        "pred": "также",
+        "correct": true,
+        "distance": 2.2931150770963327,
+        "margin": 0.7787526002233238
+      },
+      {
+        "id": "msw-ru-d12a128c100a27f0",
+        "true": "также",
+        "pred": "также",
+        "correct": true,
+        "distance": 2.1078465455836994,
+        "margin": 0.8639237300594673
+      },
+      {
+        "id": "msw-ru-a145015c40a7e28d",
+        "true": "также",
+        "pred": "также",
+        "correct": true,
+        "distance": 1.6161892830111622,
+        "margin": 0.8961239573192625
+      },
+      {
+        "id": "msw-ru-402e6ddc4fa1a1d4",
+        "true": "также",
+        "pred": "также",
+        "correct": true,
+        "distance": 2.361207124166092,
+        "margin": 0.6921133112854032
+      },
+      {
+        "id": "msw-ru-923c5e86e2d3defa",
+        "true": "также",
+        "pred": "также",
+        "correct": true,
+        "distance": 2.602774550563892,
+        "margin": 0.6511819955457154
+      },
+      {
+        "id": "msw-ru-f12ee430ef33c8ea",
+        "true": "также",
+        "pred": "также",
+        "correct": true,
+        "distance": 3.1732964002415014,
+        "margin": 0.12907177367759504
+      },
+      {
+        "id": "msw-ru-6c6b133ab1456df5",
+        "true": "также",
+        "pred": "также",
+        "correct": true,
+        "distance": 2.7854016685893606,
+        "margin": 0.3164051170158433
+      },
+      {
+        "id": "msw-ru-0d43cfc4d1e61d0c",
+        "true": "также",
+        "pred": "также",
+        "correct": true,
+        "distance": 2.1466335237896774,
+        "margin": 0.6416660927310094
+      },
+      {
+        "id": "msw-ru-20fb5fb06d9eda6c",
+        "true": "слово",
+        "pred": "слово",
+        "correct": true,
+        "distance": 1.9576977957948285,
+        "margin": 0.9763035273210556
+      },
+      {
+        "id": "msw-ru-1a53267ba989b1ad",
+        "true": "слово",
+        "pred": "слово",
+        "correct": true,
+        "distance": 2.6773809525590693,
+        "margin": 1.0170263248200402
+      },
+      {
+        "id": "msw-ru-8946a8b9e18f80f3",
+        "true": "слово",
+        "pred": "страны",
+        "correct": false,
+        "distance": 2.690220672715334,
+        "margin": 0.12477518002006516
+      },
+      {
+        "id": "msw-ru-b9b8af477e60c78c",
+        "true": "слово",
+        "pred": "слово",
+        "correct": true,
+        "distance": 2.4973982205261644,
+        "margin": 0.8406325630801015
+      },
+      {
+        "id": "msw-ru-b627b75e952e056f",
+        "true": "слово",
+        "pred": "слово",
+        "correct": true,
+        "distance": 1.8055009570472487,
+        "margin": 0.9330314396102624
+      },
+      {
+        "id": "msw-ru-f465d3ada5c11e10",
+        "true": "слово",
+        "pred": "слово",
+        "correct": true,
+        "distance": 2.1601093169395544,
+        "margin": 0.9362594523065257
+      },
+      {
+        "id": "msw-ru-4375eb9318aef410",
+        "true": "слово",
+        "pred": "слово",
+        "correct": true,
+        "distance": 2.357412909641465,
+        "margin": 0.3856016566656715
+      },
+      {
+        "id": "msw-ru-dad52e4eaf65ee85",
+        "true": "слово",
+        "pred": "слово",
+        "correct": true,
+        "distance": 3.170003939692553,
+        "margin": 0.13389576175856233
+      },
+      {
+        "id": "msw-ru-81d28c4d84bbb220",
+        "true": "должны",
+        "pred": "должны",
+        "correct": true,
+        "distance": 2.8308691056269697,
+        "margin": 0.34168083966248464
+      },
+      {
+        "id": "msw-ru-1bd90fd317595545",
+        "true": "должны",
+        "pred": "должны",
+        "correct": true,
+        "distance": 2.6124003192464533,
+        "margin": 0.11749213158635552
+      },
+      {
+        "id": "msw-ru-c86f528bc712e658",
+        "true": "должны",
+        "pred": "должны",
+        "correct": true,
+        "distance": 2.3988325457094315,
+        "margin": 0.7031902360975142
+      },
+      {
+        "id": "msw-ru-1159b317d3250b59",
+        "true": "должны",
+        "pred": "должны",
+        "correct": true,
+        "distance": 2.918128027024549,
+        "margin": 0.2828486590543555
+      },
+      {
+        "id": "msw-ru-203ba708f0fcc957",
+        "true": "должны",
+        "pred": "должны",
+        "correct": true,
+        "distance": 2.0254944581928354,
+        "margin": 0.5312651181423211
+      },
+      {
+        "id": "msw-ru-8ff572e1e722cbe6",
+        "true": "должны",
+        "pred": "должны",
+        "correct": true,
+        "distance": 2.3466877520021723,
+        "margin": 0.39820913442063155
+      },
+      {
+        "id": "msw-ru-27c10e35683014a1",
+        "true": "должны",
+        "pred": "должны",
+        "correct": true,
+        "distance": 2.231506407670536,
+        "margin": 0.6081555963802359
+      },
+      {
+        "id": "msw-ru-6e59a1b83d33acb1",
+        "true": "должны",
+        "pred": "должны",
+        "correct": true,
+        "distance": 2.6146358709978355,
+        "margin": 0.24698592055532798
+      },
+      {
+        "id": "msw-ru-05a78d47ec213cef",
+        "true": "является",
+        "pred": "является",
+        "correct": true,
+        "distance": 1.707646526460619,
+        "margin": 1.1007546500088128
+      },
+      {
+        "id": "msw-ru-7282e1af715b8533",
+        "true": "является",
+        "pred": "является",
+        "correct": true,
+        "distance": 1.7892904612923133,
+        "margin": 0.9082890602382914
+      },
+      {
+        "id": "msw-ru-1e3738e24f3d5fa4",
+        "true": "является",
+        "pred": "является",
+        "correct": true,
+        "distance": 1.9848299147424957,
+        "margin": 0.8275995840560146
+      },
+      {
+        "id": "msw-ru-f4bf110f7c4c1be6",
+        "true": "является",
+        "pred": "является",
+        "correct": true,
+        "distance": 2.00020356014391,
+        "margin": 0.6471504892144493
+      },
+      {
+        "id": "msw-ru-b832ea2781d5e6e4",
+        "true": "является",
+        "pred": "является",
+        "correct": true,
+        "distance": 1.970907801117556,
+        "margin": 0.4505700119149243
+      },
+      {
+        "id": "msw-ru-b64563aa9968df83",
+        "true": "является",
+        "pred": "является",
+        "correct": true,
+        "distance": 1.7036217648298246,
+        "margin": 0.8613750321249143
+      },
+      {
+        "id": "msw-ru-2460adcba0f37161",
+        "true": "является",
+        "pred": "является",
+        "correct": true,
+        "distance": 1.931710143555916,
+        "margin": 0.19805508671246463
+      },
+      {
+        "id": "msw-ru-0c2adc34a720b3c0",
+        "true": "является",
+        "pred": "является",
+        "correct": true,
+        "distance": 2.433764454430453,
+        "margin": 0.6866797785827243
+      },
+      {
+        "id": "msw-ru-8a7ce998cfa343d7",
+        "true": "этого",
+        "pred": "этого",
+        "correct": true,
+        "distance": 2.662392541335929,
+        "margin": 0.5266429764828433
+      },
+      {
+        "id": "msw-ru-8d0faf5feab5cfb3",
+        "true": "этого",
+        "pred": "сделать",
+        "correct": false,
+        "distance": 2.757933994185882,
+        "margin": 0.20169182356865845
+      },
+      {
+        "id": "msw-ru-9ee7db8a370da3e8",
+        "true": "этого",
+        "pred": "этого",
+        "correct": true,
+        "distance": 2.1975507680303235,
+        "margin": 0.28637388977858524
+      },
+      {
+        "id": "msw-ru-9e2bc6ccddbe3e79",
+        "true": "этого",
+        "pred": "переговоров",
+        "correct": false,
+        "distance": 2.4566798138518795,
+        "margin": 0.11781331849339871
+      },
+      {
+        "id": "msw-ru-cd41c1793d0b917a",
+        "true": "этого",
+        "pred": "этого",
+        "correct": true,
+        "distance": 2.3110562098697787,
+        "margin": 0.5805032813386868
+      },
+      {
+        "id": "msw-ru-efd491439e87cbb1",
+        "true": "этого",
+        "pred": "этого",
+        "correct": true,
+        "distance": 2.4493189094018586,
+        "margin": 0.41057764209028047
+      },
+      {
+        "id": "msw-ru-c741de1a7870cff4",
+        "true": "этого",
+        "pred": "этого",
+        "correct": true,
+        "distance": 2.801502056339531,
+        "margin": 0.05476124274711314
+      },
+      {
+        "id": "msw-ru-d7067f918c804c6b",
+        "true": "этого",
+        "pred": "этого",
+        "correct": true,
+        "distance": 2.455089596031003,
+        "margin": 0.20205090490027056
+      },
+      {
+        "id": "msw-ru-92d0a7c57d63bb5d",
+        "true": "безопасности",
+        "pred": "международного",
+        "correct": false,
+        "distance": 3.555163237342025,
+        "margin": 0.14278225356582563
+      },
+      {
+        "id": "msw-ru-95c49862a7d0a9b6",
+        "true": "безопасности",
+        "pred": "безопасности",
+        "correct": true,
+        "distance": 2.793354831254022,
+        "margin": 0.1717373872566208
+      },
+      {
+        "id": "msw-ru-4cab34da5163104a",
+        "true": "безопасности",
+        "pred": "безопасности",
+        "correct": true,
+        "distance": 2.1984000311522665,
+        "margin": 1.1367253711029042
+      },
+      {
+        "id": "msw-ru-a96b561881bc90a2",
+        "true": "безопасности",
+        "pred": "безопасности",
+        "correct": true,
+        "distance": 2.482821645986321,
+        "margin": 1.1960456185087915
+      },
+      {
+        "id": "msw-ru-35631f8b39d8d7c2",
+        "true": "безопасности",
+        "pred": "безопасности",
+        "correct": true,
+        "distance": 2.1833590613370872,
+        "margin": 1.036482962745128
+      },
+      {
+        "id": "msw-ru-701392cd78104414",
+        "true": "безопасности",
+        "pred": "безопасности",
+        "correct": true,
+        "distance": 1.9137156757995206,
+        "margin": 1.0639919947706118
+      },
+      {
+        "id": "msw-ru-9fbf4bce71691cb4",
+        "true": "безопасности",
+        "pred": "безопасности",
+        "correct": true,
+        "distance": 2.2045792197221505,
+        "margin": 1.4060062516017524
+      },
+      {
+        "id": "msw-ru-c16b9d48110ac7f1",
+        "true": "безопасности",
+        "pred": "безопасности",
+        "correct": true,
+        "distance": 2.7002510673961857,
+        "margin": 1.1117629905469806
+      },
+      {
+        "id": "msw-ru-ffe0f3fa97a963a5",
+        "true": "будет",
+        "pred": "будет",
+        "correct": true,
+        "distance": 2.5946963912475107,
+        "margin": 0.1864173584665183
+      },
+      {
+        "id": "msw-ru-4cafa9e886231790",
+        "true": "будет",
+        "pred": "будет",
+        "correct": true,
+        "distance": 2.8105348833708996,
+        "margin": 0.1150083687858765
+      },
+      {
+        "id": "msw-ru-9b1b848c8975f7f4",
+        "true": "будет",
+        "pred": "будет",
+        "correct": true,
+        "distance": 2.204354842076909,
+        "margin": 0.47697589451999267
+      },
+      {
+        "id": "msw-ru-44ac14851e2043f4",
+        "true": "будет",
+        "pred": "больше",
+        "correct": false,
+        "distance": 2.8206851176727206,
+        "margin": 0.23875193343786805
+      },
+      {
+        "id": "msw-ru-671c18a95782c143",
+        "true": "будет",
+        "pred": "более",
+        "correct": false,
+        "distance": 2.8323362829180607,
+        "margin": 0.05376700052616057
+      },
+      {
+        "id": "msw-ru-bff6f2f993f3682b",
+        "true": "будет",
+        "pred": "будет",
+        "correct": true,
+        "distance": 2.6974970052882283,
+        "margin": 0.27425086252740716
+      },
+      {
+        "id": "msw-ru-39ff685123a305f9",
+        "true": "будет",
+        "pred": "образом",
+        "correct": false,
+        "distance": 3.3538749669256545,
+        "margin": 0.06693463004674216
+      },
+      {
+        "id": "msw-ru-9f2e592401b5af43",
+        "true": "будет",
+        "pred": "будет",
+        "correct": true,
+        "distance": 2.8727315004382366,
+        "margin": 0.0960951018298104
+      },
+      {
+        "id": "msw-ru-aa16e0f9ea86f0b6",
+        "true": "имеет",
+        "pred": "будет",
+        "correct": false,
+        "distance": 2.9793023046734453,
+        "margin": 0.3701042324500916
+      },
+      {
+        "id": "msw-ru-d635b5507d555d98",
+        "true": "имеет",
+        "pred": "имеет",
+        "correct": true,
+        "distance": 2.3822088431009165,
+        "margin": 0.709653648576301
+      },
+      {
+        "id": "msw-ru-925825cb5d2364d7",
+        "true": "имеет",
+        "pred": "имеет",
+        "correct": true,
+        "distance": 2.520287138800732,
+        "margin": 0.4922407210464721
+      },
+      {
+        "id": "msw-ru-46c9075cd644987d",
+        "true": "имеет",
+        "pred": "имеет",
+        "correct": true,
+        "distance": 2.6295149497477377,
+        "margin": 0.6550034960623567
+      },
+      {
+        "id": "msw-ru-0c7a93a9d1d11eaa",
+        "true": "имеет",
+        "pred": "является",
+        "correct": false,
+        "distance": 3.1915654945827376,
+        "margin": 0.07040392858691424
+      },
+      {
+        "id": "msw-ru-741010a82fff4d64",
+        "true": "имеет",
+        "pred": "является",
+        "correct": false,
+        "distance": 2.7785629315359652,
+        "margin": 0.06437062184722198
+      },
+      {
+        "id": "msw-ru-cb0e0a654d3bd9fb",
+        "true": "имеет",
+        "pred": "имеет",
+        "correct": true,
+        "distance": 2.7356360835485978,
+        "margin": 0.3360572963440065
+      },
+      {
+        "id": "msw-ru-5c79806ab3ec1a51",
+        "true": "имеет",
+        "pred": "имеет",
+        "correct": true,
+        "distance": 2.7342423797034483,
+        "margin": 0.46757591474789484
+      },
+      {
+        "id": "msw-ru-35f7ddaeffae6a88",
+        "true": "сейчас",
+        "pred": "сейчас",
+        "correct": true,
+        "distance": 2.3366993602545865,
+        "margin": 0.8685474139896616
+      },
+      {
+        "id": "msw-ru-1da338bcf0f9ddcc",
+        "true": "сейчас",
+        "pred": "сейчас",
+        "correct": true,
+        "distance": 2.099082807782738,
+        "margin": 0.8795066189481795
+      },
+      {
+        "id": "msw-ru-c83476f6216ee737",
+        "true": "сейчас",
+        "pred": "сейчас",
+        "correct": true,
+        "distance": 2.102121209577365,
+        "margin": 0.9494994305715165
+      },
+      {
+        "id": "msw-ru-471e216dac2b2b87",
+        "true": "сейчас",
+        "pred": "сейчас",
+        "correct": true,
+        "distance": 2.8007718235059254,
+        "margin": 0.6247133513665952
+      },
+      {
+        "id": "msw-ru-b01f9732799a987c",
+        "true": "сейчас",
+        "pred": "сейчас",
+        "correct": true,
+        "distance": 2.7222402008639253,
+        "margin": 0.4730201495989603
+      },
+      {
+        "id": "msw-ru-a1facc7db2a09ad3",
+        "true": "сейчас",
+        "pred": "сейчас",
+        "correct": true,
+        "distance": 2.0461003847775836,
+        "margin": 0.7415638475007111
+      },
+      {
+        "id": "msw-ru-a1d87bc78343f034",
+        "true": "сейчас",
+        "pred": "сейчас",
+        "correct": true,
+        "distance": 2.0811285704923477,
+        "margin": 0.9025500894450165
+      },
+      {
+        "id": "msw-ru-9bd0d0164843ec3c",
+        "true": "сейчас",
+        "pred": "сейчас",
+        "correct": true,
+        "distance": 2.299128106252519,
+        "margin": 0.5138140750448934
+      },
+      {
+        "id": "msw-ru-a3488ae4ad3d8e71",
+        "true": "наций",
+        "pred": "наций",
+        "correct": true,
+        "distance": 2.1918753253158805,
+        "margin": 0.35965130281794355
+      },
+      {
+        "id": "msw-ru-5646739379c2d700",
+        "true": "наций",
+        "pred": "наций",
+        "correct": true,
+        "distance": 2.065819023902719,
+        "margin": 0.4343147004217336
+      },
+      {
+        "id": "msw-ru-52a1fdaea00308d9",
+        "true": "наций",
+        "pred": "наций",
+        "correct": true,
+        "distance": 2.21169290248594,
+        "margin": 0.863935238692219
+      },
+      {
+        "id": "msw-ru-e6f500939d75a4a5",
+        "true": "наций",
+        "pred": "наций",
+        "correct": true,
+        "distance": 2.0134312181514717,
+        "margin": 0.42521108025739984
+      },
+      {
+        "id": "msw-ru-c698cbd9b42c997f",
+        "true": "наций",
+        "pred": "наций",
+        "correct": true,
+        "distance": 2.2271920283550415,
+        "margin": 0.1766413871361756
+      },
+      {
+        "id": "msw-ru-bfa29230aa60ab69",
+        "true": "наций",
+        "pred": "наций",
+        "correct": true,
+        "distance": 2.5188272071275417,
+        "margin": 0.7325774122350479
+      },
+      {
+        "id": "msw-ru-f11e3e88ee9882e1",
+        "true": "наций",
+        "pred": "проблемы",
+        "correct": false,
+        "distance": 2.5733497708664497,
+        "margin": 0.081976253527968
+      },
+      {
+        "id": "msw-ru-3c89230049788f2f",
+        "true": "наций",
+        "pred": "наций",
+        "correct": true,
+        "distance": 1.9064611525693238,
+        "margin": 0.80025515043796
+      },
+      {
+        "id": "msw-ru-5de291be0d2643ac",
+        "true": "конференции",
+        "pred": "конференции",
+        "correct": true,
+        "distance": 1.929080839928512,
+        "margin": 0.9552760233104589
+      },
+      {
+        "id": "msw-ru-b32084c1f3d15e9f",
+        "true": "конференции",
+        "pred": "конференции",
+        "correct": true,
+        "distance": 2.1400728604154415,
+        "margin": 0.43423831664030343
+      },
+      {
+        "id": "msw-ru-759dc7632f749c00",
+        "true": "конференции",
+        "pred": "конференции",
+        "correct": true,
+        "distance": 2.4879551586428406,
+        "margin": 0.4001696657242224
+      },
+      {
+        "id": "msw-ru-30db8ea37c36200a",
+        "true": "конференции",
+        "pred": "конференции",
+        "correct": true,
+        "distance": 2.12466681396133,
+        "margin": 0.42244855569187845
+      },
+      {
+        "id": "msw-ru-af816f2a88cc14a7",
+        "true": "конференции",
+        "pred": "конференции",
+        "correct": true,
+        "distance": 2.682183493120953,
+        "margin": 0.6783997301556615
+      },
+      {
+        "id": "msw-ru-ee4ce83e948881e7",
+        "true": "конференции",
+        "pred": "конференции",
+        "correct": true,
+        "distance": 1.9149302517970805,
+        "margin": 0.9410459838418648
+      },
+      {
+        "id": "msw-ru-a36f654cfbb4898c",
+        "true": "конференции",
+        "pred": "проблемы",
+        "correct": false,
+        "distance": 3.295498966999669,
+        "margin": 0.010511067915982775
+      },
+      {
+        "id": "msw-ru-466d7c87e3340d45",
+        "true": "конференции",
+        "pred": "конференции",
+        "correct": true,
+        "distance": 2.0580696256350497,
+        "margin": 0.7757871946299151
+      },
+      {
+        "id": "msw-ru-c962266a52ea00ed",
+        "true": "объединенных",
+        "pred": "объединенных",
+        "correct": true,
+        "distance": 2.1911030386812826,
+        "margin": 0.7311210757189044
+      },
+      {
+        "id": "msw-ru-95b71da3e86a526d",
+        "true": "объединенных",
+        "pred": "объединенных",
+        "correct": true,
+        "distance": 2.072665275412643,
+        "margin": 0.9167090711411148
+      },
+      {
+        "id": "msw-ru-72373bf5e20d5ba3",
+        "true": "объединенных",
+        "pred": "объединенных",
+        "correct": true,
+        "distance": 2.175153972945633,
+        "margin": 0.9551372821981818
+      },
+      {
+        "id": "msw-ru-2b09670b06cb47fd",
+        "true": "объединенных",
+        "pred": "объединенных",
+        "correct": true,
+        "distance": 2.680466686824114,
+        "margin": 0.5466365695885234
+      },
+      {
+        "id": "msw-ru-0e60264004263ad1",
+        "true": "объединенных",
+        "pred": "объединенных",
+        "correct": true,
+        "distance": 2.3270337229504263,
+        "margin": 0.6475952080473473
+      },
+      {
+        "id": "msw-ru-d33d81e9eff2ff9e",
+        "true": "объединенных",
+        "pred": "объединенных",
+        "correct": true,
+        "distance": 2.286882913600453,
+        "margin": 0.7091466690841446
+      },
+      {
+        "id": "msw-ru-9054efcc00858b86",
+        "true": "объединенных",
+        "pred": "объединенных",
+        "correct": true,
+        "distance": 2.2185177938148,
+        "margin": 0.7649046746529233
+      },
+      {
+        "id": "msw-ru-402bc7e4e3ff809b",
+        "true": "объединенных",
+        "pred": "объединенных",
+        "correct": true,
+        "distance": 2.5386159484640443,
+        "margin": 0.5364344044322538
+      },
+      {
+        "id": "msw-ru-f0c8f8fb69e995da",
+        "true": "чтобы",
+        "pred": "чтобы",
+        "correct": true,
+        "distance": 2.470844735599048,
+        "margin": 0.14657887464611452
+      },
+      {
+        "id": "msw-ru-f684612d7a978408",
+        "true": "чтобы",
+        "pred": "чтобы",
+        "correct": true,
+        "distance": 2.6486669544708805,
+        "margin": 0.020613991525531894
+      },
+      {
+        "id": "msw-ru-c9420f6a1b3f46c2",
+        "true": "чтобы",
+        "pred": "чтобы",
+        "correct": true,
+        "distance": 2.963416680275872,
+        "margin": 0.042369163942589605
+      },
+      {
+        "id": "msw-ru-c12e2d6a5ff7fafc",
+        "true": "чтобы",
+        "pred": "чтобы",
+        "correct": true,
+        "distance": 2.3354458001049268,
+        "margin": 0.808348684195523
+      },
+      {
+        "id": "msw-ru-fe71eb3ee08f9e34",
+        "true": "чтобы",
+        "pred": "чтобы",
+        "correct": true,
+        "distance": 2.9930310289330038,
+        "margin": 0.22563886395883426
+      },
+      {
+        "id": "msw-ru-f9176aeae9053e33",
+        "true": "чтобы",
+        "pred": "чтобы",
+        "correct": true,
+        "distance": 2.418586427222823,
+        "margin": 0.5824199031888364
+      },
+      {
+        "id": "msw-ru-dc9b7a8be22554f2",
+        "true": "чтобы",
+        "pred": "чтобы",
+        "correct": true,
+        "distance": 2.627996621540982,
+        "margin": 0.0466544322666107
+      },
+      {
+        "id": "msw-ru-f53d6cd5b59c40fa",
+        "true": "чтобы",
+        "pred": "чтобы",
+        "correct": true,
+        "distance": 2.169981467160363,
+        "margin": 0.15515194101665486
+      },
+      {
+        "id": "msw-ru-31acfe86ffae57f5",
+        "true": "организации",
+        "pred": "организации",
+        "correct": true,
+        "distance": 3.084553809485974,
+        "margin": 0.6754408851274998
+      },
+      {
+        "id": "msw-ru-0d01c8754c130b85",
+        "true": "организации",
+        "pred": "организации",
+        "correct": true,
+        "distance": 2.5940260493038805,
+        "margin": 0.5862134905595964
+      },
+      {
+        "id": "msw-ru-34e22103a0e1d4e3",
+        "true": "организации",
+        "pred": "организации",
+        "correct": true,
+        "distance": 1.7703536435633451,
+        "margin": 0.8771298257946241
+      },
+      {
+        "id": "msw-ru-9d7b8ed252211b03",
+        "true": "организации",
+        "pred": "организации",
+        "correct": true,
+        "distance": 2.1966368451692433,
+        "margin": 0.5829395242616306
+      },
+      {
+        "id": "msw-ru-968f6b17fe31f007",
+        "true": "организации",
+        "pred": "организации",
+        "correct": true,
+        "distance": 1.6032672561000934,
+        "margin": 0.985052044272348
+      },
+      {
+        "id": "msw-ru-139be4545675d795",
+        "true": "организации",
+        "pred": "организации",
+        "correct": true,
+        "distance": 2.9539490669843285,
+        "margin": 0.2644878104673727
+      },
+      {
+        "id": "msw-ru-32fc37f112808ce4",
+        "true": "организации",
+        "pred": "организации",
+        "correct": true,
+        "distance": 2.2072969406353997,
+        "margin": 0.7417424947495821
+      },
+      {
+        "id": "msw-ru-f00c964e3c42a5c2",
+        "true": "организации",
+        "pred": "объединенных",
+        "correct": false,
+        "distance": 3.0507214472129025,
+        "margin": 0.2355330933400248
+      },
+      {
+        "id": "msw-ru-739474e137329cc1",
+        "true": "поэтому",
+        "pred": "поэтому",
+        "correct": true,
+        "distance": 2.430421947297269,
+        "margin": 0.9362374510825857
+      },
+      {
+        "id": "msw-ru-d866da7d7b8344ce",
+        "true": "поэтому",
+        "pred": "поэтому",
+        "correct": true,
+        "distance": 2.683775826978844,
+        "margin": 0.44663082003120014
+      },
+      {
+        "id": "msw-ru-c650b6fe94d36bbf",
+        "true": "поэтому",
+        "pred": "поэтому",
+        "correct": true,
+        "distance": 2.1834352112715845,
+        "margin": 0.6582597356828144
+      },
+      {
+        "id": "msw-ru-55ae19c996eb50e3",
+        "true": "поэтому",
+        "pred": "поэтому",
+        "correct": true,
+        "distance": 2.6521330071878206,
+        "margin": 0.16998515004036774
+      },
+      {
+        "id": "msw-ru-d1dc0e6e0ca58d02",
+        "true": "поэтому",
+        "pred": "поэтому",
+        "correct": true,
+        "distance": 2.8419635199159514,
+        "margin": 0.000179963634662883
+      },
+      {
+        "id": "msw-ru-29ebd2988af99634",
+        "true": "поэтому",
+        "pred": "поэтому",
+        "correct": true,
+        "distance": 1.9482114908729722,
+        "margin": 1.0406516147603053
+      },
+      {
+        "id": "msw-ru-7f7a57495dc84c6d",
+        "true": "поэтому",
+        "pred": "поэтому",
+        "correct": true,
+        "distance": 2.169698879115379,
+        "margin": 0.6962051208957609
+      },
+      {
+        "id": "msw-ru-84dab585b27a8dfb",
+        "true": "поэтому",
+        "pred": "поэтому",
+        "correct": true,
+        "distance": 2.410926609885631,
+        "margin": 0.8385867092843342
+      },
+      {
+        "id": "msw-ru-f1095478e2f82448",
+        "true": "сегодня",
+        "pred": "сегодня",
+        "correct": true,
+        "distance": 2.089931730651174,
+        "margin": 1.2934338991925456
+      },
+      {
+        "id": "msw-ru-6a725c863039555a",
+        "true": "сегодня",
+        "pred": "сегодня",
+        "correct": true,
+        "distance": 2.3934527604457694,
+        "margin": 0.6729557722346313
+      },
+      {
+        "id": "msw-ru-fa6aab86dd2a7195",
+        "true": "сегодня",
+        "pred": "сегодня",
+        "correct": true,
+        "distance": 2.1680169078599296,
+        "margin": 0.4123995996692198
+      },
+      {
+        "id": "msw-ru-19aaee5e4c4715b5",
+        "true": "сегодня",
+        "pred": "сегодня",
+        "correct": true,
+        "distance": 2.2922017959822307,
+        "margin": 0.8370730836276707
+      },
+      {
+        "id": "msw-ru-bc53908715034c2a",
+        "true": "сегодня",
+        "pred": "сегодня",
+        "correct": true,
+        "distance": 1.8845463064127512,
+        "margin": 0.7817926764537411
+      },
+      {
+        "id": "msw-ru-1cf5c0a55bdb9a87",
+        "true": "сегодня",
+        "pred": "сегодня",
+        "correct": true,
+        "distance": 3.270895690423443,
+        "margin": 0.6005040775967165
+      },
+      {
+        "id": "msw-ru-447170a155ea6c60",
+        "true": "сегодня",
+        "pred": "сегодня",
+        "correct": true,
+        "distance": 2.206045633997175,
+        "margin": 0.5614003800196024
+      },
+      {
+        "id": "msw-ru-ec3f4a7c5c629cf0",
+        "true": "сегодня",
+        "pred": "сегодня",
+        "correct": true,
+        "distance": 1.773829065254053,
+        "margin": 0.9858692153920119
+      },
+      {
+        "id": "msw-ru-6bc2495bd86f2fa5",
+        "true": "однако",
+        "pred": "поэтому",
+        "correct": false,
+        "distance": 2.8220872485293516,
+        "margin": 0.009877793858346084
+      },
+      {
+        "id": "msw-ru-eb2545cfa03bd7d3",
+        "true": "однако",
+        "pred": "однако",
+        "correct": true,
+        "distance": 2.2697777921167885,
+        "margin": 0.8603296986869537
+      },
+      {
+        "id": "msw-ru-7afcad3bfbebe7b6",
+        "true": "однако",
+        "pred": "однако",
+        "correct": true,
+        "distance": 2.489923123166281,
+        "margin": 0.27551232144567495
+      },
+      {
+        "id": "msw-ru-ce3a04ac9902ffbb",
+        "true": "однако",
+        "pred": "однако",
+        "correct": true,
+        "distance": 3.074276349133391,
+        "margin": 0.44645709960001456
+      },
+      {
+        "id": "msw-ru-5a9b4708d5b40a82",
+        "true": "однако",
+        "pred": "однако",
+        "correct": true,
+        "distance": 2.2195472147231396,
+        "margin": 0.9803864432125198
+      },
+      {
+        "id": "msw-ru-36f48e7f25294a24",
+        "true": "однако",
+        "pred": "однако",
+        "correct": true,
+        "distance": 2.6557541453706754,
+        "margin": 0.2970618810092436
+      },
+      {
+        "id": "msw-ru-d94684ddd6cc6729",
+        "true": "однако",
+        "pred": "однако",
+        "correct": true,
+        "distance": 3.1220275703496623,
+        "margin": 0.2933062384970122
+      },
+      {
+        "id": "msw-ru-0c68c016629660dc",
+        "true": "однако",
+        "pred": "однако",
+        "correct": true,
+        "distance": 2.385174183922368,
+        "margin": 0.5803937890603752
+      },
+      {
+        "id": "msw-ru-8220e0c03e57d968",
+        "true": "хотел",
+        "pred": "хотел",
+        "correct": true,
+        "distance": 2.053031061273919,
+        "margin": 0.826741926019408
+      },
+      {
+        "id": "msw-ru-045af0d831863fed",
+        "true": "хотел",
+        "pred": "хотел",
+        "correct": true,
+        "distance": 2.636879769551688,
+        "margin": 0.24392482566068985
+      },
+      {
+        "id": "msw-ru-5bb5a1ac0824056d",
+        "true": "хотел",
+        "pred": "хотел",
+        "correct": true,
+        "distance": 1.9175546620211559,
+        "margin": 0.6996021515170099
+      },
+      {
+        "id": "msw-ru-20635fd59d1f0427",
+        "true": "хотел",
+        "pred": "хотел",
+        "correct": true,
+        "distance": 2.226092172351447,
+        "margin": 0.5194862392404911
+      },
+      {
+        "id": "msw-ru-d9d6b50d9846217f",
+        "true": "хотел",
+        "pred": "хотел",
+        "correct": true,
+        "distance": 2.312887214475758,
+        "margin": 1.020308729498657
+      },
+      {
+        "id": "msw-ru-198c3e2ff6ce4f6b",
+        "true": "хотел",
+        "pred": "хотел",
+        "correct": true,
+        "distance": 2.4233963481469654,
+        "margin": 0.4809469634981509
+      },
+      {
+        "id": "msw-ru-eed0d53fcce5d604",
+        "true": "хотел",
+        "pred": "хотел",
+        "correct": true,
+        "distance": 2.37718667091768,
+        "margin": 0.5365980787368008
+      },
+      {
+        "id": "msw-ru-7a493492f9d1e1b6",
+        "true": "хотел",
+        "pred": "хотел",
+        "correct": true,
+        "distance": 2.0764257811042603,
+        "margin": 0.5120817928545511
+      },
+      {
+        "id": "msw-ru-03cfe441dda7a907",
+        "true": "очень",
+        "pred": "очень",
+        "correct": true,
+        "distance": 2.387370252299695,
+        "margin": 0.6978818088521352
+      },
+      {
+        "id": "msw-ru-719f1110082aeb86",
+        "true": "очень",
+        "pred": "очень",
+        "correct": true,
+        "distance": 2.2650926046015543,
+        "margin": 0.462502496932085
+      },
+      {
+        "id": "msw-ru-1303b8095422cc69",
+        "true": "очень",
+        "pred": "очень",
+        "correct": true,
+        "distance": 2.4621713896167274,
+        "margin": 0.621078902573565
+      },
+      {
+        "id": "msw-ru-efa6a42f8e72568c",
+        "true": "очень",
+        "pred": "очень",
+        "correct": true,
+        "distance": 2.299988875742907,
+        "margin": 0.33398934425082505
+      },
+      {
+        "id": "msw-ru-cde52b47c6af6366",
+        "true": "очень",
+        "pred": "очень",
+        "correct": true,
+        "distance": 2.9369401948593348,
+        "margin": 0.19426615929912217
+      },
+      {
+        "id": "msw-ru-c379ce7ad942b61e",
+        "true": "очень",
+        "pred": "очень",
+        "correct": true,
+        "distance": 2.2092158598345044,
+        "margin": 0.5905538822212839
+      },
+      {
+        "id": "msw-ru-81334f5132b92caf",
+        "true": "очень",
+        "pred": "больше",
+        "correct": false,
+        "distance": 2.339892185929432,
+        "margin": 0.12213042026144905
+      },
+      {
+        "id": "msw-ru-32a2afa7b6b3584e",
+        "true": "очень",
+        "pred": "очень",
+        "correct": true,
+        "distance": 2.972304022058056,
+        "margin": 0.14066702464514336
+      },
+      {
+        "id": "msw-ru-4a36b307e61eac84",
+        "true": "необходимо",
+        "pred": "необходимо",
+        "correct": true,
+        "distance": 2.3462065600219737,
+        "margin": 0.8752826827528857
+      },
+      {
+        "id": "msw-ru-e210b3fe20f118a5",
+        "true": "необходимо",
+        "pred": "необходимо",
+        "correct": true,
+        "distance": 1.7476364128611823,
+        "margin": 1.3551259317401396
+      },
+      {
+        "id": "msw-ru-cf7ff9b33507f99f",
+        "true": "необходимо",
+        "pred": "необходимо",
+        "correct": true,
+        "distance": 2.319534239239984,
+        "margin": 0.7068977947230355
+      },
+      {
+        "id": "msw-ru-05e6d70038c26102",
+        "true": "необходимо",
+        "pred": "необходимо",
+        "correct": true,
+        "distance": 2.280335634268055,
+        "margin": 0.7518880341314533
+      },
+      {
+        "id": "msw-ru-4d5eed42b85fa386",
+        "true": "необходимо",
+        "pred": "необходимо",
+        "correct": true,
+        "distance": 2.321329583553573,
+        "margin": 0.8736933549140247
+      },
+      {
+        "id": "msw-ru-48ffae1da9209862",
+        "true": "необходимо",
+        "pred": "необходимо",
+        "correct": true,
+        "distance": 2.796888186148162,
+        "margin": 0.9905638025307679
+      },
+      {
+        "id": "msw-ru-51a603cca33f4803",
+        "true": "необходимо",
+        "pred": "необходимо",
+        "correct": true,
+        "distance": 1.668157250170962,
+        "margin": 1.5437417647541856
+      },
+      {
+        "id": "msw-ru-95fd8ff38f403c2a",
+        "true": "необходимо",
+        "pred": "необходимо",
+        "correct": true,
+        "distance": 2.0233313587802195,
+        "margin": 1.3624188997527655
+      },
+      {
+        "id": "msw-ru-bed10fcc04d20c6f",
+        "true": "может",
+        "pred": "может",
+        "correct": true,
+        "distance": 2.1129644809411303,
+        "margin": 0.8387948981243181
+      },
+      {
+        "id": "msw-ru-f99a96d4e4b06d55",
+        "true": "может",
+        "pred": "может",
+        "correct": true,
+        "distance": 2.4489843141307017,
+        "margin": 0.3787694905535237
+      },
+      {
+        "id": "msw-ru-cd032b3ecbfdd0bb",
+        "true": "может",
+        "pred": "может",
+        "correct": true,
+        "distance": 2.7365058552838057,
+        "margin": 0.18080250683824461
+      },
+      {
+        "id": "msw-ru-27ac6a7138bd7193",
+        "true": "может",
+        "pred": "может",
+        "correct": true,
+        "distance": 2.923602012241529,
+        "margin": 0.48419622082798774
+      },
+      {
+        "id": "msw-ru-54c2cf115f1a4dbf",
+        "true": "может",
+        "pred": "больше",
+        "correct": false,
+        "distance": 2.3530555105038227,
+        "margin": 0.1846764383941104
+      },
+      {
+        "id": "msw-ru-94759f9eb7e656c3",
+        "true": "может",
+        "pred": "может",
+        "correct": true,
+        "distance": 2.6515677416934302,
+        "margin": 0.43812458697861034
+      },
+      {
+        "id": "msw-ru-a5d2eafd0620a3c0",
+        "true": "может",
+        "pred": "может",
+        "correct": true,
+        "distance": 2.316524910855535,
+        "margin": 0.5994113494964495
+      },
+      {
+        "id": "msw-ru-12cc535ff2b0acc7",
+        "true": "может",
+        "pred": "может",
+        "correct": true,
+        "distance": 2.663754800965526,
+        "margin": 0.5551788390289802
+      },
+      {
+        "id": "msw-ru-e0f02e85b5b53f41",
+        "true": "усилия",
+        "pred": "усилия",
+        "correct": true,
+        "distance": 2.152486106659971,
+        "margin": 0.4814353349863141
+      },
+      {
+        "id": "msw-ru-c18ebe4912e7a98a",
+        "true": "усилия",
+        "pred": "усилия",
+        "correct": true,
+        "distance": 1.8436042311055052,
+        "margin": 0.7905242799511056
+      },
+      {
+        "id": "msw-ru-b563f30e4eea419b",
+        "true": "усилия",
+        "pred": "усилия",
+        "correct": true,
+        "distance": 2.2264545987841924,
+        "margin": 0.47177414799997
+      },
+      {
+        "id": "msw-ru-df536b8dc40ffe07",
+        "true": "усилия",
+        "pred": "усилия",
+        "correct": true,
+        "distance": 2.2453064228136386,
+        "margin": 0.6418736166404
+      },
+      {
+        "id": "msw-ru-8025396da8a28d76",
+        "true": "усилия",
+        "pred": "усилия",
+        "correct": true,
+        "distance": 2.0168998819522312,
+        "margin": 0.6152649850013505
+      },
+      {
+        "id": "msw-ru-66c23ce62834acb0",
+        "true": "усилия",
+        "pred": "усилия",
+        "correct": true,
+        "distance": 1.6664230836247391,
+        "margin": 0.8129580855398921
+      },
+      {
+        "id": "msw-ru-e2e132ca13e6cd9c",
+        "true": "усилия",
+        "pred": "сделать",
+        "correct": false,
+        "distance": 3.333523819845446,
+        "margin": 0.11696623883618384
+      },
+      {
+        "id": "msw-ru-410194b2f6891013",
+        "true": "усилия",
+        "pred": "усилия",
+        "correct": true,
+        "distance": 2.421929781757448,
+        "margin": 0.1206832060926395
+      },
+      {
+        "id": "msw-ru-55c11926cbe71ff6",
+        "true": "время",
+        "pred": "время",
+        "correct": true,
+        "distance": 2.9902250866889033,
+        "margin": 0.11440970610161116
+      },
+      {
+        "id": "msw-ru-6e5c05123da7d926",
+        "true": "время",
+        "pred": "время",
+        "correct": true,
+        "distance": 2.514095179079119,
+        "margin": 0.17131783160650071
+      },
+      {
+        "id": "msw-ru-18eca839b3c49dfd",
+        "true": "время",
+        "pred": "более",
+        "correct": false,
+        "distance": 3.026294259087408,
+        "margin": 0.3296228979509528
+      },
+      {
+        "id": "msw-ru-23318f619d525e00",
+        "true": "время",
+        "pred": "время",
+        "correct": true,
+        "distance": 2.384997511731649,
+        "margin": 0.3939502509113644
+      },
+      {
+        "id": "msw-ru-7632513ef084a636",
+        "true": "время",
+        "pred": "объединенных",
+        "correct": false,
+        "distance": 2.808513757284377,
+        "margin": 0.12442598920354264
+      },
+      {
+        "id": "msw-ru-623f94d93af61825",
+        "true": "время",
+        "pred": "развития",
+        "correct": false,
+        "distance": 2.898726801715775,
+        "margin": 0.09344015936762773
+      },
+      {
+        "id": "msw-ru-0766079b24b47661",
+        "true": "время",
+        "pred": "время",
+        "correct": true,
+        "distance": 2.352675807586864,
+        "margin": 0.6517006865504813
+      },
+      {
+        "id": "msw-ru-dcd9de5ac32ef88d",
+        "true": "время",
+        "pred": "время",
+        "correct": true,
+        "distance": 2.1214261945525594,
+        "margin": 0.36338559910700763
+      },
+      {
+        "id": "msw-ru-99046a8262d1f471",
+        "true": "совета",
+        "pred": "совета",
+        "correct": true,
+        "distance": 2.3592206088630054,
+        "margin": 0.4235549306466444
+      },
+      {
+        "id": "msw-ru-85619b54490577a1",
+        "true": "совета",
+        "pred": "совета",
+        "correct": true,
+        "distance": 2.496819678931769,
+        "margin": 0.4833059182036954
+      },
+      {
+        "id": "msw-ru-a5f3816b16e2558b",
+        "true": "совета",
+        "pred": "совета",
+        "correct": true,
+        "distance": 2.966493514591693,
+        "margin": 0.24704691898582665
+      },
+      {
+        "id": "msw-ru-0dbb8c3e5816e52b",
+        "true": "совета",
+        "pred": "совета",
+        "correct": true,
+        "distance": 2.3185492938501144,
+        "margin": 0.14386201712616398
+      },
+      {
+        "id": "msw-ru-50d29c0d5e4fe401",
+        "true": "совета",
+        "pred": "совета",
+        "correct": true,
+        "distance": 2.707560839949048,
+        "margin": 0.4246901580632936
+      },
+      {
+        "id": "msw-ru-ea9a570807269bc4",
+        "true": "совета",
+        "pred": "совета",
+        "correct": true,
+        "distance": 2.1213787576619585,
+        "margin": 0.47223093814822636
+      },
+      {
+        "id": "msw-ru-d1c9c0de30086637",
+        "true": "совета",
+        "pred": "совета",
+        "correct": true,
+        "distance": 2.3930962917723755,
+        "margin": 0.05113327010761015
+      },
+      {
+        "id": "msw-ru-0ab8f068ff899fb4",
+        "true": "совета",
+        "pred": "этого",
+        "correct": false,
+        "distance": 2.60782973733687,
+        "margin": 0.3417602861786979
+      },
+      {
+        "id": "msw-ru-ae915a3d825824b4",
+        "true": "которые",
+        "pred": "которые",
+        "correct": true,
+        "distance": 2.731234315392961,
+        "margin": 0.029390682555928027
+      },
+      {
+        "id": "msw-ru-ca806718b9e3a3f4",
+        "true": "которые",
+        "pred": "которые",
+        "correct": true,
+        "distance": 2.5479173312142502,
+        "margin": 0.1125199970016264
+      },
+      {
+        "id": "msw-ru-82510addd614456d",
+        "true": "которые",
+        "pred": "который",
+        "correct": false,
+        "distance": 2.871780891645219,
+        "margin": 0.20794846299350978
+      },
+      {
+        "id": "msw-ru-2e5690d69536148b",
+        "true": "которые",
+        "pred": "который",
+        "correct": false,
+        "distance": 2.5081014463373883,
+        "margin": 0.1728461835764068
+      },
+      {
+        "id": "msw-ru-7339399b5826b270",
+        "true": "которые",
+        "pred": "который",
+        "correct": false,
+        "distance": 2.1118590341900516,
+        "margin": 0.08825619842405041
+      },
+      {
+        "id": "msw-ru-acc17a81f908327b",
+        "true": "которые",
+        "pred": "которые",
+        "correct": true,
+        "distance": 3.1375460031753857,
+        "margin": 0.01419004490178688
+      },
+      {
+        "id": "msw-ru-c07b0ab9bf150198",
+        "true": "которые",
+        "pred": "которые",
+        "correct": true,
+        "distance": 1.8794002083253973,
+        "margin": 0.0766349259054
+      },
+      {
+        "id": "msw-ru-c97af33f473b25d5",
+        "true": "которые",
+        "pred": "которые",
+        "correct": true,
+        "distance": 1.8730872439400315,
+        "margin": 0.12763778404421955
+      },
+      {
+        "id": "msw-ru-f1c88a27d81e3c9a",
+        "true": "теперь",
+        "pred": "теперь",
+        "correct": true,
+        "distance": 2.437870366936285,
+        "margin": 0.626379286727615
+      },
+      {
+        "id": "msw-ru-f04d02e1d1de7c8e",
+        "true": "теперь",
+        "pred": "теперь",
+        "correct": true,
+        "distance": 2.7409763298165704,
+        "margin": 0.2059484309514188
+      },
+      {
+        "id": "msw-ru-3927f48dd83c972d",
+        "true": "теперь",
+        "pred": "теперь",
+        "correct": true,
+        "distance": 2.6737356236176764,
+        "margin": 0.32463700183214206
+      },
+      {
+        "id": "msw-ru-b4739f2c01212aa8",
+        "true": "теперь",
+        "pred": "теперь",
+        "correct": true,
+        "distance": 3.1349580369695302,
+        "margin": 0.343635821937637
+      },
+      {
+        "id": "msw-ru-b4031733a4a2892e",
+        "true": "теперь",
+        "pred": "теперь",
+        "correct": true,
+        "distance": 3.274332452275823,
+        "margin": 0.3356403657410483
+      },
+      {
+        "id": "msw-ru-c6128b87b16d1e05",
+        "true": "теперь",
+        "pred": "связи",
+        "correct": false,
+        "distance": 3.0902144517079497,
+        "margin": 0.052146974915765476
+      },
+      {
+        "id": "msw-ru-e3e0cd5c6eb925f1",
+        "true": "теперь",
+        "pred": "теперь",
+        "correct": true,
+        "distance": 2.252301289315757,
+        "margin": 0.11714561213650176
+      },
+      {
+        "id": "msw-ru-424ed8f0cc4b530a",
+        "true": "теперь",
+        "pred": "теперь",
+        "correct": true,
+        "distance": 2.399633899690202,
+        "margin": 0.5193598186072457
+      },
+      {
+        "id": "msw-ru-d71affbdea1c87e6",
+        "true": "только",
+        "pred": "только",
+        "correct": true,
+        "distance": 2.271037877513426,
+        "margin": 0.3997124533710874
+      },
+      {
+        "id": "msw-ru-b6c4e80fa5884abe",
+        "true": "только",
+        "pred": "только",
+        "correct": true,
+        "distance": 3.0203926039971924,
+        "margin": 0.18482303476252504
+      },
+      {
+        "id": "msw-ru-a5f988f5666b1002",
+        "true": "только",
+        "pred": "только",
+        "correct": true,
+        "distance": 2.9759292680480818,
+        "margin": 0.2655165271559161
+      },
+      {
+        "id": "msw-ru-f53cd1c7ac0bc2fd",
+        "true": "только",
+        "pred": "который",
+        "correct": false,
+        "distance": 3.260494019003237,
+        "margin": 0.04547539075972784
+      },
+      {
+        "id": "msw-ru-491382ac03405aaa",
+        "true": "только",
+        "pred": "только",
+        "correct": true,
+        "distance": 2.357311966986198,
+        "margin": 0.4639060464855662
+      },
+      {
+        "id": "msw-ru-aa8a66d0fa71a83c",
+        "true": "только",
+        "pred": "резолюции",
+        "correct": false,
+        "distance": 3.3908906918659643,
+        "margin": 0.13790017678998723
+      },
+      {
+        "id": "msw-ru-4eb0aa6e07901981",
+        "true": "только",
+        "pred": "только",
+        "correct": true,
+        "distance": 2.6693804340673077,
+        "margin": 0.3307548145962338
+      },
+      {
+        "id": "msw-ru-7273fddaab2ed78a",
+        "true": "только",
+        "pred": "только",
+        "correct": true,
+        "distance": 2.5056092010127666,
+        "margin": 0.44378200785217814
+      },
+      {
+        "id": "msw-ru-b2bb7ca6923775fb",
+        "true": "более",
+        "pred": "более",
+        "correct": true,
+        "distance": 1.7176270362831572,
+        "margin": 0.8922195514987825
+      },
+      {
+        "id": "msw-ru-9933e6b1e8f611b9",
+        "true": "более",
+        "pred": "более",
+        "correct": true,
+        "distance": 1.7799745795142292,
+        "margin": 0.8823263884169172
+      },
+      {
+        "id": "msw-ru-8514b47ad75260a3",
+        "true": "более",
+        "pred": "более",
+        "correct": true,
+        "distance": 1.7126204403766951,
+        "margin": 0.6438793191172894
+      },
+      {
+        "id": "msw-ru-e54bd38d4e15eea9",
+        "true": "более",
+        "pred": "более",
+        "correct": true,
+        "distance": 1.8202185416107712,
+        "margin": 0.8693524965664994
+      },
+      {
+        "id": "msw-ru-bc7cc448fedaef8e",
+        "true": "более",
+        "pred": "вопрос",
+        "correct": false,
+        "distance": 2.7018996356309635,
+        "margin": 0.15049093114499312
+      },
+      {
+        "id": "msw-ru-89450edbf8e12789",
+        "true": "более",
+        "pred": "более",
+        "correct": true,
+        "distance": 1.967828843224056,
+        "margin": 0.7044176729144211
+      },
+      {
+        "id": "msw-ru-284d8fcf2ef744da",
+        "true": "более",
+        "pred": "более",
+        "correct": true,
+        "distance": 1.856513972484484,
+        "margin": 0.6008819433184975
+      },
+      {
+        "id": "msw-ru-463fb4514587176e",
+        "true": "более",
+        "pred": "более",
+        "correct": true,
+        "distance": 2.537133390842413,
+        "margin": 0.19312783741371353
+      },
+      {
+        "id": "msw-ru-96f7cd8303804aa0",
+        "true": "резолюции",
+        "pred": "резолюции",
+        "correct": true,
+        "distance": 2.8164350524645694,
+        "margin": 0.26201980645678047
+      },
+      {
+        "id": "msw-ru-eea68166a81265bb",
+        "true": "резолюции",
+        "pred": "резолюции",
+        "correct": true,
+        "distance": 2.446294061511739,
+        "margin": 0.2029990682577547
+      },
+      {
+        "id": "msw-ru-48bef2e43f2fdada",
+        "true": "резолюции",
+        "pred": "резолюции",
+        "correct": true,
+        "distance": 2.3927505345272104,
+        "margin": 0.041346258592629415
+      },
+      {
+        "id": "msw-ru-364b489d7aaf92dd",
+        "true": "резолюции",
+        "pred": "резолюции",
+        "correct": true,
+        "distance": 3.225744277039728,
+        "margin": 0.3930002629471461
+      },
+      {
+        "id": "msw-ru-7457d812dfeefc12",
+        "true": "резолюции",
+        "pred": "резолюции",
+        "correct": true,
+        "distance": 2.0591069102808945,
+        "margin": 0.46669146711669773
+      },
+      {
+        "id": "msw-ru-b64f23655de4a57e",
+        "true": "резолюции",
+        "pred": "резолюции",
+        "correct": true,
+        "distance": 2.1722821651229123,
+        "margin": 0.8309226281379725
+      },
+      {
+        "id": "msw-ru-8f604a95d94f38ae",
+        "true": "резолюции",
+        "pred": "резолюции",
+        "correct": true,
+        "distance": 1.8985516813281065,
+        "margin": 0.79974160245662
+      },
+      {
+        "id": "msw-ru-6b22ba40e4ca4475",
+        "true": "резолюции",
+        "pred": "резолюции",
+        "correct": true,
+        "distance": 2.776702493979086,
+        "margin": 0.3001445535872258
+      },
+      {
+        "id": "msw-ru-8cc1bd9c9902f215",
+        "true": "разоружению",
+        "pred": "разоружению",
+        "correct": true,
+        "distance": 2.53764477258352,
+        "margin": 0.4661886205704904
+      },
+      {
+        "id": "msw-ru-eed19c848344dce8",
+        "true": "разоружению",
+        "pred": "разоружению",
+        "correct": true,
+        "distance": 2.308722395719357,
+        "margin": 0.8908719069171882
+      },
+      {
+        "id": "msw-ru-1880da535557a430",
+        "true": "разоружению",
+        "pred": "разоружению",
+        "correct": true,
+        "distance": 3.439881790876262,
+        "margin": 0.4659987883821364
+      },
+      {
+        "id": "msw-ru-a2219278c1c96205",
+        "true": "разоружению",
+        "pred": "разоружению",
+        "correct": true,
+        "distance": 2.251248883083726,
+        "margin": 0.9443535992361354
+      },
+      {
+        "id": "msw-ru-0202887999d249dc",
+        "true": "разоружению",
+        "pred": "разоружению",
+        "correct": true,
+        "distance": 2.2345452721075585,
+        "margin": 1.0191103754222377
+      },
+      {
+        "id": "msw-ru-16db44c9887710c3",
+        "true": "разоружению",
+        "pred": "разоружению",
+        "correct": true,
+        "distance": 2.331997135388932,
+        "margin": 1.2926827214746588
+      },
+      {
+        "id": "msw-ru-fc786e317f9aa4b7",
+        "true": "разоружению",
+        "pred": "которые",
+        "correct": false,
+        "distance": 3.0992468388769505,
+        "margin": 0.05780769920547435
+      },
+      {
+        "id": "msw-ru-779a1cd9ece9a9ac",
+        "true": "разоружению",
+        "pred": "разоружению",
+        "correct": true,
+        "distance": 2.2096679238847194,
+        "margin": 1.0126612373050898
+      },
+      {
+        "id": "msw-ru-651818faf5a34c59",
+        "true": "представитель",
+        "pred": "представитель",
+        "correct": true,
+        "distance": 2.4848609028384776,
+        "margin": 0.34804171004044937
+      },
+      {
+        "id": "msw-ru-868faa149fc12b14",
+        "true": "представитель",
+        "pred": "представитель",
+        "correct": true,
+        "distance": 2.5885676700489353,
+        "margin": 0.17693146315974362
+      },
+      {
+        "id": "msw-ru-bec37b0bdecfef38",
+        "true": "представитель",
+        "pred": "представитель",
+        "correct": true,
+        "distance": 2.357252315904044,
+        "margin": 0.7118010939427384
+      },
+      {
+        "id": "msw-ru-11e8789bf2ec21f7",
+        "true": "представитель",
+        "pred": "представитель",
+        "correct": true,
+        "distance": 2.552225997427886,
+        "margin": 0.7497083903708939
+      },
+      {
+        "id": "msw-ru-c25a87ff0f86a26e",
+        "true": "представитель",
+        "pred": "представитель",
+        "correct": true,
+        "distance": 2.174047530602796,
+        "margin": 0.4737300894877561
+      },
+      {
+        "id": "msw-ru-a6660d74f5f055d8",
+        "true": "представитель",
+        "pred": "представитель",
+        "correct": true,
+        "distance": 2.6686100807026087,
+        "margin": 0.17995931819454736
+      },
+      {
+        "id": "msw-ru-61a8149c96a83a7d",
+        "true": "представитель",
+        "pred": "представитель",
+        "correct": true,
+        "distance": 2.624741684634156,
+        "margin": 0.7936953041043817
+      },
+      {
+        "id": "msw-ru-f5ea8c8b2bf53ef8",
+        "true": "представитель",
+        "pred": "совета",
+        "correct": false,
+        "distance": 2.6826636820949896,
+        "margin": 0.14241848333595497
+      },
+      {
+        "id": "msw-ru-77bf6fc635a84862",
+        "true": "государств",
+        "pred": "государств",
+        "correct": true,
+        "distance": 2.5354992900008733,
+        "margin": 0.6685139213498039
+      },
+      {
+        "id": "msw-ru-4e1f15f853dfa8eb",
+        "true": "государств",
+        "pred": "государств",
+        "correct": true,
+        "distance": 2.4341264011187955,
+        "margin": 0.862567895334629
+      },
+      {
+        "id": "msw-ru-7c3330029aceb7ae",
+        "true": "государств",
+        "pred": "государств",
+        "correct": true,
+        "distance": 2.489364651925729,
+        "margin": 0.4713975635419705
+      },
+      {
+        "id": "msw-ru-adb6e4f323b07e48",
+        "true": "государств",
+        "pred": "государств",
+        "correct": true,
+        "distance": 2.934944104022442,
+        "margin": 0.3052039405098017
+      },
+      {
+        "id": "msw-ru-69998b99a8010816",
+        "true": "государств",
+        "pred": "государств",
+        "correct": true,
+        "distance": 2.262572039669295,
+        "margin": 0.7239173404422923
+      },
+      {
+        "id": "msw-ru-28348ef7f3f8f3f8",
+        "true": "государств",
+        "pred": "государств",
+        "correct": true,
+        "distance": 2.161989854166825,
+        "margin": 0.7826208203894542
+      },
+      {
+        "id": "msw-ru-0a60032623c19b6f",
+        "true": "государств",
+        "pred": "государств",
+        "correct": true,
+        "distance": 2.4838556538330425,
+        "margin": 0.6817020023943408
+      },
+      {
+        "id": "msw-ru-6047029036210bff",
+        "true": "государств",
+        "pred": "государств",
+        "correct": true,
+        "distance": 2.2198189702987965,
+        "margin": 0.7490698401920874
+      },
+      {
+        "id": "msw-ru-0616281740e7c886",
+        "true": "международного",
+        "pred": "международного",
+        "correct": true,
+        "distance": 1.763682254705938,
+        "margin": 1.350992206246527
+      },
+      {
+        "id": "msw-ru-85343a742f369124",
+        "true": "международного",
+        "pred": "международного",
+        "correct": true,
+        "distance": 2.25695194284662,
+        "margin": 1.1496964341069553
+      },
+      {
+        "id": "msw-ru-378933509fc5cabb",
+        "true": "международного",
+        "pred": "международного",
+        "correct": true,
+        "distance": 2.0494347864347664,
+        "margin": 1.1384325361531342
+      },
+      {
+        "id": "msw-ru-53a35a0fad2d2e4e",
+        "true": "международного",
+        "pred": "международного",
+        "correct": true,
+        "distance": 2.2094637045129506,
+        "margin": 0.6603376381171007
+      },
+      {
+        "id": "msw-ru-abe824607ab8efc5",
+        "true": "международного",
+        "pred": "международного",
+        "correct": true,
+        "distance": 2.4037110100014494,
+        "margin": 0.9814600364691533
+      },
+      {
+        "id": "msw-ru-a377d6d7489b81fa",
+        "true": "международного",
+        "pred": "международного",
+        "correct": true,
+        "distance": 1.966249921103896,
+        "margin": 1.0940500761042833
+      },
+      {
+        "id": "msw-ru-3f133ffd2068e287",
+        "true": "международного",
+        "pred": "международного",
+        "correct": true,
+        "distance": 1.891177486451564,
+        "margin": 1.3597006201090271
+      },
+      {
+        "id": "msw-ru-dbb40fe42f3a3525",
+        "true": "международного",
+        "pred": "международного",
+        "correct": true,
+        "distance": 2.0850183259971162,
+        "margin": 1.1380689056079225
+      },
+      {
+        "id": "msw-ru-5cd1ec5291902d66",
+        "true": "страны",
+        "pred": "страны",
+        "correct": true,
+        "distance": 2.98263997385136,
+        "margin": 0.22328438240432913
+      },
+      {
+        "id": "msw-ru-56869877957569a1",
+        "true": "страны",
+        "pred": "страны",
+        "correct": true,
+        "distance": 2.450677784122338,
+        "margin": 0.54741634887105
+      },
+      {
+        "id": "msw-ru-3cc886184a5b14e3",
+        "true": "страны",
+        "pred": "страны",
+        "correct": true,
+        "distance": 3.2293789255611363,
+        "margin": 0.281432094480774
+      },
+      {
+        "id": "msw-ru-825d66dd52924cb0",
+        "true": "страны",
+        "pred": "страны",
+        "correct": true,
+        "distance": 2.5938809469827864,
+        "margin": 0.25926607669895807
+      },
+      {
+        "id": "msw-ru-24741392339a883e",
+        "true": "страны",
+        "pred": "страны",
+        "correct": true,
+        "distance": 2.8461990161395443,
+        "margin": 0.5353382974010374
+      },
+      {
+        "id": "msw-ru-5fb954318e425741",
+        "true": "страны",
+        "pred": "страны",
+        "correct": true,
+        "distance": 2.9960021627161493,
+        "margin": 0.2530464081151873
+      },
+      {
+        "id": "msw-ru-22ee93dbaa8c6b21",
+        "true": "страны",
+        "pred": "страны",
+        "correct": true,
+        "distance": 2.7700003710661476,
+        "margin": 0.4740703842112244
+      },
+      {
+        "id": "msw-ru-4ed74335394ead11",
+        "true": "страны",
+        "pred": "страны",
+        "correct": true,
+        "distance": 2.7261227799823047,
+        "margin": 0.16765368990726692
+      },
+      {
+        "id": "msw-ru-fca90399ea793ea7",
+        "true": "между",
+        "pred": "между",
+        "correct": true,
+        "distance": 2.5479832073564777,
+        "margin": 0.5908247006222331
+      },
+      {
+        "id": "msw-ru-db4b36add381ed62",
+        "true": "между",
+        "pred": "между",
+        "correct": true,
+        "distance": 2.557530145318035,
+        "margin": 0.1278602503075006
+      },
+      {
+        "id": "msw-ru-71eea279538c98c0",
+        "true": "между",
+        "pred": "между",
+        "correct": true,
+        "distance": 2.187869935908324,
+        "margin": 0.8043817297056899
+      },
+      {
+        "id": "msw-ru-7205451ae2c04cc2",
+        "true": "между",
+        "pred": "между",
+        "correct": true,
+        "distance": 2.1949568778959834,
+        "margin": 0.9276165676583483
+      },
+      {
+        "id": "msw-ru-9d4c8235105e8720",
+        "true": "между",
+        "pred": "между",
+        "correct": true,
+        "distance": 2.630002227370094,
+        "margin": 0.3943890326281019
+      },
+      {
+        "id": "msw-ru-f07a9517138da57f",
+        "true": "между",
+        "pred": "между",
+        "correct": true,
+        "distance": 2.195531973280325,
+        "margin": 0.6839614263624405
+      },
+      {
+        "id": "msw-ru-7559244a247e18a8",
+        "true": "между",
+        "pred": "между",
+        "correct": true,
+        "distance": 2.022683399506611,
+        "margin": 0.9065093364223409
+      },
+      {
+        "id": "msw-ru-324fea58c0278e96",
+        "true": "между",
+        "pred": "между",
+        "correct": true,
+        "distance": 1.9898907470691236,
+        "margin": 0.967326071901699
+      },
+      {
+        "id": "msw-ru-0bd606e0fcd10978",
+        "true": "развития",
+        "pred": "развития",
+        "correct": true,
+        "distance": 2.4352696663367084,
+        "margin": 0.27743461238237677
+      },
+      {
+        "id": "msw-ru-0f253e5bf80587bd",
+        "true": "развития",
+        "pred": "развития",
+        "correct": true,
+        "distance": 2.2915879138987725,
+        "margin": 0.5575218632917425
+      },
+      {
+        "id": "msw-ru-fcacb2407d69f8dd",
+        "true": "развития",
+        "pred": "развития",
+        "correct": true,
+        "distance": 2.077876494951556,
+        "margin": 0.6709353012636163
+      },
+      {
+        "id": "msw-ru-b689fe349127973a",
+        "true": "развития",
+        "pred": "развития",
+        "correct": true,
+        "distance": 2.019554517809948,
+        "margin": 0.7292497017106219
+      },
+      {
+        "id": "msw-ru-77ef0d920c279184",
+        "true": "развития",
+        "pred": "развития",
+        "correct": true,
+        "distance": 2.383425482402512,
+        "margin": 0.0678003923273458
+      },
+      {
+        "id": "msw-ru-f31b583fcf082d87",
+        "true": "развития",
+        "pred": "развития",
+        "correct": true,
+        "distance": 2.175450405204068,
+        "margin": 0.6256344008007253
+      },
+      {
+        "id": "msw-ru-595bc5312919e5c3",
+        "true": "развития",
+        "pred": "развития",
+        "correct": true,
+        "distance": 2.213538431640381,
+        "margin": 0.27268588064452404
+      },
+      {
+        "id": "msw-ru-38537fd3416589d9",
+        "true": "развития",
+        "pred": "развития",
+        "correct": true,
+        "distance": 2.565644597717565,
+        "margin": 0.20468640740968613
+      },
+      {
+        "id": "msw-ru-58496b11a62cfc00",
+        "true": "проблемы",
+        "pred": "проблемы",
+        "correct": true,
+        "distance": 2.674843657497614,
+        "margin": 0.4316656717010656
+      },
+      {
+        "id": "msw-ru-9f05faa6af03fcc3",
+        "true": "проблемы",
+        "pred": "проблемы",
+        "correct": true,
+        "distance": 2.9203862220778594,
+        "margin": 0.15884079535347295
+      },
+      {
+        "id": "msw-ru-699caaacbacef150",
+        "true": "проблемы",
+        "pred": "проблемы",
+        "correct": true,
+        "distance": 2.63229833635973,
+        "margin": 0.671844467662174
+      },
+      {
+        "id": "msw-ru-49ebfdf064ee140c",
+        "true": "проблемы",
+        "pred": "проблемы",
+        "correct": true,
+        "distance": 2.6800605692260318,
+        "margin": 0.7397444006871838
+      },
+      {
+        "id": "msw-ru-b552e66bf0a8906c",
+        "true": "проблемы",
+        "pred": "проблемы",
+        "correct": true,
+        "distance": 2.4011466324305353,
+        "margin": 1.0303207278881668
+      },
+      {
+        "id": "msw-ru-3ec734633eed05ca",
+        "true": "проблемы",
+        "pred": "проблемы",
+        "correct": true,
+        "distance": 2.210010829918116,
+        "margin": 0.7700772200608919
+      },
+      {
+        "id": "msw-ru-a2f069c4ec43ac7f",
+        "true": "проблемы",
+        "pred": "проблемы",
+        "correct": true,
+        "distance": 3.0363969193880176,
+        "margin": 0.096116337419069
+      },
+      {
+        "id": "msw-ru-7464ccc5f28b6e15",
+        "true": "проблемы",
+        "pred": "проблемы",
+        "correct": true,
+        "distance": 2.1586869568957803,
+        "margin": 0.8624737031507101
+      },
+      {
+        "id": "msw-ru-385936525fe90645",
+        "true": "следует",
+        "pred": "следует",
+        "correct": true,
+        "distance": 2.535439242836119,
+        "margin": 0.15595862888341117
+      },
+      {
+        "id": "msw-ru-d188571ee883e45f",
+        "true": "следует",
+        "pred": "следует",
+        "correct": true,
+        "distance": 2.797735812859896,
+        "margin": 0.3414229891898892
+      },
+      {
+        "id": "msw-ru-5342462d594af36a",
+        "true": "следует",
+        "pred": "следует",
+        "correct": true,
+        "distance": 2.3131816179692364,
+        "margin": 0.4595814193402634
+      },
+      {
+        "id": "msw-ru-2726cf2587b8030a",
+        "true": "следует",
+        "pred": "следует",
+        "correct": true,
+        "distance": 2.9080719029752125,
+        "margin": 0.17760427038472448
+      },
+      {
+        "id": "msw-ru-70cfc4ec4c797675",
+        "true": "следует",
+        "pred": "следует",
+        "correct": true,
+        "distance": 2.6251873527755394,
+        "margin": 0.06742670911467785
+      },
+      {
+        "id": "msw-ru-65ec263e547de3d1",
+        "true": "следует",
+        "pred": "следует",
+        "correct": true,
+        "distance": 2.429190477376389,
+        "margin": 0.5111502564602572
+      },
+      {
+        "id": "msw-ru-f6bd22745cd0282f",
+        "true": "следует",
+        "pred": "следует",
+        "correct": true,
+        "distance": 2.891017326832263,
+        "margin": 0.24620334547965594
+      },
+      {
+        "id": "msw-ru-0558eb238da306af",
+        "true": "следует",
+        "pred": "следует",
+        "correct": true,
+        "distance": 2.894770535380102,
+        "margin": 0.11603044406066321
+      },
+      {
+        "id": "msw-ru-1190ca8af3bd013b",
+        "true": "связи",
+        "pred": "связи",
+        "correct": true,
+        "distance": 2.151785440539859,
+        "margin": 0.9264542435271741
+      },
+      {
+        "id": "msw-ru-11d27855793216e6",
+        "true": "связи",
+        "pred": "связи",
+        "correct": true,
+        "distance": 2.185368292471006,
+        "margin": 0.5831165974765127
+      },
+      {
+        "id": "msw-ru-4cf64eaee1e77c64",
+        "true": "связи",
+        "pred": "связи",
+        "correct": true,
+        "distance": 2.62063459466026,
+        "margin": 0.29294797677167983
+      },
+      {
+        "id": "msw-ru-dfb6f66f1380cfaf",
+        "true": "связи",
+        "pred": "очень",
+        "correct": false,
+        "distance": 3.0136818726759,
+        "margin": 0.054745582888822586
+      },
+      {
+        "id": "msw-ru-3eebb4480d0f36e7",
+        "true": "связи",
+        "pred": "связи",
+        "correct": true,
+        "distance": 2.126900710817616,
+        "margin": 0.5709238199911089
+      },
+      {
+        "id": "msw-ru-d922942c66383874",
+        "true": "связи",
+        "pred": "связи",
+        "correct": true,
+        "distance": 2.6510200944565794,
+        "margin": 0.04723163476605263
+      },
+      {
+        "id": "msw-ru-17c0e618f777f4f5",
+        "true": "связи",
+        "pred": "связи",
+        "correct": true,
+        "distance": 2.494135920184742,
+        "margin": 0.5871735612761397
+      },
+      {
+        "id": "msw-ru-35f145b3ec9138e4",
+        "true": "связи",
+        "pred": "связи",
+        "correct": true,
+        "distance": 2.8483614049368313,
+        "margin": 0.40463360430690143
+      },
+      {
+        "id": "msw-ru-a0e141479dbe8673",
+        "true": "области",
+        "pred": "области",
+        "correct": true,
+        "distance": 2.7237284697575608,
+        "margin": 0.40729105413311695
+      },
+      {
+        "id": "msw-ru-8486177fdb0a6560",
+        "true": "области",
+        "pred": "области",
+        "correct": true,
+        "distance": 1.967758299466027,
+        "margin": 0.7546157277909931
+      },
+      {
+        "id": "msw-ru-c7dfe027aaa68269",
+        "true": "области",
+        "pred": "области",
+        "correct": true,
+        "distance": 2.7778875339314433,
+        "margin": 0.14709841775216637
+      },
+      {
+        "id": "msw-ru-ffb3f1dfaeb9744d",
+        "true": "области",
+        "pred": "области",
+        "correct": true,
+        "distance": 2.67796899460875,
+        "margin": 0.43031942363066555
+      },
+      {
+        "id": "msw-ru-507c94bf343f177b",
+        "true": "области",
+        "pred": "области",
+        "correct": true,
+        "distance": 2.1565379933141897,
+        "margin": 0.5657182478346194
+      },
+      {
+        "id": "msw-ru-7ce409cf60c2891b",
+        "true": "области",
+        "pred": "области",
+        "correct": true,
+        "distance": 2.220747703433221,
+        "margin": 0.8116496583259569
+      },
+      {
+        "id": "msw-ru-bb040ae0ad1061b4",
+        "true": "области",
+        "pred": "области",
+        "correct": true,
+        "distance": 2.3023724815624473,
+        "margin": 0.5686781350155474
+      },
+      {
+        "id": "msw-ru-2b1cfdda6417e99f",
+        "true": "области",
+        "pred": "области",
+        "correct": true,
+        "distance": 2.7028047129188306,
+        "margin": 0.3441706548787953
+      },
+      {
+        "id": "msw-ru-7e37c534a1681cc6",
+        "true": "поддержку",
+        "pred": "поддержку",
+        "correct": true,
+        "distance": 2.832789589169011,
+        "margin": 0.5697354064185656
+      },
+      {
+        "id": "msw-ru-c35ae1690b551196",
+        "true": "поддержку",
+        "pred": "поддержку",
+        "correct": true,
+        "distance": 2.2066272327036573,
+        "margin": 1.106229944479427
+      },
+      {
+        "id": "msw-ru-5b078ef81cdba10d",
+        "true": "поддержку",
+        "pred": "поддержку",
+        "correct": true,
+        "distance": 2.3299289432711974,
+        "margin": 1.0143379011043017
+      },
+      {
+        "id": "msw-ru-b6571075e83fdc40",
+        "true": "поддержку",
+        "pred": "поддержку",
+        "correct": true,
+        "distance": 2.6525090273957774,
+        "margin": 0.7918376276064594
+      },
+      {
+        "id": "msw-ru-1b846250591716b5",
+        "true": "поддержку",
+        "pred": "поддержку",
+        "correct": true,
+        "distance": 1.9060261164560381,
+        "margin": 1.1308573331090617
+      },
+      {
+        "id": "msw-ru-ef29265e65edf290",
+        "true": "поддержку",
+        "pred": "поддержку",
+        "correct": true,
+        "distance": 2.546400431553017,
+        "margin": 0.9759790945996829
+      },
+      {
+        "id": "msw-ru-c713708204b5765b",
+        "true": "поддержку",
+        "pred": "поддержку",
+        "correct": true,
+        "distance": 2.318839583368767,
+        "margin": 0.9336923889570263
+      },
+      {
+        "id": "msw-ru-a08c6d00d912ea3d",
+        "true": "поддержку",
+        "pred": "поддержку",
+        "correct": true,
+        "distance": 2.073609220108603,
+        "margin": 1.0337825392420417
+      },
+      {
+        "id": "msw-ru-665edfeb40bf3ed4",
+        "true": "больше",
+        "pred": "больше",
+        "correct": true,
+        "distance": 1.9815724448670209,
+        "margin": 0.6405386113426386
+      },
+      {
+        "id": "msw-ru-b3b0e3b3df10fae2",
+        "true": "больше",
+        "pred": "больше",
+        "correct": true,
+        "distance": 2.0778935300191597,
+        "margin": 0.3239284281524739
+      },
+      {
+        "id": "msw-ru-720eb92a3f21021b",
+        "true": "больше",
+        "pred": "больше",
+        "correct": true,
+        "distance": 2.2374817041804507,
+        "margin": 0.48959936076408406
+      },
+      {
+        "id": "msw-ru-e78cf9fcaec36b81",
+        "true": "больше",
+        "pred": "больше",
+        "correct": true,
+        "distance": 1.9658562315514976,
+        "margin": 0.28265199024411514
+      },
+      {
+        "id": "msw-ru-51ec9330d1831477",
+        "true": "больше",
+        "pred": "вопрос",
+        "correct": false,
+        "distance": 3.1234700286711377,
+        "margin": 0.017956196864371776
+      },
+      {
+        "id": "msw-ru-d7a9b57222d4b572",
+        "true": "больше",
+        "pred": "больше",
+        "correct": true,
+        "distance": 2.1711688308273014,
+        "margin": 0.4925056155225387
+      },
+      {
+        "id": "msw-ru-5cef994836144e97",
+        "true": "больше",
+        "pred": "больше",
+        "correct": true,
+        "distance": 2.2717109178379036,
+        "margin": 0.27001061162898177
+      },
+      {
+        "id": "msw-ru-1938c13c063fe98b",
+        "true": "больше",
+        "pred": "больше",
+        "correct": true,
+        "distance": 2.1232558817639,
+        "margin": 0.6697961500534699
+      },
+      {
+        "id": "msw-ru-905a29419e392b6f",
+        "true": "вопрос",
+        "pred": "вопрос",
+        "correct": true,
+        "distance": 3.1459792948547682,
+        "margin": 0.4842055727571539
+      },
+      {
+        "id": "msw-ru-a081678b7b82edd4",
+        "true": "вопрос",
+        "pred": "вопрос",
+        "correct": true,
+        "distance": 2.0993112898542727,
+        "margin": 1.0818564297858209
+      },
+      {
+        "id": "msw-ru-30d603e042b7e2ea",
+        "true": "вопрос",
+        "pred": "вопрос",
+        "correct": true,
+        "distance": 3.025569721543091,
+        "margin": 0.5125513479781674
+      },
+      {
+        "id": "msw-ru-f4ad3b4d058acd70",
+        "true": "вопрос",
+        "pred": "вопрос",
+        "correct": true,
+        "distance": 3.0984961196328835,
+        "margin": 0.37633226077565674
+      },
+      {
+        "id": "msw-ru-6be7a039be21ab74",
+        "true": "вопрос",
+        "pred": "вопрос",
+        "correct": true,
+        "distance": 2.6083992907178257,
+        "margin": 0.12362050968391403
+      },
+      {
+        "id": "msw-ru-4068bf2d40c5296f",
+        "true": "вопрос",
+        "pred": "между",
+        "correct": false,
+        "distance": 3.0584705190059673,
+        "margin": 0.011600989861006106
+      },
+      {
+        "id": "msw-ru-7f8fcb41ba777623",
+        "true": "вопрос",
+        "pred": "вопрос",
+        "correct": true,
+        "distance": 2.2907337187848715,
+        "margin": 1.226275354585678
+      },
+      {
+        "id": "msw-ru-35ddd455c62d8b6e",
+        "true": "вопрос",
+        "pred": "вопрос",
+        "correct": true,
+        "distance": 3.0412185961226665,
+        "margin": 0.3771307480700128
+      },
+      {
+        "id": "msw-ru-4151f12dbb85340b",
+        "true": "который",
+        "pred": "который",
+        "correct": true,
+        "distance": 2.2039669881494546,
+        "margin": 0.10070509356068369
+      },
+      {
+        "id": "msw-ru-34182b273d4652d2",
+        "true": "который",
+        "pred": "которые",
+        "correct": false,
+        "distance": 2.2845103773415634,
+        "margin": 0.2601788258045352
+      },
+      {
+        "id": "msw-ru-770b42034b5df6f6",
+        "true": "который",
+        "pred": "которые",
+        "correct": false,
+        "distance": 2.7176593153724653,
+        "margin": 0.05755915233884856
+      },
+      {
+        "id": "msw-ru-c642702ce44140f7",
+        "true": "который",
+        "pred": "которые",
+        "correct": false,
+        "distance": 2.949531772264537,
+        "margin": 0.0842857245645452
+      },
+      {
+        "id": "msw-ru-d5aea1ce4f37aa62",
+        "true": "который",
+        "pred": "который",
+        "correct": true,
+        "distance": 2.581028101576759,
+        "margin": 0.09908806371870638
+      },
+      {
+        "id": "msw-ru-eba3b360ff43713d",
+        "true": "который",
+        "pred": "который",
+        "correct": true,
+        "distance": 2.439354499631621,
+        "margin": 0.055001260301012156
+      },
+      {
+        "id": "msw-ru-f3b879d58ab92b37",
+        "true": "который",
+        "pred": "которые",
+        "correct": false,
+        "distance": 2.0796097191900533,
+        "margin": 0.14642649863541468
+      },
+      {
+        "id": "msw-ru-bba102f8ed02e850",
+        "true": "который",
+        "pred": "чтобы",
+        "correct": false,
+        "distance": 3.548923199667266,
+        "margin": 0.01331810395676225
+      },
+      {
+        "id": "msw-ru-4a35aefa5b69842b",
+        "true": "права",
+        "pred": "права",
+        "correct": true,
+        "distance": 2.4049564941412003,
+        "margin": 0.4042885991799028
+      },
+      {
+        "id": "msw-ru-96d05d3cc40eba6c",
+        "true": "права",
+        "pred": "права",
+        "correct": true,
+        "distance": 2.6315631280879863,
+        "margin": 0.17949512754273345
+      },
+      {
+        "id": "msw-ru-c07637b3a3aa555b",
+        "true": "права",
+        "pred": "права",
+        "correct": true,
+        "distance": 2.537533773978132,
+        "margin": 0.5212126131628025
+      },
+      {
+        "id": "msw-ru-8bce05dd4dff19a7",
+        "true": "права",
+        "pred": "права",
+        "correct": true,
+        "distance": 2.923131829013502,
+        "margin": 0.28921219281345856
+      },
+      {
+        "id": "msw-ru-c9d2c3752d417060",
+        "true": "права",
+        "pred": "права",
+        "correct": true,
+        "distance": 2.6331588595927333,
+        "margin": 0.02613004830744803
+      },
+      {
+        "id": "msw-ru-ad48a475a98e4fdd",
+        "true": "права",
+        "pred": "права",
+        "correct": true,
+        "distance": 2.5300891566019383,
+        "margin": 0.31504919357633554
+      },
+      {
+        "id": "msw-ru-5646b8ec57dbe062",
+        "true": "права",
+        "pred": "права",
+        "correct": true,
+        "distance": 2.6582537310281635,
+        "margin": 0.21863874839788666
+      },
+      {
+        "id": "msw-ru-2cb944c72a5e8692",
+        "true": "права",
+        "pred": "права",
+        "correct": true,
+        "distance": 2.4880941656388598,
+        "margin": 0.4086975225768379
+      },
+      {
+        "id": "msw-ru-c266cc4ff67f192a",
+        "true": "переговоров",
+        "pred": "переговоров",
+        "correct": true,
+        "distance": 1.839875806840981,
+        "margin": 0.7652683337408408
+      },
+      {
+        "id": "msw-ru-4bde51d03495f5d9",
+        "true": "переговоров",
+        "pred": "переговоров",
+        "correct": true,
+        "distance": 1.859756624552055,
+        "margin": 1.0880455803763223
+      },
+      {
+        "id": "msw-ru-289125cce9e6dc03",
+        "true": "переговоров",
+        "pred": "переговоров",
+        "correct": true,
+        "distance": 1.6259536004239898,
+        "margin": 0.984210392474506
+      },
+      {
+        "id": "msw-ru-0e012dbb24bc0a48",
+        "true": "переговоров",
+        "pred": "переговоров",
+        "correct": true,
+        "distance": 2.2774660175741483,
+        "margin": 0.8516054457611277
+      },
+      {
+        "id": "msw-ru-c337b3482d8e40a8",
+        "true": "переговоров",
+        "pred": "переговоров",
+        "correct": true,
+        "distance": 1.6983950579936014,
+        "margin": 0.8800136909626304
+      },
+      {
+        "id": "msw-ru-331745818204953b",
+        "true": "переговоров",
+        "pred": "переговоров",
+        "correct": true,
+        "distance": 1.8750127267391226,
+        "margin": 1.1933287251271558
+      },
+      {
+        "id": "msw-ru-cb984e3677af4fdc",
+        "true": "переговоров",
+        "pred": "переговоров",
+        "correct": true,
+        "distance": 1.7802721299834041,
+        "margin": 1.2435614000952544
+      },
+      {
+        "id": "msw-ru-9aaf7a81c9cb7ff6",
+        "true": "переговоров",
+        "pred": "переговоров",
+        "correct": true,
+        "distance": 2.058679890009358,
+        "margin": 0.5064302697097491
+      },
+      {
+        "id": "msw-ru-5f0080e3b17e8277",
+        "true": "решения",
+        "pred": "решения",
+        "correct": true,
+        "distance": 1.9743981448794459,
+        "margin": 0.9916009854248855
+      },
+      {
+        "id": "msw-ru-793769f547d29521",
+        "true": "решения",
+        "pred": "решения",
+        "correct": true,
+        "distance": 2.6007363713326437,
+        "margin": 0.4954172175141096
+      },
+      {
+        "id": "msw-ru-5b7c4471a8ef7ea1",
+        "true": "решения",
+        "pred": "решения",
+        "correct": true,
+        "distance": 1.9492112169028755,
+        "margin": 1.0798417891715306
+      },
+      {
+        "id": "msw-ru-700a0456726d97de",
+        "true": "решения",
+        "pred": "решения",
+        "correct": true,
+        "distance": 2.2402194420594856,
+        "margin": 0.6038217356723488
+      },
+      {
+        "id": "msw-ru-1614157c401bbc63",
+        "true": "решения",
+        "pred": "решения",
+        "correct": true,
+        "distance": 2.0643711301167036,
+        "margin": 0.9859653863879498
+      },
+      {
+        "id": "msw-ru-a2c81849aff049db",
+        "true": "решения",
+        "pred": "решения",
+        "correct": true,
+        "distance": 1.9696870601712946,
+        "margin": 0.9156394939701662
+      },
+      {
+        "id": "msw-ru-9418c9fa046f4094",
+        "true": "решения",
+        "pred": "решения",
+        "correct": true,
+        "distance": 2.460465486233799,
+        "margin": 0.6766131592907696
+      },
+      {
+        "id": "msw-ru-c0d9a70e8367b30f",
+        "true": "решения",
+        "pred": "решения",
+        "correct": true,
+        "distance": 1.9558977663866208,
+        "margin": 1.0707341344622623
+      },
+      {
+        "id": "msw-ru-73a360bab97d770f",
+        "true": "сделать",
+        "pred": "страны",
+        "correct": false,
+        "distance": 2.9203249607559267,
+        "margin": 0.13099852435445003
+      },
+      {
+        "id": "msw-ru-ce2cb365ca58de3e",
+        "true": "сделать",
+        "pred": "сделать",
+        "correct": true,
+        "distance": 2.1965011721284666,
+        "margin": 0.6482174829412695
+      },
+      {
+        "id": "msw-ru-612a7aca1c6e28ff",
+        "true": "сделать",
+        "pred": "сделать",
+        "correct": true,
+        "distance": 2.3734255184298676,
+        "margin": 0.28135245869190717
+      },
+      {
+        "id": "msw-ru-d986da3d7c402433",
+        "true": "сделать",
+        "pred": "права",
+        "correct": false,
+        "distance": 2.889506312026554,
+        "margin": 0.08625807422636234
+      },
+      {
+        "id": "msw-ru-c2bf925e0c16b813",
+        "true": "сделать",
+        "pred": "сделать",
+        "correct": true,
+        "distance": 2.377539612436596,
+        "margin": 0.4830706394580284
+      },
+      {
+        "id": "msw-ru-184b07d047739158",
+        "true": "сделать",
+        "pred": "сделать",
+        "correct": true,
+        "distance": 2.7292113339327773,
+        "margin": 0.13867513640629792
+      },
+      {
+        "id": "msw-ru-d2ee991742551c64",
+        "true": "сделать",
+        "pred": "является",
+        "correct": false,
+        "distance": 2.3547340851174137,
+        "margin": 0.641869540485783
+      },
+      {
+        "id": "msw-ru-da70a4f5c079939b",
+        "true": "сделать",
+        "pred": "сделать",
+        "correct": true,
+        "distance": 2.442553875677152,
+        "margin": 0.25662458803896326
+      },
+      {
+        "id": "msw-ru-7c406a2c9c7e9f84",
+        "true": "образом",
+        "pred": "образом",
+        "correct": true,
+        "distance": 2.378103578980797,
+        "margin": 0.2129555610499172
+      },
+      {
+        "id": "msw-ru-f4be283fb1fa1e6e",
+        "true": "образом",
+        "pred": "образом",
+        "correct": true,
+        "distance": 2.349047594813958,
+        "margin": 0.5948911132156325
+      },
+      {
+        "id": "msw-ru-63ded718793616d9",
+        "true": "образом",
+        "pred": "поддержку",
+        "correct": false,
+        "distance": 2.883139910945757,
+        "margin": 0.1220490120614639
+      },
+      {
+        "id": "msw-ru-463966e8ef7e6b63",
+        "true": "образом",
+        "pred": "образом",
+        "correct": true,
+        "distance": 2.386500135359764,
+        "margin": 0.230665737688863
+      },
+      {
+        "id": "msw-ru-1f133286e75ad6d8",
+        "true": "образом",
+        "pred": "образом",
+        "correct": true,
+        "distance": 2.181643603678003,
+        "margin": 0.7526414749455319
+      },
+      {
+        "id": "msw-ru-d2762b6170791c8e",
+        "true": "образом",
+        "pred": "образом",
+        "correct": true,
+        "distance": 2.284982385819841,
+        "margin": 0.9479064703353184
+      },
+      {
+        "id": "msw-ru-5e0fc1e4234d7c41",
+        "true": "образом",
+        "pred": "образом",
+        "correct": true,
+        "distance": 2.125274640143341,
+        "margin": 0.8800923392593671
+      },
+      {
+        "id": "msw-ru-fd8e648317877726",
+        "true": "образом",
+        "pred": "образом",
+        "correct": true,
+        "distance": 2.8887140245523195,
+        "margin": 0.12799656156521788
+      },
+      {
+        "id": "msw-ru-20adc8b625ab7fba",
+        "true": "генеральной",
+        "pred": "генеральной",
+        "correct": true,
+        "distance": 2.1961514049360122,
+        "margin": 0.6749028137023036
+      },
+      {
+        "id": "msw-ru-fd747960e5763f7f",
+        "true": "генеральной",
+        "pred": "генеральной",
+        "correct": true,
+        "distance": 2.221645895187468,
+        "margin": 0.626967485726472
+      },
+      {
+        "id": "msw-ru-a533aba654705362",
+        "true": "генеральной",
+        "pred": "генеральной",
+        "correct": true,
+        "distance": 2.2004627074344967,
+        "margin": 0.8996777338772337
+      },
+      {
+        "id": "msw-ru-3caf5e0c8784a1eb",
+        "true": "генеральной",
+        "pred": "генеральной",
+        "correct": true,
+        "distance": 1.9115381061629475,
+        "margin": 1.168845095590783
+      },
+      {
+        "id": "msw-ru-c944ecf3145d0c32",
+        "true": "генеральной",
+        "pred": "генеральной",
+        "correct": true,
+        "distance": 2.593658023482879,
+        "margin": 0.47109130543013444
+      },
+      {
+        "id": "msw-ru-55566117e7e1f893",
+        "true": "генеральной",
+        "pred": "генеральной",
+        "correct": true,
+        "distance": 2.1785785661029675,
+        "margin": 1.1443561645947917
+      },
+      {
+        "id": "msw-ru-89aea2ed29d12849",
+        "true": "генеральной",
+        "pred": "генеральной",
+        "correct": true,
+        "distance": 2.2558690493378006,
+        "margin": 0.6777519264920038
+      },
+      {
+        "id": "msw-ru-95747f952bbcf837",
+        "true": "генеральной",
+        "pred": "генеральной",
+        "correct": true,
+        "distance": 2.1236226242069147,
+        "margin": 0.8779336731972274
+      }
+    ]
+  },
+  "heldout": {
+    "rows": 400,
+    "correct": 340,
+    "raw_accuracy": 0.85,
+    "mean_margin": 0.4878930294821582,
+    "rows_detail": [
+      {
+        "id": "msw-ru-f6c1ac1545e11fea",
+        "true": "также",
+        "pred": "также",
+        "correct": true,
+        "distance": 2.952043088114372,
+        "margin": 0.0025022537011918367
+      },
+      {
+        "id": "msw-ru-1acfa03dde215c2e",
+        "true": "также",
+        "pred": "также",
+        "correct": true,
+        "distance": 2.3771788227468473,
+        "margin": 0.4263015670378465
+      },
+      {
+        "id": "msw-ru-14270d4fb171d000",
+        "true": "также",
+        "pred": "также",
+        "correct": true,
+        "distance": 2.347392813405355,
+        "margin": 0.6180700556391314
+      },
+      {
+        "id": "msw-ru-dd1d8685f234c40b",
+        "true": "также",
+        "pred": "поддержку",
+        "correct": false,
+        "distance": 2.530430641198552,
+        "margin": 0.17226759477974252
+      },
+      {
+        "id": "msw-ru-60eebfb23d766d4f",
+        "true": "также",
+        "pred": "проблемы",
+        "correct": false,
+        "distance": 3.1032863255624474,
+        "margin": 0.15824650581063882
+      },
+      {
+        "id": "msw-ru-20002b9329ae59a0",
+        "true": "также",
+        "pred": "также",
+        "correct": true,
+        "distance": 1.8454801011392932,
+        "margin": 0.8648305315754841
+      },
+      {
+        "id": "msw-ru-84e1e9b2732a10dd",
+        "true": "также",
+        "pred": "также",
+        "correct": true,
+        "distance": 1.9429399672083971,
+        "margin": 0.7901631610606132
+      },
+      {
+        "id": "msw-ru-8baec750f0373f03",
+        "true": "также",
+        "pred": "также",
+        "correct": true,
+        "distance": 2.4238968212299277,
+        "margin": 0.46910633237625765
+      },
+      {
+        "id": "msw-ru-e331b8062744165b",
+        "true": "слово",
+        "pred": "слово",
+        "correct": true,
+        "distance": 2.349842012421193,
+        "margin": 0.8468679199923588
+      },
+      {
+        "id": "msw-ru-9fb8dfb55394b8ac",
+        "true": "слово",
+        "pred": "слово",
+        "correct": true,
+        "distance": 2.067405145105914,
+        "margin": 0.5406715692896857
+      },
+      {
+        "id": "msw-ru-93e19b9d224209d4",
+        "true": "слово",
+        "pred": "слово",
+        "correct": true,
+        "distance": 2.112378447270798,
+        "margin": 0.7535679751368765
+      },
+      {
+        "id": "msw-ru-ded18bc96be60f88",
+        "true": "слово",
+        "pred": "слово",
+        "correct": true,
+        "distance": 2.4065689081225146,
+        "margin": 0.5899240425973988
+      },
+      {
+        "id": "msw-ru-32dac598f8f06e9e",
+        "true": "слово",
+        "pred": "слово",
+        "correct": true,
+        "distance": 2.908271325707323,
+        "margin": 0.6479693222882372
+      },
+      {
+        "id": "msw-ru-2ffa60de457736a9",
+        "true": "слово",
+        "pred": "слово",
+        "correct": true,
+        "distance": 3.1872579076921155,
+        "margin": 0.36756161884431826
+      },
+      {
+        "id": "msw-ru-e0e1c172ed5fefa4",
+        "true": "слово",
+        "pred": "слово",
+        "correct": true,
+        "distance": 1.9354458520191726,
+        "margin": 0.7470599364266906
+      },
+      {
+        "id": "msw-ru-235b7c4353056a47",
+        "true": "слово",
+        "pred": "слово",
+        "correct": true,
+        "distance": 2.594470155788375,
+        "margin": 0.5336015481844205
+      },
+      {
+        "id": "msw-ru-c66ff5320eaac4e5",
+        "true": "должны",
+        "pred": "должны",
+        "correct": true,
+        "distance": 2.751044480923041,
+        "margin": 0.5900305258850924
+      },
+      {
+        "id": "msw-ru-d145d59963c53e95",
+        "true": "должны",
+        "pred": "безопасности",
+        "correct": false,
+        "distance": 2.416245843710598,
+        "margin": 0.09785882400592927
+      },
+      {
+        "id": "msw-ru-99e7695c88c036b3",
+        "true": "должны",
+        "pred": "должны",
+        "correct": true,
+        "distance": 2.1574144061814415,
+        "margin": 0.5047650098352108
+      },
+      {
+        "id": "msw-ru-582f0bfc01815a23",
+        "true": "должны",
+        "pred": "должны",
+        "correct": true,
+        "distance": 2.214027660924572,
+        "margin": 0.5549107896759153
+      },
+      {
+        "id": "msw-ru-c97257c62b50ec3d",
+        "true": "должны",
+        "pred": "должны",
+        "correct": true,
+        "distance": 2.1949846928977017,
+        "margin": 0.48862778712231725
+      },
+      {
+        "id": "msw-ru-d7c1579d5807ebfd",
+        "true": "должны",
+        "pred": "также",
+        "correct": false,
+        "distance": 2.8389307611290375,
+        "margin": 0.07502434891307797
+      },
+      {
+        "id": "msw-ru-f09ab7aa2f7945e8",
+        "true": "должны",
+        "pred": "должны",
+        "correct": true,
+        "distance": 2.5025238349236125,
+        "margin": 0.16078741613038172
+      },
+      {
+        "id": "msw-ru-3e8fbadf76d423be",
+        "true": "должны",
+        "pred": "должны",
+        "correct": true,
+        "distance": 2.4860650864487166,
+        "margin": 0.29017213752384396
+      },
+      {
+        "id": "msw-ru-4f7beb7a68b701c4",
+        "true": "является",
+        "pred": "является",
+        "correct": true,
+        "distance": 2.4346929538784754,
+        "margin": 0.24334113404931124
+      },
+      {
+        "id": "msw-ru-076c5d8938b505ce",
+        "true": "является",
+        "pred": "является",
+        "correct": true,
+        "distance": 1.8790886005629404,
+        "margin": 0.7830949334397903
+      },
+      {
+        "id": "msw-ru-911316c677195d99",
+        "true": "является",
+        "pred": "является",
+        "correct": true,
+        "distance": 2.62347662443739,
+        "margin": 0.8061177047979307
+      },
+      {
+        "id": "msw-ru-b495bedd470a4de7",
+        "true": "является",
+        "pred": "является",
+        "correct": true,
+        "distance": 1.9967000204838792,
+        "margin": 0.8049357081330424
+      },
+      {
+        "id": "msw-ru-3f63be7b345e04f3",
+        "true": "является",
+        "pred": "является",
+        "correct": true,
+        "distance": 1.6415938944698825,
+        "margin": 1.1929915484173899
+      },
+      {
+        "id": "msw-ru-0b226e508be59265",
+        "true": "является",
+        "pred": "является",
+        "correct": true,
+        "distance": 2.6845287857074407,
+        "margin": 0.0043402308220645835
+      },
+      {
+        "id": "msw-ru-2e01d110f8eb39aa",
+        "true": "является",
+        "pred": "является",
+        "correct": true,
+        "distance": 2.258760047096194,
+        "margin": 0.12979282832068462
+      },
+      {
+        "id": "msw-ru-43e1db091c50064e",
+        "true": "является",
+        "pred": "является",
+        "correct": true,
+        "distance": 2.126649640386281,
+        "margin": 0.7500138340966052
+      },
+      {
+        "id": "msw-ru-1a7f0fe3406f71c4",
+        "true": "этого",
+        "pred": "этого",
+        "correct": true,
+        "distance": 2.6714150027846655,
+        "margin": 0.5533540450254892
+      },
+      {
+        "id": "msw-ru-46415e8856d18f73",
+        "true": "этого",
+        "pred": "этого",
+        "correct": true,
+        "distance": 2.3770677235801556,
+        "margin": 0.4124080367165601
+      },
+      {
+        "id": "msw-ru-910fdc888520e9d7",
+        "true": "этого",
+        "pred": "этого",
+        "correct": true,
+        "distance": 2.92414579847309,
+        "margin": 0.11938876833093781
+      },
+      {
+        "id": "msw-ru-4cfe06c630916aee",
+        "true": "этого",
+        "pred": "переговоров",
+        "correct": false,
+        "distance": 2.9738199383924058,
+        "margin": 0.13628914587226326
+      },
+      {
+        "id": "msw-ru-7d17f0b37d8cb214",
+        "true": "этого",
+        "pred": "этого",
+        "correct": true,
+        "distance": 3.0666257572213027,
+        "margin": 0.06155730719268826
+      },
+      {
+        "id": "msw-ru-1663ee23c922cfd4",
+        "true": "этого",
+        "pred": "этого",
+        "correct": true,
+        "distance": 2.5973181139070487,
+        "margin": 0.4863533742243855
+      },
+      {
+        "id": "msw-ru-984bbc7460333952",
+        "true": "этого",
+        "pred": "этого",
+        "correct": true,
+        "distance": 3.215810942012623,
+        "margin": 0.064066273393796
+      },
+      {
+        "id": "msw-ru-789baaa5b36f6fca",
+        "true": "этого",
+        "pred": "переговоров",
+        "correct": false,
+        "distance": 2.871740027402782,
+        "margin": 0.3408110474615018
+      },
+      {
+        "id": "msw-ru-cb4d894073f7902d",
+        "true": "безопасности",
+        "pred": "безопасности",
+        "correct": true,
+        "distance": 2.068248984728196,
+        "margin": 1.1973446010197701
+      },
+      {
+        "id": "msw-ru-6ca8cb9036a97ddb",
+        "true": "безопасности",
+        "pred": "безопасности",
+        "correct": true,
+        "distance": 2.855043336970126,
+        "margin": 0.09401925757504781
+      },
+      {
+        "id": "msw-ru-1e85d3164c401c48",
+        "true": "безопасности",
+        "pred": "безопасности",
+        "correct": true,
+        "distance": 2.580829532392013,
+        "margin": 1.0702209552500492
+      },
+      {
+        "id": "msw-ru-8ebbbea9f429a4e2",
+        "true": "безопасности",
+        "pred": "безопасности",
+        "correct": true,
+        "distance": 2.5325941705626254,
+        "margin": 0.6404063933191733
+      },
+      {
+        "id": "msw-ru-2b23204166546d81",
+        "true": "безопасности",
+        "pred": "безопасности",
+        "correct": true,
+        "distance": 2.8703834282150797,
+        "margin": 0.2563800930673734
+      },
+      {
+        "id": "msw-ru-736dbb14602dfb99",
+        "true": "безопасности",
+        "pred": "безопасности",
+        "correct": true,
+        "distance": 2.2253028178577967,
+        "margin": 0.9814490716918747
+      },
+      {
+        "id": "msw-ru-11006e729e48a938",
+        "true": "безопасности",
+        "pred": "безопасности",
+        "correct": true,
+        "distance": 2.1290209918261116,
+        "margin": 1.2372016044083662
+      },
+      {
+        "id": "msw-ru-c767941167c4785a",
+        "true": "безопасности",
+        "pred": "безопасности",
+        "correct": true,
+        "distance": 1.9107349342812425,
+        "margin": 1.1101826306689457
+      },
+      {
+        "id": "msw-ru-c543113c8c034e2e",
+        "true": "будет",
+        "pred": "будет",
+        "correct": true,
+        "distance": 2.5353056741409525,
+        "margin": 0.34432508135119066
+      },
+      {
+        "id": "msw-ru-81bd8b45b2527403",
+        "true": "будет",
+        "pred": "будет",
+        "correct": true,
+        "distance": 2.792943422511151,
+        "margin": 0.045255495317272576
+      },
+      {
+        "id": "msw-ru-5fd7dc82cd47f7f8",
+        "true": "будет",
+        "pred": "более",
+        "correct": false,
+        "distance": 2.462701071589526,
+        "margin": 0.02665353062341369
+      },
+      {
+        "id": "msw-ru-75892ee9f2025718",
+        "true": "будет",
+        "pred": "будет",
+        "correct": true,
+        "distance": 2.619654027981996,
+        "margin": 0.6287853369660863
+      },
+      {
+        "id": "msw-ru-d67514db9ab75f1a",
+        "true": "будет",
+        "pred": "страны",
+        "correct": false,
+        "distance": 3.4891765678639373,
+        "margin": 0.05053765550133216
+      },
+      {
+        "id": "msw-ru-a2aa8a38a085b574",
+        "true": "будет",
+        "pred": "между",
+        "correct": false,
+        "distance": 2.6930433460572414,
+        "margin": 0.10045290799878437
+      },
+      {
+        "id": "msw-ru-6474242626938fb3",
+        "true": "будет",
+        "pred": "будет",
+        "correct": true,
+        "distance": 2.696315254935375,
+        "margin": 0.039884795087644864
+      },
+      {
+        "id": "msw-ru-e7f43972effc64c8",
+        "true": "будет",
+        "pred": "будет",
+        "correct": true,
+        "distance": 2.7065657813391772,
+        "margin": 0.28624608926644024
+      },
+      {
+        "id": "msw-ru-ffa018f5ae2607db",
+        "true": "имеет",
+        "pred": "объединенных",
+        "correct": false,
+        "distance": 3.4194173653453737,
+        "margin": 0.011488446301450406
+      },
+      {
+        "id": "msw-ru-28b651532bc9236e",
+        "true": "имеет",
+        "pred": "является",
+        "correct": false,
+        "distance": 2.4139934252728166,
+        "margin": 0.1579947070277843
+      },
+      {
+        "id": "msw-ru-feaff9be91baf08e",
+        "true": "имеет",
+        "pred": "имеет",
+        "correct": true,
+        "distance": 2.653536193047149,
+        "margin": 0.3206490100750288
+      },
+      {
+        "id": "msw-ru-9ba17b83c364772d",
+        "true": "имеет",
+        "pred": "имеет",
+        "correct": true,
+        "distance": 2.861495567103853,
+        "margin": 0.2759207619023525
+      },
+      {
+        "id": "msw-ru-61a37894f330b4b7",
+        "true": "имеет",
+        "pred": "имеет",
+        "correct": true,
+        "distance": 2.54722803470884,
+        "margin": 0.5894819217232166
+      },
+      {
+        "id": "msw-ru-5540bef740ca1e26",
+        "true": "имеет",
+        "pred": "имеет",
+        "correct": true,
+        "distance": 2.6742566599770137,
+        "margin": 0.36689275182511416
+      },
+      {
+        "id": "msw-ru-86b6cd6382d3fab7",
+        "true": "имеет",
+        "pred": "имеет",
+        "correct": true,
+        "distance": 2.381567135808331,
+        "margin": 0.25735850623498946
+      },
+      {
+        "id": "msw-ru-9020d88b7a0cad33",
+        "true": "имеет",
+        "pred": "имеет",
+        "correct": true,
+        "distance": 2.2037644198689836,
+        "margin": 0.8102705018569814
+      },
+      {
+        "id": "msw-ru-59e19463113bd2fc",
+        "true": "сейчас",
+        "pred": "сейчас",
+        "correct": true,
+        "distance": 2.847812102137759,
+        "margin": 0.5132467640143159
+      },
+      {
+        "id": "msw-ru-5412a55c5ee73ade",
+        "true": "сейчас",
+        "pred": "сейчас",
+        "correct": true,
+        "distance": 3.2223032464036705,
+        "margin": 0.5140355901632718
+      },
+      {
+        "id": "msw-ru-1a3d3d78062b2e63",
+        "true": "сейчас",
+        "pred": "сейчас",
+        "correct": true,
+        "distance": 2.227866985608012,
+        "margin": 1.2586561292801601
+      },
+      {
+        "id": "msw-ru-1287c5d7f7f4817b",
+        "true": "сейчас",
+        "pred": "сейчас",
+        "correct": true,
+        "distance": 2.302771430179651,
+        "margin": 0.6618922288487181
+      },
+      {
+        "id": "msw-ru-9bb9c0fa765c10c8",
+        "true": "сейчас",
+        "pred": "сейчас",
+        "correct": true,
+        "distance": 2.2374890162789014,
+        "margin": 0.5662773603869926
+      },
+      {
+        "id": "msw-ru-8563320fde8b9ec8",
+        "true": "сейчас",
+        "pred": "сейчас",
+        "correct": true,
+        "distance": 2.1366562180758204,
+        "margin": 0.7826379791820139
+      },
+      {
+        "id": "msw-ru-bfc6a3ff8972296d",
+        "true": "сейчас",
+        "pred": "связи",
+        "correct": false,
+        "distance": 2.627481233268035,
+        "margin": 0.17605740094960076
+      },
+      {
+        "id": "msw-ru-fcc296ae15b6b040",
+        "true": "сейчас",
+        "pred": "сейчас",
+        "correct": true,
+        "distance": 3.2135305136226595,
+        "margin": 0.384625358844231
+      },
+      {
+        "id": "msw-ru-5a012e216886cad4",
+        "true": "наций",
+        "pred": "наций",
+        "correct": true,
+        "distance": 2.327347491547388,
+        "margin": 0.31790017933992587
+      },
+      {
+        "id": "msw-ru-efb19e36a552a050",
+        "true": "наций",
+        "pred": "наций",
+        "correct": true,
+        "distance": 2.0638123798815946,
+        "margin": 0.7216166229441763
+      },
+      {
+        "id": "msw-ru-5830ad096c1ff4d4",
+        "true": "наций",
+        "pred": "наций",
+        "correct": true,
+        "distance": 2.8322161035625446,
+        "margin": 0.1792107503065541
+      },
+      {
+        "id": "msw-ru-671daed5ea3b5ec5",
+        "true": "наций",
+        "pred": "наций",
+        "correct": true,
+        "distance": 2.1729013656343295,
+        "margin": 0.6734130535665419
+      },
+      {
+        "id": "msw-ru-bb0957e72b75e5c8",
+        "true": "наций",
+        "pred": "наций",
+        "correct": true,
+        "distance": 2.431932616000231,
+        "margin": 0.08132081486701503
+      },
+      {
+        "id": "msw-ru-7e1cf3d02e8bfa35",
+        "true": "наций",
+        "pred": "наций",
+        "correct": true,
+        "distance": 2.4837726594998726,
+        "margin": 0.5946171964531755
+      },
+      {
+        "id": "msw-ru-36b8ed0db85820c4",
+        "true": "наций",
+        "pred": "наций",
+        "correct": true,
+        "distance": 2.4694401575707,
+        "margin": 0.3433799833284312
+      },
+      {
+        "id": "msw-ru-7968c9a323659047",
+        "true": "наций",
+        "pred": "наций",
+        "correct": true,
+        "distance": 2.0199709466322386,
+        "margin": 0.9366141812404702
+      },
+      {
+        "id": "msw-ru-80edb36d0d0a65c0",
+        "true": "конференции",
+        "pred": "конференции",
+        "correct": true,
+        "distance": 2.311483531036397,
+        "margin": 0.8712708495138504
+      },
+      {
+        "id": "msw-ru-9ac524552d5789ca",
+        "true": "конференции",
+        "pred": "конференции",
+        "correct": true,
+        "distance": 2.2136114897690073,
+        "margin": 0.20632075905123726
+      },
+      {
+        "id": "msw-ru-83b3b6384dcd49d9",
+        "true": "конференции",
+        "pred": "конференции",
+        "correct": true,
+        "distance": 2.0318450841892375,
+        "margin": 0.6555334487420303
+      },
+      {
+        "id": "msw-ru-743a487030221481",
+        "true": "конференции",
+        "pred": "конференции",
+        "correct": true,
+        "distance": 2.284841526443703,
+        "margin": 0.7952789734800132
+      },
+      {
+        "id": "msw-ru-9dd63dd171d9ee2a",
+        "true": "конференции",
+        "pred": "конференции",
+        "correct": true,
+        "distance": 2.0873879019336825,
+        "margin": 0.5616537086795721
+      },
+      {
+        "id": "msw-ru-2bbb8efc050302c7",
+        "true": "конференции",
+        "pred": "конференции",
+        "correct": true,
+        "distance": 2.219861286153295,
+        "margin": 0.8258024594932332
+      },
+      {
+        "id": "msw-ru-b54fb1b0cb8576e2",
+        "true": "конференции",
+        "pred": "конференции",
+        "correct": true,
+        "distance": 2.817018728494708,
+        "margin": 0.2498272678270843
+      },
+      {
+        "id": "msw-ru-e72edf9f15c0cfee",
+        "true": "конференции",
+        "pred": "конференции",
+        "correct": true,
+        "distance": 1.9410728812993265,
+        "margin": 0.8454984915568686
+      },
+      {
+        "id": "msw-ru-2f3ae4f798673c19",
+        "true": "объединенных",
+        "pred": "объединенных",
+        "correct": true,
+        "distance": 2.627023115851955,
+        "margin": 0.2808291505438816
+      },
+      {
+        "id": "msw-ru-75e02669ae1febfe",
+        "true": "объединенных",
+        "pred": "объединенных",
+        "correct": true,
+        "distance": 2.7725108152674114,
+        "margin": 0.3037429581324127
+      },
+      {
+        "id": "msw-ru-5569479423dd6e76",
+        "true": "объединенных",
+        "pred": "объединенных",
+        "correct": true,
+        "distance": 2.3514598046981976,
+        "margin": 0.8997709522886468
+      },
+      {
+        "id": "msw-ru-adbaa4381829642d",
+        "true": "объединенных",
+        "pred": "объединенных",
+        "correct": true,
+        "distance": 2.1781691772550875,
+        "margin": 0.9693402675550797
+      },
+      {
+        "id": "msw-ru-21e8a2a9f3976f44",
+        "true": "объединенных",
+        "pred": "объединенных",
+        "correct": true,
+        "distance": 2.8309688784192657,
+        "margin": 0.4396421576681364
+      },
+      {
+        "id": "msw-ru-600fcc4af6a60074",
+        "true": "объединенных",
+        "pred": "объединенных",
+        "correct": true,
+        "distance": 2.992177503389846,
+        "margin": 0.3417777211411117
+      },
+      {
+        "id": "msw-ru-30dcc92bcf5d79c3",
+        "true": "объединенных",
+        "pred": "объединенных",
+        "correct": true,
+        "distance": 2.8652337176056024,
+        "margin": 0.2786071463297728
+      },
+      {
+        "id": "msw-ru-4acd0e29c6de1c71",
+        "true": "объединенных",
+        "pred": "сейчас",
+        "correct": false,
+        "distance": 2.742066131145345,
+        "margin": 0.03531399503288979
+      },
+      {
+        "id": "msw-ru-c9d63f833e8b01ad",
+        "true": "чтобы",
+        "pred": "чтобы",
+        "correct": true,
+        "distance": 2.6999056985754053,
+        "margin": 0.5631172740788095
+      },
+      {
+        "id": "msw-ru-ec84966de0df8bf5",
+        "true": "чтобы",
+        "pred": "чтобы",
+        "correct": true,
+        "distance": 2.3425898780052457,
+        "margin": 0.4334772105626956
+      },
+      {
+        "id": "msw-ru-8af482c18cef37b3",
+        "true": "чтобы",
+        "pred": "усилия",
+        "correct": false,
+        "distance": 3.1389503465749073,
+        "margin": 0.009232912459598897
+      },
+      {
+        "id": "msw-ru-cc257451f73d335e",
+        "true": "чтобы",
+        "pred": "чтобы",
+        "correct": true,
+        "distance": 2.2218895717558618,
+        "margin": 0.38225337413432703
+      },
+      {
+        "id": "msw-ru-4e94f3b3d6c1cd5e",
+        "true": "чтобы",
+        "pred": "чтобы",
+        "correct": true,
+        "distance": 2.6014482944051296,
+        "margin": 0.2904471553200585
+      },
+      {
+        "id": "msw-ru-be9c627a546a0c4f",
+        "true": "чтобы",
+        "pred": "чтобы",
+        "correct": true,
+        "distance": 2.390046720237552,
+        "margin": 0.6155502721573507
+      },
+      {
+        "id": "msw-ru-c6144ad4e9902350",
+        "true": "чтобы",
+        "pred": "чтобы",
+        "correct": true,
+        "distance": 2.0980526782401174,
+        "margin": 1.0588815873187456
+      },
+      {
+        "id": "msw-ru-c2c8ee263cf4a2d6",
+        "true": "чтобы",
+        "pred": "чтобы",
+        "correct": true,
+        "distance": 2.265165928837677,
+        "margin": 0.4974632446579572
+      },
+      {
+        "id": "msw-ru-0cab49546cff3b1f",
+        "true": "организации",
+        "pred": "организации",
+        "correct": true,
+        "distance": 1.9286218066647864,
+        "margin": 0.6466415809534787
+      },
+      {
+        "id": "msw-ru-ae16de356e40e4ff",
+        "true": "организации",
+        "pred": "организации",
+        "correct": true,
+        "distance": 2.0006629669518867,
+        "margin": 1.1391612036850365
+      },
+      {
+        "id": "msw-ru-2d7d06127bfaff9c",
+        "true": "организации",
+        "pred": "организации",
+        "correct": true,
+        "distance": 2.189936658449357,
+        "margin": 0.6265679234948611
+      },
+      {
+        "id": "msw-ru-8d93a7b81c98efba",
+        "true": "организации",
+        "pred": "организации",
+        "correct": true,
+        "distance": 2.1311242023618084,
+        "margin": 0.7779247240710547
+      },
+      {
+        "id": "msw-ru-f521121631caf434",
+        "true": "организации",
+        "pred": "организации",
+        "correct": true,
+        "distance": 1.912138428805346,
+        "margin": 1.1464533493987772
+      },
+      {
+        "id": "msw-ru-e3d355022e1ba857",
+        "true": "организации",
+        "pred": "организации",
+        "correct": true,
+        "distance": 1.9582612433466902,
+        "margin": 0.6451290857713667
+      },
+      {
+        "id": "msw-ru-9a502e7a2a33a254",
+        "true": "организации",
+        "pred": "организации",
+        "correct": true,
+        "distance": 2.124672353748529,
+        "margin": 0.2548157972361529
+      },
+      {
+        "id": "msw-ru-9d2089f0d5f806de",
+        "true": "организации",
+        "pred": "организации",
+        "correct": true,
+        "distance": 2.0138851404064755,
+        "margin": 0.6062622021798738
+      },
+      {
+        "id": "msw-ru-7efe1ad13a6405a9",
+        "true": "поэтому",
+        "pred": "поэтому",
+        "correct": true,
+        "distance": 2.1828609164442274,
+        "margin": 0.737425051510892
+      },
+      {
+        "id": "msw-ru-778759903a69ed9b",
+        "true": "поэтому",
+        "pred": "поэтому",
+        "correct": true,
+        "distance": 2.389306751698586,
+        "margin": 0.6498694776679446
+      },
+      {
+        "id": "msw-ru-1545db1c8dde3259",
+        "true": "поэтому",
+        "pred": "поэтому",
+        "correct": true,
+        "distance": 2.6739467766544394,
+        "margin": 0.5243424755533059
+      },
+      {
+        "id": "msw-ru-bf83840673b35241",
+        "true": "поэтому",
+        "pred": "поэтому",
+        "correct": true,
+        "distance": 2.0591087372049444,
+        "margin": 0.7080302162141021
+      },
+      {
+        "id": "msw-ru-15fbddb1ec9187da",
+        "true": "поэтому",
+        "pred": "поэтому",
+        "correct": true,
+        "distance": 2.976407759149761,
+        "margin": 0.38206573818891076
+      },
+      {
+        "id": "msw-ru-ee326701f76a854d",
+        "true": "поэтому",
+        "pred": "поэтому",
+        "correct": true,
+        "distance": 2.9626122257818905,
+        "margin": 0.23090987465285373
+      },
+      {
+        "id": "msw-ru-5e76097ca4a16994",
+        "true": "поэтому",
+        "pred": "поэтому",
+        "correct": true,
+        "distance": 2.0227387666757006,
+        "margin": 1.2749289499620606
+      },
+      {
+        "id": "msw-ru-637112198c304e66",
+        "true": "поэтому",
+        "pred": "поэтому",
+        "correct": true,
+        "distance": 2.322263088467191,
+        "margin": 0.30977613048343366
+      },
+      {
+        "id": "msw-ru-ddb773401cfa6b4f",
+        "true": "сегодня",
+        "pred": "сегодня",
+        "correct": true,
+        "distance": 2.440560597759953,
+        "margin": 0.27784169241709833
+      },
+      {
+        "id": "msw-ru-2cc82fb5e2069c6a",
+        "true": "сегодня",
+        "pred": "сегодня",
+        "correct": true,
+        "distance": 2.63712047980308,
+        "margin": 0.24824620072719616
+      },
+      {
+        "id": "msw-ru-cdb67633621f58e1",
+        "true": "сегодня",
+        "pred": "сегодня",
+        "correct": true,
+        "distance": 2.5809948629601025,
+        "margin": 1.0503271950933937
+      },
+      {
+        "id": "msw-ru-a497c287bb4d5c46",
+        "true": "сегодня",
+        "pred": "сегодня",
+        "correct": true,
+        "distance": 2.2333562782407683,
+        "margin": 0.8614890852728578
+      },
+      {
+        "id": "msw-ru-5c412d6619833ebc",
+        "true": "сегодня",
+        "pred": "сегодня",
+        "correct": true,
+        "distance": 2.186058808299081,
+        "margin": 0.6584666483111357
+      },
+      {
+        "id": "msw-ru-311070c300755791",
+        "true": "сегодня",
+        "pred": "сегодня",
+        "correct": true,
+        "distance": 2.5242308371127185,
+        "margin": 0.5546735449051461
+      },
+      {
+        "id": "msw-ru-44435fd1cd238170",
+        "true": "сегодня",
+        "pred": "сегодня",
+        "correct": true,
+        "distance": 1.7828099642390036,
+        "margin": 0.9880460985665604
+      },
+      {
+        "id": "msw-ru-3dfa41347fcf7375",
+        "true": "сегодня",
+        "pred": "сегодня",
+        "correct": true,
+        "distance": 1.9658425487699929,
+        "margin": 0.6708261840246572
+      },
+      {
+        "id": "msw-ru-eae09cd7165c82d8",
+        "true": "однако",
+        "pred": "однако",
+        "correct": true,
+        "distance": 2.5612962413175806,
+        "margin": 0.7862729078519539
+      },
+      {
+        "id": "msw-ru-3de67e3cb6efd7a0",
+        "true": "однако",
+        "pred": "однако",
+        "correct": true,
+        "distance": 2.5966130339359488,
+        "margin": 0.43940179030227444
+      },
+      {
+        "id": "msw-ru-05c9bc8884aa0775",
+        "true": "однако",
+        "pred": "объединенных",
+        "correct": false,
+        "distance": 2.709632434891367,
+        "margin": 0.20887589822835428
+      },
+      {
+        "id": "msw-ru-dea3a60ad9362a83",
+        "true": "однако",
+        "pred": "однако",
+        "correct": true,
+        "distance": 2.2634687033927943,
+        "margin": 0.9465923688133095
+      },
+      {
+        "id": "msw-ru-0d547fb816a22c1e",
+        "true": "однако",
+        "pred": "однако",
+        "correct": true,
+        "distance": 2.900297636112787,
+        "margin": 0.36420443014473003
+      },
+      {
+        "id": "msw-ru-ddda4d9463d75fa4",
+        "true": "однако",
+        "pred": "однако",
+        "correct": true,
+        "distance": 2.203700615506908,
+        "margin": 0.7932188907472737
+      },
+      {
+        "id": "msw-ru-eb4cd6fbbf86bb5b",
+        "true": "однако",
+        "pred": "однако",
+        "correct": true,
+        "distance": 3.0894840515829594,
+        "margin": 0.026430513749148954
+      },
+      {
+        "id": "msw-ru-2df501c04fcf8bc6",
+        "true": "однако",
+        "pred": "однако",
+        "correct": true,
+        "distance": 2.3070216153182015,
+        "margin": 0.5963301016049449
+      },
+      {
+        "id": "msw-ru-540551074b509adf",
+        "true": "хотел",
+        "pred": "хотел",
+        "correct": true,
+        "distance": 2.846448057161892,
+        "margin": 0.5212854272642238
+      },
+      {
+        "id": "msw-ru-6dde4e9470b13d45",
+        "true": "хотел",
+        "pred": "хотел",
+        "correct": true,
+        "distance": 1.986427959370515,
+        "margin": 0.9161783149136289
+      },
+      {
+        "id": "msw-ru-e091b5a91a6c20ee",
+        "true": "хотел",
+        "pred": "хотел",
+        "correct": true,
+        "distance": 2.7092872284234746,
+        "margin": 0.14743231942192958
+      },
+      {
+        "id": "msw-ru-61c298b9ed675769",
+        "true": "хотел",
+        "pred": "теперь",
+        "correct": false,
+        "distance": 2.8112049962521235,
+        "margin": 0.057431092646515136
+      },
+      {
+        "id": "msw-ru-13605ae60b72bc2d",
+        "true": "хотел",
+        "pred": "хотел",
+        "correct": true,
+        "distance": 3.5735336732791807,
+        "margin": 0.2632636655187519
+      },
+      {
+        "id": "msw-ru-595b56db7f1b303e",
+        "true": "хотел",
+        "pred": "хотел",
+        "correct": true,
+        "distance": 2.4018236239517927,
+        "margin": 0.6510559883875491
+      },
+      {
+        "id": "msw-ru-8a21e20490cc4c3a",
+        "true": "хотел",
+        "pred": "хотел",
+        "correct": true,
+        "distance": 1.5829713556086464,
+        "margin": 0.7183400872331724
+      },
+      {
+        "id": "msw-ru-96864b0e48bec289",
+        "true": "хотел",
+        "pred": "образом",
+        "correct": false,
+        "distance": 3.1339728987202182,
+        "margin": 0.07581419325835226
+      },
+      {
+        "id": "msw-ru-b429367e89b1f221",
+        "true": "очень",
+        "pred": "очень",
+        "correct": true,
+        "distance": 2.8780289746655523,
+        "margin": 0.28613243833914126
+      },
+      {
+        "id": "msw-ru-32b4d7ac98f7d636",
+        "true": "очень",
+        "pred": "очень",
+        "correct": true,
+        "distance": 2.5036779622462486,
+        "margin": 0.19565169716373987
+      },
+      {
+        "id": "msw-ru-79769a7054929685",
+        "true": "очень",
+        "pred": "очень",
+        "correct": true,
+        "distance": 1.6309566844589998,
+        "margin": 0.27278115317568097
+      },
+      {
+        "id": "msw-ru-eacd6dc6033f1565",
+        "true": "очень",
+        "pred": "очень",
+        "correct": true,
+        "distance": 1.6925062742133945,
+        "margin": 0.6772869493671174
+      },
+      {
+        "id": "msw-ru-81d9df62744361e5",
+        "true": "очень",
+        "pred": "очень",
+        "correct": true,
+        "distance": 2.342800247121286,
+        "margin": 0.4770198980747926
+      },
+      {
+        "id": "msw-ru-ed06f07ed5796c42",
+        "true": "очень",
+        "pred": "время",
+        "correct": false,
+        "distance": 3.223676640527999,
+        "margin": 0.023531052626284854
+      },
+      {
+        "id": "msw-ru-29a3379878440a6d",
+        "true": "очень",
+        "pred": "очень",
+        "correct": true,
+        "distance": 1.4792986676601907,
+        "margin": 0.6213908131402883
+      },
+      {
+        "id": "msw-ru-5d890b7ece430fe2",
+        "true": "очень",
+        "pred": "очень",
+        "correct": true,
+        "distance": 2.485371120352529,
+        "margin": 0.26633927970160043
+      },
+      {
+        "id": "msw-ru-609cb9c0b89103f6",
+        "true": "необходимо",
+        "pred": "необходимо",
+        "correct": true,
+        "distance": 2.1174351027479195,
+        "margin": 1.0120350193507681
+      },
+      {
+        "id": "msw-ru-d9e8d8f87c930759",
+        "true": "необходимо",
+        "pred": "права",
+        "correct": false,
+        "distance": 3.1727976997257827,
+        "margin": 0.046119760141190014
+      },
+      {
+        "id": "msw-ru-3d177901dd02089f",
+        "true": "необходимо",
+        "pred": "необходимо",
+        "correct": true,
+        "distance": 2.2704756932211483,
+        "margin": 0.6430252093327335
+      },
+      {
+        "id": "msw-ru-1dc9649caa321369",
+        "true": "необходимо",
+        "pred": "необходимо",
+        "correct": true,
+        "distance": 3.0233673346344414,
+        "margin": 0.1625901104821299
+      },
+      {
+        "id": "msw-ru-0ef2edd103110254",
+        "true": "необходимо",
+        "pred": "необходимо",
+        "correct": true,
+        "distance": 2.0944971770626215,
+        "margin": 1.2017729076580124
+      },
+      {
+        "id": "msw-ru-e0bf049d24c47e38",
+        "true": "необходимо",
+        "pred": "необходимо",
+        "correct": true,
+        "distance": 2.203407694088428,
+        "margin": 1.0802859938891567
+      },
+      {
+        "id": "msw-ru-69d3489e37937d8a",
+        "true": "необходимо",
+        "pred": "необходимо",
+        "correct": true,
+        "distance": 1.996296254887565,
+        "margin": 1.067257192107451
+      },
+      {
+        "id": "msw-ru-9a4cb4bfa442d516",
+        "true": "необходимо",
+        "pred": "необходимо",
+        "correct": true,
+        "distance": 2.5488134296583693,
+        "margin": 0.16243647172904208
+      },
+      {
+        "id": "msw-ru-92cc0dbabb75b1a4",
+        "true": "может",
+        "pred": "может",
+        "correct": true,
+        "distance": 3.0061269388102962,
+        "margin": 0.03371857974830972
+      },
+      {
+        "id": "msw-ru-71f464aae535f832",
+        "true": "может",
+        "pred": "более",
+        "correct": false,
+        "distance": 3.3459471442235427,
+        "margin": 0.0024308600595421836
+      },
+      {
+        "id": "msw-ru-5d7efb9b2a08f888",
+        "true": "может",
+        "pred": "вопрос",
+        "correct": false,
+        "distance": 2.3601492748241903,
+        "margin": 0.36496301193234837
+      },
+      {
+        "id": "msw-ru-cd68d3e375a97cf3",
+        "true": "может",
+        "pred": "области",
+        "correct": false,
+        "distance": 2.6750640376632946,
+        "margin": 0.42157366364940296
+      },
+      {
+        "id": "msw-ru-0224cfa74ed1600c",
+        "true": "может",
+        "pred": "больше",
+        "correct": false,
+        "distance": 2.541481092371821,
+        "margin": 0.12032108156384158
+      },
+      {
+        "id": "msw-ru-1979e32a17c6f499",
+        "true": "может",
+        "pred": "будет",
+        "correct": false,
+        "distance": 3.2271086675448903,
+        "margin": 0.1707565353760625
+      },
+      {
+        "id": "msw-ru-0197207d589f446b",
+        "true": "может",
+        "pred": "может",
+        "correct": true,
+        "distance": 2.6639587386304218,
+        "margin": 0.473718584687163
+      },
+      {
+        "id": "msw-ru-ec924f88892e5114",
+        "true": "может",
+        "pred": "может",
+        "correct": true,
+        "distance": 1.7792813953673585,
+        "margin": 0.8552616466465768
+      },
+      {
+        "id": "msw-ru-b107fa7a3ed742c5",
+        "true": "усилия",
+        "pred": "усилия",
+        "correct": true,
+        "distance": 2.167223717800817,
+        "margin": 0.5932420588863101
+      },
+      {
+        "id": "msw-ru-2d5bf5af71f502f8",
+        "true": "усилия",
+        "pred": "теперь",
+        "correct": false,
+        "distance": 2.560815848698959,
+        "margin": 0.08746004408532126
+      },
+      {
+        "id": "msw-ru-e96d244feaaa2230",
+        "true": "усилия",
+        "pred": "усилия",
+        "correct": true,
+        "distance": 1.8307350621877054,
+        "margin": 1.0529401106926253
+      },
+      {
+        "id": "msw-ru-cb0b65c0cf6ed926",
+        "true": "усилия",
+        "pred": "усилия",
+        "correct": true,
+        "distance": 1.8832811089141537,
+        "margin": 0.9780487591413565
+      },
+      {
+        "id": "msw-ru-b7a10eea6f06c179",
+        "true": "усилия",
+        "pred": "усилия",
+        "correct": true,
+        "distance": 2.379363187138397,
+        "margin": 0.533713567943662
+      },
+      {
+        "id": "msw-ru-8632e69e8de18d9d",
+        "true": "усилия",
+        "pred": "усилия",
+        "correct": true,
+        "distance": 2.42431338474302,
+        "margin": 0.7917517905339566
+      },
+      {
+        "id": "msw-ru-4d45f27def47c078",
+        "true": "усилия",
+        "pred": "усилия",
+        "correct": true,
+        "distance": 2.275613879644741,
+        "margin": 0.33892816934693437
+      },
+      {
+        "id": "msw-ru-4369da7004490da5",
+        "true": "усилия",
+        "pred": "сейчас",
+        "correct": false,
+        "distance": 2.2734960509481525,
+        "margin": 0.20727794521455722
+      },
+      {
+        "id": "msw-ru-fca5eb324afdcf30",
+        "true": "время",
+        "pred": "время",
+        "correct": true,
+        "distance": 2.397357602089438,
+        "margin": 0.4743716823034809
+      },
+      {
+        "id": "msw-ru-b3a2c94d285e031a",
+        "true": "время",
+        "pred": "является",
+        "correct": false,
+        "distance": 2.8435176295999613,
+        "margin": 0.18059243953105497
+      },
+      {
+        "id": "msw-ru-5a3834c7c24c14e2",
+        "true": "время",
+        "pred": "слово",
+        "correct": false,
+        "distance": 2.8377514499269596,
+        "margin": 0.08290952812263219
+      },
+      {
+        "id": "msw-ru-7977fd59f7c619e7",
+        "true": "время",
+        "pred": "время",
+        "correct": true,
+        "distance": 2.4948726271574686,
+        "margin": 0.2103297105791304
+      },
+      {
+        "id": "msw-ru-e28c70cc6cbacb1a",
+        "true": "время",
+        "pred": "будет",
+        "correct": false,
+        "distance": 2.9548636809382547,
+        "margin": 0.004376584972862307
+      },
+      {
+        "id": "msw-ru-6f4e69bb952ebba1",
+        "true": "время",
+        "pred": "время",
+        "correct": true,
+        "distance": 2.637822668787237,
+        "margin": 0.13228369398360762
+      },
+      {
+        "id": "msw-ru-1f564328fe9326ff",
+        "true": "время",
+        "pred": "время",
+        "correct": true,
+        "distance": 2.493633828770346,
+        "margin": 0.6532944754010384
+      },
+      {
+        "id": "msw-ru-2b07f3e3667b77e2",
+        "true": "время",
+        "pred": "время",
+        "correct": true,
+        "distance": 2.980057146748498,
+        "margin": 0.1443322101240132
+      },
+      {
+        "id": "msw-ru-095b277b6c5352f4",
+        "true": "совета",
+        "pred": "совета",
+        "correct": true,
+        "distance": 2.258289184177538,
+        "margin": 0.3659498847765681
+      },
+      {
+        "id": "msw-ru-06c9d0be109892fc",
+        "true": "совета",
+        "pred": "совета",
+        "correct": true,
+        "distance": 3.0373873141244196,
+        "margin": 0.15636936624589737
+      },
+      {
+        "id": "msw-ru-22b084634e1405cf",
+        "true": "совета",
+        "pred": "является",
+        "correct": false,
+        "distance": 2.6719066230341437,
+        "margin": 0.05509250219373696
+      },
+      {
+        "id": "msw-ru-898c69d75acd1257",
+        "true": "совета",
+        "pred": "следует",
+        "correct": false,
+        "distance": 2.7572035239453188,
+        "margin": 0.02295371986184014
+      },
+      {
+        "id": "msw-ru-311d1e68b28fe0a3",
+        "true": "совета",
+        "pred": "совета",
+        "correct": true,
+        "distance": 2.4833339143262587,
+        "margin": 0.27790819170222836
+      },
+      {
+        "id": "msw-ru-bf751475f8324391",
+        "true": "совета",
+        "pred": "следует",
+        "correct": false,
+        "distance": 2.4587989735575464,
+        "margin": 0.017500304522316323
+      },
+      {
+        "id": "msw-ru-644ccbcab4fb74a7",
+        "true": "совета",
+        "pred": "поддержку",
+        "correct": false,
+        "distance": 2.7642073739406436,
+        "margin": 0.1976280662161174
+      },
+      {
+        "id": "msw-ru-31cb2339afe46289",
+        "true": "совета",
+        "pred": "совета",
+        "correct": true,
+        "distance": 2.1953666774006755,
+        "margin": 0.7223688854198489
+      },
+      {
+        "id": "msw-ru-dfb41ac57f75ee34",
+        "true": "которые",
+        "pred": "которые",
+        "correct": true,
+        "distance": 2.220274561294529,
+        "margin": 0.10092867694202035
+      },
+      {
+        "id": "msw-ru-040b118794b86dd3",
+        "true": "которые",
+        "pred": "которые",
+        "correct": true,
+        "distance": 2.3978578755357347,
+        "margin": 0.0794336445019117
+      },
+      {
+        "id": "msw-ru-12d3ec1a4aa23467",
+        "true": "которые",
+        "pred": "который",
+        "correct": false,
+        "distance": 2.7323952528016306,
+        "margin": 0.05574556672633468
+      },
+      {
+        "id": "msw-ru-291e7595c4be5ed5",
+        "true": "которые",
+        "pred": "которые",
+        "correct": true,
+        "distance": 2.6971244868886477,
+        "margin": 0.04578320429250127
+      },
+      {
+        "id": "msw-ru-24707b917893947c",
+        "true": "которые",
+        "pred": "которые",
+        "correct": true,
+        "distance": 2.260737891404737,
+        "margin": 0.13701259430834867
+      },
+      {
+        "id": "msw-ru-5b168f72b643cca0",
+        "true": "которые",
+        "pred": "которые",
+        "correct": true,
+        "distance": 2.024776964665231,
+        "margin": 0.008720692348087145
+      },
+      {
+        "id": "msw-ru-ed80e1b978ce7c55",
+        "true": "которые",
+        "pred": "который",
+        "correct": false,
+        "distance": 2.2672211467498724,
+        "margin": 0.10217951984927565
+      },
+      {
+        "id": "msw-ru-58b0707edc98242c",
+        "true": "которые",
+        "pred": "который",
+        "correct": false,
+        "distance": 2.1893214008609156,
+        "margin": 0.2570320252645981
+      },
+      {
+        "id": "msw-ru-c7ff555bccf80c47",
+        "true": "теперь",
+        "pred": "теперь",
+        "correct": true,
+        "distance": 2.3947825145317325,
+        "margin": 0.5406077825551079
+      },
+      {
+        "id": "msw-ru-87f5dd2d58151cd5",
+        "true": "теперь",
+        "pred": "теперь",
+        "correct": true,
+        "distance": 3.0270449148218046,
+        "margin": 0.19747931255737905
+      },
+      {
+        "id": "msw-ru-187ffb521fe88cbc",
+        "true": "теперь",
+        "pred": "теперь",
+        "correct": true,
+        "distance": 4.0405969768829255,
+        "margin": 0.06286201818833437
+      },
+      {
+        "id": "msw-ru-7e52f0d2a64ef5a0",
+        "true": "теперь",
+        "pred": "теперь",
+        "correct": true,
+        "distance": 2.4946966000490627,
+        "margin": 0.27272139343570645
+      },
+      {
+        "id": "msw-ru-3f1f3ef653c5c478",
+        "true": "теперь",
+        "pred": "теперь",
+        "correct": true,
+        "distance": 3.272982730700652,
+        "margin": 0.01938286873698747
+      },
+      {
+        "id": "msw-ru-b5d579f35703ae35",
+        "true": "теперь",
+        "pred": "теперь",
+        "correct": true,
+        "distance": 2.3864757558877647,
+        "margin": 0.28575218580311157
+      },
+      {
+        "id": "msw-ru-dc0e9c21000cbcbb",
+        "true": "теперь",
+        "pred": "следует",
+        "correct": false,
+        "distance": 2.879812109256786,
+        "margin": 0.08821459860453373
+      },
+      {
+        "id": "msw-ru-40c6a03e2b3100c9",
+        "true": "теперь",
+        "pred": "совета",
+        "correct": false,
+        "distance": 2.7731365540102377,
+        "margin": 0.2703571303009058
+      },
+      {
+        "id": "msw-ru-934213338bf34f49",
+        "true": "только",
+        "pred": "только",
+        "correct": true,
+        "distance": 2.1360687642125518,
+        "margin": 0.37497310898095604
+      },
+      {
+        "id": "msw-ru-39ed5cf12db599a0",
+        "true": "только",
+        "pred": "только",
+        "correct": true,
+        "distance": 2.6865167143557094,
+        "margin": 0.22428283351193468
+      },
+      {
+        "id": "msw-ru-3bdeceb852869d7d",
+        "true": "только",
+        "pred": "только",
+        "correct": true,
+        "distance": 2.6241927107905836,
+        "margin": 0.37606292977204303
+      },
+      {
+        "id": "msw-ru-415a60d3ef8ed809",
+        "true": "только",
+        "pred": "только",
+        "correct": true,
+        "distance": 2.728986972941454,
+        "margin": 0.14184939127841067
+      },
+      {
+        "id": "msw-ru-93c8800fd3e97858",
+        "true": "только",
+        "pred": "только",
+        "correct": true,
+        "distance": 2.008720722515138,
+        "margin": 0.658354711474741
+      },
+      {
+        "id": "msw-ru-aa63a5db0343a950",
+        "true": "только",
+        "pred": "объединенных",
+        "correct": false,
+        "distance": 2.967365016818726,
+        "margin": 0.18818159169165138
+      },
+      {
+        "id": "msw-ru-e2d7c45fe7ce1193",
+        "true": "только",
+        "pred": "только",
+        "correct": true,
+        "distance": 3.2401405535297285,
+        "margin": 0.017603743380694592
+      },
+      {
+        "id": "msw-ru-50ebf0ca26e95984",
+        "true": "только",
+        "pred": "только",
+        "correct": true,
+        "distance": 2.2840260499593033,
+        "margin": 0.5395174866198653
+      },
+      {
+        "id": "msw-ru-9378be22f516a730",
+        "true": "более",
+        "pred": "более",
+        "correct": true,
+        "distance": 1.554724845158153,
+        "margin": 0.889962710403434
+      },
+      {
+        "id": "msw-ru-61edb02bcbf888e0",
+        "true": "более",
+        "pred": "более",
+        "correct": true,
+        "distance": 1.8410025150675045,
+        "margin": 0.49282034645614536
+      },
+      {
+        "id": "msw-ru-a580f2e5556e5057",
+        "true": "более",
+        "pred": "более",
+        "correct": true,
+        "distance": 1.8136337217160787,
+        "margin": 0.7310423258260892
+      },
+      {
+        "id": "msw-ru-0305ed403c96460e",
+        "true": "более",
+        "pred": "более",
+        "correct": true,
+        "distance": 1.9891538056254368,
+        "margin": 0.4163911509595659
+      },
+      {
+        "id": "msw-ru-8263e91180dfd12e",
+        "true": "более",
+        "pred": "более",
+        "correct": true,
+        "distance": 1.5655860491617524,
+        "margin": 1.0182939778332256
+      },
+      {
+        "id": "msw-ru-571949677d53d64c",
+        "true": "более",
+        "pred": "более",
+        "correct": true,
+        "distance": 1.8285005018613194,
+        "margin": 0.8223664566923994
+      },
+      {
+        "id": "msw-ru-7336555f047f1ce4",
+        "true": "более",
+        "pred": "более",
+        "correct": true,
+        "distance": 1.9177673285479722,
+        "margin": 0.6181694264142841
+      },
+      {
+        "id": "msw-ru-714fc543796b4bf8",
+        "true": "более",
+        "pred": "будет",
+        "correct": false,
+        "distance": 2.4410642608639694,
+        "margin": 0.14537680940373887
+      },
+      {
+        "id": "msw-ru-120c2c8cd4c5fbc0",
+        "true": "резолюции",
+        "pred": "резолюции",
+        "correct": true,
+        "distance": 2.4475030675938036,
+        "margin": 0.4036807463298553
+      },
+      {
+        "id": "msw-ru-fad275a5a2f0b1fd",
+        "true": "резолюции",
+        "pred": "резолюции",
+        "correct": true,
+        "distance": 2.4130788892481863,
+        "margin": 0.11967325913024718
+      },
+      {
+        "id": "msw-ru-44064c88b59aad73",
+        "true": "резолюции",
+        "pred": "резолюции",
+        "correct": true,
+        "distance": 2.1977648213135947,
+        "margin": 0.9505784484719619
+      },
+      {
+        "id": "msw-ru-1c4766c5be318edc",
+        "true": "резолюции",
+        "pred": "резолюции",
+        "correct": true,
+        "distance": 2.842789072829645,
+        "margin": 0.34371311177616093
+      },
+      {
+        "id": "msw-ru-58bed2012c97da78",
+        "true": "резолюции",
+        "pred": "представитель",
+        "correct": false,
+        "distance": 2.636379640422544,
+        "margin": 0.34094681246413616
+      },
+      {
+        "id": "msw-ru-896dd4131fbea216",
+        "true": "резолюции",
+        "pred": "резолюции",
+        "correct": true,
+        "distance": 1.855349526162606,
+        "margin": 0.5586420836422519
+      },
+      {
+        "id": "msw-ru-6893ec7e47f4834b",
+        "true": "резолюции",
+        "pred": "резолюции",
+        "correct": true,
+        "distance": 1.9582781207087008,
+        "margin": 0.674338338979406
+      },
+      {
+        "id": "msw-ru-4e7fe7b4c076cb8c",
+        "true": "резолюции",
+        "pred": "резолюции",
+        "correct": true,
+        "distance": 2.5265115931396553,
+        "margin": 0.4132449585738982
+      },
+      {
+        "id": "msw-ru-a70994d9abdf34ee",
+        "true": "разоружению",
+        "pred": "разоружению",
+        "correct": true,
+        "distance": 3.148172599317654,
+        "margin": 0.22273312742763407
+      },
+      {
+        "id": "msw-ru-012ce4ba1e2143b5",
+        "true": "разоружению",
+        "pred": "разоружению",
+        "correct": true,
+        "distance": 2.309298052675042,
+        "margin": 0.8014989109475672
+      },
+      {
+        "id": "msw-ru-5feb9655ba91fb24",
+        "true": "разоружению",
+        "pred": "разоружению",
+        "correct": true,
+        "distance": 3.141578168922243,
+        "margin": 0.4640157908754059
+      },
+      {
+        "id": "msw-ru-1841247d46670464",
+        "true": "разоружению",
+        "pred": "разоружению",
+        "correct": true,
+        "distance": 2.0898548407165736,
+        "margin": 1.6109242879712027
+      },
+      {
+        "id": "msw-ru-00f5fc778e6b9a41",
+        "true": "разоружению",
+        "pred": "разоружению",
+        "correct": true,
+        "distance": 2.7953433815128377,
+        "margin": 0.5580225969038941
+      },
+      {
+        "id": "msw-ru-8880707bc6a38e37",
+        "true": "разоружению",
+        "pred": "разоружению",
+        "correct": true,
+        "distance": 2.5105470655364583,
+        "margin": 0.8124595102009411
+      },
+      {
+        "id": "msw-ru-efb90c13aa12a6a4",
+        "true": "разоружению",
+        "pred": "разоружению",
+        "correct": true,
+        "distance": 2.189641465950242,
+        "margin": 0.6984447228450552
+      },
+      {
+        "id": "msw-ru-174c2122449ed35b",
+        "true": "разоружению",
+        "pred": "разоружению",
+        "correct": true,
+        "distance": 2.3133936201450402,
+        "margin": 1.1284202213666927
+      },
+      {
+        "id": "msw-ru-51330ba4478a528e",
+        "true": "представитель",
+        "pred": "представитель",
+        "correct": true,
+        "distance": 2.455710492547127,
+        "margin": 0.22853770730454848
+      },
+      {
+        "id": "msw-ru-81163777ed090744",
+        "true": "представитель",
+        "pred": "представитель",
+        "correct": true,
+        "distance": 2.480352333617865,
+        "margin": 0.7203948446068789
+      },
+      {
+        "id": "msw-ru-af708cd7b0a70685",
+        "true": "представитель",
+        "pred": "представитель",
+        "correct": true,
+        "distance": 2.394678048402152,
+        "margin": 0.7904229472483331
+      },
+      {
+        "id": "msw-ru-65c40786e4554fae",
+        "true": "представитель",
+        "pred": "представитель",
+        "correct": true,
+        "distance": 2.74091341105305,
+        "margin": 0.48985854580408583
+      },
+      {
+        "id": "msw-ru-bc817b0130908fca",
+        "true": "представитель",
+        "pred": "представитель",
+        "correct": true,
+        "distance": 2.2969834098120585,
+        "margin": 0.7214179098926712
+      },
+      {
+        "id": "msw-ru-b6bdfa460d933f9d",
+        "true": "представитель",
+        "pred": "представитель",
+        "correct": true,
+        "distance": 2.5056413613983053,
+        "margin": 0.6365160084056085
+      },
+      {
+        "id": "msw-ru-12646ffcda6d2ca4",
+        "true": "представитель",
+        "pred": "представитель",
+        "correct": true,
+        "distance": 2.0241399713668713,
+        "margin": 0.6812766589996135
+      },
+      {
+        "id": "msw-ru-3cb9ca17f8d88dd9",
+        "true": "представитель",
+        "pred": "представитель",
+        "correct": true,
+        "distance": 2.2010965594093475,
+        "margin": 0.7681832890512093
+      },
+      {
+        "id": "msw-ru-d2dbd8a0b31e44c6",
+        "true": "государств",
+        "pred": "государств",
+        "correct": true,
+        "distance": 2.2942211019006726,
+        "margin": 0.7142298420126716
+      },
+      {
+        "id": "msw-ru-75438d3920400952",
+        "true": "государств",
+        "pred": "государств",
+        "correct": true,
+        "distance": 2.9326734427836163,
+        "margin": 0.32688732746800975
+      },
+      {
+        "id": "msw-ru-808e99676d1b9ff5",
+        "true": "государств",
+        "pred": "государств",
+        "correct": true,
+        "distance": 2.5319542733748484,
+        "margin": 0.8778508838584456
+      },
+      {
+        "id": "msw-ru-ff65daa4112c0465",
+        "true": "государств",
+        "pred": "государств",
+        "correct": true,
+        "distance": 2.699319487834403,
+        "margin": 0.1414131691151077
+      },
+      {
+        "id": "msw-ru-45ad9dff9c191adc",
+        "true": "государств",
+        "pred": "безопасности",
+        "correct": false,
+        "distance": 3.653344593000161,
+        "margin": 0.24251873806679747
+      },
+      {
+        "id": "msw-ru-ccf219c5096e4385",
+        "true": "государств",
+        "pred": "государств",
+        "correct": true,
+        "distance": 2.1253472054602245,
+        "margin": 0.8271297386185772
+      },
+      {
+        "id": "msw-ru-27b783e27c8e36e8",
+        "true": "государств",
+        "pred": "переговоров",
+        "correct": false,
+        "distance": 3.1747105233924153,
+        "margin": 0.19231013883365256
+      },
+      {
+        "id": "msw-ru-ae28822e4e32a0d4",
+        "true": "государств",
+        "pred": "государств",
+        "correct": true,
+        "distance": 2.5628089814994173,
+        "margin": 0.8710719044471391
+      },
+      {
+        "id": "msw-ru-dc64b5fa0ef70be2",
+        "true": "международного",
+        "pred": "международного",
+        "correct": true,
+        "distance": 2.6866849477795367,
+        "margin": 0.6269494414526497
+      },
+      {
+        "id": "msw-ru-2b4d6c724ad40366",
+        "true": "международного",
+        "pred": "международного",
+        "correct": true,
+        "distance": 2.3247626909228525,
+        "margin": 1.0785400731278272
+      },
+      {
+        "id": "msw-ru-277b814e7a471d31",
+        "true": "международного",
+        "pred": "международного",
+        "correct": true,
+        "distance": 2.8535452855533103,
+        "margin": 0.3850062447955356
+      },
+      {
+        "id": "msw-ru-7979a72b360bb2c6",
+        "true": "международного",
+        "pred": "международного",
+        "correct": true,
+        "distance": 1.9005982186800545,
+        "margin": 1.1605153303611195
+      },
+      {
+        "id": "msw-ru-6d3a345e69e80b35",
+        "true": "международного",
+        "pred": "международного",
+        "correct": true,
+        "distance": 2.2506448388652824,
+        "margin": 0.7901079802698665
+      },
+      {
+        "id": "msw-ru-12105f26a324bd4c",
+        "true": "международного",
+        "pred": "международного",
+        "correct": true,
+        "distance": 2.044779493650282,
+        "margin": 0.9412020290607095
+      },
+      {
+        "id": "msw-ru-b5bf6b882e3d6ff4",
+        "true": "международного",
+        "pred": "международного",
+        "correct": true,
+        "distance": 2.9459987930899034,
+        "margin": 0.7175868065988906
+      },
+      {
+        "id": "msw-ru-49340f06ced39278",
+        "true": "международного",
+        "pred": "международного",
+        "correct": true,
+        "distance": 1.814309965548548,
+        "margin": 1.0124475107734328
+      },
+      {
+        "id": "msw-ru-948b598f9297a193",
+        "true": "страны",
+        "pred": "страны",
+        "correct": true,
+        "distance": 2.3647941184270778,
+        "margin": 0.4638693276900332
+      },
+      {
+        "id": "msw-ru-4c92800777c1a95d",
+        "true": "страны",
+        "pred": "страны",
+        "correct": true,
+        "distance": 3.0231252343542656,
+        "margin": 0.09540521064474827
+      },
+      {
+        "id": "msw-ru-d4e8c7822278e0af",
+        "true": "страны",
+        "pred": "страны",
+        "correct": true,
+        "distance": 2.600679111746527,
+        "margin": 0.13689655154998492
+      },
+      {
+        "id": "msw-ru-80a2c5e897605594",
+        "true": "страны",
+        "pred": "страны",
+        "correct": true,
+        "distance": 2.1640776659368397,
+        "margin": 0.37734136528671236
+      },
+      {
+        "id": "msw-ru-99c76bf84fd5a780",
+        "true": "страны",
+        "pred": "права",
+        "correct": false,
+        "distance": 2.989970836221435,
+        "margin": 0.16402632348366142
+      },
+      {
+        "id": "msw-ru-311f0cb2dd5ba4d6",
+        "true": "страны",
+        "pred": "страны",
+        "correct": true,
+        "distance": 2.9995139708560066,
+        "margin": 0.07959536413563528
+      },
+      {
+        "id": "msw-ru-efbfe5161eeaf623",
+        "true": "страны",
+        "pred": "страны",
+        "correct": true,
+        "distance": 2.645167834367102,
+        "margin": 0.6230472549534123
+      },
+      {
+        "id": "msw-ru-170601063322e7a8",
+        "true": "страны",
+        "pred": "сделать",
+        "correct": false,
+        "distance": 2.57031008135943,
+        "margin": 0.22228458115447802
+      },
+      {
+        "id": "msw-ru-6332c25db35753a1",
+        "true": "между",
+        "pred": "между",
+        "correct": true,
+        "distance": 2.0430404728725597,
+        "margin": 0.9756947822430142
+      },
+      {
+        "id": "msw-ru-878c6a0f19e889d3",
+        "true": "между",
+        "pred": "между",
+        "correct": true,
+        "distance": 2.539906479202645,
+        "margin": 0.35625167031075966
+      },
+      {
+        "id": "msw-ru-7f94982c40a37656",
+        "true": "между",
+        "pred": "между",
+        "correct": true,
+        "distance": 2.31559706196802,
+        "margin": 0.43150746204487733
+      },
+      {
+        "id": "msw-ru-d7d3eaeeb6985c4f",
+        "true": "между",
+        "pred": "между",
+        "correct": true,
+        "distance": 2.1534368003078614,
+        "margin": 0.4680459013464109
+      },
+      {
+        "id": "msw-ru-21aaf1a55c156e8e",
+        "true": "между",
+        "pred": "между",
+        "correct": true,
+        "distance": 2.5302424155721286,
+        "margin": 0.5368191604388244
+      },
+      {
+        "id": "msw-ru-de9d07d151c7a79b",
+        "true": "между",
+        "pred": "между",
+        "correct": true,
+        "distance": 2.262996975385719,
+        "margin": 0.40528351851742794
+      },
+      {
+        "id": "msw-ru-5e727e0f0914d1d4",
+        "true": "между",
+        "pred": "между",
+        "correct": true,
+        "distance": 1.94789284233256,
+        "margin": 0.9838379414602954
+      },
+      {
+        "id": "msw-ru-834e9feaa0fd108b",
+        "true": "между",
+        "pred": "между",
+        "correct": true,
+        "distance": 2.6465304742851625,
+        "margin": 0.5402906432575865
+      },
+      {
+        "id": "msw-ru-8a10b4358bc2ec76",
+        "true": "развития",
+        "pred": "развития",
+        "correct": true,
+        "distance": 2.250691426301072,
+        "margin": 0.5433617897503895
+      },
+      {
+        "id": "msw-ru-49fcb7c45cdae024",
+        "true": "развития",
+        "pred": "развития",
+        "correct": true,
+        "distance": 1.8439207899869718,
+        "margin": 0.9615880882705008
+      },
+      {
+        "id": "msw-ru-bfb3dd7e76d191e3",
+        "true": "развития",
+        "pred": "развития",
+        "correct": true,
+        "distance": 2.5161485566034427,
+        "margin": 0.21900845349117048
+      },
+      {
+        "id": "msw-ru-f07bb901a84b8c8f",
+        "true": "развития",
+        "pred": "развития",
+        "correct": true,
+        "distance": 1.8250736750300787,
+        "margin": 0.8532997043287232
+      },
+      {
+        "id": "msw-ru-9adf05aa4111ce86",
+        "true": "развития",
+        "pred": "развития",
+        "correct": true,
+        "distance": 2.049569502256562,
+        "margin": 0.7363475305012641
+      },
+      {
+        "id": "msw-ru-83f43a1428ae0b1b",
+        "true": "развития",
+        "pred": "развития",
+        "correct": true,
+        "distance": 2.1554300598928267,
+        "margin": 0.5205646270557422
+      },
+      {
+        "id": "msw-ru-676df85e7dafeafa",
+        "true": "развития",
+        "pred": "представитель",
+        "correct": false,
+        "distance": 3.002095698892309,
+        "margin": 0.03510064185506723
+      },
+      {
+        "id": "msw-ru-08200f4ea2993838",
+        "true": "развития",
+        "pred": "развития",
+        "correct": true,
+        "distance": 2.5085831462511026,
+        "margin": 0.5459860539969004
+      },
+      {
+        "id": "msw-ru-6afa2e0af02859f9",
+        "true": "проблемы",
+        "pred": "проблемы",
+        "correct": true,
+        "distance": 2.458577917735144,
+        "margin": 0.6671190181113484
+      },
+      {
+        "id": "msw-ru-cfcca20b4125be0b",
+        "true": "проблемы",
+        "pred": "проблемы",
+        "correct": true,
+        "distance": 2.6633759182534416,
+        "margin": 0.4371897018815347
+      },
+      {
+        "id": "msw-ru-b49133b012658edf",
+        "true": "проблемы",
+        "pred": "страны",
+        "correct": false,
+        "distance": 2.512345150941439,
+        "margin": 0.18279735583117418
+      },
+      {
+        "id": "msw-ru-5ecc5f5c4c561f59",
+        "true": "проблемы",
+        "pred": "проблемы",
+        "correct": true,
+        "distance": 3.2159845347785967,
+        "margin": 0.5362655153437959
+      },
+      {
+        "id": "msw-ru-1376ee66c402d19e",
+        "true": "проблемы",
+        "pred": "проблемы",
+        "correct": true,
+        "distance": 2.8711358902585937,
+        "margin": 0.6945149058381035
+      },
+      {
+        "id": "msw-ru-f13d804a49e605fb",
+        "true": "проблемы",
+        "pred": "проблемы",
+        "correct": true,
+        "distance": 2.017757720837112,
+        "margin": 0.9316452384940459
+      },
+      {
+        "id": "msw-ru-86cca1798212ad80",
+        "true": "проблемы",
+        "pred": "проблемы",
+        "correct": true,
+        "distance": 2.4505997079729935,
+        "margin": 0.45927031266470886
+      },
+      {
+        "id": "msw-ru-a2206583ddc0e112",
+        "true": "проблемы",
+        "pred": "проблемы",
+        "correct": true,
+        "distance": 2.3889524385023324,
+        "margin": 0.8071095413471614
+      },
+      {
+        "id": "msw-ru-3812d5d5c7a0a68a",
+        "true": "следует",
+        "pred": "следует",
+        "correct": true,
+        "distance": 2.4243143656691406,
+        "margin": 0.706853856916172
+      },
+      {
+        "id": "msw-ru-12746455542fc217",
+        "true": "следует",
+        "pred": "следует",
+        "correct": true,
+        "distance": 2.2950178970358426,
+        "margin": 0.6182746311649443
+      },
+      {
+        "id": "msw-ru-e3474ff0dccf1bdc",
+        "true": "следует",
+        "pred": "следует",
+        "correct": true,
+        "distance": 3.3859670697990283,
+        "margin": 0.34731710359107915
+      },
+      {
+        "id": "msw-ru-c192dbe338de7e89",
+        "true": "следует",
+        "pred": "следует",
+        "correct": true,
+        "distance": 2.7363334551986083,
+        "margin": 0.021928353479744978
+      },
+      {
+        "id": "msw-ru-6bc422f78e107a83",
+        "true": "следует",
+        "pred": "следует",
+        "correct": true,
+        "distance": 2.8638339707795035,
+        "margin": 0.20187056749042798
+      },
+      {
+        "id": "msw-ru-f8fc90e4656d8f07",
+        "true": "следует",
+        "pred": "следует",
+        "correct": true,
+        "distance": 3.354954567499154,
+        "margin": 0.029493898476112168
+      },
+      {
+        "id": "msw-ru-a959950d5c193e0d",
+        "true": "следует",
+        "pred": "следует",
+        "correct": true,
+        "distance": 2.485231293178716,
+        "margin": 0.40740064216704797
+      },
+      {
+        "id": "msw-ru-58e5cd913bde6f56",
+        "true": "следует",
+        "pred": "следует",
+        "correct": true,
+        "distance": 2.802086732043664,
+        "margin": 0.0928343118246171
+      },
+      {
+        "id": "msw-ru-4e417a38627c5375",
+        "true": "связи",
+        "pred": "связи",
+        "correct": true,
+        "distance": 2.0420740357055656,
+        "margin": 0.5733127082211991
+      },
+      {
+        "id": "msw-ru-3228c38b44060ba5",
+        "true": "связи",
+        "pred": "связи",
+        "correct": true,
+        "distance": 2.5447412969355185,
+        "margin": 0.4041383305412518
+      },
+      {
+        "id": "msw-ru-a9495e0a41e5f647",
+        "true": "связи",
+        "pred": "связи",
+        "correct": true,
+        "distance": 2.1808151966116505,
+        "margin": 0.39256995789254523
+      },
+      {
+        "id": "msw-ru-bf6a8eee7bc12967",
+        "true": "связи",
+        "pred": "связи",
+        "correct": true,
+        "distance": 2.3583741850548576,
+        "margin": 0.5305373897864092
+      },
+      {
+        "id": "msw-ru-a19611d068f3e7b5",
+        "true": "связи",
+        "pred": "связи",
+        "correct": true,
+        "distance": 2.3030436440062796,
+        "margin": 0.7519197486971714
+      },
+      {
+        "id": "msw-ru-45e91aa6af882ed8",
+        "true": "связи",
+        "pred": "связи",
+        "correct": true,
+        "distance": 2.547883874089714,
+        "margin": 0.4245212431221206
+      },
+      {
+        "id": "msw-ru-ec62c44ac7bb8a1b",
+        "true": "связи",
+        "pred": "связи",
+        "correct": true,
+        "distance": 2.122628411551598,
+        "margin": 0.26779853395755104
+      },
+      {
+        "id": "msw-ru-c6e995851d53aaf2",
+        "true": "связи",
+        "pred": "связи",
+        "correct": true,
+        "distance": 2.4338442926905777,
+        "margin": 0.6599406233379272
+      },
+      {
+        "id": "msw-ru-d37bfac8ecd0e430",
+        "true": "области",
+        "pred": "области",
+        "correct": true,
+        "distance": 1.9866446426183186,
+        "margin": 0.9197002546016315
+      },
+      {
+        "id": "msw-ru-78808fb27ea13180",
+        "true": "области",
+        "pred": "области",
+        "correct": true,
+        "distance": 1.91507367892075,
+        "margin": 0.8429447387031732
+      },
+      {
+        "id": "msw-ru-87e33768fed67c36",
+        "true": "области",
+        "pred": "области",
+        "correct": true,
+        "distance": 2.174581216138538,
+        "margin": 0.3898046426272499
+      },
+      {
+        "id": "msw-ru-a0fa0b08f4fda8a7",
+        "true": "области",
+        "pred": "области",
+        "correct": true,
+        "distance": 2.735424776538473,
+        "margin": 0.039579404374327165
+      },
+      {
+        "id": "msw-ru-e8192106e14b9a2d",
+        "true": "области",
+        "pred": "области",
+        "correct": true,
+        "distance": 2.258296556223489,
+        "margin": 0.8010154704169321
+      },
+      {
+        "id": "msw-ru-d03372e069565036",
+        "true": "области",
+        "pred": "больше",
+        "correct": false,
+        "distance": 2.152607087339581,
+        "margin": 0.43695163623595823
+      },
+      {
+        "id": "msw-ru-ef25611e0a0512b8",
+        "true": "области",
+        "pred": "области",
+        "correct": true,
+        "distance": 2.652238419890426,
+        "margin": 0.5669978987925677
+      },
+      {
+        "id": "msw-ru-104c8b72f569c8f9",
+        "true": "области",
+        "pred": "вопрос",
+        "correct": false,
+        "distance": 2.893776261555538,
+        "margin": 0.15452837471606395
+      },
+      {
+        "id": "msw-ru-633a7a277152ae00",
+        "true": "поддержку",
+        "pred": "поддержку",
+        "correct": true,
+        "distance": 2.1484443247844367,
+        "margin": 0.9198313783747589
+      },
+      {
+        "id": "msw-ru-a77b47da256bdf7c",
+        "true": "поддержку",
+        "pred": "поддержку",
+        "correct": true,
+        "distance": 2.144749350248577,
+        "margin": 1.0083903897463258
+      },
+      {
+        "id": "msw-ru-c73d509374eb32df",
+        "true": "поддержку",
+        "pred": "поддержку",
+        "correct": true,
+        "distance": 2.021180698796464,
+        "margin": 1.3060685611264944
+      },
+      {
+        "id": "msw-ru-57c2c50d86584342",
+        "true": "поддержку",
+        "pred": "поддержку",
+        "correct": true,
+        "distance": 2.260556885230556,
+        "margin": 0.9587137056080088
+      },
+      {
+        "id": "msw-ru-9be279069043c84a",
+        "true": "поддержку",
+        "pred": "поддержку",
+        "correct": true,
+        "distance": 2.382010196931759,
+        "margin": 0.6138314914795724
+      },
+      {
+        "id": "msw-ru-f13dd2ba1cc5e358",
+        "true": "поддержку",
+        "pred": "поддержку",
+        "correct": true,
+        "distance": 3.3714110300056888,
+        "margin": 0.06028787693140414
+      },
+      {
+        "id": "msw-ru-edb675164bf7888e",
+        "true": "поддержку",
+        "pred": "поддержку",
+        "correct": true,
+        "distance": 1.9716073586773446,
+        "margin": 1.1239941985148219
+      },
+      {
+        "id": "msw-ru-73f593f412fe553d",
+        "true": "поддержку",
+        "pred": "поддержку",
+        "correct": true,
+        "distance": 1.8369845583510958,
+        "margin": 1.349844272074891
+      },
+      {
+        "id": "msw-ru-39a0f48743e00a52",
+        "true": "больше",
+        "pred": "больше",
+        "correct": true,
+        "distance": 1.8588849789909712,
+        "margin": 0.26402064527149616
+      },
+      {
+        "id": "msw-ru-6f6084336861f61f",
+        "true": "больше",
+        "pred": "больше",
+        "correct": true,
+        "distance": 2.4431748283745227,
+        "margin": 0.2867644227137558
+      },
+      {
+        "id": "msw-ru-c67f621fde11cbe8",
+        "true": "больше",
+        "pred": "больше",
+        "correct": true,
+        "distance": 1.7860671416925311,
+        "margin": 0.5252008166914091
+      },
+      {
+        "id": "msw-ru-159f75e1baca4796",
+        "true": "больше",
+        "pred": "больше",
+        "correct": true,
+        "distance": 2.410949677185223,
+        "margin": 0.43038736478404793
+      },
+      {
+        "id": "msw-ru-f5c0ed653308b213",
+        "true": "больше",
+        "pred": "больше",
+        "correct": true,
+        "distance": 2.218834997347077,
+        "margin": 0.3685904793334531
+      },
+      {
+        "id": "msw-ru-3c10d1e5ca7a91cd",
+        "true": "больше",
+        "pred": "больше",
+        "correct": true,
+        "distance": 1.8987542270673043,
+        "margin": 0.23249928274160547
+      },
+      {
+        "id": "msw-ru-d4cae29898ce4033",
+        "true": "больше",
+        "pred": "больше",
+        "correct": true,
+        "distance": 2.2962061358127155,
+        "margin": 0.03668827972539912
+      },
+      {
+        "id": "msw-ru-311766b091315904",
+        "true": "больше",
+        "pred": "резолюции",
+        "correct": false,
+        "distance": 2.8621368504340743,
+        "margin": 0.011727544998275441
+      },
+      {
+        "id": "msw-ru-b4bd1409af9b07f4",
+        "true": "вопрос",
+        "pred": "вопрос",
+        "correct": true,
+        "distance": 3.0801839640103346,
+        "margin": 0.32083402194071686
+      },
+      {
+        "id": "msw-ru-457da975b197385d",
+        "true": "вопрос",
+        "pred": "вопрос",
+        "correct": true,
+        "distance": 2.9970292013735618,
+        "margin": 0.49419464379048117
+      },
+      {
+        "id": "msw-ru-2793e45dab7e363e",
+        "true": "вопрос",
+        "pred": "вопрос",
+        "correct": true,
+        "distance": 3.0360451426211155,
+        "margin": 0.23125736954131249
+      },
+      {
+        "id": "msw-ru-bb3be2088eb3e7a8",
+        "true": "вопрос",
+        "pred": "образом",
+        "correct": false,
+        "distance": 2.971313364619955,
+        "margin": 0.02801244125433522
+      },
+      {
+        "id": "msw-ru-e53b99c59b485662",
+        "true": "вопрос",
+        "pred": "вопрос",
+        "correct": true,
+        "distance": 2.0736088736645564,
+        "margin": 1.179480015248016
+      },
+      {
+        "id": "msw-ru-e9bed7a816e06e4b",
+        "true": "вопрос",
+        "pred": "вопрос",
+        "correct": true,
+        "distance": 2.6096168190356814,
+        "margin": 0.6461035160810202
+      },
+      {
+        "id": "msw-ru-b5c978ac18d2cb67",
+        "true": "вопрос",
+        "pred": "вопрос",
+        "correct": true,
+        "distance": 2.1318511756102194,
+        "margin": 1.0769043796524365
+      },
+      {
+        "id": "msw-ru-12778ea3551c25be",
+        "true": "вопрос",
+        "pred": "вопрос",
+        "correct": true,
+        "distance": 2.17651786424166,
+        "margin": 0.70354690089514
+      },
+      {
+        "id": "msw-ru-656584c4d2c75c92",
+        "true": "который",
+        "pred": "которые",
+        "correct": false,
+        "distance": 2.4808184880201307,
+        "margin": 0.2504515823476243
+      },
+      {
+        "id": "msw-ru-558ad15163040f89",
+        "true": "который",
+        "pred": "которые",
+        "correct": false,
+        "distance": 2.3548184288706886,
+        "margin": 0.06509990953229705
+      },
+      {
+        "id": "msw-ru-fd3d0dbb5448de3d",
+        "true": "который",
+        "pred": "который",
+        "correct": true,
+        "distance": 2.6333699477201535,
+        "margin": 0.1605457427300494
+      },
+      {
+        "id": "msw-ru-1667592eeae5eca9",
+        "true": "который",
+        "pred": "которые",
+        "correct": false,
+        "distance": 2.128736318300124,
+        "margin": 0.027580663755300883
+      },
+      {
+        "id": "msw-ru-4b0dff595e4417f9",
+        "true": "который",
+        "pred": "который",
+        "correct": true,
+        "distance": 2.5941838045652252,
+        "margin": 0.1876844246897429
+      },
+      {
+        "id": "msw-ru-f418c36435dc6efc",
+        "true": "который",
+        "pred": "которые",
+        "correct": false,
+        "distance": 2.1904604526214917,
+        "margin": 0.13950616136621097
+      },
+      {
+        "id": "msw-ru-cd29028abed0b5ff",
+        "true": "который",
+        "pred": "который",
+        "correct": true,
+        "distance": 1.9186043856162762,
+        "margin": 0.046832206283517364
+      },
+      {
+        "id": "msw-ru-7ce740ce00d33b52",
+        "true": "который",
+        "pred": "который",
+        "correct": true,
+        "distance": 2.198568602476481,
+        "margin": 0.25883211433835784
+      },
+      {
+        "id": "msw-ru-b3d10081bb203f8d",
+        "true": "права",
+        "pred": "права",
+        "correct": true,
+        "distance": 3.1393401562528234,
+        "margin": 0.3457728596021439
+      },
+      {
+        "id": "msw-ru-63351378df8b0caa",
+        "true": "права",
+        "pred": "права",
+        "correct": true,
+        "distance": 2.446935258668056,
+        "margin": 0.7171222231261574
+      },
+      {
+        "id": "msw-ru-5fc6662529ae2a10",
+        "true": "права",
+        "pred": "права",
+        "correct": true,
+        "distance": 2.5990133823352655,
+        "margin": 0.01639980388060902
+      },
+      {
+        "id": "msw-ru-a756a4a62017c93e",
+        "true": "права",
+        "pred": "права",
+        "correct": true,
+        "distance": 3.502361229891523,
+        "margin": 0.1157805711121922
+      },
+      {
+        "id": "msw-ru-a15c040ecc707737",
+        "true": "права",
+        "pred": "решения",
+        "correct": false,
+        "distance": 3.1897780518229557,
+        "margin": 0.08601698397635982
+      },
+      {
+        "id": "msw-ru-f6c6f13c2d94d853",
+        "true": "права",
+        "pred": "права",
+        "correct": true,
+        "distance": 3.010475160591009,
+        "margin": 0.023572230838524888
+      },
+      {
+        "id": "msw-ru-87b4a27c5705e716",
+        "true": "права",
+        "pred": "права",
+        "correct": true,
+        "distance": 2.4845910017090573,
+        "margin": 0.25494429539908214
+      },
+      {
+        "id": "msw-ru-34a93bbba83b1259",
+        "true": "права",
+        "pred": "права",
+        "correct": true,
+        "distance": 2.132446719413222,
+        "margin": 0.9859437117839192
+      },
+      {
+        "id": "msw-ru-928ae4bf4030cadc",
+        "true": "переговоров",
+        "pred": "переговоров",
+        "correct": true,
+        "distance": 2.6647088325989845,
+        "margin": 0.1895541449452658
+      },
+      {
+        "id": "msw-ru-9ddce5f5b28601e7",
+        "true": "переговоров",
+        "pred": "переговоров",
+        "correct": true,
+        "distance": 1.8474066357382477,
+        "margin": 0.9920780989944338
+      },
+      {
+        "id": "msw-ru-3295da15b77ebd92",
+        "true": "переговоров",
+        "pred": "переговоров",
+        "correct": true,
+        "distance": 1.8752287560207004,
+        "margin": 1.032514370395307
+      },
+      {
+        "id": "msw-ru-ab45a91e46ebc860",
+        "true": "переговоров",
+        "pred": "переговоров",
+        "correct": true,
+        "distance": 1.9330937308375307,
+        "margin": 0.8904837659005291
+      },
+      {
+        "id": "msw-ru-512c40a1793690f9",
+        "true": "переговоров",
+        "pred": "переговоров",
+        "correct": true,
+        "distance": 2.0636193728233714,
+        "margin": 0.940446422344619
+      },
+      {
+        "id": "msw-ru-c41df3e65f666e2a",
+        "true": "переговоров",
+        "pred": "переговоров",
+        "correct": true,
+        "distance": 2.22293147436945,
+        "margin": 0.7681645545400451
+      },
+      {
+        "id": "msw-ru-6d321f91d3c50ed0",
+        "true": "переговоров",
+        "pred": "переговоров",
+        "correct": true,
+        "distance": 2.603438630286015,
+        "margin": 0.5958606443933063
+      },
+      {
+        "id": "msw-ru-81df72fe3212ac66",
+        "true": "переговоров",
+        "pred": "переговоров",
+        "correct": true,
+        "distance": 1.6566647368395993,
+        "margin": 1.1459034384399516
+      },
+      {
+        "id": "msw-ru-c4dd657179faa032",
+        "true": "решения",
+        "pred": "решения",
+        "correct": true,
+        "distance": 2.4490750718757837,
+        "margin": 0.5224155066816225
+      },
+      {
+        "id": "msw-ru-3939c47c344925c9",
+        "true": "решения",
+        "pred": "решения",
+        "correct": true,
+        "distance": 2.787321754665694,
+        "margin": 0.02762409467088167
+      },
+      {
+        "id": "msw-ru-a3a1e4a56c453819",
+        "true": "решения",
+        "pred": "решения",
+        "correct": true,
+        "distance": 1.782937691769375,
+        "margin": 1.0819081705986409
+      },
+      {
+        "id": "msw-ru-5151dc0a3c0f2b1b",
+        "true": "решения",
+        "pred": "решения",
+        "correct": true,
+        "distance": 2.361659373005007,
+        "margin": 0.4673902118630058
+      },
+      {
+        "id": "msw-ru-b4dfbd36393e1919",
+        "true": "решения",
+        "pred": "решения",
+        "correct": true,
+        "distance": 2.4929162312059527,
+        "margin": 0.48671123157547136
+      },
+      {
+        "id": "msw-ru-e7f6ead507b65e7a",
+        "true": "решения",
+        "pred": "решения",
+        "correct": true,
+        "distance": 2.6886288821191417,
+        "margin": 0.3707538579715819
+      },
+      {
+        "id": "msw-ru-1c3f97f0d45467a7",
+        "true": "решения",
+        "pred": "решения",
+        "correct": true,
+        "distance": 2.025699678220188,
+        "margin": 1.0111802144685527
+      },
+      {
+        "id": "msw-ru-c115e254d956c088",
+        "true": "решения",
+        "pred": "решения",
+        "correct": true,
+        "distance": 2.065949894151495,
+        "margin": 0.5464107358624539
+      },
+      {
+        "id": "msw-ru-7757c3deaeab13d2",
+        "true": "сделать",
+        "pred": "сделать",
+        "correct": true,
+        "distance": 2.225288691789896,
+        "margin": 0.6909296551316721
+      },
+      {
+        "id": "msw-ru-f90eccbf5f48017f",
+        "true": "сделать",
+        "pred": "сделать",
+        "correct": true,
+        "distance": 2.6107813370557547,
+        "margin": 0.03921230539626519
+      },
+      {
+        "id": "msw-ru-223928bbcc4ce0b9",
+        "true": "сделать",
+        "pred": "сделать",
+        "correct": true,
+        "distance": 2.3136382867668415,
+        "margin": 0.3600868545925682
+      },
+      {
+        "id": "msw-ru-9a5b38103c8e333e",
+        "true": "сделать",
+        "pred": "сделать",
+        "correct": true,
+        "distance": 2.7174584721785404,
+        "margin": 0.4181219817690418
+      },
+      {
+        "id": "msw-ru-7375e63dc6e00ec6",
+        "true": "сделать",
+        "pred": "сделать",
+        "correct": true,
+        "distance": 2.2506454545274113,
+        "margin": 0.5427154060865003
+      },
+      {
+        "id": "msw-ru-e8d528ff013beace",
+        "true": "сделать",
+        "pred": "сделать",
+        "correct": true,
+        "distance": 2.365728300702719,
+        "margin": 0.48052177619837133
+      },
+      {
+        "id": "msw-ru-9cfae4b46597f564",
+        "true": "сделать",
+        "pred": "сделать",
+        "correct": true,
+        "distance": 2.541648451750482,
+        "margin": 0.15306846147078224
+      },
+      {
+        "id": "msw-ru-59f79a2a4256e354",
+        "true": "сделать",
+        "pred": "сделать",
+        "correct": true,
+        "distance": 2.0735551726760506,
+        "margin": 0.5849181647914858
+      },
+      {
+        "id": "msw-ru-601c71f2b882af84",
+        "true": "образом",
+        "pred": "образом",
+        "correct": true,
+        "distance": 2.5127778262896903,
+        "margin": 0.7469234316612039
+      },
+      {
+        "id": "msw-ru-93beae5894626d5c",
+        "true": "образом",
+        "pred": "между",
+        "correct": false,
+        "distance": 2.7745185174607334,
+        "margin": 0.09363598333650236
+      },
+      {
+        "id": "msw-ru-ac1e346c3da39e37",
+        "true": "образом",
+        "pred": "образом",
+        "correct": true,
+        "distance": 2.388240012729578,
+        "margin": 0.5813696426469801
+      },
+      {
+        "id": "msw-ru-cb077b5aa1e43897",
+        "true": "образом",
+        "pred": "области",
+        "correct": false,
+        "distance": 2.6621749524143588,
+        "margin": 0.003649866197970919
+      },
+      {
+        "id": "msw-ru-abe716702fc449a0",
+        "true": "образом",
+        "pred": "образом",
+        "correct": true,
+        "distance": 2.3684649447199955,
+        "margin": 0.3939940689362147
+      },
+      {
+        "id": "msw-ru-520eb8a09a8b9622",
+        "true": "образом",
+        "pred": "образом",
+        "correct": true,
+        "distance": 2.216872809623399,
+        "margin": 0.7555063206418242
+      },
+      {
+        "id": "msw-ru-b5aa7b910926b445",
+        "true": "образом",
+        "pred": "образом",
+        "correct": true,
+        "distance": 2.514429195746613,
+        "margin": 0.7419776184014615
+      },
+      {
+        "id": "msw-ru-7c55a10aa93d9b55",
+        "true": "образом",
+        "pred": "проблемы",
+        "correct": false,
+        "distance": 3.1377783807118194,
+        "margin": 0.08763563024963084
+      },
+      {
+        "id": "msw-ru-7bb016e742a11094",
+        "true": "генеральной",
+        "pred": "генеральной",
+        "correct": true,
+        "distance": 2.2276870772697475,
+        "margin": 0.8108731170211367
+      },
+      {
+        "id": "msw-ru-b5a3563ab6d38ab2",
+        "true": "генеральной",
+        "pred": "генеральной",
+        "correct": true,
+        "distance": 2.8112293635842116,
+        "margin": 0.18885315545344028
+      },
+      {
+        "id": "msw-ru-43021134b42863dc",
+        "true": "генеральной",
+        "pred": "генеральной",
+        "correct": true,
+        "distance": 2.346128595824602,
+        "margin": 0.6154182368270389
+      },
+      {
+        "id": "msw-ru-122b4455c339bd8f",
+        "true": "генеральной",
+        "pred": "генеральной",
+        "correct": true,
+        "distance": 2.28195282514905,
+        "margin": 0.6936197836341917
+      },
+      {
+        "id": "msw-ru-6dee85dbc2c47e6b",
+        "true": "генеральной",
+        "pred": "генеральной",
+        "correct": true,
+        "distance": 2.359297253611641,
+        "margin": 0.76985737831441
+      },
+      {
+        "id": "msw-ru-74d941f046d21dec",
+        "true": "генеральной",
+        "pred": "генеральной",
+        "correct": true,
+        "distance": 3.035095099528097,
+        "margin": 0.3997819074803659
+      },
+      {
+        "id": "msw-ru-7d6bcacf463dac96",
+        "true": "генеральной",
+        "pred": "генеральной",
+        "correct": true,
+        "distance": 2.9021974870599165,
+        "margin": 0.5807275093436459
+      },
+      {
+        "id": "msw-ru-10334c52ecad585b",
+        "true": "генеральной",
+        "pred": "связи",
+        "correct": false,
+        "distance": 2.989742332175935,
+        "margin": 0.10072676494643051
+      }
+    ]
+  }
+}

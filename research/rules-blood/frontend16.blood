@@ -328,6 +328,104 @@ pub fn append_delta_cepstrum(move frames: Vec<FrontendFrame>) -> Vec<FrontendFra
     move out
 }
 
+/// Average adjacent normalized cepstral frames and down-sample the sequence.
+/// This is a deterministic anti-aliasing/time-resolution operation selected on
+/// validation data; it is linear, so applying the cepstral lifter before or
+/// after averaging is equivalent for the coefficients used by DTW.
+pub fn average_frontend_frames(move frames: Vec<FrontendFrame>, width: u64) -> Vec<FrontendFrame> {
+    if width <= 1u64 || frames.len() < width { return frames }
+    let count = frames.len() / width
+    let out: Vec<FrontendFrame> = []
+    for group in 0u64..count {
+        let first = frames[group * width].clone()
+        for i in 0u64..first.cepstrum.len() { first.cepstrum[i] = 0.0 }
+        first.mean_square = 0.0
+        first.log_mean_square = 0.0
+        first.zero_crossing_rate = 0.0
+        for j in 0u64..width {
+            let f = frames[group * width + j].clone()
+            for i in 0u64..first.cepstrum.len() { first.cepstrum[i] += f.cepstrum[i] }
+            first.mean_square += f.mean_square
+            first.log_mean_square += f.log_mean_square
+            first.zero_crossing_rate += f.zero_crossing_rate
+        }
+        let den = width.to_f64()
+        for i in 0u64..first.cepstrum.len() { first.cepstrum[i] /= den }
+        first.mean_square /= den
+        first.log_mean_square /= den
+        first.zero_crossing_rate /= den
+        out.push(move first)
+    }
+    move out
+}
+
+pub fn append_normalized_energy_zcr(move frames: Vec<FrontendFrame>) -> Vec<FrontendFrame> {
+    if frames.is_empty() { return frames }
+    let me = 0.0
+    let mz = 0.0
+    for f in frames {
+        me += f.log_mean_square
+        mz += f.zero_crossing_rate
+    }
+    me /= frames.len().to_f64()
+    mz /= frames.len().to_f64()
+    let ve = 0.0
+    let vz = 0.0
+    for f in frames {
+        let de = f.log_mean_square - me
+        let dz = f.zero_crossing_rate - mz
+        ve += de * de
+        vz += dz * dz
+    }
+    let se = sqrt_approx(ve / frames.len().to_f64()) + 0.000001
+    let sz = sqrt_approx(vz / frames.len().to_f64()) + 0.000001
+    let out: Vec<FrontendFrame> = []
+    for f0 in frames {
+        let f = f0.clone()
+        f.cepstrum.push(0.5 * (f.log_mean_square - me) / se)
+        f.cepstrum.push(0.5 * (f.zero_crossing_rate - mz) / sz)
+        out.push(move f)
+    }
+    move out
+}
+
+pub fn frontend_sequence_uv_configured_energy(move frames: Vec<FrontendFrame>, rel: f64, pad: u64, average: u64, delta: bool, energy_zcr: bool) -> Vec<FrontendFrame> {
+    let z = uv_normalize_frontend(move trim_speech_frames(move frames, rel, pad))
+    let z = average_frontend_frames(move z, average)
+    let z = if energy_zcr { append_normalized_energy_zcr(move z) } else { move z }
+    if delta { append_delta_cepstrum(move z) } else { move z }
+}
+
+/// Causal exponential cepstral mean normalization with fixed training scales.
+/// The mean estimate is initialized from training statistics and updated only
+/// from current/past frames, so no future audio is needed and frames never change
+/// retroactively. This is used for genuinely streamable rule artifacts.
+pub fn ema_normalize_frontend(move frames: Vec<FrontendFrame>, initial_mean: Vec<f64>, scales: Vec<f64>, alpha: f64) -> Vec<FrontendFrame> {
+    if frames.is_empty() || initial_mean.len() < FE_CEP || scales.len() < FE_CEP { return frames }
+    let means = initial_mean.clone()
+    let out: Vec<FrontendFrame> = []
+    for f0 in frames {
+        let f = f0.clone()
+        for i in 0u64..FE_CEP {
+            means[i] = (1.0 - alpha) * means[i] + alpha * f.cepstrum[i]
+            f.cepstrum[i] = (f.cepstrum[i] - means[i]) / scales[i]
+        }
+        out.push(move f)
+    }
+    move out
+}
+
+pub fn frontend_sequence_ema_configured_energy(move frames: Vec<FrontendFrame>, rel: f64, pad: u64, average: u64, delta: bool, energy_zcr: bool, initial_mean: Vec<f64>, scales: Vec<f64>, alpha: f64) -> Vec<FrontendFrame> {
+    let z = ema_normalize_frontend(move trim_speech_frames(move frames, rel, pad), initial_mean, scales, alpha)
+    let z = average_frontend_frames(move z, average)
+    let z = if energy_zcr { append_normalized_energy_zcr(move z) } else { move z }
+    if delta { append_delta_cepstrum(move z) } else { move z }
+}
+
+pub fn frontend_sequence_uv_configured(move frames: Vec<FrontendFrame>, rel: f64, pad: u64, average: u64, delta: bool) -> Vec<FrontendFrame> {
+    frontend_sequence_uv_configured_energy(move frames, rel, pad, average, delta, false)
+}
+
 
 pub struct IncrementalFrontend {
     pub samples: Vec<i64> = []
@@ -371,12 +469,28 @@ pub fn incremental_frontend_sequence_uv(st: IncrementalFrontend) -> Vec<Frontend
     append_delta_cepstrum(move incremental_frontend_sequence_uv_base(st))
 }
 
+pub fn incremental_frontend_sequence_uv_configured(st: IncrementalFrontend, rel: f64, pad: u64, average: u64, delta: bool) -> Vec<FrontendFrame> {
+    frontend_sequence_uv_configured(st.frames.clone(), rel, pad, average, delta)
+}
+
+pub fn incremental_frontend_sequence_uv_configured_energy(st: IncrementalFrontend, rel: f64, pad: u64, average: u64, delta: bool, energy_zcr: bool) -> Vec<FrontendFrame> {
+    frontend_sequence_uv_configured_energy(st.frames.clone(), rel, pad, average, delta, energy_zcr)
+}
+
 pub fn frontend_sequence_uv_base(samples: Vec<i64>) -> Vec<FrontendFrame> {
     uv_normalize_frontend(move trim_speech_frames(move frontend_frames(samples), 0.08, 3u64))
 }
 
 pub fn frontend_sequence_uv(samples: Vec<i64>) -> Vec<FrontendFrame> {
     append_delta_cepstrum(move frontend_sequence_uv_base(samples))
+}
+
+pub fn frontend_sequence_uv_rule_config(samples: Vec<i64>, rel: f64, pad: u64, average: u64, delta: bool) -> Vec<FrontendFrame> {
+    frontend_sequence_uv_configured(move frontend_frames(samples), rel, pad, average, delta)
+}
+
+pub fn frontend_sequence_uv_rule_config_energy(samples: Vec<i64>, rel: f64, pad: u64, average: u64, delta: bool, energy_zcr: bool) -> Vec<FrontendFrame> {
+    frontend_sequence_uv_configured_energy(move frontend_frames(samples), rel, pad, average, delta, energy_zcr)
 }
 
 pub fn frontend_sequence(samples: Vec<i64>) -> Vec<FrontendFrame> {
@@ -433,4 +547,21 @@ test "incremental frontend exactly matches batch framing" {
     for i in 0u64..batch[0u64].cepstrum.len() {
         assert batch[0u64].cepstrum[i] == inc[0u64].cepstrum[i]
     }
+}
+
+
+test "ema normalization is causal and deterministic" {
+    let a: Vec<FrontendFrame> = []
+    for i in 0u64..5u64 {
+        let c: Vec<f64> = []
+        for j in 0u64..FE_CEP { c.push((i.to_f64() + 1.0) * (j.to_f64() + 2.0)) }
+        a.push(FrontendFrame { cepstrum: move c, mean_square: 0.0, log_mean_square: 0.0, zero_crossing_rate: 0.0 })
+    }
+    let mean: Vec<f64> = []
+    let scale: Vec<f64> = []
+    for _ in 0u64..FE_CEP { mean.push(0.0);scale.push(1.0) }
+    let z = ema_normalize_frontend(a, mean, scale, 0.05)
+    assert z.len() == 5u64
+    assert z[0u64].cepstrum[0u64] == 1.9
+    assert z[1u64].cepstrum[0u64] > z[0u64].cepstrum[0u64]
 }

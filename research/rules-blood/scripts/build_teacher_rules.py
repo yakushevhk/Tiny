@@ -151,7 +151,7 @@ def phone_groups_for_pieces(text,pieces,pron):
     while len(out)<len(pieces):out.append(out[-1] if out else '')
     return out
 
-def extract_segments(rows,trace_dir,offset=0,method='curve-dp',delta_mode='segment',unit_context='none',normalize_mode='uv',feature_mode='cep-delta',agreement_filter=False,agreement_weight=1,unit_space='pieces',pron=None):
+def extract_segments(rows,trace_dir,offset=0,method='curve-dp',delta_mode='segment',unit_context='none',normalize_mode='uv',feature_mode='cep-delta',agreement_filter=False,agreement_weight=1,unit_space='pieces',pron=None,time_scale=1.0):
     byid={x['id']:x for x in rows}
     units={};lex={};used=[];missing=[]
     finals=sorted(Path(trace_dir).glob('*.final.json'))
@@ -222,7 +222,7 @@ def extract_segments(rows,trace_dir,offset=0,method='curve-dp',delta_mode='segme
         rowsegs=[]
         for u,aout,bout in segs:
             # Output-frame boundary count -> input feature frames at 10 ms (40 ms/output frame), then make trim-relative.
-            fa=int(round(aout*4+offset-a));fb=int(round(bout*4+offset-a))
+            fa=int(round((aout*4+offset)/time_scale-a));fb=int(round((bout*4+offset)/time_scale-a))
             fa=max(0,min(len(base)-1,fa));fb=max(fa+1,min(len(base),fb))
             key=unit_names[u].casefold()
             if unit_context=='position':key += ':end' if u+1==len(pieces) else (':mid' if u else ':start')

@@ -44,8 +44,25 @@ pub struct RulesArtifactJ {
     pub stable_single_margin: f64 = 0.0
     pub stable_min_completion: f64 = 0.0
     pub stable_max_distance: f64 = 0.0
+    pub frontend_trim_rel: f64 = 0.08
+    pub frontend_trim_pad_frames: u64 = 3u64
+    pub frontend_average_frames: u64 = 1u64
+    pub frontend_delta: bool = true
+    pub frontend_energy_zcr: bool = false
+    pub frontend_normalization: str = "uv"
+    pub frontend_ema_alpha: f64 = 0.05
+    pub frontend_train_mean: Vec<f64> = []
+    pub frontend_train_scales: Vec<f64> = []
+    pub hybrid_teacher_weight: f64 = 0.0
+    pub teacher_trim_rel: f64 = 0.02
+    pub teacher_trim_pad_frames: u64 = 6u64
+    pub teacher_average_frames: u64 = 1u64
+    pub teacher_delta: bool = false
+    pub teacher_energy_zcr: bool = true
+    pub teacher_dtw_band: u64 = 0u64
     pub labels: Vec<RuleLabelJ> = []
     pub templates: Vec<RuleTemplateJ> = []
+    pub teacher_templates: Vec<RuleTemplateJ> = []
     pub tree_nodes: Vec<RuleTreeNodeJ> = []
     pub reject: RuleRejectJ
 }
@@ -269,12 +286,27 @@ pub fn frontend_vectors_weighted(frames: Vec<FrontendFrame>, rules: RulesArtifac
     let out: Vec<Vec<f64>> = []
     for f in frames {
         let v: Vec<f64> = []
-        let n = rules.feature_weights.len()
-        if f.cepstrum.len() < n { n = f.cepstrum.len() }
-        for i in 0u64..n { v.push(f.cepstrum[i] * rules.feature_weights[i]) }
+        for i in 0u64..f.cepstrum.len() {
+            let wi = if i < rules.feature_weights.len() { i } else { i % rules.feature_weights.len() }
+            v.push(f.cepstrum[i] * rules.feature_weights[wi])
+        }
         out.push(move v)
     }
     move out
+}
+
+pub fn frontend_for_rules(samples: Vec<i64>, rules: RulesArtifactJ) -> Vec<FrontendFrame> {
+    if rules.frontend_normalization == "ema-causal" {
+        return frontend_sequence_ema_configured_energy(move frontend_frames(samples), rules.frontend_trim_rel, rules.frontend_trim_pad_frames, rules.frontend_average_frames, rules.frontend_delta, rules.frontend_energy_zcr, rules.frontend_train_mean, rules.frontend_train_scales, rules.frontend_ema_alpha)
+    }
+    frontend_sequence_uv_rule_config_energy(samples, rules.frontend_trim_rel, rules.frontend_trim_pad_frames, rules.frontend_average_frames, rules.frontend_delta, rules.frontend_energy_zcr)
+}
+
+pub fn incremental_frontend_for_rules(st: IncrementalFrontend, rules: RulesArtifactJ) -> Vec<FrontendFrame> {
+    if rules.frontend_normalization == "ema-causal" {
+        return frontend_sequence_ema_configured_energy(st.frames.clone(), rules.frontend_trim_rel, rules.frontend_trim_pad_frames, rules.frontend_average_frames, rules.frontend_delta, rules.frontend_energy_zcr, rules.frontend_train_mean.clone(), rules.frontend_train_scales.clone(), rules.frontend_ema_alpha)
+    }
+    incremental_frontend_sequence_uv_configured_energy(st, rules.frontend_trim_rel, rules.frontend_trim_pad_frames, rules.frontend_average_frames, rules.frontend_delta, rules.frontend_energy_zcr)
 }
 
 
@@ -317,8 +349,80 @@ fn apply_constant_spectrum_guard(frames: Vec<FrontendFrame>, move m: RuleMatch) 
     move m
 }
 
+fn score_label_distances(input: Vec<Vec<f64>>, templates: Vec<RuleTemplateJ>, rules: RulesArtifactJ, band: u64) -> Vec<f64> {
+    let best: Vec<f64> = []
+    for _ in rules.labels { best.push(1.0e100) }
+    let maxlen = 1u64
+    for t in templates { if t.frames.len() >= maxlen { maxlen = t.frames.len() + 1u64 } }
+    let prev: Vec<f64> = []
+    let cur: Vec<f64> = []
+    for _ in 0u64..maxlen { prev.push(1.0e100);cur.push(1.0e100) }
+    for t in templates {
+        let d = dtw_frames_reuse(input, t.frames, mut prev, mut cur, 1.0e100, band)
+        if label_index(rules.labels, t.label) is .Some(li) {
+            if d < best[li] { best[li] = d }
+        }
+    }
+    move best
+}
+
+fn zscore_distances(move d: Vec<f64>) -> Vec<f64> {
+    if d.is_empty() { return d }
+    let mean = 0.0
+    for x in d { mean += x }
+    mean /= d.len().to_f64()
+    let var = 0.0
+    for x in d {
+        let q = x - mean
+        var += q * q
+    }
+    let sd = sqrt_approx(var / d.len().to_f64()) + 0.000000001
+    for i in 0u64..d.len() { d[i] = (d[i] - mean) / sd }
+    move d
+}
+
+fn recognize_hybrid_frame_sequences(speech_frames: Vec<FrontendFrame>, teacher_frames: Vec<FrontendFrame>, rules: RulesArtifactJ) -> Option<RuleMatch> {
+    if rules.teacher_templates.is_empty() || rules.hybrid_teacher_weight <= 0.0 { return .None }
+    let ds = zscore_distances(score_label_distances(frontend_vectors_weighted(speech_frames, rules), rules.templates, rules, rules.dtw_band))
+    let dt = zscore_distances(score_label_distances(frontend_vectors_weighted(teacher_frames, rules), rules.teacher_templates, rules, rules.teacher_dtw_band))
+    let combined: Vec<f64> = []
+    let tw = rules.hybrid_teacher_weight
+    for i in 0u64..ds.len() { combined.push((1.0 - tw) * ds[i] + tw * dt[i]) }
+    let bi = 0u64
+    let bv = 1.0e100
+    let b2 = 1.0e100
+    for i in 0u64..combined.len() {
+        if combined[i] < bv {
+            b2 = bv
+            bv = combined[i]
+            bi = i
+        } else if combined[i] < b2 {
+            b2 = combined[i]
+        }
+    }
+    if bv >= 1.0e90 { return .None }
+    let margin = b2 - bv
+    let label = rules.labels[bi].clone()
+    let accepted = bv <= rules.reject.max_distance && margin >= rules.reject.min_margin
+    .Some(RuleMatch { label: label.id.clone(), text: label.text.clone(), distance: bv, margin, template_frames: rules.templates[bi].frames.len(), accepted, rejected: !accepted })
+}
+
+pub fn recognize_hybrid_samples(samples: Vec<i64>, rules: RulesArtifactJ) -> Option<RuleMatch> {
+    let base = frontend_frames(samples)
+    let speech_frames = if rules.frontend_normalization == "ema-causal" {
+        frontend_sequence_ema_configured_energy(base.clone(), rules.frontend_trim_rel, rules.frontend_trim_pad_frames, rules.frontend_average_frames, rules.frontend_delta, rules.frontend_energy_zcr, rules.frontend_train_mean.clone(), rules.frontend_train_scales.clone(), rules.frontend_ema_alpha)
+    } else {
+        frontend_sequence_uv_configured_energy(base.clone(), rules.frontend_trim_rel, rules.frontend_trim_pad_frames, rules.frontend_average_frames, rules.frontend_delta, rules.frontend_energy_zcr)
+    }
+    let teacher_frames = frontend_sequence_uv_configured_energy(base, rules.teacher_trim_rel, rules.teacher_trim_pad_frames, rules.teacher_average_frames, rules.teacher_delta, rules.teacher_energy_zcr)
+    recognize_hybrid_frame_sequences(speech_frames, teacher_frames, rules)
+}
+
 pub fn recognize_samples(samples: Vec<i64>, rules: RulesArtifactJ) -> Option<RuleMatch> {
-    let frames = if rules.feature_weights.is_empty() { frontend_sequence_uv(samples) } else { frontend_sequence_uv_base(samples) }
+    if rules.hybrid_teacher_weight > 0.0 && !rules.teacher_templates.is_empty() {
+        return recognize_hybrid_samples(samples, rules)
+    }
+    let frames = frontend_for_rules(samples, rules)
     recognize_frames(frontend_vectors_weighted(frames, rules), rules)
 }
 
@@ -335,6 +439,15 @@ pub fn recognize_samples_prefetched(samples: Vec<i64>, frames: Vec<FrontendFrame
     if rules.mode == "tree" {
         let raw = frontend_sequence_raw(samples)
         eval_tree_rules(aggregate_raw_features(raw), rules)
+    } else if rules.hybrid_teacher_weight > 0.0 && !rules.teacher_templates.is_empty() {
+        // Teacher/frontend frames use the same deterministic FFT frames but a different
+        // validated averaging/delta/energy pipeline. This is an explicit ensemble of
+        // two symbolic rule systems, not a neural or teacher runtime.
+        if recognize_hybrid_samples(samples, rules) is .Some(m) {
+            .Some(move apply_constant_spectrum_guard(frames, move m))
+        } else {
+            .None
+        }
     } else {
         if recognize_frames(frontend_vectors_weighted(frames, rules), rules) is .Some(m) {
             .Some(move apply_constant_spectrum_guard(frames, move m))
@@ -373,7 +486,7 @@ pub fn recognize_samples_any(samples: Vec<i64>, rules: RulesArtifactJ) -> Option
     if rules.mode == "tree" {
         return recognize_samples_prefetched(samples, [], rules)
     }
-    let frames = if rules.feature_weights.is_empty() { frontend_sequence_uv(samples) } else { frontend_sequence_uv_base(samples) }
+    let frames = frontend_for_rules(samples, rules)
     let .Some(m) = recognize_samples_prefetched(samples, frames, rules) else { return .None }
     if rules.tempo_cascade_threshold <= 0.0 || m.distance <= rules.tempo_cascade_threshold {
         return .Some(move m)
@@ -381,7 +494,7 @@ pub fn recognize_samples_any(samples: Vec<i64>, rules: RulesArtifactJ) -> Option
     let best = move m
     for pair in [[6u64, 5u64], [7u64, 5u64]] {
         let stretched = stretch_samples_linear(samples, pair[0u64], pair[1u64])
-        let frames2 = if rules.feature_weights.is_empty() { frontend_sequence_uv(stretched) } else { frontend_sequence_uv_base(stretched) }
+        let frames2 = frontend_for_rules(stretched, rules)
         if recognize_frames(frontend_vectors_weighted(frames2, rules), rules) is .Some(c0) {
             let c = apply_constant_spectrum_guard(frames2, move c0)
             if c.distance < best.distance { best = move c }
@@ -407,12 +520,13 @@ test "dtw exact nested frames wins correct label" {
     assert m.accepted
 }
 
-test "frontend weighted vectors truncate and scale cepstrum" {
+test "frontend weighted vectors repeat static lifter across delta block" {
     let text = "{\"format\":\"tiny-rules-v1\",\"license\":\"x\",\"attribution\":\"y\",\"frontend\":\"uv\",\"feature_weights\":[2.0],\"labels\":[{\"id\":\"yes\",\"text\":\"да\",\"phonemes\":[]}],\"templates\":[{\"label\":\"yes\",\"source\":\"fixture\",\"frames\":[[2.0]]}],\"reject\":{\"max_distance\":1.0,\"min_margin\":0.0}}"
     let assert .Some(r) = parse_rules_artifact(std.bytes.of_str(text).view_of())
     let frames: Vec<FrontendFrame> = [FrontendFrame { cepstrum: [3.0, 99.0], ..FrontendFrame {} }]
     let v = frontend_vectors_weighted(frames, r)
     assert v.len() == 1u64
-    assert v[0u64].len() == 1u64
+    assert v[0u64].len() == 2u64
     assert v[0u64][0u64] == 6.0
+    assert v[0u64][1u64] == 198.0
 }

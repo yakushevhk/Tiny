@@ -81,7 +81,7 @@ pub fn rule_stream_new() -> RuleStreamState {
 fn final_stream_event(st: RuleStreamState, rules: RulesArtifactJ, at: f64) -> StreamEvent {
     let part = copy_samples(st.fe.samples, 0u64, st.speech_end - st.speech_start)
     if recognize_samples_any(part, rules) is .Some(m) {
-        StreamEvent { kind: if m.accepted { "final" } else { "unknown" }, at, label: m.label.clone(), text: m.text.clone(), accepted: m.accepted, distance: m.distance, margin: m.margin, template_frames: m.template_frames, input_frames: incremental_frontend_sequence_uv_base(st.fe).len() }
+        StreamEvent { kind: if m.accepted { "final" } else { "unknown" }, at, label: m.label.clone(), text: m.text.clone(), accepted: m.accepted, distance: m.distance, margin: m.margin, template_frames: m.template_frames, input_frames: incremental_frontend_for_rules(st.fe, rules).len() }
     } else {
         StreamEvent { kind: "unknown", at, label: "", text: "", accepted: false, distance: 0.0, margin: 0.0, template_frames: 0u64, input_frames: 0u64 }
     }
@@ -133,7 +133,7 @@ pub fn rule_stream_push(move st: RuleStreamState, chunk_samples: Vec<i64>, rules
         if !st.stable_emitted && st.since_partial >= partial_every && end >= st.speech_start + 3200u64 {
             st.since_partial = 0u64
             let part = st.fe.samples.clone()
-            let cached_frames = if rules.feature_weights.is_empty() { incremental_frontend_sequence_uv(st.fe) } else { incremental_frontend_sequence_uv_base(st.fe) }
+            let cached_frames = incremental_frontend_for_rules(st.fe, rules)
             if recognize_samples_prefetched(part, cached_frames, rules) is .Some(m) {
                 events.push(StreamEvent { kind: "partial", at: end.to_f64() / 16000.0, label: m.label.clone(), text: m.text.clone(), accepted: m.accepted, distance: m.distance, margin: m.margin, template_frames: m.template_frames, input_frames: cached_frames.len() })
                 if m.accepted && m.label == st.last_partial {

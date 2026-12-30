@@ -643,3 +643,100 @@ Offline causal-normalization experiments are being reran reproducibly after the 
 ### Next scaling dataset identified: MLCommons Multilingual Spoken Words Russian
 
 A suitable open scaling corpus has been identified: MLCommons Multilingual Spoken Words, Russian config, CC-BY-4.0, derived from Common Voice, 1-second isolated word clips with exact hashed `speaker_id`, gender, valid flag, keyword, and train/dev/test CSV metadata. Russian is listed as about 137 hours. Local CSV analysis found 484,363 valid rows, 15,864 distinct words, 879 exact speaker IDs. The predefined train/dev/test splits reuse speakers, so they are **not** speaker-disjoint. A deterministic custom hash split is required. At least 105 words satisfy the initial screen of ≥200 train rows, ≥40 validation rows, and ≥20 heldout rows under a 70/20/10 speaker-bucket split. Downloaded local WAV research archives total about 6.3 GiB and are not vendored or redistributed. This is the most credible path from 35 commands to a real speaker-disjoint 100-word evaluation.
+
+## 19. Exact-speaker 50-word scaling and teacher-guided hybrid milestone
+
+### Locked MSW exact-speaker corpus and data scaling result
+
+MLCommons Multilingual Spoken Words Russian is now the controlled isolated-word corpus. It is CC-BY-4.0/Common-Voice-derived and contains exact hashed speaker IDs; local archives remain outside git and are not redistributed. The predefined train/dev/test split reuses speakers, so all experiments below use a deterministic custom hash-bucket speaker split with zero speaker overlap.
+
+Manifest `data/msw-ru-distinct50-d3-train80-manifest.jsonl` SHA256 `f09836e44a06107b8eaa892491c012d22d069d93262204b581398412ee9b5dc6` records per-clip audio SHA256 hashes and selects 50 acoustically distinct words with strong consonant/nucleus difference, 80 different speakers per word in train where available, and exactly 8 validation + 8 heldout rows per word: 4,000 train rows plus 400 validation and 400 heldout rows. Validation and heldout row IDs are unchanged across train-scaling manifests, so scaling comparisons are controlled.
+
+Speech-only validation frontend selection (validation-only) chose edge-preserve trimming `rel=0.005`, `pad=6`, 2-frame averaging, delta cepstra. Pure Blood speech-only single-prototype DBA/DTW results:
+
+| system | validation raw | heldout raw |
+|---|---:|---:|
+| train24 baseline | 83.75% | 82.5% |
+| train80 single prototype | **91.0%** | **89.5%** |
+| trainall2 9,683 rows | 89.0–89.5% | not adopted |
+
+Data scaling helps up to about 80 speaker-prototype rows/word, then saturates. A first-100 diagnostic showed nearest-neighbor raw clips at 83% versus about 91% for DBA centroids: speaker averaging/prototypes are important; simply enlarging the audio-template dictionary is not the answer.
+
+### Full exact FLEURS teacher alignment and token duration boundary
+
+The instrumented offline teacher produced forced TDT alignments for all 199 exact-speaker FLEURS train rows. `results/fleurs-teacher-alignment-analysis.json` SHA256 `f146ad7303a055bdf5b2059dbff7b80fbfc1f7977398ab272ffdffb138270caa` records 2,284.38 seconds, 745 forced token uses and 1,095 unique words. Median nonblank emission gap is 0.16 s while TDT token/blank duration p50 is the maximum value 4, confirming again that TDT duration is a transition skip count, not acoustic duration. Activation-center lag median is about -0.04 s but p95 is 2.4 s, so activation plateaus are useful only with robust segmentation and must not be interpreted as exact acoustic boundaries.
+
+The full 199-row compositional artifact now exists (`artifacts/fleurs-phone-prototypes.json`, SHA256 `f3551487e6a8a4b126cf2c1d2172ed492b61f8369a5117898b485ec5e3360462`, 28,440,385 bytes), but prior 80-row compositional recognition was strongly negative and no positive open-vocabulary compositional claim is made. This artifact is research input for token→phone/context statistics, not validated runtime evidence.
+
+### Teacher-guided MSW extraction: segmentation matters more than more independent clips
+
+A complete instrumented TinyASR forced-alignment trace set was generated offline for 4,000/4,000 MSW train rows, beam 1, zero errors, wall 327.153 s (`results/msw-teacher-trace80-summary.json`). Forced scoring is exact constrained TDT dynamic programming, but those token curves are offline counterfactual decoder-state curves, not causal streaming probabilities.
+
+Validation-only comparison of explicit extraction variants:
+
+| extraction/segmentation | validation raw |
+|---|---:|
+| speech-only train80 baseline | 91.0% |
+| forced token-boundary proportional allocation | 42.25% |
+| forced duration-weighted proportional allocation | 31.0% |
+| activation-center segmentation | 75.75% |
+| activation-center + spectral-flux refinement, offset -22 frames | **89.5%** |
+
+The best teacher-only compositional artifact is activation-center plus flux, tri-context MFA phone groups, one DBA prototype per unit. It reaches 89.5% validation and 85.0% heldout. This is below speech-only but close enough to provide complementary evidence. It is genuinely teacher-derived: phone units and boundaries come from offline TinyASR forced alignment/traces plus MFA pronunciation context, while runtime contains only explicit acoustic templates and no teacher/model/neural inference.
+
+### Frozen hybrid Pure Blood runtime parity
+
+The selected hybrid rule is deliberately small and explicit:
+
+```text
+combined(label) = 0.8 * zscore(speech whole-word DTW distance)
+                + 0.2 * zscore(teacher-guided compositional DTW distance)
+```
+
+Row-wise z-normalization uses only the 50 in-vocabulary label scores for the same input. Teacher weight 0.2, teacher band 0/unbounded DTW, speech band 8, and rejection thresholds `max_distance=-2.2313933860290116`, `min_margin=0.005376337312517521` were selected on validation only and frozen before hybrid heldout evaluation.
+
+Pure Blood runtime artifact `artifacts/rules-msw-distinct50-train80-hybrid.json` SHA256 `fe1d23dce0a28adf30181f09d8344df159953e58dcf2d597a0dc8e55623458a3`, 1,243,405 bytes, 50 speech templates + 50 teacher-guided composed templates. Runtime dependency declaration remains all false: no ML runtime, LLM, ONNX, Rust/Python ASR, network, teacher runtime, or required model files. Exact Pure Blood batch parity:
+
+| split | raw correct/all | coverage | accepted correct/all | FA among accepted |
+|---|---:|---:|---:|---:|
+| validation | **92.0%** | 93.5% | 89.25% | 4.545% |
+| heldout | **90.25%** | 91.0% | **86.0%** | **5.495%** |
+
+Measured contribution over speech-only heldout raw 89.5% is +0.75 percentage points, while teacher-only is 85.0%. Thus the hybrid is a real but small teacher contribution, not dictionary expansion. Heldout 400-row batch recognition in the local Blood binary took 5.66 CPU seconds and peaked at 13,440 KiB RSS. Raw per-row outputs are in `results/msw-distinct50-train80-hybrid-blood-validation.jsonl` and `results/msw-distinct50-train80-hybrid-blood-heldout.jsonl`; summary machine-readable evidence is `results/msw-distinct50-train80-scaling-hybrid-summary.json`.
+
+The isolated-word target is close but **not fully met**: accepted-correct/all exceeds 85%, coverage exceeds 85%, validation FA is below 5%, but heldout FA is 5.495%, narrowly missing the strict <5% gate. Therefore scaling beyond 50 words is not claimed as passed yet.
+
+### Negative and boundary results that constrain the next iteration
+
+- `trainall2` extra clips did not improve validation beyond train80.
+- Teacher free-running transcripts on isolated MSW are often blank/multiword and exact-word accuracy was only 9.9%; forced alignment/activation traces, not free teacher text, are the useful supervision.
+- Teacher-score curation of speech templates did not help: best70 90.0%, random70 90.5%, all 91.0% validation.
+- Mel filterbank alone was 49.25% validation; simple feature fusion and oracle analysis did not yield a validated improvement.
+- Duration modeling, score normalization/calibration and Fisher-weighted variants did not materially improve validation.
+- Two/three prototype variants fragmented teacher evidence and were worse (87.5% versus 89.5%).
+- Terminal/suffix-only rules were poor (terminal-only maximum 83.25%); final-unit alignment diagnostics for the systematic `который/которые` confusion did not separate validation rows. Some confusion may reflect genuine reduction/acoustic similarity in isolated speech, not just recognizer error.
+- Confusions are concentrated in short/reduced or morphologically related forms: `может`, `который/которые`, `будет/более`, `страны/права`, `следует/сделать`.
+
+### Causal normalization boundary narrowed
+
+Validation comparison of explicit normalization modes:
+
+| normalization | validation raw |
+|---|---:|
+| noncausal full-utterance UV | 91.0% |
+| fixed train mean/std | 88.25% |
+| causal cumulative mean + fixed train std | 90.0% |
+| causal EMA mean alpha 0.05 + fixed train std | **90.75%** |
+
+EMA causal cepstral mean normalization is fully causal and loses only one validation row versus noncausal UV. Pure Blood `frontend16.blood` now implements deterministic causal EMA normalization and tests prove causality. However, the frozen hybrid artifact above still uses UV because changing normalization changes all templates/scores; a causal artifact must be rebuilt and evaluated as a separate frozen experiment. Exact prefix caching under normalization remains mathematically constrained: cache reuse is exact only if normalization parameters are fixed or frozen, not if the whole prefix is repeatedly renormalized with changing statistics.
+
+### Streaming hybrid is not yet a valid real-time recognizer
+
+Hybrid batch accuracy does not transfer directly to streaming. In a 20 ms batch-stream validation simulation, hybrid streaming gave accepted final correct/all 66.25%, stable correct/all 60.75%, stable coverage 73.75%, and accepted-final FA 8.93%. Z-score distributions and completion ratios are not yet calibrated for partial inputs, and endpoint truncation/VAD interact with template duration. This is a negative result. The validated metrics in this section are batch isolated-word recognition only; no streaming quality gate is claimed for the hybrid artifact yet.
+
+## 20. Immediate technical consequences
+
+1. Do not scale to 100 words until heldout FA is brought below 5% without sacrificing accepted-correct/all, or the residual failure is proven irreducible with explicit pairwise/confusion evidence.
+2. The next recognition-quality work should target discriminative confusion regions and rejection using validation-only sparse symbolic rules, not more independent template volume.
+3. The next streaming work must separate endpoint correctness from recognizer scoring, use causal/fixed normalization consistently, and avoid rescoring all templates for every 20 ms prefix. Hybrid z-scoring needs streaming-specific validation.
+4. FLEURS continuous work should extract token/phone statistics, context backoff and transition/duration constraints from the full 199-row traces, but compositional recognition must be treated as unproven until validation evidence improves.
