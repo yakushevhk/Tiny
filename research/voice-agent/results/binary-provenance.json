@@ -26,5 +26,6 @@
     "path": "bridge/target/release/tiny-bridge",
     "sha256": "1eef08de78a2bf37767eb7261c99315c4c351ceef89becf80fa1cec0e0db1f6e",
     "build": "same adaptive settings now baked for zero-valued low_cpu knobs; adds test-only inject_chunk_ms validation; final source SHA reported after commit"
-  }
+  },
+  "final_source_commit": "ed14a80 (subject: Expose realtime controls in runtime harnesses); parent eb291ba contains main realtime milestone"
 }
