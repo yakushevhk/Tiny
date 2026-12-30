@@ -122,7 +122,7 @@ The fixed upstream model weights are unchanged. Current measured pipeline defaul
 
 Interactive verification is Linux x86_64 only in this development VM. Do not interpret anything here as Windows validation.
 
-macOS arm64 status: CI uses the documented public-repository arm64 label `macos-15`. Hosted capacity previously caused zero-step queued cancellations matching `actions/runner#4833`/`actions/runner-images#15291`; when a runner is available, the workflow performs the pinned toolchain install, Rust bridge tests/build, Blood check/lint/test/build, model checksum download, and injected bridge smoke. That is compile/headless injected evidence only: no macOS manual UI, real microphone, audio-device, permission, or performance claim is made until separately verified on hardware.
+macOS arm64 status: CI uses the documented public-repository arm64 label `macos-26`. The older `macos-15` label repeatedly produced zero-step queued cancellations on 2026-12-30 before any runner/log (runner_id 0), so the workflow moved to the current documented arm64 image rather than claiming or bypassing that capacity problem; when a runner is available, the workflow performs the pinned toolchain install, Rust bridge tests/build, Blood check/lint/test/build, model checksum download, and injected bridge smoke. That is compile/headless injected evidence only: no macOS manual UI, real microphone, audio-device, permission, or performance claim is made until separately verified on hardware.
 
 Current upstream Blood UI gaps affecting Tiny:
 
