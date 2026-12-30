@@ -26,7 +26,7 @@ def main():
         'teacher_trim_rel':0.02,'teacher_trim_pad_frames':6,'teacher_average_frames':1,'teacher_delta':False,'teacher_energy_zcr':True,
         'hybrid_teacher_weight':0.2,'teacher_dtw_band':0,
         'dtw_band':8,'tempo_cascade_threshold':0.0,
-        'stable_repeat_margin':0.3,'stable_single_margin':1.0,'stable_min_completion':0.6,'stable_max_distance':-0.5,
+        'partial_interval_ms':160,'max_duration_ratio':1.7,'stable_repeat_margin':0.3,'stable_partial_enabled':False,'stable_single_margin':1.0,'stable_min_completion':0.6,'stable_max_distance':-0.5,
         'labels':labels,'templates':speech['templates'],'teacher_templates':teacher_templates,
         'reject':{'max_distance':-2.2313933860290116,'min_margin':0.005376337312517521},
         'validation_selection':{

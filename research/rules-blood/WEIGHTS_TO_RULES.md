@@ -740,3 +740,65 @@ Hybrid batch accuracy does not transfer directly to streaming. In a 20 ms batch-
 2. The next recognition-quality work should target discriminative confusion regions and rejection using validation-only sparse symbolic rules, not more independent template volume.
 3. The next streaming work must separate endpoint correctness from recognizer scoring, use causal/fixed normalization consistently, and avoid rescoring all templates for every 20 ms prefix. Hybrid z-scoring needs streaming-specific validation.
 4. FLEURS continuous work should extract token/phone statistics, context backoff and transition/duration constraints from the full 199-row traces, but compositional recognition must be treated as unproven until validation evidence improves.
+
+## 21. Streaming hybrid endpoint milestone: pre-roll fixes segmentation, stable output becomes reliable
+
+### Validation-selected streaming design freeze
+
+The hybrid streaming runtime was changed after direct segmentation diagnostics showed that fixed-energy VAD, not the hybrid scorer, caused most streaming loss. Copying only the fixed-energy voiced interval dropped validation raw accuracy from about 92% batch to 78.75%; adding 50 ms pre-roll plus 50 ms post-voice context restored the same offline simulation to 92.0%. The runtime now keeps a bounded 50 ms causal pre-roll and includes up to 50 ms after the last voiced chunk before the relative-energy frontend trim. This is explicit buffering, not future audio beyond the emission time.
+
+Other validation-selected streaming rules in frozen artifact `artifacts/rules-msw-distinct50-train80-hybrid.json` SHA256 `ca4a0a896016f5583c8b7827b0ec6e258a408391aea798c54ec4d95363eb7ec4`:
+
+- partial recognition every 160 ms instead of every 80 ms;
+- no stable commit from mid-word partials; stable output is emitted only from a provisional endpoint hypothesis after three consecutive 20 ms silent chunks;
+- explicit duration rejection `input_frames/template_frames <= 1.7`;
+- broadband-noise rejection when mean zero-crossing rate is above 0.45, in addition to the constant-spectrum and low-ZCR-spread guards;
+- unchanged row-wise hybrid z-score rule and batch rejection thresholds.
+
+Binary used for the measurements: `/tmp/tiny-rules-finalstream` SHA256 `1b9118915bb838b1b81016099ebcb46a3716d6fa19acd1f4cb858607b87a116b`. Dependency declaration remains all false for ML/LLM/ONNX/Rust ASR/Python ASR/network/teacher runtime/model-file requirement.
+
+### Exact frozen batch and streaming results
+
+Batch whole-utterance metrics are unchanged after the streaming guards:
+
+| split | raw | coverage | accepted correct/all | FA among accepted |
+|---|---:|---:|---:|---:|
+| validation batch | 92.0% | 93.5% | 89.25% | 4.545% |
+| heldout batch | 90.25% | 91.0% | 86.0% | 5.495% |
+
+20 ms streaming simulation:
+
+| split | final raw label | final coverage | final correct/all | final FA | stable coverage | stable correct/all | stable accuracy | word-end stable p50/p95 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| validation | 90.75% | 91.25% | 87.25% | 4.384% | 92.0% | 86.75% | 94.29% | 60/60 ms |
+| heldout | **89.0%** | **91.5%** | **86.5%** | **5.464%** | **92.0%** | **85.75%** | **93.21%** | **60/60 ms** |
+
+Thus the exact-speaker isolated-word streaming milestone now exceeds 85% stable correct/all and 80% stable coverage with reliable stable accuracy, and stable latency is far below 250 ms. The strict FA <5% gate still narrowly fails on heldout. Latency is measured against the deterministic fixed-energy last voiced chunk; 8/368 heldout stable events are negative under that estimate because an intra-word energy dip can trigger a provisional endpoint before the final low-energy coda. This is honest endpoint evidence, not microphone evidence.
+
+CPU/RSS for 400 streaming rows: validation 24.66 CPU s / 27.87 CPU s heldout, peak RSS 14,208 KiB. Partial interval 160 ms preserved exactly the same final/stable quality as 80 ms while reducing events from 2,310 to 1,640 in validation; 320 ms reduced partial coverage without reliable CPU benefit, so 160 ms was selected. The main remaining CPU cost is repeated hybrid DTW over all templates at each partial.
+
+### Negative controls and continuous-OOV boundary
+
+Exact streaming negative-control artifact `results/rules-negative-controls-streaming.json` SHA256 `570d39a1dff23d782e8541967faad3c3a6423085a7e94212bed8bc440ff5662e`:
+
+| input kind | rows with any accepted event | accepted final rows | accepted final events |
+|---|---:|---:|---:|
+| silence | 0/4 | 0/4 | 0 |
+| pure tones | 0/10 | 0/10 | 0 |
+| deterministic white noise | **0/36** | **0/36** | **0** |
+| continuous Russian OOV | **50/50** | **36/50** | **116** |
+
+Duration rejection reduced continuous-OOV final rows from 48/50 to 36/50 and partial events from 1,040 to 372 without measurable isolated-command cost, but the <5% continuous-OOV row target remains far unmet. This is still the central open safety failure of a closed isolated-word lexicon.
+
+A validation tradeoff scan showed that enforcing continuous-OOV rows below 5% with simple distance/margin/duration rules would reduce isolated command coverage/correct-all to about 48.5/48.0%, so the target cannot be met by threshold tuning alone. Row-wise z-scoring is not the primary cause: fixed affine normalization had the same validation accuracy and, at matched coverage, slightly worse OOV tradeoff than row-wise normalization. The failure is acoustic/lexical overlap plus segmentation of continuous speech into word-like fragments.
+
+### Pairwise confusion and template scaling negative results
+
+Additional validation experiments did not solve the residual errors:
+
+- speech-only two/four prototype clusters stayed at 91.0% validation and did not improve the validation-selected operating point; they are not adopted;
+- terminal/suffix-only rules maxed at 83.25% validation and weighted terminal fusion did not improve the whole-word system;
+- final-unit alignment diagnostics for `который/которые` did not separate validation rows, and simple final-window cepstral threshold rules trained on train speakers did not generalize beyond about chance/weak accuracy;
+- the systematic pair may reflect real reduction/acoustic overlap in isolated casual speech rather than only a classifier defect.
+
+Machine-readable evidence: `results/msw-distinct50-train80-hybrid-streaming-summary.json` SHA256 `aba5381eeac85d75dbbb43a78e922702dd56364b187f1d03fcd38c797be75bb1`, plus raw final batch/stream JSONL files with matching `final-batch`/`final-stream` names.

@@ -4,7 +4,7 @@
   "artifact_sha256": {
     "speech": "6e9159a0ba2e7f93a76ff237ef9490f6c56f3f47e4a2373b79804d3bdbe3695d",
     "teacher_extraction": "e988eec7a974178fc4f93a8820d803cf4811c1ac41976701c77db350e15d3bd0",
-    "hybrid_runtime": "fe1d23dce0a28adf30181f09d8344df159953e58dcf2d597a0dc8e55623458a3"
+    "hybrid_runtime": "ca4a0a896016f5583c8b7827b0ec6e258a408391aea798c54ec4d95363eb7ec4"
   },
   "speaker_disjoint": {
     "train_validation_shared": 0,
@@ -59,7 +59,8 @@
       "requires_model_files": false
     },
     "heldout_batch_cpu_seconds": 5.66,
-    "heldout_peak_rss_kib": 13440
+    "heldout_peak_rss_kib": 13440,
+    "artifact_bytes": 1243487
   },
   "teacher_standalone": {
     "validation_raw_accuracy": 0.895,
@@ -99,6 +100,6 @@
     "stable_coverage": 0.7375,
     "accepted_final_coverage": 0.7275,
     "accepted_final_fa": 0.08934707903780069,
-    "note": "hybrid z-score streaming is not yet calibrated and substantially worse than batch; do not claim streaming gate"
+    "note": "superseded by frozen endpoint/pre-roll streaming milestone in msw-distinct50-train80-hybrid-streaming-summary.json; earlier z-score streaming was uncalibrated"
   }
 }

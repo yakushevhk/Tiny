@@ -66,6 +66,8 @@ pub struct RuleStreamState {
     pub endpoint_valid: bool = false
     pub endpoint_speech_end: u64 = 0u64
     pub endpoint_hyp: StreamEvent = StreamEvent {}
+    pub pre_roll: Vec<i64> = []
+    pub segment_pre_samples: u64 = 0u64
     pub fe: IncrementalFrontend
 }
 
@@ -79,7 +81,12 @@ pub fn rule_stream_new() -> RuleStreamState {
 }
 
 fn final_stream_event(st: RuleStreamState, rules: RulesArtifactJ, at: f64) -> StreamEvent {
-    let part = copy_samples(st.fe.samples, 0u64, st.speech_end - st.speech_start)
+    // Keep a small causal context around fixed-energy VAD edges. Weak onsets are
+    // often below the trigger threshold; trailing silence is later removed by the
+    // relative-energy frontend trim, but including 50 ms avoids clipping weak codas.
+    let voiced_len = st.speech_end - st.speech_start
+    let wanted = st.segment_pre_samples + voiced_len + 800u64
+    let part = copy_samples(st.fe.samples, 0u64, wanted)
     if recognize_samples_any(part, rules) is .Some(m) {
         StreamEvent { kind: if m.accepted { "final" } else { "unknown" }, at, label: m.label.clone(), text: m.text.clone(), accepted: m.accepted, distance: m.distance, margin: m.margin, template_frames: m.template_frames, input_frames: incremental_frontend_for_rules(st.fe, rules).len() }
     } else {
@@ -102,7 +109,8 @@ pub fn rule_stream_push(move st: RuleStreamState, chunk_samples: Vec<i64>, rules
     let energy_threshold = 0.00001
     let silence_limit0 = silence_ms / chunk_ms
     let silence_limit = if silence_limit0 > 1u64 { silence_limit0 } else { 1u64 }
-    let partial_every0 = 80u64 / chunk_ms
+    let partial_interval = if rules.partial_interval_ms >= chunk_ms { rules.partial_interval_ms } else { chunk_ms }
+    let partial_every0 = partial_interval / chunk_ms
     let partial_every = if partial_every0 > 1u64 { partial_every0 } else { 1u64 }
     let start = st.pos
     let end = st.pos + chunk_samples.len()
@@ -111,7 +119,11 @@ pub fn rule_stream_push(move st: RuleStreamState, chunk_samples: Vec<i64>, rules
     if voiced && !st.in_speech {
         st.in_speech = true
         st.speech_start = start
+        st.segment_pre_samples = st.pre_roll.len()
         st.fe = incremental_frontend_new()
+        if !st.pre_roll.is_empty() {
+            st.fe = incremental_frontend_push(move st.fe, st.pre_roll.clone())
+        }
         st.silence_chunks = 0u64
         st.since_partial = 0u64
         st.last_partial = ""
@@ -150,7 +162,7 @@ pub fn rule_stream_push(move st: RuleStreamState, chunk_samples: Vec<i64>, rules
                 let ratio = cached_frames.len().to_f64() / m.template_frames.to_f64()
                 let complete_enough = ratio >= rules.stable_min_completion
                 let max_stable_distance = if rules.stable_max_distance > 0.0 { rules.stable_max_distance } else { 1.0e100 }
-                if complete_enough && m.distance <= max_stable_distance && ((st.repeat_partial >= 2u64 && m.margin >= repeat_margin) || (m.accepted && m.margin >= single_margin)) {
+                if rules.stable_partial_enabled && complete_enough && m.distance <= max_stable_distance && ((st.repeat_partial >= 2u64 && m.margin >= repeat_margin) || (m.accepted && m.margin >= single_margin)) {
                     events.push(StreamEvent { kind: "stable", at: end.to_f64() / 16000.0, label: m.label.clone(), text: m.text.clone(), accepted: true, distance: m.distance, margin: m.margin, template_frames: m.template_frames, input_frames: cached_frames.len() })
                     st.repeat_partial = 0u64
                     st.stable_emitted = true
@@ -184,6 +196,11 @@ pub fn rule_stream_push(move st: RuleStreamState, chunk_samples: Vec<i64>, rules
         st.last_partial = ""
         st.repeat_partial = 0u64
         st.fe = incremental_frontend_new()
+    }
+    if !st.in_speech {
+        for x in chunk_samples { st.pre_roll.push(x) }
+        // 50 ms of causal pre-roll at 16 kHz.
+        while st.pre_roll.len() > 800u64 { st.pre_roll.remove(0u64) ?? 0i64 }
     }
     st.pos = end
     RuleStreamStep { state: move st, events: move events }
