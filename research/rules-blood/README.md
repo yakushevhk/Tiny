@@ -12,7 +12,7 @@ Current state:
 - deterministic digital tempo cascade improves digital fast speech: raw 80.47→90.62% at 1.2x and 52.34→88.67% at 1.4x; this is not natural fast human speech evidence;
 - batch negative controls: 100/100 silence/white-noise/tone/continuous-Russian-OOV whole-file inputs produce zero accepted insertions;
 - critical limitation: streaming segmentation of continuous Russian OOV produces many false command fragments; do not use this as continuous-speech rejection evidence;
-- stable-emission target is not met: balanced validation configuration has 78.55% first-stable coverage at 93.26% first-stable accuracy; ≥80% coverage configurations drop to about 89% accuracy.
+- provisional-endpoint stable emission now reaches 89.06% first-stable correct coverage at 92.68% first-stable accuracy and word-end→stable p95 245 ms on the contaminated/session-proxy MSC heldout; exact-speaker-clean evidence remains missing.
 
 Build/test:
 

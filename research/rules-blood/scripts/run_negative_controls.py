@@ -16,7 +16,7 @@ def write_wav(path,x,sr=16000):
 def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--binary',default='/tmp/tiny-rules');ap.add_argument('--rules',default=str(ROOT/'research/rules-blood/artifacts/rules-c-dtw.json'));a=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--binary',default='/tmp/tiny-rules');ap.add_argument('--rules',default=str(ROOT/'research/rules-blood/artifacts/rules-c-dtw.json'));ap.add_argument('--streaming',action='store_true');ap.add_argument('--chunk-ms',type=int,default=20);ap.add_argument('--silence-ms',type=int,default=100);a=ap.parse_args()
     rows=[]
     for seconds in [0.5,1.0,3.0,5.0]:
         p=TMP/f'silence-{seconds}s.wav';write_wav(p,np.zeros(int(16000*seconds)))
@@ -41,17 +41,42 @@ def main():
     with open(mp,'w') as f:
         for x in rows:f.write(json.dumps(x,ensure_ascii=False,sort_keys=True)+'\n')
     raw=TMP/'negative-output.jsonl'
-    cmd=[a.binary,'batch',a.rules,str(mp),'negative']
+    streaming=bool(getattr(a,'streaming',False))
+    if streaming:
+        cmd=[a.binary,'batch-stream',a.rules,str(mp),'negative',str(a.chunk_ms),str(a.silence_ms)]
+    else:
+        cmd=[a.binary,'batch',a.rules,str(mp),'negative']
     cp=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
     raw.write_text(cp.stdout)
-    outs=[json.loads(x) for x in cp.stdout.splitlines() if x.strip()]
-    for x,o in zip(rows,outs):o.update({'kind':x['kind'],'source_sha256':x['source_sha256'],'license':x['license'],'expected':x['label']})
-    by={}
-    for o in outs:
-        k=o['kind'];by.setdefault(k,{'rows':0,'accepted':0,'rejected_or_empty':0,'false_accept':0,'empty':0})
-        z=by[k];z['rows']+=1;z['accepted']+=bool(o.get('accepted'));z['rejected_or_empty']+=bool(o.get('rejected') or o.get('pred')=='unknown');z['false_accept']+=bool(o.get('accepted'));z['empty']+=not bool(o.get('accepted'))
-    summary={'command':' '.join(cmd),'returncode':cp.returncode,'rows':len(outs),'by_kind':by,'note':'accepted in-vocabulary output on non-speech/OOV input is counted as false accept. Tones are controls only, never Russian speech evidence.'}
+    lines=[json.loads(x) for x in cp.stdout.splitlines() if x.strip()]
+    if not streaming:
+        outs=lines
+        for x,o in zip(rows,outs):o.update({'kind':x['kind'],'source_sha256':x['source_sha256'],'license':x['license'],'expected':x['label']})
+        by={}
+        for o in outs:
+            k=o['kind'];by.setdefault(k,{'rows':0,'accepted':0,'rejected_or_empty':0,'false_accept':0,'empty':0})
+            z=by[k];z['rows']+=1;z['accepted']+=bool(o.get('accepted'));z['rejected_or_empty']+=bool(o.get('rejected') or o.get('pred')=='unknown');z['false_accept']+=bool(o.get('accepted'));z['empty']+=not bool(o.get('accepted'))
+        summary={'command':' '.join(cmd),'returncode':cp.returncode,'rows':len(outs),'by_kind':by,'note':'accepted in-vocabulary output on non-speech/OOV input is counted as false accept. Tones are controls only, never Russian speech evidence.'}
+        payload={'summary':summary,'rows':outs}
+        outname='rules-negative-controls.json'
+    else:
+        meta={x['id']:x for x in rows};grouped={x['id']:[] for x in rows}
+        for x in lines:
+            m=meta[x['id']];x.update({'kind':m['kind'],'source_sha256':m['source_sha256'],'license':m['license'],'expected':m['label']})
+            grouped.setdefault(x['id'],[]).append(x)
+        by={};outs=[]
+        for id,evrows in sorted(grouped.items()):
+            kind=meta[id]['kind'];z=by.setdefault(kind,{'rows':0,'accepted_final_rows':0,'accepted_stable_rows':0,'accepted_any_rows':0,'accepted_final_events':0,'accepted_stable_events':0,'accepted_partial_events':0})
+            finals=[x for x in evrows if x['event']['type']=='final' and x['event'].get('accepted')]
+            stables=[x for x in evrows if x['event']['type']=='stable' and x['event'].get('accepted')]
+            partials=[x for x in evrows if x['event']['type']=='partial' and x['event'].get('accepted')]
+            z['rows']+=1;z['accepted_final_rows']+=bool(finals);z['accepted_stable_rows']+=bool(stables);z['accepted_any_rows']+=bool(finals or stables or partials)
+            z['accepted_final_events']+=len(finals);z['accepted_stable_events']+=len(stables);z['accepted_partial_events']+=len(partials)
+            outs.extend(evrows)
+        summary={'command':' '.join(cmd),'returncode':cp.returncode,'rows':len(grouped),'by_kind':by,'note':'Streaming continuous-speech fragmentation can produce multiple accepted events per input. Any accepted in-vocabulary event on non-speech/OOV input is a false accept; tones are controls only, never Russian speech evidence.'}
+        payload={'summary':summary,'rows':outs}
+        outname='rules-negative-controls-streaming.json'
     OUT.mkdir(parents=True,exist_ok=True)
-    (OUT/'rules-negative-controls.json').write_text(json.dumps({'summary':summary,'rows':outs},ensure_ascii=False,indent=2))
+    (OUT/outname).write_text(json.dumps(payload,ensure_ascii=False,indent=2))
     print(json.dumps(summary,ensure_ascii=False))
 if __name__=='__main__':main()

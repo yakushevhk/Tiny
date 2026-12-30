@@ -43,6 +43,7 @@ pub struct RulesArtifactJ {
     pub stable_repeat_margin: f64 = 0.0
     pub stable_single_margin: f64 = 0.0
     pub stable_min_completion: f64 = 0.0
+    pub stable_max_distance: f64 = 0.0
     pub labels: Vec<RuleLabelJ> = []
     pub templates: Vec<RuleTemplateJ> = []
     pub tree_nodes: Vec<RuleTreeNodeJ> = []
@@ -121,8 +122,8 @@ fn dtw_frames_reuse(a: Vec<Vec<f64>>, b: Vec<Vec<f64>>, mut prev: Vec<f64>, mut 
             cur[j] = cost + best
         }
         if cutoff < 1.0e90 {
-            let lower = cur[1u64]
-            for j in 2u64..=b.len() { if cur[j] < lower { lower = cur[j] } }
+            let lower = cur[lo]
+            for j in (lo + 1u64)..=hi { if cur[j] < lower { lower = cur[j] } }
             if lower / norm > cutoff { return cutoff + 1.0 }
         }
         for j in 0u64..width { prev[j] = cur[j] }
@@ -156,8 +157,8 @@ pub fn recognize_frames(input: Vec<Vec<f64>>, rules: RulesArtifactJ) -> Option<R
     let cur: Vec<f64> = []
     for _ in 0u64..maxlen { prev.push(1.0e100);cur.push(1.0e100) }
     let seen_labels = 0u64
-    for ti in 0u64..rules.templates.len() {
-        let t = rules.templates[ti].clone()
+    let ti = 0u64
+    for t in rules.templates {
         // Once every label has at least one candidate, the second-best label
         // distance is a safe exact cutoff: non-negative future DTW cost can
         // never make an already-worse template enter the top two labels.
@@ -170,6 +171,7 @@ pub fn recognize_frames(input: Vec<Vec<f64>>, rules: RulesArtifactJ) -> Option<R
                 best_i[li] = ti
             }
         }
+        ti += 1u64
     }
     let bi = 0u64
     let bv = 1.0e100
@@ -275,8 +277,48 @@ pub fn frontend_vectors_weighted(frames: Vec<FrontendFrame>, rules: RulesArtifac
     move out
 }
 
+
+
+fn zero_crossing_rate_stddev(frames: Vec<FrontendFrame>) -> f64 {
+    if frames.len() < 2u64 { return 0.0 }
+    let mean = 0.0
+    for f in frames { mean += f.zero_crossing_rate }
+    mean /= frames.len().to_f64()
+    let var = 0.0
+    for f in frames {
+        let d = f.zero_crossing_rate - mean
+        var += d * d
+    }
+    sqrt_approx(var / frames.len().to_f64())
+}
+
+fn mean_cepstral_frame_jump(frames: Vec<FrontendFrame>) -> f64 {
+    if frames.len() < 2u64 { return 0.0 }
+    let total = 0.0
+    for i in 1u64..frames.len() {
+        let ss = 0.0
+        for k in 0u64..FE_CEP {
+            let d = frames[i].cepstrum[k] - frames[i - 1u64].cepstrum[k]
+            ss += d * d
+        }
+        total += sqrt_approx(ss)
+    }
+    total / (frames.len() - 1u64).to_f64()
+}
+
+fn apply_constant_spectrum_guard(frames: Vec<FrontendFrame>, move m: RuleMatch) -> RuleMatch {
+    // A constant pure tone has almost no cepstral trajectory after normalization.
+    // Speech prefixes in the licensed command corpus stay above 1.0; 0.8 is a
+    // conservative non-speech guard, not a learned classifier.
+    if mean_cepstral_frame_jump(frames) < 0.8 || zero_crossing_rate_stddev(frames) < 0.0001 {
+        m.accepted = false
+        m.rejected = true
+    }
+    move m
+}
+
 pub fn recognize_samples(samples: Vec<i64>, rules: RulesArtifactJ) -> Option<RuleMatch> {
-    let frames = frontend_sequence_uv(samples)
+    let frames = if rules.feature_weights.is_empty() { frontend_sequence_uv(samples) } else { frontend_sequence_uv_base(samples) }
     recognize_frames(frontend_vectors_weighted(frames, rules), rules)
 }
 
@@ -294,7 +336,11 @@ pub fn recognize_samples_prefetched(samples: Vec<i64>, frames: Vec<FrontendFrame
         let raw = frontend_sequence_raw(samples)
         eval_tree_rules(aggregate_raw_features(raw), rules)
     } else {
-        recognize_frames(frontend_vectors_weighted(frames, rules), rules)
+        if recognize_frames(frontend_vectors_weighted(frames, rules), rules) is .Some(m) {
+            .Some(move apply_constant_spectrum_guard(frames, move m))
+        } else {
+            .None
+        }
     }
 }
 
@@ -327,7 +373,7 @@ pub fn recognize_samples_any(samples: Vec<i64>, rules: RulesArtifactJ) -> Option
     if rules.mode == "tree" {
         return recognize_samples_prefetched(samples, [], rules)
     }
-    let frames = frontend_sequence_uv(samples)
+    let frames = if rules.feature_weights.is_empty() { frontend_sequence_uv(samples) } else { frontend_sequence_uv_base(samples) }
     let .Some(m) = recognize_samples_prefetched(samples, frames, rules) else { return .None }
     if rules.tempo_cascade_threshold <= 0.0 || m.distance <= rules.tempo_cascade_threshold {
         return .Some(move m)
@@ -335,8 +381,9 @@ pub fn recognize_samples_any(samples: Vec<i64>, rules: RulesArtifactJ) -> Option
     let best = move m
     for pair in [[6u64, 5u64], [7u64, 5u64]] {
         let stretched = stretch_samples_linear(samples, pair[0u64], pair[1u64])
-        let frames2 = frontend_sequence_uv(stretched)
-        if recognize_frames(frontend_vectors_weighted(frames2, rules), rules) is .Some(c) {
+        let frames2 = if rules.feature_weights.is_empty() { frontend_sequence_uv(stretched) } else { frontend_sequence_uv_base(stretched) }
+        if recognize_frames(frontend_vectors_weighted(frames2, rules), rules) is .Some(c0) {
+            let c = apply_constant_spectrum_guard(frames2, move c0)
             if c.distance < best.distance { best = move c }
         }
     }

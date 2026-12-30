@@ -32,9 +32,13 @@ def one(job):
     ids,teacher_text=forced_ids(x['normalized_text'])
     if not ids:return {'id':x['id'],'error':'tokenizer coverage failure'}
     prefix=outroot/x['id']
+    final_path=Path(str(prefix)+'.final.json')
     cmd=[str(BIN),'--model',str(MODEL),'--wav',x['path'],'--out',str(prefix),'--id',x['id'],'--ref',x['normalized_text'],'--beam',str(beam),'--lang','ru','--force-ids',','.join(map(str,ids))]
-    t=time.time();cp=subprocess.run(cmd,capture_output=True,text=True);wall=time.time()-t
-    if cp.returncode:return {'id':x['id'],'error':cp.stderr[-500:],'returncode':cp.returncode}
+    if final_path.exists():
+        cp=None;wall=0.0
+    else:
+        t=time.time();cp=subprocess.run(cmd,capture_output=True,text=True);wall=time.time()-t
+    if cp is not None and cp.returncode:return {'id':x['id'],'error':cp.stderr[-500:],'returncode':cp.returncode}
     final=json.loads(open(str(prefix)+'.final.json').read())
     if not keep_matrices:
         for p in Path(outroot).glob(x['id']+'-*.f32bin'):p.unlink()

@@ -363,12 +363,20 @@ pub fn incremental_frontend_push(move st: IncrementalFrontend, chunk: Vec<i64>) 
     move st
 }
 
+pub fn incremental_frontend_sequence_uv_base(st: IncrementalFrontend) -> Vec<FrontendFrame> {
+    uv_normalize_frontend(move trim_speech_frames(st.frames.clone(), 0.08, 3u64))
+}
+
 pub fn incremental_frontend_sequence_uv(st: IncrementalFrontend) -> Vec<FrontendFrame> {
-    append_delta_cepstrum(move uv_normalize_frontend(move trim_speech_frames(st.frames.clone(), 0.08, 3u64)))
+    append_delta_cepstrum(move incremental_frontend_sequence_uv_base(st))
+}
+
+pub fn frontend_sequence_uv_base(samples: Vec<i64>) -> Vec<FrontendFrame> {
+    uv_normalize_frontend(move trim_speech_frames(move frontend_frames(samples), 0.08, 3u64))
 }
 
 pub fn frontend_sequence_uv(samples: Vec<i64>) -> Vec<FrontendFrame> {
-    append_delta_cepstrum(move uv_normalize_frontend(move trim_speech_frames(move frontend_frames(samples), 0.08, 3u64)))
+    append_delta_cepstrum(move frontend_sequence_uv_base(samples))
 }
 
 pub fn frontend_sequence(samples: Vec<i64>) -> Vec<FrontendFrame> {
@@ -393,6 +401,17 @@ test "frontend sequence has deterministic cepstrum size" {
     let f = frontend_sequence_uv(s)
     assert f.len() > 0u64
     assert f[0u64].cepstrum.len() == FE_CEP * 2u64
+}
+
+
+test "uv base exactly matches cepstrum prefix of delta sequence" {
+    let s = frontend_tone_fixture(2400u64, 18.0, 10000.0)
+    let a = frontend_sequence_uv_base(s)
+    let b = frontend_sequence_uv(s)
+    assert a.len() == b.len()
+    for i in 0u64..a.len() {
+        for j in 0u64..FE_CEP { assert a[i].cepstrum[j] == b[i].cepstrum[j] }
+    }
 }
 
 test "incremental frontend exactly matches batch framing" {

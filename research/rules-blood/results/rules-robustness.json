@@ -2,8 +2,8 @@
   "summary": {
     "rows": 2560,
     "returncode": 0,
-    "binary": "/tmp/tiny-rules-teacher",
-    "rules": "/home/ubuntu/repos/Tiny/research/rules-blood/artifacts/rules-union-validated.json",
+    "binary": "/tmp/tiny-rules-final",
+    "rules": "artifacts/rules-union-validated.json",
     "by_variant": {
       "clean": {
         "rows": 256,

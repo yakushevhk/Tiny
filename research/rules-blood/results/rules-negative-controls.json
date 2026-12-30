@@ -1,6 +1,6 @@
 {
   "summary": {
-    "command": "/tmp/tiny-rules-teacher batch /home/ubuntu/repos/Tiny/research/rules-blood/artifacts/rules-union-validated.json /tmp/tiny-rules-negative/negative-manifest.jsonl negative",
+    "command": "/tmp/tiny-rules-skip batch research/rules-blood/artifacts/rules-union-validated.json /tmp/tiny-rules-negative/negative-manifest.jsonl negative",
     "returncode": 0,
     "rows": 100,
     "by_kind": {

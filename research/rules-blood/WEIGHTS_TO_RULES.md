@@ -500,7 +500,7 @@ Negative/ablation results in this round:
 Machine-readable artifacts:
 
 - teacher extraction artifact: `artifacts/rules-teacher-phone-tri-dtw.json`, SHA256 `7bacc074d84f065cf7f2c4ef5dcaec5501ce6f346548e13db57b837525c0d3ea`;
-- final runtime artifact: `artifacts/rules-union-validated.json`, SHA256 `1087e3c430ee6b26ef62daea6317b9b9ea061de4a373f0e6d0e1c4536bbf6fa7`, 2,679,602 bytes, 35 labels/340 explicit templates;
+- final runtime artifact: `artifacts/rules-union-validated.json`, SHA256 `a8169e6f81b13c95717999c516741d936a2b4759464541afb809665fc8aff49a`, 2,679,740 bytes, 35 labels/340 explicit templates;
 - current locally built Pure Blood binary SHA256 `ba8326277da87ab96db6602fcda900e0ccaced5f72cc002158ed6b84452dba7f`, 399,224 bytes (CI/reproduction should rebuild rather than trust this binary).
 
 Validation-selected reject configuration: `max_distance=3.176740371442161`, `min_margin=0.04747091636707346`, chosen on validation by highest accepted-correct/all subject to coverage ≥85% and false accept <5%. Results:
@@ -594,4 +594,52 @@ Result is strongly negative: only 15/35 target commands could even be composed b
 - Streaming continuous-Russian OOV rejection fails badly; batch whole-file negative controls must not be cited as streaming OOV evidence.
 - Stable coverage/reliability tradeoff remains unresolved.
 - Incremental frontend is exact, but DTW still recomputes template matching over cached prefixes; no large streaming CPU reduction is claimed beyond the measured 11.6% earlier comparison.
-- The final 30-minute wall-clock-paced stdin soak is only evidence after `results/rules-paced-stdin-soak.json` is regenerated for exact artifact SHA256 `8c5c04fbdfe7d5cbc683a6dcc5e3bb3ec4b6bff03a514b8d56533843c9d3e0f5` and the matching rebuilt binary.
+- The final 30-minute wall-clock-paced stdin soak is only evidence after `results/rules-paced-stdin-soak.json` is regenerated/analyzed for the exact current artifact and binary. The soak started before the stable-endpoint/runtime changes and is therefore infrastructure evidence, not final validation of this revision.
+
+
+## 18. Continuous round 3: stable endpoint, non-speech guard, streaming costs, and scaling boundary
+
+### Provisional endpoint stability is the first stable-coverage improvement without a final-accuracy regression
+
+The streaming runtime now forms a provisional full-utterance hypothesis after three consecutive 20 ms silence chunks (about 60 ms). If that hypothesis is accepted, it is emitted once as `stable`; later duplicate partial recognition is skipped, while finalization still verifies the exact endpoint. The stable gate uses artifact fields `stable_repeat_margin=0.3`, `stable_single_margin=1.0`, `stable_min_completion=0.6`, and `stable_max_distance=2.8`. An endpoint hypothesis cache is invalidated only when the speech endpoint changes; event bytes were identical in a direct before/after comparison before the one-stable behavior was enabled.
+
+Measured with exact binary `/tmp/tiny-rules-final` SHA256 `8887ffab3b8e5bda4c3ddecf60a4f4382369bc16752f9035c7c00861ee2635f7` and artifact SHA256 `a8169e6f81b13c95717999c516741d936a2b4759464541afb809665fc8aff49a`:
+
+| split/mode | raw or final correct coverage | first-stable correct coverage | first-stable accuracy | word-end→stable p50/p95 |
+|---|---:|---:|---:|---:|
+| validation batch | 95.54% raw | — | — | — |
+| validation streaming | 92.20% final | 87.74% | 89.74% | 0.005/0.165s |
+| heldout batch | 93.75% raw | — | — | — |
+| heldout streaming | 91.80% final | **89.06%** | **92.68%** | **0.045/0.245s** |
+
+Thus the closed-domain stable-coverage ≥80% and word-end stable p95 ≤250 ms targets are now met on the contaminated/session-proxy MSC heldout. This is still not exact-speaker-heldout evidence. First-stable wrong commits remain: 36/351 validation stable commits and 18/246 heldout stable commits. Streaming final accuracy remains lower than batch raw accuracy because VAD segmentation/endpoints are harder than whole-file oracle-ish input.
+
+### Exact non-speech streaming controls improved; continuous Russian OOV still fails
+
+A zero-crossing-rate spread guard was added to the earlier mean cepstral-jump constant-spectrum guard. It is explicit DSP only: reject matches whose cepstra are nearly frame-invariant or whose zero-crossing rate is almost constant. After rebuilding, streaming negative controls (`results/rules-negative-controls-streaming.json`) produced zero accepted final, stable, or partial events for all 4 silence rows, all 36 deterministic white-noise rows, and all 10 pure-tone rows. This removes the previous three tone partial false accepts. It does not solve speech-like input: 47/50 continuous Russian OOV rows still had at least one accepted in-vocabulary event (103 accepted final fragment events, 158 stable events, 407 partial events). Continuous OOV rejection remains a documented failure.
+
+### Streaming CPU and exact static-cepstrum optimization
+
+The union artifact already stores pre-liftered static cepstra. Runtime frontend now has an exact `frontend_sequence_uv_base` path for that artifact instead of computing base cepstra, deltas, and then discarding the delta half. A targeted Blood test proves exact equality of the static-cepstrum prefix, and output-event bytes matched before/after in direct comparison. Current local `/usr/bin/time` measurements for 256 heldout rows are:
+
+- batch final-only: 5.96 s CPU, peak RSS 9,856 KiB;
+- 20 ms batch-stream simulation: 7.88 s CPU, peak RSS 9,856 KiB;
+- validation batch/stream respectively 6.01/10.61 CPU seconds for 359 rows.
+
+These are noisy single-run VM measurements, not a claims-grade CPU gain. The endpoint cache avoids duplicate full final recognition in some cases, but DTW over all templates remains the dominant cost. Memory is small in this benchmark because each process handles rows sequentially; per-segment stream buffering remains capped at 80,000 samples (5 s).
+
+### Teacher latent-state bridge: correlation exists, explicit DSP prediction is weak
+
+`scripts/analyze_teacher_latent_bridge.py` quantized teacher encoder-output latent means and tested whether explicit MFCC summary statistics can predict them with shallow decision trees. Result artifact `results/teacher-latent-bridge.json` SHA256 `23a335e663956372957b45e0ef0bae56ca03841e670dbb51262c929449e47aa7`: teacher latent states have high mutual information with tokenizer/context keys, but explicit-feature tree prediction is weak. This is evidence that the encoder latent space is behaviorally meaningful but not yet a usable waveform/DSP→symbolic-state bridge. It does not justify putting hidden neural state formulas into the Blood runtime.
+
+### 80-row FLEURS compositional extraction remains strongly negative
+
+The FLEURS exact-speaker trace set was expanded to 80 rows and the compositional artifact regenerated: `artifacts/fleurs-phone-prototypes.json` SHA256 `6c73d9bc93ecec99a83b764b74bee7f73afb9974594692da20df56143067b109`, 10,845,687 bytes. Reproducible evaluator `scripts/evaluate_fleurs_compositional.py` writes `results/fleurs-compositional-eval.json` SHA256 `a8fb46dbc88ffef70c8304827e59cc889e8523c0bda0aea16e9ac21540737a31`. Only 23/35 command phrases could be composed. Accuracy was 3/359 validation (0.84%) and 3/256 heldout (1.17%); even on rows covered by composed labels only 3/236 validation and 3/170 heldout were correct. Scaling sparse continuous-speech traces did not fix cross-corpus/context/channel/coarticulation mismatch. This is a negative result and must not be represented as progress toward open-vocabulary compositional recognition.
+
+### Incremental normalization boundary
+
+Offline causal-normalization experiments are being reran reproducibly after the interim terminal output was lost. The already established boundary remains: current DTW prototypes depend on full-utterance unit-variance normalization. Any genuinely causal mean/variance estimate changes early frames and can invalidate exact prefix caching. A rolling cache that pretends full-utterance UV statistics are known before the end would be mathematically false; therefore no such cache is claimed. Exact/stale normalization, freeze-after-N-frame normalization, and fixed train statistics are explicit candidates, but they are adopted only if validation/heldout quality is preserved.
+
+### Next scaling dataset identified: MLCommons Multilingual Spoken Words Russian
+
+A suitable open scaling corpus has been identified: MLCommons Multilingual Spoken Words, Russian config, CC-BY-4.0, derived from Common Voice, 1-second isolated word clips with exact hashed `speaker_id`, gender, valid flag, keyword, and train/dev/test CSV metadata. Russian is listed as about 137 hours. Local CSV analysis found 484,363 valid rows, 15,864 distinct words, 879 exact speaker IDs. The predefined train/dev/test splits reuse speakers, so they are **not** speaker-disjoint. A deterministic custom hash split is required. At least 105 words satisfy the initial screen of ≥200 train rows, ≥40 validation rows, and ≥20 heldout rows under a 70/20/10 speaker-bucket split. Downloaded local WAV research archives total about 6.3 GiB and are not vendored or redistributed. This is the most credible path from 35 commands to a real speaker-disjoint 100-word evaluation.
