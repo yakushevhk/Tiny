@@ -1,9 +1,17 @@
 namespace tiny
 
+pub fn is_break_word(w: WordJ) -> bool {
+    w.text == "\n" || w.text == "\n\n"
+}
+
 pub fn words_text(words: Vec<WordJ>) -> str {
     let out = ""
     for w in words {
-        if !out.is_empty() && !w.join { out.push(" ") }
+        if is_break_word(w) {
+            out.push(w.text)
+            continue
+        }
+        if !out.is_empty() && !w.join && !out.ends_with("\n") { out.push(" ") }
         out.push(w.text)
     }
     out
@@ -11,10 +19,48 @@ pub fn words_text(words: Vec<WordJ>) -> str {
 
 pub fn append_words(mut dst: str, words: Vec<WordJ>) {
     for w in words {
+        if is_break_word(w) {
+            dst.push(w.text)
+            continue
+        }
         if !dst.is_empty() && !w.join {
             if !dst.ends_with("\n") { dst.push(" ") }
         }
         dst.push(w.text)
+    }
+}
+
+pub fn append_timestamped_transcript(mut dst: str, words: Vec<WordJ>) {
+    let text = ""
+    let start = 0.0
+    let has = false
+    for w in words {
+        if w.text == "\n" || w.text == "\n\n" {
+            if has {
+                dst.push("[")
+                dst.push(stamp(start, false))
+                dst.push("] ")
+                dst.push(text)
+                dst.push("\n")
+                text = ""
+                has = false
+            }
+            if w.text == "\n\n" { dst.push("\n") }
+        } else {
+            if !has {
+                start = w.start
+                has = true
+            }
+            if !text.is_empty() && !w.join { text.push(" ") }
+            text.push(w.text)
+        }
+    }
+    if has {
+        dst.push("[")
+        dst.push(stamp(start, false))
+        dst.push("] ")
+        dst.push(text)
+        dst.push("\n")
     }
 }
 
@@ -45,6 +91,7 @@ pub fn monotonic(words: Vec<WordJ>) -> bool {
     let prev = 0.0
     let first = true
     for w in words {
+        if is_break_word(w) { continue }
         if w.start < 0.0 || w.end < w.start { return false }
         if !first && w.start + 0.0001 < prev { return false }
         first = false
@@ -66,6 +113,14 @@ pub fn make_cues(words: Vec<WordJ>) -> Vec<Cue> {
     let text = ""
     let count = 0u64
     for w in words {
+        if is_break_word(w) {
+            if count > 0u64 {
+                cues.push(Cue { start, end, text: text.clone() })
+                count = 0u64
+                text = ""
+            }
+            continue
+        }
         if count == 0u64 { start = w.start }
         if !text.is_empty() && !w.join { text.push(" ") }
         text.push(w.text)
@@ -124,7 +179,11 @@ pub struct ExportJson {
 }
 
 pub fn export_json(words: Vec<WordJ>) -> str {
-    std.json.encode(ExportJson { words: words.clone() })
+    let speech: Vec<WordJ> = []
+    for w in words {
+        if !is_break_word(w) { speech.push(w.clone()) }
+    }
+    std.json.encode(ExportJson { words: speech.clone() })
 }
 
 pub fn unique_path(base: str) -> str needs { std.sys.Fs } {

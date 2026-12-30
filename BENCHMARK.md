@@ -155,10 +155,21 @@ A preceding 12.35-minute diagnostic exposed a real UI resource bug: fixed 20 Hz 
 
 Bridge-level latency was measured separately in the realtime injected benchmark above. User-perceived desktop visual latency is not independently instrumented with a cross-process clock; the current UI polling bound is up to roughly 50 ms during the initial responsive window and up to roughly 200 ms in steady active operation, in addition to bridge latency.
 
+### Current-head continuous-speech CPU spot check
+
+At the polish head, a separate 3-minute realtime injected run used a dense continuous synthetic digit stream and the completed UI observed `180.5 s` audio in `180.7 s` wall clock (`1.0x` realtime). The compact status window was open. This is a short current-head spot check, not a replacement for the 30-minute soak above and not microphone evidence.
+
+| configuration | active window | process-tree CPU p50/p95 | peak RSS | peak threads | terminal cleanup |
+|---|---:|---:|---:|---:|---|
+| compact panel open | 176 samples over seconds 5-185 | 138.97% / 201.49% | 327,264 KiB | 54 | Ctrl+Q exited UI and bridge; no processes remained |
+| no compact panel, first-minute comparison | 59 samples over seconds 5-65 | 141.60% / 198.15% | 288,324 KiB | 53 | intentionally stopped while active |
+
+The no-panel first-minute comparison is shorter and was terminated before EOF, so it is not a controlled benchmark of panel cost; it only shows that the compact panel is not the dominant cost in this dense-speech software-rendered run. CPU percentages are fractions of one logical core on the 8-logical-CPU VM. Raw artifacts: `desktop-soak-realtime3-panel-*` and `desktop-soak-realtime1-nopanel-*`.
+
 ## Stress findings already fixed
 
 1. Opus-in-Ogg was whitelisted but Symphonia 0.6 has no Opus decoder. A controlled ffmpeg subprocess fallback now streams PCM without shell interpolation, with stdin closed, local-file protocol restriction, byte caps, cancellation propagation, and bounded runtime. Before the fix all Opus rows errored; after it the eight-row sample matched clean-row WER.
-2. Cancellation during ffmpeg fallback decode returned a wrapped error and no terminal `done` event. Cancellation is now preserved as a terminal cancelled result. `scripts/bridge_stress.py` passes 11/11 checks: silence and white noise produce zero words; garbage/unknown/truncated files error clearly; corrupt model hash is rejected; queued cancellation works and the other job survives; repeated file sessions complete; an unrelated hotword boost is not hallucinated; virtual capture backpressure and injected pause/resume semantics pass. Raw output: `benchmark/results/bridge-stress-final-vad08.json`.
+2. Cancellation during ffmpeg fallback decode returned a wrapped error and no terminal `done` event. Cancellation is now preserved as a terminal cancelled result. `scripts/bridge_stress.py` passes 16/16 checks: silence and white noise produce zero words; garbage/unknown/truncated files error clearly; corrupt model hash is rejected; queued cancellation works and the other job survives; repeated file sessions complete; an unrelated hotword boost is not hallucinated; virtual capture backpressure and injected pause/resume semantics pass. Raw output: `benchmark/results/bridge-stress-final.json`.
 3. Streaming file decode/inference now feeds upstream `tinyasr::Transcription` incrementally instead of materializing decoded audio and pushing it in one call. This is required for bounded long-form memory behavior; exact 30-minute measurements are recorded below when present.
 
 ## Independent edge-quality corpus and final pipeline choice
@@ -244,6 +255,51 @@ Interpretation is deliberately narrow: echo is measurably harder in this corpus,
 
 An orphan-process reproduction was found: if the parent UI died while a long inference job was active, the bridge intentionally waited for accepted jobs after stdin EOF and could remain as a multi-CPU, multi-GiB orphan. The bridge now installs a Unix parent-death watchdog (`PR_SET_PDEATHSIG` on Linux plus parent-PID polling). In a direct reproducer, a bridge processing the 30-minute Opus input at about 233% CPU was terminated within one second after `kill -9` of its parent process. Normal Blood CLI batch behavior still passes because the CLI parent waits for the child and does not die early.
 
+## Reproducible Russian robustness corpus (2026-12-30)
+
+`generate_robustness_corpus.py` creates 178 rows: 16 fictional Russian base scripts × 11 deterministic variants (176 speech rows) plus two 30-second digital non-speech controls. Variants are clean 16 kHz, 1.15×/1.35×/1.60× tempo perturbation, -24/-48 dB gain-reduced ordinary synthetic speech, two synthetic additive white-noise levels, and 8 kHz/24 kHz/44.1 kHz-stereo container/resampling variants. These are **not** human rapid speech or human whisper: fast rows are digital tempo perturbations and quiet rows are gain-reduced Piper output. No licensed/consented human whisper audio was available, so whisper remains BLOCKED rather than simulated.
+
+The split is script-level and stratified: one heldout script per bucket, with every perturbation of that script kept in the same split. Result: 110 dev speech rows and 66 heldout speech rows plus 2 heldout non-speech controls. Manifest SHA256 `d77451046d3314e1f6ae5a746d6c8a2217ace9c4ca68090b126f030877f6438e`; per-file SHA256 and license/provenance metadata are committed in `benchmark/results/robustness-corpus-manifest.jsonl` and `robustness-corpus-provenance.json`. Speech is 100% synthetic Piper Dmitri; no private speech, real user data, music, or proprietary audio is used.
+
+### File-mode robustness results
+
+Fixed pipeline: beam 4, VAD `0.08/0.04`, no gain normalization, no hotwords, unchanged upstream weights.
+
+| split | rows | WER (CI95) | CER (CI95) | exact digit acc. | digit-content acc. | proper-name acc. | first/last deletion | empty | timestamp violations | RTF p50/p95 | bridge peak RSS |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| dev speech | 110 | 0.147309 [0.122165,0.176549] | 0.061296 [0.048681,0.076062] | 1.000000 | 0.968182 | 0.435065 (67/154) | 0 / 0 | 0 | 0 | 26.51x / 48.36x | 96,904 KiB |
+| heldout speech | 66 | 0.230723 [0.186051,0.276082] | 0.135963 [0.109830,0.162048] | 0.444444 | 0.975758 | 0.181818 (10/55) | 0 / 0 | 0 | 0 | 27.22x / 35.84x | 95,080 KiB |
+
+The two 30-second digital silence and white-noise controls are reported separately as `non_speech` in the machine-readable summary: both ended with empty hypotheses and WER 0, so long non-speech produced no hallucinated words in file mode. Exact digit accuracy and digit-content accuracy are intentionally separate: the heldout phone-like reference uses grouped written digits (`8 900 123 45 67`) while the recognizer often emits one continuous digit string (`8901234567`); exact formatting accuracy is low (`0.444`), but digit-content accuracy ignoring grouping is high (`0.976`). This is a number-formatting limitation, not hidden by the secondary metric.
+
+Heldout bucket means expose the remaining hard cases: code-switch WER `0.3831`, proper names `0.2781`, digits/money/dates `0.4848` driven mainly by formatting/grouping, while quiet onset is `0.0210` and tongue twister `0.0779`. By variant, fast160 is hardest (`0.3087`), followed by rate8k (`0.2470`) and quiet48 (`0.2351`); first-word deletion remains zero in every measured variant. These small bucket/variant means are diagnostics, not independent tuning claims.
+
+Raw artifacts: `benchmark/results/robustness-file-dev-*` and `robustness-file-heldout-*`.
+
+### Realtime injected-live robustness results
+
+These rows use realtime-paced `injectrt:` file input. They measure bridge/streaming behavior only and are **not** microphone or hardware latency evidence.
+
+| split | speech rows | WER (CI95) | TTFP wall p50/p95 | final wall p50/p95 | partial edit mean | replace events | first/last deletion | overflow rows |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| dev | 10 | 0.152749 [0.063036,0.275429] | 0.836 / 1.104 s | 5.425 / 7.195 s | 3.338 | 0 | 0 / 0 | 0 |
+| heldout | 5 | 0.219879 [0.073725,0.372821] | 0.631 / 0.772 s | 5.527 / 5.983 s | 3.528 | 0 | 0 / 0 | 0 |
+
+The heldout realtime selection also included the 30-second silence control separately: it ran for 30.15 seconds wall time, emitted no partial or committed speech, and ended with an empty hypothesis. Because it is non-speech, it is excluded from the speech latency rows above. Live small-sample CIs are wide; do not compare them with the larger file-mode split as if they were the same workload.
+
+A separate 30.582-second committed synthetic paragraph fixture produced one upstream `replace` event at live finish. The replacement was consumed by the corrected harness/UI path; word-content edit distance versus the pre-replacement committed words was `0` in this fixture (the change was paragraph/formatting structure), and fixture WER was `0.208955`. Stress separately requires newline pseudo-words in the replacement and validates that the UI/CLI do not drop the event. Raw artifacts: `robustness-live-dev-*`, `robustness-live-heldout-*`, `robustness-live-replace-*`, and `fixtures/piper-ru-paragraphs-reference.txt`.
+
+### Capture failure mocks and resampling regression
+
+`bridge_stress.py` now passes 16/16 checks. In addition to the previous malformed-input, silence/noise, cancellation, repeated-session, virtual-null backpressure, pause/resume, and replacement checks, deterministic local mocks verify:
+
+- `mock:denied` returns a terminal permission-denied error without starting capture;
+- `mock:no-device` returns a terminal missing-device error without starting capture;
+- `mockunplug:<file>` starts labelled simulated input, emits a concrete mock hot-unplug error after about 1.5 seconds, and finishes the request instead of hanging;
+- `mockdropout:<file>` drops about one second of input without a stream error and completes cleanly, with the largest observed input-timestamp gap `1.224 s`.
+
+These mocks deliberately do not claim OS permission prompts, real device removal, or microphone capture. Rust unit tests also cover mono downmix validation and streaming resampler finite/duration behavior for 8, 24, 44.1, and 48 kHz input; actual cpal hardware-rate capture remains hardware-blocked.
+
 ## Raw artifacts
 
 - Synthetic dev/heldout rows and summaries: `dev-beam*`, `heldout-beam4-*`
@@ -253,7 +309,8 @@ An orphan-process reproduction was found: if the parent UI died while a long inf
 - Paired/bootstrap comparisons: `compare-*.json`
 - Stress and long-form artifacts: `bridge-stress-*.json`, `long30-*`, `long60-two-pass-*`
 - Degradation rows/comparisons: `degradation-*`, `compare-degradation-*`
-- Realtime desktop+bridge soak: `desktop-soak-realtime30-*`, `desktop-soak-prefix-before-ui-polling-fix.json`
+- Realtime desktop+bridge soak/profile: `desktop-soak-realtime30-*`, `desktop-soak-realtime3-panel-*`, `desktop-soak-realtime1-nopanel-*`, `desktop-soak-prefix-before-ui-polling-fix.json`
+- Robustness corpus/results: `robustness-*` plus the committed manifest/provenance
 - Dataset/license notes: `DATA_LICENSES.md`
 
 ## Reproduce
@@ -267,6 +324,14 @@ PATH="$HOME/.local/bin:$PATH" python3 scripts/generate_synth_corpus.py \
 python3 scripts/benchmark_file.py /tmp/tiny-corpus-900/manifest.jsonl \
   --out /tmp/tiny-bench-dev --split dev --beam 4
 python3 scripts/compare_benchmarks.py BASELINE/results.jsonl CANDIDATE/results.jsonl
+
+# 178-row Russian robustness corpus and measured splits
+PATH="$HOME/.local/bin:$PATH" python3 scripts/generate_robustness_corpus.py \
+  --out /tmp/tiny-robustness-corpus --voice-dir benchmark/tts-voices --workers 8
+python3 scripts/benchmark_file.py /tmp/tiny-robustness-corpus/manifest.jsonl \
+  --out /tmp/tiny-rob-dev --split dev --beam 4 --vad-on 0.08 --vad-off 0.04
+python3 scripts/benchmark_live_injected.py /tmp/tiny-robustness-corpus/manifest.jsonl \
+  --out /tmp/tiny-rob-live-heldout --split heldout --per-lang 6 --vad-on 0.08 --vad-off 0.04
 ```
 
 ## Remaining measurement gaps

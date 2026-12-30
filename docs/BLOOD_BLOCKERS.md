@@ -50,3 +50,28 @@ Actionable upstream need: a safe owned fd accessor or poll-token registration fo
 **Status:** not a Blood API blocker; environment blocker.
 
 The VM has no real microphone hardware or permission prompt. cpal device enumeration and virtual/injected capture are validated, but real permission denial, hot-unplug, and microphone capture remain unclaimed.
+
+## FloatingPanel/OverlayHud rendering on the Linux X11 fallback
+
+**Status:** blocked upstream for a true floating/HUD overlay in the tested Linux X11 environment; Tiny ships a compact standard status window instead and does not claim a true overlay.
+
+Reproducer used in this repository on 2026-12-30:
+
+1. In `main.blood`, declare the second `Win.Hud` window as either `WindowKind.OverlayHud` or `WindowKind.FloatingPanel` with size `(540, 104)`, origin `(24, 24)`, `visible: true`, and a simple opaque black/white `draw_overlay` frame.
+2. Build with pinned Blood v0.0.26 and run on the Linux X11 desktop.
+3. Toggle the window with the local Ctrl+O binding.
+4. The OS window appears at the requested geometry with the correct title (`Tiny Live`), but its content remains entirely black even after further frames/theme changes; replacing only the kind with `WindowKind.Standard` makes the same draw callback render correctly. Captured evidence: `docs/screenshots/upstream-panel-black.png`; working standard-window fallback: `docs/screenshots/status-panel-black.png`.
+
+This may be compositor/backend-specific. The official Linux package notes that Wayland layer-shell is optional and X11 fallback behavior differs, so Tiny does not treat the failure as proof that HUDs fail on every Linux compositor. It is proof that the tested X11 fallback cannot currently be claimed.
+
+Actionable upstream need: a documented headless/native smoke test for `FloatingPanel` and `OverlayHud` on both Wayland layer-shell and X11 fallback, plus a public runtime capability/role query so applications can select a working fallback instead of opening a black window.
+
+## System-wide hotkeys on Linux
+
+**Status:** blocked upstream on Linux in Blood v0.0.26; local in-window Ctrl+O/Ctrl+1/Ctrl+2 shortcuts are implemented instead.
+
+Evidence: the official API exposes `Window.register_hotkey` and `KeyIn.Hotkey`, and macOS/Windows host sources contain hotkey slot machinery. In the installed Linux host, both `blood_ui_register_hotkey` and `blood_ui_unregister_hotkey` are capability-gated stubs that ignore their arguments and return `0`; the hotkeys capability bit is not active. Therefore a genuine system-wide hotkey cannot be registered through the official Linux host.
+
+Tiny reproducer/impact: no successful registration is possible; calling the API would return false. Tiny implements keyboard-accessible local shortcuts only: Ctrl+1 file mode, Ctrl+2 live mode, Ctrl+O compact status window. It does not claim global hotkey support.
+
+Actionable upstream need: implement Linux global shortcut registration where the desktop portal/compositor permits it, expose denial/unsupported distinctly, and document whether X11, Wayland, and sandboxed environments differ.

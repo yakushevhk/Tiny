@@ -1,6 +1,6 @@
 # Tiny release notes
 
-## Unreleased development snapshot (2026-12-29)
+## Unreleased development snapshot (2026-12-30)
 
 This is not a published release and no installable release asset is claimed yet.
 
@@ -13,7 +13,7 @@ This is not a published release and no installable release asset is claimed yet.
 - File transcription for WAV/FLAC/MP3/M4A/AAC/OGG/Opus where actually decodable through Symphonia or the controlled ffmpeg fallback. The ffmpeg fallback is argv-only, canonicalizes local paths, uses `-protocol_whitelist file`, closes stdin, caps output, propagates cancellation, and bounds runtime.
 - Multi-file queue with cancellation, explicit pending-item reorder/remove, explicit failed-item retry, and monotonic queue-timeline timestamps.
 - Live capture pipeline with explicit Start/Pause/Resume/Stop/Cancel and labelled `inject:`/`injectrt:` fixtures. Real microphone hardware remains unverified in the development VM.
-- Search, timestamps, black/white themes, keyboard shortcuts, in-window menu, explicit Quit, native clipboard copy actions, and a genuine official single-line editable transcript fallback.
+- Search, timestamps, black/white themes, keyboard shortcuts (including Ctrl+1/Ctrl+2 mode switching and Ctrl+O compact status panel), in-window menu, explicit Quit, native clipboard copy actions, and a genuine official single-line editable transcript fallback. The compact panel is a standard native window fallback, not a true OS overlay.
 - Optional local-only history, off by default, using a mode-0700 config/history directory, mode-0600 transcript JSON, atomic sibling writes, and symlink rejection.
 - Parent-death watchdog preventing orphaned bridge inference processes on Unix.
 
@@ -22,16 +22,20 @@ This is not a published release and no installable release asset is claimed yet.
 - Full FLEURS validation en/ru/uk: 1075/1075 rows valid, WER 7.777%, CER 3.039%, RTF p50 38.73x. These are fixed-pipeline measurements with the pinned upstream model, not cross-paper claims.
 - Independent edge heldout after one final pipeline choice: 144 rows, WER 12.750%, CER 7.295%, first/last deletion 0/0.
 - Realtime injected desktop+bridge soak: 1805 s audio completed in 1808.9 s wall clock; active process-tree CPU p50/p95 119.46%/150.04%, peak RSS 296,892 KiB, terminal idle CPU 0%. This is software-renderer injected evidence, not microphone evidence.
+- Current-head dense-speech spot check: 180.5 s realtime injected audio completed in 180.7 s wall clock with compact panel open; process-tree CPU p50/p95 138.97%/201.49%, peak RSS 327,264 KiB, terminal cleanup verified. This dense continuous-speech short-window measurement is not directly comparable to the 30-minute mixed workload and is not microphone or hardware evidence.
 - Controlled degradation corpus: echo degraded WER by +3.43 pp paired mean; clipping was directionally worse but not decisive at 36 rows; 16 kbps Opus was not worse in this controlled sample.
-- Stress: 11/11 pass at the final Linux head.
+- Reproducible Russian synthetic robustness corpus: 110 dev rows WER 14.731% and 66 heldout speech rows WER 23.072%, with two non-speech controls separately empty/WER 0; first-word deletion 0 in both file splits, long silence/white noise produced no hallucinated text. Rapid rows are digital tempo perturbations and quiet rows are gain-reduced synthetic speech, not human rapid speech or whisper.
+- Realtime injected robustness latency: dev TTFP p50/p95 0.836/1.104 s; heldout speech TTFP p50/p95 0.631/0.772 s. Not microphone evidence.
+- Stress: 16/16 pass at the current Linux head, including mock permission/no-device/dropout/hot-unplug and newline replacement checks.
 
 Exact hardware, commands, raw rows, confidence intervals, and caveats are in `BENCHMARK.md` and `benchmark/results/`.
 
 ### Important limitations
 
-- macOS and Windows are not validated or claimed.
-- Real microphone permissions, denial, device hot-unplug, and hardware capture are blocked by the VM environment.
+- macOS arm64 hosted CI can compile/test/smoke the pinned source, but manual UI, real microphone, audio-device, permission, and performance behavior are not validated or claimed. Windows is not validated or claimed.
+- Real microphone permissions, denial, device hot-unplug, and hardware capture remain blocked by the VM environment; deterministic local mocks are regression tests, not hardware evidence.
 - Official Blood v0.0.26 does not yet expose a cross-platform file picker, active file-drop events, a supported high-level multiline editor ownership pattern, or child stdout fd integration suitable for fully event-driven `ui.app` polling; exact details are in `docs/BLOOD_BLOCKERS.md`.
 - Full multiline editable transcript remains blocked by the public Blood editor ownership API. The implemented fallback is a genuine official single-line `TextField`; edited text affects Copy all/TXT export, while SRT/VTT/JSON/history remain raw timed data.
+- No licensed/consented human whisper corpus is available, so human whisper benchmarking is blocked rather than simulated as gain-reduced ordinary speech.
 - Common Voice 17 is not integrated because current distribution requires separate Mozilla Data Collective access credentials/terms.
 - All benchmark numbers are host- and corpus-specific; synthetic TTS results must not be generalized to every microphone, accent, or environment.

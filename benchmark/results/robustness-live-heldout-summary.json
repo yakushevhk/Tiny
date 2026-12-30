@@ -1,0 +1,105 @@
+{
+  "rows": 6,
+  "valid": 6,
+  "simulated_input": true,
+  "not_microphone": true,
+  "note": "injected files are paced by the test harness and are not genuine microphone latency",
+  "gain_mode": "off",
+  "vad_dynamic": false,
+  "vad_on": 0.08,
+  "vad_off": 0.04,
+  "realtime_paced": true,
+  "overall": {
+    "n": 5,
+    "ttfp_p50": 0.6306378841400146,
+    "ttfp_p95": 0.7720369815826417,
+    "ttf_p50": 5.5273048877716064,
+    "ttf_p95": 5.982793378829956,
+    "audio_rtf_p50": 0.92686445,
+    "partials_mean": 12.4,
+    "partial_edit_mean": 3.5282326007326006,
+    "replaces_total": 0,
+    "replace_edit_total": 0,
+    "replace_corrected_rows": 0,
+    "wer_ci95": [
+      0.07372549019607844,
+      0.3728205128205128
+    ],
+    "ttfp_mean_ci95": [
+      0.5410234928131104,
+      0.7412768840789795
+    ],
+    "ttf_mean_ci95": [
+      3.061127471923828,
+      5.796386671066284
+    ],
+    "overflow_rows": 0,
+    "wer": 0.2198793363499246,
+    "first_missing": 0,
+    "last_missing": 0,
+    "empty_hyp": 0
+  },
+  "non_speech": {
+    "n": 1,
+    "ttfp_p50": 0.0,
+    "ttfp_p95": 0.0,
+    "ttf_p50": 30.146549224853516,
+    "ttf_p95": 30.146549224853516,
+    "audio_rtf_p50": 0.9951619,
+    "partials_mean": 1,
+    "partial_edit_mean": 0.0,
+    "replaces_total": 0,
+    "replace_edit_total": 0,
+    "replace_corrected_rows": 0,
+    "wer_ci95": [
+      0.0,
+      0.0
+    ],
+    "ttfp_mean_ci95": [
+      0.0,
+      0.0
+    ],
+    "ttf_mean_ci95": [
+      30.146549224853516,
+      30.146549224853516
+    ],
+    "overflow_rows": 0,
+    "wer": 0.0,
+    "first_missing": 0,
+    "last_missing": 0,
+    "empty_hyp": 1
+  },
+  "by_lang": {
+    "ru": {
+      "n": 6,
+      "ttfp_p50": 0.6306378841400146,
+      "ttfp_p95": 0.7720369815826417,
+      "ttf_p50": 5.733992576599121,
+      "ttf_p95": 24.108242332935333,
+      "audio_rtf_p50": 0.928382845,
+      "partials_mean": 10.5,
+      "partial_edit_mean": 2.940193833943834,
+      "replaces_total": 0,
+      "replace_edit_total": 0,
+      "replace_corrected_rows": 0,
+      "wer_ci95": [
+        0.06068376068376069,
+        0.32767722473604827
+      ],
+      "ttfp_mean_ci95": [
+        0.5410234928131104,
+        0.7412768840789795
+      ],
+      "ttf_mean_ci95": [
+        3.7131208578745523,
+        17.559921662012737
+      ],
+      "overflow_rows": 0,
+      "wer": 0.18323278029160384,
+      "first_missing": 0,
+      "last_missing": 0,
+      "empty_hyp": 1
+    }
+  },
+  "stderr": ""
+}

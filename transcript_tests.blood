@@ -45,6 +45,18 @@ test "file queue parser splits semicolon-separated paths" {
     assert xs[2] == "/tmp/c.opus"
 }
 
+test "timestamped replacement transcript keeps paragraph breaks" {
+    let out = ""
+    append_timestamped_transcript(mut out, [
+        WordJ { text: "Первый.", start: 1.0, end: 1.5 },
+        WordJ { text: "\n\n", start: 1.5, end: 1.5, join: true },
+        WordJ { text: "Второй.", start: 2.0, end: 2.5, join: true },
+    ])
+    assert out.contains("[00:00:01.000] Первый.")
+    assert out.contains("[00:00:02.000] Второй.")
+    assert out.contains("\n\n[00:00:02.000]")
+}
+
 test "copy paragraph chooses search match or last nonempty row" {
     let s = State {}
     s.transcript = "[00:00:00.000] Ася сказала Nokia.\n[00:00:02.000] Вторая строка.\n"
@@ -53,4 +65,21 @@ test "copy paragraph chooses search match or last nonempty row" {
     assert transcript_paragraph(s) == "[00:00:00.000] Ася сказала Nokia."
     s.search = "missing"
     assert transcript_paragraph(s) == ""
+}
+
+test "newline pseudo words stay out of captions and json" {
+    let words: Vec<WordJ> = [
+        WordJ { text: "Первый.", start: 1.0, end: 1.5 },
+        WordJ { text: "\n\n", start: 1.5, end: 1.5, join: true },
+        WordJ { text: "Второй.", start: 2.0, end: 2.5, join: true },
+    ]
+    let txt = export_txt(words)
+    assert txt.contains("Первый.\n\nВторой.")
+    let srt = export_srt(words)
+    assert srt.contains("Первый.")
+    assert srt.contains("Второй.")
+    assert !srt.contains("\n\n\n")
+    assert monotonic(words)
+    let js = export_json(words)
+    assert !js.contains("\\n\\n")
 }

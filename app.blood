@@ -3,7 +3,11 @@ namespace tiny
 @derive(Copy)
 pub enum Mode { Live, File }
 
+@derive(Copy, Eq, Show)
+pub enum Win { Main, Hud }
+
 pub enum Msg {
+    ToggleOverlay
     PickMode { ix: u64 }
     PickLanguage { ix: u64 }
     ToggleTheme
@@ -79,8 +83,12 @@ pub struct State {
     pub queue_failed: Vec<FailedInput> = []
     pub queue_generation: u64 = 0u64
     pub time_offset: f64 = 0.0
+    pub current_commit_words: u64 = 0u64
+    pub current_transcript_prefix: str = ""
+    pub current_edit_prefix: str = ""
     pub live_started_at: f64 = 0.0
     pub live_simulated: bool = false
+    pub overlay_open: bool = false
     pub history_enabled: bool = false
     pub edit_text: str = ""
     pub edit_dirty: bool = false
@@ -147,6 +155,8 @@ pub fn load_settings() -> State needs { std.sys.Env, std.sys.Fs } {
         if line == "mode=live" { s.mode = .Live }
         if line == "history=0" { s.history_enabled = false }
         if line == "history=1" { s.history_enabled = true }
+        if line == "panel=0" { s.overlay_open = false }
+        if line == "panel=1" { s.overlay_open = true }
     }
     s
 }
@@ -179,6 +189,8 @@ pub fn save_settings(s: State) needs { std.sys.Env, std.sys.Fs } {
     text.push(if s.mode is .File { "file" } else { "live" })
     text.push("\nhistory=")
     text.push(if s.history_enabled { "1" } else { "0" })
+    text.push("\npanel=")
+    text.push(if s.overlay_open { "1" } else { "0" })
     text.push("\n")
     let _ = write_text_atomic(path, text, 384u32)
 }
@@ -319,6 +331,28 @@ priv fn one_decimal(x: f64) -> str {
     std.text.fmt_f64_fixed(x, 1u64)
 }
 
+pub fn draw_overlay(s: State, mut v: ui.View<Msg>) {
+    let tk = theme_kind(s)
+    let base = if s.dark { ui.Color.from_rgb(0x000000u32, 1.0) } else { ui.Color.from_rgb(0xffffffu32, 1.0) }
+    let ink = if s.dark { ui.Color.from_rgb(0xffffffu32, 1.0) } else { ui.Color.from_rgb(0x000000u32, 1.0) }
+    let muted = if s.dark { ui.Color.from_rgb(0xadadadu32, 1.0) } else { ui.Color.from_rgb(0x474747u32, 1.0) }
+    let root = v.style(ui.Style { bg: .Some(base), pad: ui.Insets.all(10.0), radius: 10.0, border: .Some(muted), border_w: 1.0 })
+    let title = v.style(ui.Style { color: .Some(ink), font: ui.Font.sized(13.0, ui.FACE_SEMIBOLD) })
+    let small = v.style(ui.Style { color: .Some(muted), font: ui.Font.sized(10.0, ui.FACE_REGULAR) })
+    let body = v.style(ui.Style { color: .Some(ink), font: ui.Font.sized(12.0, ui.FACE_REGULAR) })
+    v.col("hudroot", ui.Box { h: .Fill, gap: 5.0, style: root }) { mut v =>
+        v.key(ui.KeyIn.Char { ch: 111u32 }, ui.Mods { cmd: true }, .ToggleOverlay)
+        v.row("hudhead", ui.Box { align: .Center, gap: 7.0 }) { mut v =>
+            v.text("hudtitle", if s.running { "Tiny · recording" } else { "Tiny · idle" }, title)
+            v.space()
+            v.text("hudtime", "${one_decimal(s.elapsed.to_f64())}s", small)
+        }
+        ui.kit.progress_bar(mut v, "hudlevel", s.level, 0.0, tk)
+        v.text("hudpartial", if s.partial.is_empty() { s.status.clone() } else { s.partial.clone() }, body)
+        v.text("hudhint", "Compact local window · Ctrl+O closes · no upload", small)
+    }
+}
+
 pub fn draw(s: State, mut v: ui.View<Msg>) {
     let tk = theme_kind(s)
     let base = if s.dark { ui.Color.from_rgb(0x000000u32, 1.0) } else { ui.Color.from_rgb(0xffffffu32, 1.0) }
@@ -333,13 +367,16 @@ pub fn draw(s: State, mut v: ui.View<Msg>) {
     let errst = v.style(ui.Style { color: .Some(if s.dark { ui.Color.from_rgb(0xff8a8au32, 1.0) } else { ui.Color.from_rgb(0x8f0000u32, 1.0) }), font: ui.Font.sized(12.0, ui.FACE_MEDIUM) })
     v.col("root", ui.Box { h: .Fill, gap: 10.0, style: root }) { mut v =>
         v.key(ui.KeyIn.Enter, ui.Mods { cmd: true }, if s.mode is .File { .StartFile } else { .StartLive })
+        v.key(ui.KeyIn.Char { ch: 49u32 }, ui.Mods { cmd: true }, .PickMode { ix: 0u64 })
+        v.key(ui.KeyIn.Char { ch: 50u32 }, ui.Mods { cmd: true }, .PickMode { ix: 1u64 })
+        v.key(ui.KeyIn.Char { ch: 111u32 }, ui.Mods { cmd: true }, .ToggleOverlay)
         v.key(ui.KeyIn.Char { ch: 116u32 }, ui.Mods { cmd: true }, .ToggleTheme)
         v.key(ui.KeyIn.Char { ch: 120u32 }, ui.Mods { cmd: true }, .ExportTxt)
         v.key(ui.KeyIn.Char { ch: 113u32 }, ui.Mods { cmd: true }, .WindowClose)
         if s.menu_open { v.key(ui.KeyIn.Escape, ui.Mods {}, .ToggleMenu) }
         v.row("head", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
             v.text("title", "Tiny", title)
-            v.text("subtitle", "offline speech transcription · Ctrl+Enter start · Ctrl+Q quit", small)
+            v.text("subtitle", "offline speech transcription · Ctrl+1/2 file/live · Ctrl+O panel · Ctrl+Enter start", small)
             v.space()
             ui.kit.button(mut v, "menu", "Menu", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .ToggleMenu)
             ui.kit.button(mut v, "theme", if s.dark { "White" } else { "Black" }, ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .ToggleTheme)
@@ -530,10 +567,29 @@ pub fn apply_event(mut s: State, move ev: EventJ) needs { std.sys.Env, std.sys.F
             s.transcript.push("[")
             s.transcript.push(stamp(adjusted[0].start, false))
             s.transcript.push("] ")
-            append_words(mut s.transcript, adjusted)
+            append_words(mut s.transcript, adjusted.clone())
             s.transcript.push("\n")
-            if !s.edit_dirty { append_words(mut s.edit_text, adjusted) }
+            if !s.edit_dirty { append_words(mut s.edit_text, adjusted.clone()) }
+            s.current_commit_words += adjusted.len()
             for w in adjusted { s.words.push(w.clone()) }
+        }
+    } else if ev.type == "replace" {
+        let adjusted: Vec<WordJ> = []
+        for w in ev.words {
+            let x = w.clone()
+            x.start += s.time_offset
+            x.end += s.time_offset
+            adjusted.push(x)
+        }
+        let keep = if s.words.len() >= s.current_commit_words { s.words.len() - s.current_commit_words } else { 0u64 }
+        s.words = s.words.slice(0u64, keep)
+        s.current_commit_words = adjusted.len()
+        for w in adjusted.clone() { s.words.push(w.clone()) }
+        s.transcript = s.current_transcript_prefix.clone()
+        append_timestamped_transcript(mut s.transcript, adjusted.clone())
+        if !s.edit_dirty {
+            s.edit_text = s.current_edit_prefix.clone()
+            append_words(mut s.edit_text, adjusted)
         }
     } else if ev.type == "progress" {
         if ev.total > 0.0 { s.progress = (ev.done / ev.total).min(1.0).to_f32() }
@@ -608,6 +664,9 @@ pub fn poll_bridge(mut s: State, mut child: Option<std.sys.IoChild>) needs { std
 
 pub fn send_one_file(mut s: State, mut child: Option<std.sys.IoChild>, path: str) -> bool needs { std.sys.Process, std.sys.Env } {
     s.request += 1u64
+    s.current_commit_words = 0u64
+    s.current_transcript_prefix = s.transcript.clone()
+    s.current_edit_prefix = s.edit_text.clone()
     let line = file_json(s.request, path, lang_code(s.lang_choice), 4u64, parse_hotwords(s.hotwords))
     send_bridge_line(mut child, line)
 }
@@ -659,10 +718,13 @@ pub fn start_live_job(mut s: State, mut child: Option<std.sys.IoChild>, mut cmds
         s.running = true
         s.paused = false
         s.progress = 0.0
-        s.live_simulated = device.starts_with("inject:") || device.starts_with("injectrt:")
+        s.live_simulated = device.starts_with("inject:") || device.starts_with("injectrt:") || device.starts_with("mock")
         s.poll_count = 0u64
         s.poll_flush = 0u64
         s.time_offset = 0.0
+        s.current_commit_words = 0u64
+        s.current_transcript_prefix = s.transcript.clone()
+        s.current_edit_prefix = s.edit_text.clone()
         s.status = if s.live_simulated { "Injected fixture running; this is not a microphone." } else { "Microphone requested. Speak now." }
         cmds.after(std.time.millis(50), .Tick)
     } else {
@@ -715,6 +777,11 @@ pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option
         }
         .ToggleTheme => { s.dark = !s.dark; save_settings(s) }
         .ToggleMenu => { if s.menu_open { s.menu_open = false } else { s.menu_open = true; s.device_menu_open = false } }
+        .ToggleOverlay => {
+            s.overlay_open = !s.overlay_open
+            s.status = if s.overlay_open { "Compact live window opened locally; Ctrl+O closes it. Global hotkeys are unsupported by the Linux Blood host." } else { "Compact live window closed." }
+            save_settings(s)
+        }
         .ToggleHistory => {
             s.history_enabled = !s.history_enabled
             save_settings(s)

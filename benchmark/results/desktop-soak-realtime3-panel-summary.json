@@ -1,0 +1,21 @@
+{
+  "label": "3-minute realtime injected desktop+bridge profile with compact status window open; not microphone evidence",
+  "hardware": {
+    "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "logical_cpus": 8
+  },
+  "active_window_seconds": [
+    5,
+    185
+  ],
+  "active_samples": 176,
+  "active_cpu_p50_percent": 138.9687645249447,
+  "active_cpu_p95_percent": 201.4905588170558,
+  "peak_rss_kib": 327264,
+  "rss_near_end_kib": 268728,
+  "peak_threads": 54,
+  "post_input_idle_cpu_p50_percent": 0.0,
+  "ui_observed_done": "180.5 s audio in 180.7 s wall clock (1.0x realtime)",
+  "cleanup": "Ctrl+Q exited both UI and bridge in manual check"
+}

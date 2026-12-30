@@ -33,16 +33,33 @@ pub fn main() -> u8 {
     } else {
         provide { ui.WindowHost, std.sys.SystemProcess, std.sys.SystemEnv, std.sys.SystemFs } {
             let child: Option<std.sys.IoChild> = .None
-            let r = ui.app.Runner.open<ui.app.Main, Msg>()
+            let r = ui.app.Runner.open<Win, Msg>()
             defer r.close()
             let s = load_settings()
             while r.next(mut s,
-                { _state, mut sh => { sh.window(ui.app.MAIN, "Tiny", 760.0, 560.0)
+                { state, mut sh => {
+                    sh.window_with(.Main, "Tiny", ui.app.WindowSpec {
+                        kind: .Standard { initial_size: ui.Size.new(760.0, 560.0) },
+                        theme: theme_kind(state),
+                    })
                     sh.on_close(.WindowClose)
+                    if state.overlay_open {
+                        sh.window_with(.Hud, "Tiny Live", ui.app.WindowSpec {
+                            kind: .Standard {
+                                initial_size: ui.Size.new(540.0, 104.0),
+                                initial_origin: .Some(ui.app.Point.new(24.0, 24.0)),
+                                visible: true,
+                            },
+                            theme: theme_kind(state),
+                        })
+                        sh.on_close(.ToggleOverlay)
+                    }
                     sh.on_quit(.WindowClose) } },
-                { _win, state, mut v => { draw(state, mut v) } },
+                { win, state, mut v => {
+                    if win is .Main { draw(state, mut v) } else { draw_overlay(state, mut v) }
+                } },
                 |mut state, move m, mut cmds| { on(mut state, move m, mut cmds, mut child) }) {
-                apply_clipboard_requests(mut s, r.window_handle(ui.app.MAIN))
+                apply_clipboard_requests(mut s, r.window_handle(.Main))
             }
             shutdown_child(move child)
             0u8

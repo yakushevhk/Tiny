@@ -136,6 +136,57 @@ def main():
  ratio=(dn or {}).get('audio',0.0)/max_input if max_input else 0.0
  checks['injected_pause_resume']={'pass':bool(st and dn and not dn.get('cancelled')) and max_input>1.0 and ratio<0.8,'simulated_input':bool((st or {}).get('simulated_input')),'not_microphone':True,'max_input_at':max_input,'recognized_audio':(dn or {}).get('audio'),'ratio':ratio,'level_events':len(levels)}
 
+ # Injected-file live finish must emit the upstream full-context Replace event.
+ # This is not microphone evidence; it guards the streaming partial/commit
+ # correction contract consumed by the Blood UI.
+ para=Path('fixtures/piper-ru-paragraphs.flac')
+ if para.exists():
+  before=len(ev)
+  req({'type':'live_start','request':46,'device':'inject:'+str(para),'lang':'ru','beam':4,'hotwords':[]})
+  st=wait(ev,lambda e:e.get('type')=='started' and e.get('request')==46,8)
+  dn=wait(ev,lambda e:e.get('type')=='done' and e.get('request')==46,30)
+  recent=[e for e in ev[before:] if e.get('request')==46]
+  commits=[e for e in recent if e.get('type')=='commit']
+  reps=[e for e in recent if e.get('type')=='replace']
+  commit_words=sum(len(e.get('words',[])) for e in commits)
+  rep_words=sum(len(e.get('words',[])) for e in reps)
+  newline_words=sum(1 for e in reps for w in e.get('words',[]) if '\n' in w.get('text',''))
+  checks['injected_live_replace']={'pass':bool(st and dn and reps and rep_words>=commit_words and newline_words>0),'simulated_input':bool((st or {}).get('simulated_input')),'not_microphone':True,'commit_words':commit_words,'replace_words':rep_words,'newline_words':newline_words,'replace_events':len(reps)}
+ else:
+  checks['injected_live_replace']={'pass':False,'error':'piper-ru-paragraphs fixture missing'}
+
+ # Deterministic local capture failure mocks. These are not devices and not
+ # microphone evidence; they exercise the same terminal/error contracts used
+ # by cpal permission, missing-device, input-gap and hot-unplug failures.
+ for request,device,key,needle_text in [
+  (60,'mock:denied','mock_permission_denied','permission denied'),
+  (61,'mock:no-device','mock_no_device','no input audio device'),
+ ]:
+  before=len(ev)
+  req({'type':'live_start','request':request,'device':device,'lang':'ru','beam':4,'hotwords':[]})
+  er=wait(ev,lambda e,r=request,n=needle_text:e.get('type')=='error' and e.get('request')==r and n in e.get('message',''),5)
+  recent=ev[before:]
+  checks[key]={'pass':bool(er),'mock':True,'not_microphone':True,'error':er,'started':any(e.get('type')=='started' and e.get('request')==request for e in recent)}
+
+ before=len(ev)
+ req({'type':'live_start','request':62,'device':'mockunplug:'+str(Path(a.speech).resolve()),'lang':'ru','beam':4,'hotwords':[]})
+ st=wait(ev,lambda e:e.get('type')=='started' and e.get('request')==62,8)
+ dn=wait(ev,lambda e:e.get('type')=='done' and e.get('request')==62,12)
+ recent=[e for e in ev[before:] if e.get('request')==62]
+ er=[e for e in recent if e.get('type')=='error' and 'hot-unplug' in e.get('message','')]
+ checks['mock_hot_unplug']={'pass':bool(st and dn and er and not dn.get('cancelled')),'mock':True,'not_microphone':True,'simulated_input':bool((st or {}).get('simulated_input')),'errors':er,'done':dn}
+
+ before=len(ev)
+ req({'type':'live_start','request':63,'device':'mockdropout:'+str(Path(a.speech).resolve()),'lang':'ru','beam':4,'hotwords':[]})
+ st=wait(ev,lambda e:e.get('type')=='started' and e.get('request')==63,8)
+ dn=wait(ev,lambda e:e.get('type')=='done' and e.get('request')==63,15)
+ recent=[e for e in ev[before:] if e.get('request')==63]
+ levels=[e for e in recent if e.get('type')=='level']
+ gaps=[b.get('at',0.0)-a.get('at',0.0) for a,b in zip(levels,levels[1:])]
+ errors=[e for e in recent if e.get('type')=='error']
+ max_gap=max(gaps or [0.0])
+ checks['mock_capture_dropout']={'pass':bool(st and dn and not dn.get('cancelled') and not errors and max_gap>0.7),'mock':True,'not_microphone':True,'simulated_input':bool((st or {}).get('simulated_input')),'max_input_gap':max_gap,'level_events':len(levels),'errors':errors,'done':dn}
+
  # repeated sessions in one process
  ok=0
  for ix in range(30,36):

@@ -129,3 +129,47 @@ fn append_trimmed(delay_left: &mut usize, mut got: Vec<f32>, out: &mut Vec<f32>)
     }
     out.extend_from_slice(&got);
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mono_interleaved_downmixes_and_rejects_bad_channels() {
+        let x = mono_interleaved(&[1.0, -1.0, 0.5, -0.5], 2).unwrap();
+        assert_eq!(x, vec![0.0, 0.0]);
+        assert!(mono_interleaved(&[0.0], 0).is_err());
+        assert!(mono_interleaved(&[0.0], 33).is_err());
+    }
+
+    #[test]
+    fn streaming_resampler_common_capture_rates_finish_finite() {
+        for rate in [8_000, 24_000, 44_100, 48_000] {
+            let mut r = StreamingResampler::new(rate).unwrap();
+            let n = rate as usize / 2;
+            let input: Vec<f32> = (0..n)
+                .map(|i| (i as f32 * 440.0 * 2.0 * std::f32::consts::PI / rate as f32).sin() * 0.2)
+                .collect();
+            let mut out = Vec::new();
+            for chunk in input.chunks(197) {
+                r.push(chunk, &mut out).unwrap();
+            }
+            r.flush(&mut out).unwrap();
+            assert!(out.iter().all(|x| x.is_finite()));
+            let expected = TARGET_RATE as usize / 2;
+            let delta = out.len().abs_diff(expected);
+            assert!(
+                delta <= 256,
+                "rate {rate}: got {} samples, expected about {expected}",
+                out.len()
+            );
+            assert!(out.iter().any(|x| x.abs() > 0.01));
+        }
+    }
+
+    #[test]
+    fn streaming_resampler_rejects_invalid_rates() {
+        assert!(StreamingResampler::new(0).is_err());
+        assert!(StreamingResampler::new(768_001).is_err());
+    }
+}

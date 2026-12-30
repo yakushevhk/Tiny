@@ -73,6 +73,10 @@ pub fn render_events(events: Vec<EventJ>) -> (str, str, bool) {
     let cancelled = false
     for ev in events {
         if ev.type == "commit" { append_words(mut text, ev.words) }
+        if ev.type == "replace" {
+            text = ""
+            append_words(mut text, ev.words)
+        }
         if ev.type == "error" { err = ev.message.clone() }
         if ev.type == "done" { cancelled = ev.cancelled }
     }
@@ -161,6 +165,9 @@ pub fn cli_main() -> u8 needs { std.sys.Env, std.sys.Stdio, std.sys.Process, std
     let words: Vec<WordJ> = []
     for ev in events {
         if ev.type == "commit" {
+            for w in ev.words { words.push(w.clone()) }
+        } else if ev.type == "replace" {
+            words.clear()
             for w in ev.words { words.push(w.clone()) }
         }
     }

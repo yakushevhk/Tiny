@@ -24,6 +24,14 @@ struct AudioChunk {
     at_input: f32,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum InjectionMode {
+    Fast,
+    Realtime,
+    MockDropout,
+    MockUnplug,
+}
+
 pub fn enumerate_devices() -> Vec<DeviceOut> {
     let mut out = Vec::new();
     for host_id in cpal::available_hosts() {
@@ -109,12 +117,27 @@ fn run_live_inner(
     let dropped = Arc::new(AtomicU64::new(0));
     let injected = device
         .strip_prefix("injectrt:")
-        .map(|p| (p, true))
-        .or_else(|| device.strip_prefix("inject:").map(|p| (p, false)));
-    let mut producer = if let Some((path, realtime)) = injected {
+        .map(|p| (p, InjectionMode::Realtime))
+        .or_else(|| {
+            device
+                .strip_prefix("inject:")
+                .map(|p| (p, InjectionMode::Fast))
+        })
+        .or_else(|| {
+            device
+                .strip_prefix("mockdropout:")
+                .map(|p| (p, InjectionMode::MockDropout))
+        })
+        .or_else(|| {
+            device
+                .strip_prefix("mockunplug:")
+                .map(|p| (p, InjectionMode::MockUnplug))
+        });
+    let mut producer = if let Some((path, mode)) = injected {
         Producer::Injection(start_injection(
+            request,
             path.to_string(),
-            realtime,
+            mode,
             tx.clone(),
             ctl.clone(),
             dropped.clone(),
@@ -316,7 +339,7 @@ impl Producer {
     fn capture_failed(&self) -> bool {
         match self {
             Producer::Cpal(p) => p.failed.load(Ordering::SeqCst),
-            Producer::Injection(_) => false,
+            Producer::Injection(p) => p.failed.load(Ordering::SeqCst),
         }
     }
 }
@@ -374,6 +397,12 @@ fn start_capture(
     ctl: JobControl,
     dropped: Arc<AtomicU64>,
 ) -> Result<CpalProducer, String> {
+    if device_sel == "mock:denied" {
+        return Err("mock microphone permission denied".to_string());
+    }
+    if device_sel == "mock:no-device" {
+        return Err("mock no input audio device".to_string());
+    }
     let host = cpal::default_host();
     let device = if device_sel == "default" || device_sel.is_empty() {
         host.default_input_device()
@@ -462,6 +491,7 @@ fn start_capture(
 struct InjectionProducer {
     path: String,
     finished: Arc<std::sync::atomic::AtomicBool>,
+    failed: Arc<AtomicBool>,
     cancel: Arc<std::sync::atomic::AtomicBool>,
     handle: Option<thread::JoinHandle<()>>,
 }
@@ -476,15 +506,18 @@ impl InjectionProducer {
 }
 
 fn start_injection(
+    request: u64,
     path: String,
-    realtime: bool,
+    mode: InjectionMode,
     tx: SyncSender<AudioChunk>,
     ctl: JobControl,
     dropped: Arc<AtomicU64>,
 ) -> Result<InjectionProducer, String> {
     let finished = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let failed = Arc::new(AtomicBool::new(false));
     let cancel = Arc::new(std::sync::atomic::AtomicBool::new(false));
     let finished2 = finished.clone();
+    let failed2 = failed.clone();
     let cancel2 = cancel.clone();
     let ctl2 = ctl.clone();
     let path2 = path.clone();
@@ -496,8 +529,23 @@ fn start_injection(
                 if cancel2.load(Ordering::SeqCst) || ctl2.cancel.load(Ordering::SeqCst) {
                     return Err("cancelled".into());
                 }
-                send_chunk(&tx, part.to_vec(), 16_000, &mut frames_before, &dropped);
-                if realtime {
+                let input_at = frames_before as f32 / 16_000.0;
+                if mode == InjectionMode::MockUnplug && input_at >= 1.5 {
+                    failed2.store(true, Ordering::SeqCst);
+                    emit_error(
+                        Some(request),
+                        "mock hot-unplug: capture device removed".to_string(),
+                    );
+                    return Err("cancelled".into());
+                }
+                let in_dropout =
+                    mode == InjectionMode::MockDropout && input_at >= 1.0 && input_at < 2.0;
+                if in_dropout {
+                    frames_before += part.len() as u64;
+                } else {
+                    send_chunk(&tx, part.to_vec(), 16_000, &mut frames_before, &dropped);
+                }
+                if mode != InjectionMode::Fast {
                     // Realtime injected soak/latency mode: pace by the amount of
                     // audio already emitted, not by a fixed decode-dependent sleep.
                     let target = Duration::from_secs_f64(frames_before as f64 / 16_000.0);
@@ -524,6 +572,7 @@ fn start_injection(
     Ok(InjectionProducer {
         path,
         finished,
+        failed,
         cancel,
         handle: Some(handle),
     })

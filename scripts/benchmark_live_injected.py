@@ -29,6 +29,16 @@ def pct(xs,p):
     xs=sorted(xs); k=(len(xs)-1)*p/100; lo=int(k); hi=min(lo+1,len(xs)-1); f=k-lo
     return xs[lo]*(1-f)+xs[hi]*f
 
+def bootstrap_ci(values, iterations=1000, seed=17):
+    vals=list(values)
+    if not vals: return [0.0,0.0]
+    import random
+    rng=random.Random(seed); n=len(vals); means=[]
+    for _ in range(iterations):
+        means.append(sum(vals[rng.randrange(n)] for _ in range(n))/n)
+    means.sort()
+    return [means[int(0.025*(iterations-1))],means[int(0.975*(iterations-1))]]
+
 def lev(a,b):
     if len(a)<len(b): a,b=b,a
     prev=list(range(len(b)+1))
@@ -38,7 +48,16 @@ def lev(a,b):
         prev=cur
     return prev[-1]
 
-def wtext(ws): return ' '.join(w.get('text','') for w in ws).strip()
+def wtext(ws):
+    out=''
+    for w in ws:
+        text=w.get('text','')
+        if text in ('\n','\n\n'):
+            out=out.rstrip(' ')+text
+            continue
+        if out and not w.get('join') and not out.endswith('\n'): out+=' '
+        out+=text
+    return out.strip()
 def partial_text(e): return (wtext(e.get('open',[]))+' '+wtext(e.get('tail',[]))).strip()
 
 def choose(rows,per_lang):
@@ -51,7 +70,7 @@ def choose(rows,per_lang):
     out=[]
     for lang in sorted(by):
         keys=order[lang]
-        if per_lang>=len(keys):
+        if per_lang>len(keys):
             for key in keys: out.extend(by[lang][key])
             continue
         # Pick evenly spaced utterance scripts and cycle variants independently,
@@ -120,7 +139,15 @@ def main():
         first_commit=next((e for e in commits if '_received_at' in e),None)
         final_wall=(done.get('_received_at',t0)-t0) if done and '_received_at' in done else (done.get('elapsed',0) if done else 0)
         final_words=[]
-        for c in commits: final_words.extend(c.get('words',[]))
+        committed_before_replace=[]
+        replace_edit_distance=0
+        for e in evs:
+            if e.get('type')=='commit':
+                final_words.extend(e.get('words',[]))
+            elif e.get('type')=='replace':
+                committed_before_replace=list(final_words)
+                final_words=list(e.get('words',[]))
+                replace_edit_distance=lev(wtext(committed_before_replace).split(),wtext(final_words).split())
         hyp=wtext(final_words)
         rw=metric_words(row.get('ref','')) if metric_words else []
         hw=metric_words(hyp) if metric_words else []
@@ -132,19 +159,21 @@ def main():
             'time_to_first_partial_wall':(first_partial['_received_at']-t0) if first_partial else 0,
             'time_to_first_commit_wall':(first_commit['_received_at']-t0) if first_commit else 0,
             'time_to_final_wall':final_wall,
-            'partials':len(partials),'commits':len(commits),'replaces':len(replaces),
+            'partials':len(partials),'commits':len(commits),'replaces':len(replaces),'replace_edit_distance':replace_edit_distance,
             'overflow_events':sum(1 for e in evs if e.get('type')=='overflow'),
             'partial_edit_total':sum(edits),'partial_edit_mean':sum(edits)/max(1,len(edits)),
             'error':done.get('error') if done else 'timeout'})
         print(f"{ix}/{len(rows)}")
     send({'type':'shutdown'}); proc.stdin.close(); proc.wait(timeout=5)
     valid=[r for r in results if r.get('done') and not r['done'].get('error')]
+    valid_speech=[r for r in valid if r.get('bucket')!='non-speech control']
+    valid_non_speech=[r for r in valid if r.get('bucket')=='non-speech control']
     def agg(xs):
         z=xs
-        return {'n':len(z),'ttfp_p50':pct([r['time_to_first_partial_wall'] for r in z if r['time_to_first_partial_wall']],50),'ttfp_p95':pct([r['time_to_first_partial_wall'] for r in z if r['time_to_first_partial_wall']],95),'ttf_p50':pct([r['time_to_final_wall'] for r in z],50),'ttf_p95':pct([r['time_to_final_wall'] for r in z],95),'audio_rtf_p50':pct([(r['done'].get('realtime_factor',0) if r.get('done') else 0) for r in z],50),'partials_mean':statistics.mean([r['partials'] for r in z]) if z else 0,'partial_edit_mean':statistics.mean([r['partial_edit_mean'] for r in z]) if z else 0,'replaces_total':sum(r['replaces'] for r in z),'overflow_rows':sum(r['overflow_events']>0 for r in z),'wer':sum(r.get('wer',0) for r in z)/max(1,len(z)),'first_missing':sum(bool(r.get('first_missing')) for r in z),'last_missing':sum(bool(r.get('last_missing')) for r in z),'empty_hyp':sum(bool(r.get('empty_hyp')) for r in z)}
+        return {'n':len(z),'ttfp_p50':pct([r['time_to_first_partial_wall'] for r in z if r['time_to_first_partial_wall']],50),'ttfp_p95':pct([r['time_to_first_partial_wall'] for r in z if r['time_to_first_partial_wall']],95),'ttf_p50':pct([r['time_to_final_wall'] for r in z],50),'ttf_p95':pct([r['time_to_final_wall'] for r in z],95),'audio_rtf_p50':pct([(r['done'].get('realtime_factor',0) if r.get('done') else 0) for r in z],50),'partials_mean':statistics.mean([r['partials'] for r in z]) if z else 0,'partial_edit_mean':statistics.mean([r['partial_edit_mean'] for r in z]) if z else 0,'replaces_total':sum(r['replaces'] for r in z),'replace_edit_total':sum(r.get('replace_edit_distance',0) for r in z),'replace_corrected_rows':sum(r.get('replace_edit_distance',0)>0 for r in z),'wer_ci95':bootstrap_ci([r.get('wer',0) for r in z]),'ttfp_mean_ci95':bootstrap_ci([r['time_to_first_partial_wall'] for r in z if r['time_to_first_partial_wall']]),'ttf_mean_ci95':bootstrap_ci([r['time_to_final_wall'] for r in z]),'overflow_rows':sum(r['overflow_events']>0 for r in z),'wer':sum(r.get('wer',0) for r in z)/max(1,len(z)),'first_missing':sum(bool(r.get('first_missing')) for r in z),'last_missing':sum(bool(r.get('last_missing')) for r in z),'empty_hyp':sum(bool(r.get('empty_hyp')) for r in z)}
     out=Path(a.out); out.mkdir(parents=True,exist_ok=True)
     (out/'results.jsonl').write_text(''.join(json.dumps(r,ensure_ascii=False)+'\n' for r in results))
-    summary={'rows':len(results),'valid':len(valid),'simulated_input':True,'not_microphone':True,'note':'injected files are paced by the test harness and are not genuine microphone latency','gain_mode':a.gain_mode,'vad_dynamic':a.vad_dynamic,'vad_on':a.vad_on,'vad_off':a.vad_off,'realtime_paced':a.realtime,'overall':agg(valid),'by_lang':{k:agg([r for r in valid if r['lang']==k]) for k in sorted({r['lang'] for r in valid})},'stderr':''.join(errors)}
+    summary={'rows':len(results),'valid':len(valid),'simulated_input':True,'not_microphone':True,'note':'injected files are paced by the test harness and are not genuine microphone latency','gain_mode':a.gain_mode,'vad_dynamic':a.vad_dynamic,'vad_on':a.vad_on,'vad_off':a.vad_off,'realtime_paced':a.realtime,'overall':agg(valid_speech),'non_speech':agg(valid_non_speech),'by_lang':{k:agg([r for r in valid if r['lang']==k]) for k in sorted({r['lang'] for r in valid})},'stderr':''.join(errors)}
     (out/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n')
     print(json.dumps({'rows':len(results),'valid':len(valid),'ttf_p50':summary['overall']['ttf_p50'],'out':str(out)},indent=2))
 if __name__=='__main__': main()

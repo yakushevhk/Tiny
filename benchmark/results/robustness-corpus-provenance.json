@@ -1,0 +1,18 @@
+{
+  "generator": "scripts/generate_robustness_corpus.py",
+  "manifest_sha256": "d77451046d3314e1f6ae5a746d6c8a2217ace9c4ca68090b126f030877f6438e",
+  "rows": 178,
+  "speech": "100% synthetic Piper TTS; no human speech, private recordings, music, or proprietary audio",
+  "split_policy": "speaker-script level, stratified one heldout script per bucket; all perturbation variants of a script stay in that script's split",
+  "whisper": "No human whisper rows. Quiet rows are gain-reduced ordinary synthetic speech and fast rows are digital tempo perturbations.",
+  "voice": {
+    "name": "piper:dmitri",
+    "license": "MIT (rhasspy/piper-voices repository metadata); upstream voice-data provenance not further specified",
+    "model_sha256": "9ed9941bac7373f2ec1be36627e0e71a349a59ca5522d4363fd50701db05193a",
+    "config_sha256": "c3741c9c1558fc38e902fd80d39155c32a7d019d7d17e3a43eac66b7bd3fbe09"
+  },
+  "environment": {
+    "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+    "python": "3.10.12"
+  }
+}

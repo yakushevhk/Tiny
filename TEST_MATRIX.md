@@ -6,11 +6,11 @@ Legend: PASS = verified in this Linux VM, PARTIAL = implemented but not sufficie
 |---|---|---|---|
 | build | Blood `check` | PASS | rc=0 on Linux x86_64 at the current head |
 | build | Blood `lint` | PASS | rc=0, zero findings |
-| build | Blood native executable | PASS | `blood build` produced a 2.0 MiB Linux executable |
-| unit | transcript/export/protocol Blood tests | PASS | `blood test`, 6/6 |
-| unit | Rust bridge protocol/gain-bound tests | PASS | `cargo test --release`, 4/4 |
+| build | Blood native executable | PASS | `blood build` produced a 2.1 MiB Linux executable |
+| unit | transcript/export/protocol Blood tests | PASS | `blood test`, 8/8 at current head |
+| unit | Rust bridge protocol/resampler tests | PASS | `cargo test --release`, 7/7 at current head |
 | bridge | file + injected-live smoke | PASS | `scripts/bridge_smoke.py` with committed synthetic Piper fixture |
-| bridge | stress malformed/silence/cancel/repeat | PASS | final same-head run 11/11; raw artifact `benchmark/results/bridge-stress-final.json` |
+| bridge | stress malformed/silence/cancel/repeat/replace/mocks | PASS | final same-head run 16/16, including mock permission/no-device/dropout/hot-unplug and newline replacement checks; raw artifact `benchmark/results/bridge-stress-final.json` |
 | bridge | orphan inference after parent death | PASS | direct reproducer: bridge processing 30 min Opus terminated within 1 s after parent `kill -9`; normal CLI batch still passes |
 | file | Russian WAV transcription | PASS | GUI and CLI transcribe diagnostic/committed fixtures |
 | file | Opus-in-Ogg decode | PASS | controlled ffmpeg fallback; benchmark rows transcribe instead of decoder error |
@@ -28,9 +28,9 @@ Legend: PASS = verified in this Linux VM, PARTIAL = implemented but not sufficie
 | live | injected fixture start/stop/final flush | PASS | smoke/realtime harness; clearly labelled `simulated_input:true` / “not microphone” |
 | live | realtime paced injected input | PASS | `injectrt:` used for latency and the desktop+bridge soak; explicitly not microphone |
 | live | real microphone capture | BLOCKED | no microphone available in this VM |
-| live | permissions/denial | BLOCKED | requires real OS microphone hardware/permission state |
+| live | permissions/denial | PARTIAL/BLOCKED | deterministic `mock:denied`/`mock:no-device` terminal errors pass in stress; real OS permission prompts require hardware/platform access |
 | live | device list/select | PARTIAL | Devices control exercised; virtual ALSA null path tested in stress; real microphone selection unavailable |
-| live | hot-unplug | BLOCKED | requires hardware |
+| live | hot-unplug | PARTIAL/BLOCKED | deterministic `mockunplug:` error/unplug contract passes in stress; real hardware removal remains untested |
 | live | bounded queue/backpressure | PASS virtual/injected | bounded `sync_channel(64)` plus overflow event; virtual ALSA null forced overflow/drops in stress, not microphone hardware |
 | live | pause/resume | PASS injected/virtual, hardware-untested | injected pause drop validated; paused audio intentionally discarded |
 | UI | native Blood rendered window | PASS | real Linux window screenshots, no HTML/Electron substitute |
@@ -39,10 +39,11 @@ Legend: PASS = verified in this Linux VM, PARTIAL = implemented but not sufficie
 | UI | accessibility contrast | PASS calculated | primary text contrast 21.0:1 in both themes; secondary muted text 9.36:1 black / 9.29:1 white; error text 9.25:1 black / 9.69:1 white |
 | UI | resize small/large and HiDPI | PASS/BLOCKED | real native large-window screenshots and `docs/screenshots/resize-small-white.png` (550x500) verified; controls remained usable/wrapped without a frozen layout; no HiDPI display is available in this VM |
 | UI | timestamps in transcript | PASS | commit lines prefixed with `[hh:mm:ss.mmm]`; visible in committed screenshots |
-| UI | keyboard shortcuts and search | PASS/PARTIAL | Ctrl+Enter started file transcription, Ctrl+X exported TXT twice with unique suffixes, Ctrl+T theme and Ctrl+Q quit verified; pointer click matrix covered file/live/theme/cancel/export/quit; search typed manually and counted matches; exhaustive key-focus traversal remains partial |
+| UI | keyboard shortcuts and search | PASS/PARTIAL | Ctrl+Enter started file transcription, Ctrl+1/Ctrl+2 switched File/Live modes, Ctrl+O opened/closed the compact status window, Ctrl+X exported TXT twice with unique suffixes, Ctrl+T theme and Ctrl+Q quit verified; pointer click matrix covered file/live/theme/cancel/export/quit; search typed manually and counted matches; exhaustive key-focus traversal remains partial |
 | UI | editable/selectable transcript | PARTIAL | genuine official single-line TextField manually edited in Linux UI; full multiline editor remains blocked by Blood editor ownership API |
 | UI | clipboard copy paragraph/all | PASS manual Linux | official Runner host clipboard write pasted into external Chrome address bar; paragraph selection logic unit-tested |
 | UI | in-window menu | PASS manual Linux | real click on Menu opened official `ui.kit.menu`; Switch theme action executed and menu closed; screenshot `docs/screenshots/menu-black.png` |
+| UI | compact live status panel | PASS/PARTIAL | real second native window renders status/level/partial text and persists across restart; it is `WindowKind.Standard` because official `FloatingPanel`/`OverlayHud` render black on this Linux X11 fallback; system-wide hotkeys are Linux-host stubs, so Ctrl+O is in-window only |
 | UI | local history opt-in/delete | PASS manual Linux | opt-in saved mode-0600 JSON in mode-0700 dir; Delete removed history; symlinked history dir produced “Could not save local history” and did not write through; deleting the symlink did not delete target canary |
 | privacy | silence hallucination | PASS fixture | digital silence produced zero words in stress/fixed-VAD probes |
 | privacy | white-noise hallucination | PASS fixture | synthetic white noise produced zero words in stress/fixed-VAD probes |
@@ -55,6 +56,7 @@ Legend: PASS = verified in this Linux VM, PARTIAL = implemented but not sufficie
 | benchmark | natural FLEURS validation full en/ru/uk split | PASS | 1075/1075 rows valid, CC-BY-SA-4.0 local cache, artifacts committed; Common Voice 17 blocked by separate Mozilla Data Collective access/terms; not integrated |
 | benchmark | paired quality/latency CIs | PASS | fixed-VAD file/live, gain rejection, hotword score, and quiet-onset comparisons committed under `benchmark/results/compare-edge-*.json` |
 | benchmark | controlled degradation corpus | PASS | 144 rows (36 base x clean/clip/echo/Opus16k) measured with paired CIs; echo degrades WER, Opus16k not worse in this controlled sample; artifacts `degradation-*` and `compare-degradation-*` |
+| benchmark | reproducible Russian rapid/quiet/noise/rate robustness corpus | PASS synthetic | 178 rows (110 dev speech, 66 heldout speech, 2 non-speech), exact manifest/provenance/checksums committed; human rapid speech and human whisper explicitly not claimed |
 | platform | Linux x86_64 | PASS/PARTIAL | development VM only; real microphone impossible here |
 | platform | macOS arm64 | PARTIAL | hosted CI compile, Rust tests/build, Blood check/lint/test/build, checksum download, and injected bridge smoke can pass when runner capacity is available; no manual UI, real microphone, audio-device, permission, or performance verification is claimed |
 | platform | Windows x86_64 | TODO | not claimed |
@@ -63,11 +65,11 @@ Legend: PASS = verified in this Linux VM, PARTIAL = implemented but not sufficie
 
 - `blood check`: pass.
 - `blood lint`: pass with zero findings.
-- `blood test`: 6/6 pass.
+- `blood test`: 8/8 pass.
 - `blood build`: pass.
 - `cargo fmt --check`: pass for bridge-owned sources.
-- `cargo test --release`: 4/4 pass.
-- `scripts/bridge_stress.py`: 11/11 pass with fixed VAD `0.08/0.04` and context score `3.0` for the unrelated-hotword negative test.
+- `cargo test --release`: 7/7 pass.
+- `scripts/bridge_stress.py`: 16/16 pass with fixed VAD `0.08/0.04` and context score `3.0` for the unrelated-hotword negative test.
 - Realtime soak: 30 minutes of realtime injected input completed without UI freeze; active aggregate CPU p50 was 119.46% of one logical core and terminal idle CPU was 0%. This is software-renderer injected evidence, not hardware/microphone evidence.
 - Native close/quit: actual decorated-window close and explicit Quit both exited the UI; no `tiny-bridge` process remained. `xdotool windowclose` is not treated as evidence because it can destroy the X11 client window without reproducing the real WM close path.
 - Keyboard/export: Ctrl+Enter started a real file transcription; pressing Ctrl+Enter again during active recognition was rejected visibly (`A recognition job is already active`) instead of corrupting queue state. Ctrl+X wrote TXT and a second Ctrl+X wrote a unique `.txt.1` sibling without overwriting. Temporary export artifacts were removed.
