@@ -62,7 +62,7 @@ fn recognize_cmd(rules_path: str, audio_path: str) -> u8 needs { std.sys.Fs, std
     let frames = frontend_sequence_uv(pcm.samples)
     let frame_count = frames.len()
     if recognize_samples_any(pcm.samples, rules) is .Some(m) {
-        std.sys.Stdio.write_out("{\"type\":\"final\",\"label\":\"${m.label}\",\"text\":\"${m.text}\",\"accepted\":${bool_text(m.accepted)},\"rejected\":${bool_text(m.rejected)},\"distance\":${m.distance},\"margin\":${m.margin},\"frames\":${frame_count}}\n") ?? ()
+        std.sys.Stdio.write_out("{\"type\":\"final\",\"label\":\"${m.label}\",\"text\":\"${m.text}\",\"accepted\":${bool_text(m.accepted)},\"rejected\":${bool_text(m.rejected)},\"distance\":${m.distance},\"margin\":${m.margin},\"speech_distance\":${m.speech_distance},\"speech_margin\":${m.speech_margin},\"frames\":${frame_count}}\n") ?? ()
         0u8
     } else {
         std.sys.Stdio.write_out("{\"type\":\"unknown\",\"accepted\":false,\"rejected\":true,\"frames\":${frame_count}}\n") ?? ()
@@ -136,7 +136,7 @@ fn batch_cmd(rules_path: str, manifest_path: str, wanted_split: str) -> u8 needs
             let .Some(pcm) = load_audio(row.path) else { continue }
             let frames = frontend_sequence_uv(pcm.samples)
             if recognize_samples_any(pcm.samples, rules) is .Some(m) {
-                std.sys.Stdio.write_out("{\"id\":\"${row.id}\",\"split\":\"${row.split}\",\"true\":\"${row.label}\",\"pred\":\"${m.label}\",\"text\":\"${m.text}\",\"accepted\":${bool_text(m.accepted)},\"rejected\":${bool_text(m.rejected)},\"distance\":${m.distance},\"margin\":${m.margin},\"frames\":${frames.len()}}\n") ?? ()
+                std.sys.Stdio.write_out("{\"id\":\"${row.id}\",\"split\":\"${row.split}\",\"true\":\"${row.label}\",\"pred\":\"${m.label}\",\"text\":\"${m.text}\",\"accepted\":${bool_text(m.accepted)},\"rejected\":${bool_text(m.rejected)},\"distance\":${m.distance},\"margin\":${m.margin},\"speech_distance\":${m.speech_distance},\"speech_margin\":${m.speech_margin},\"frames\":${frames.len()}}\n") ?? ()
             } else {
                 std.sys.Stdio.write_out("{\"id\":\"${row.id}\",\"split\":\"${row.split}\",\"true\":\"${row.label}\",\"pred\":\"unknown\",\"accepted\":false,\"rejected\":true,\"frames\":${frames.len()}}\n") ?? ()
             }

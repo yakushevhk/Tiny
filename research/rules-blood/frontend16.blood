@@ -328,6 +328,24 @@ pub fn append_delta_cepstrum(move frames: Vec<FrontendFrame>) -> Vec<FrontendFra
     move out
 }
 
+/// Causal backward difference. Unlike centered deltas this frame never depends
+/// on future audio, so a streaming DTW prefix remains append-only.
+pub fn append_backward_delta_cepstrum(move frames: Vec<FrontendFrame>) -> Vec<FrontendFrame> {
+    if frames.is_empty() { return frames }
+    let base: Vec<Vec<f64>> = []
+    for f in frames { base.push(f.cepstrum.clone()) }
+    let out: Vec<FrontendFrame> = []
+    for fi in 0u64..frames.len() {
+        let f = frames[fi].clone()
+        let pi = if fi > 0u64 { fi - 1u64 } else { fi }
+        for i in 0u64..FE_CEP {
+            f.cepstrum.push(base[fi][i] - base[pi][i])
+        }
+        out.push(move f)
+    }
+    move out
+}
+
 /// Average adjacent normalized cepstral frames and down-sample the sequence.
 /// This is a deterministic anti-aliasing/time-resolution operation selected on
 /// validation data; it is linear, so applying the cepstral lifter before or
@@ -415,11 +433,11 @@ pub fn ema_normalize_frontend(move frames: Vec<FrontendFrame>, initial_mean: Vec
     move out
 }
 
-pub fn frontend_sequence_ema_configured_energy(move frames: Vec<FrontendFrame>, rel: f64, pad: u64, average: u64, delta: bool, energy_zcr: bool, initial_mean: Vec<f64>, scales: Vec<f64>, alpha: f64) -> Vec<FrontendFrame> {
+pub fn frontend_sequence_ema_configured_energy(move frames: Vec<FrontendFrame>, rel: f64, pad: u64, average: u64, delta: bool, energy_zcr: bool, initial_mean: Vec<f64>, scales: Vec<f64>, alpha: f64, backward_delta: bool) -> Vec<FrontendFrame> {
     let z = ema_normalize_frontend(move trim_speech_frames(move frames, rel, pad), initial_mean, scales, alpha)
     let z = average_frontend_frames(move z, average)
     let z = if energy_zcr { append_normalized_energy_zcr(move z) } else { move z }
-    if delta { append_delta_cepstrum(move z) } else { move z }
+    if delta { if backward_delta { append_backward_delta_cepstrum(move z) } else { append_delta_cepstrum(move z) } } else { move z }
 }
 
 pub fn frontend_sequence_uv_configured(move frames: Vec<FrontendFrame>, rel: f64, pad: u64, average: u64, delta: bool) -> Vec<FrontendFrame> {

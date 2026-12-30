@@ -10,6 +10,13 @@ pub struct StreamEvent {
     pub margin: f64 = 0.0
     pub template_frames: u64 = 0u64
     pub input_frames: u64 = 0u64
+    pub pre_silence_ms: u64 = 0u64
+    pub speech_distance: f64 = 0.0
+    pub speech_margin: f64 = 0.0
+    pub teacher_label: str = ""
+    pub teacher_distance: f64 = 0.0
+    pub teacher_margin: f64 = 0.0
+    pub teacher_agree: bool = false
 }
 
 pub fn pcm16_raw(data: [u8]) -> Vec<i64> {
@@ -47,7 +54,7 @@ fn bool_text(x: bool) -> str {
 }
 
 pub fn stream_event_json(e: StreamEvent) -> str {
-    "{\"type\":\"${e.kind}\",\"at\":${e.at},\"label\":\"${e.label}\",\"text\":\"${e.text}\",\"accepted\":${bool_text(e.accepted)},\"distance\":${e.distance},\"margin\":${e.margin},\"template_frames\":${e.template_frames},\"input_frames\":${e.input_frames}}"
+    "{\"type\":\"${e.kind}\",\"at\":${e.at},\"label\":\"${e.label}\",\"text\":\"${e.text}\",\"accepted\":${bool_text(e.accepted)},\"distance\":${e.distance},\"margin\":${e.margin},\"template_frames\":${e.template_frames},\"input_frames\":${e.input_frames},\"pre_silence_ms\":${e.pre_silence_ms},\"speech_distance\":${e.speech_distance},\"speech_margin\":${e.speech_margin},\"teacher_label\":\"${e.teacher_label}\",\"teacher_distance\":${e.teacher_distance},\"teacher_margin\":${e.teacher_margin},\"teacher_agree\":${bool_text(e.teacher_agree)}}"
 }
 
 /// Incremental deterministic streaming recognizer state. It accepts mono 16 kHz
@@ -68,6 +75,8 @@ pub struct RuleStreamState {
     pub endpoint_hyp: StreamEvent = StreamEvent {}
     pub pre_roll: Vec<i64> = []
     pub segment_pre_samples: u64 = 0u64
+    pub pause_run_samples: u64 = 0u64
+    pub segment_pre_silence_samples: u64 = 0u64
     pub fe: IncrementalFrontend
 }
 
@@ -80,6 +89,18 @@ pub fn rule_stream_new() -> RuleStreamState {
     RuleStreamState { fe: incremental_frontend_new() }
 }
 
+fn apply_stream_context_gate(m0: RuleMatch, pre_silence_ms: u64, rules: RulesArtifactJ) -> RuleMatch {
+    let m = m0.clone()
+    if rules.context_pre_silence_ms > 0u64 {
+        let max_distance = if pre_silence_ms < rules.context_pre_silence_ms { rules.context_short_speech_max_distance } else { rules.context_long_speech_max_distance }
+        if m.speech_distance > max_distance || m.speech_margin < rules.context_min_speech_margin {
+            m.accepted = false
+            m.rejected = true
+        }
+    }
+    move m
+}
+
 fn final_stream_event(st: RuleStreamState, rules: RulesArtifactJ, at: f64) -> StreamEvent {
     // Keep a small causal context around fixed-energy VAD edges. Weak onsets are
     // often below the trigger threshold; trailing silence is later removed by the
@@ -87,10 +108,11 @@ fn final_stream_event(st: RuleStreamState, rules: RulesArtifactJ, at: f64) -> St
     let voiced_len = st.speech_end - st.speech_start
     let wanted = st.segment_pre_samples + voiced_len + 800u64
     let part = copy_samples(st.fe.samples, 0u64, wanted)
-    if recognize_samples_any(part, rules) is .Some(m) {
-        StreamEvent { kind: if m.accepted { "final" } else { "unknown" }, at, label: m.label.clone(), text: m.text.clone(), accepted: m.accepted, distance: m.distance, margin: m.margin, template_frames: m.template_frames, input_frames: incremental_frontend_for_rules(st.fe, rules).len() }
+    if recognize_samples_any(part, rules) is .Some(m0) {
+        let m = apply_stream_context_gate(m0, st.segment_pre_silence_samples / 16u64, rules)
+        StreamEvent { kind: if m.accepted { "final" } else { "unknown" }, at, label: m.label.clone(), text: m.text.clone(), accepted: m.accepted, distance: m.distance, margin: m.margin, template_frames: m.template_frames, input_frames: incremental_frontend_for_rules(st.fe, rules).len(), pre_silence_ms: st.segment_pre_silence_samples / 16u64, speech_distance: m.speech_distance, speech_margin: m.speech_margin, teacher_label: m.teacher_label.clone(), teacher_distance: m.teacher_distance, teacher_margin: m.teacher_margin, teacher_agree: m.teacher_agree }
     } else {
-        StreamEvent { kind: "unknown", at, label: "", text: "", accepted: false, distance: 0.0, margin: 0.0, template_frames: 0u64, input_frames: 0u64 }
+        StreamEvent { kind: "unknown", at, label: "", text: "", accepted: false, distance: 0.0, margin: 0.0, template_frames: 0u64, input_frames: 0u64, pre_silence_ms: st.segment_pre_silence_samples / 16u64, speech_distance: 0.0, speech_margin: 0.0 }
     }
 }
 
@@ -120,6 +142,7 @@ pub fn rule_stream_push(move st: RuleStreamState, chunk_samples: Vec<i64>, rules
         st.in_speech = true
         st.speech_start = start
         st.segment_pre_samples = st.pre_roll.len()
+        st.segment_pre_silence_samples = st.pause_run_samples
         st.fe = incremental_frontend_new()
         if !st.pre_roll.is_empty() {
             st.fe = incremental_frontend_push(move st.fe, st.pre_roll.clone())
@@ -140,14 +163,20 @@ pub fn rule_stream_push(move st: RuleStreamState, chunk_samples: Vec<i64>, rules
     } else if st.in_speech {
         st.silence_chunks += 1u64
     }
+    if voiced {
+        st.pause_run_samples = 0u64
+    } else {
+        st.pause_run_samples += chunk_samples.len()
+    }
     if st.in_speech && voiced {
         st.since_partial += 1u64
         if !st.stable_emitted && st.since_partial >= partial_every && end >= st.speech_start + 3200u64 {
             st.since_partial = 0u64
             let part = st.fe.samples.clone()
             let cached_frames = incremental_frontend_for_rules(st.fe, rules)
-            if recognize_samples_prefetched(part, cached_frames, rules) is .Some(m) {
-                events.push(StreamEvent { kind: "partial", at: end.to_f64() / 16000.0, label: m.label.clone(), text: m.text.clone(), accepted: m.accepted, distance: m.distance, margin: m.margin, template_frames: m.template_frames, input_frames: cached_frames.len() })
+            if (if rules.partial_speech_only { recognize_partial_frames(cached_frames.clone(), rules) } else { recognize_samples_prefetched(part, cached_frames, rules) }) is .Some(m0) {
+                let m = apply_stream_context_gate(m0, st.segment_pre_silence_samples / 16u64, rules)
+                events.push(StreamEvent { kind: "partial", at: end.to_f64() / 16000.0, label: m.label.clone(), text: m.text.clone(), accepted: m.accepted, distance: m.distance, margin: m.margin, template_frames: m.template_frames, input_frames: cached_frames.len(), pre_silence_ms: st.segment_pre_silence_samples / 16u64, speech_distance: m.speech_distance, speech_margin: m.speech_margin, teacher_label: m.teacher_label.clone(), teacher_distance: m.teacher_distance, teacher_margin: m.teacher_margin, teacher_agree: m.teacher_agree })
                 if m.accepted && m.label == st.last_partial {
                     st.repeat_partial += 1u64
                 } else if m.accepted {
@@ -163,7 +192,7 @@ pub fn rule_stream_push(move st: RuleStreamState, chunk_samples: Vec<i64>, rules
                 let complete_enough = ratio >= rules.stable_min_completion
                 let max_stable_distance = if rules.stable_max_distance > 0.0 { rules.stable_max_distance } else { 1.0e100 }
                 if rules.stable_partial_enabled && complete_enough && m.distance <= max_stable_distance && ((st.repeat_partial >= 2u64 && m.margin >= repeat_margin) || (m.accepted && m.margin >= single_margin)) {
-                    events.push(StreamEvent { kind: "stable", at: end.to_f64() / 16000.0, label: m.label.clone(), text: m.text.clone(), accepted: true, distance: m.distance, margin: m.margin, template_frames: m.template_frames, input_frames: cached_frames.len() })
+                    events.push(StreamEvent { kind: "stable", at: end.to_f64() / 16000.0, label: m.label.clone(), text: m.text.clone(), accepted: true, distance: m.distance, margin: m.margin, template_frames: m.template_frames, input_frames: cached_frames.len(), pre_silence_ms: st.segment_pre_silence_samples / 16u64, speech_distance: m.speech_distance, speech_margin: m.speech_margin, teacher_label: m.teacher_label.clone(), teacher_distance: m.teacher_distance, teacher_margin: m.teacher_margin, teacher_agree: m.teacher_agree })
                     st.repeat_partial = 0u64
                     st.stable_emitted = true
                 }
@@ -179,7 +208,7 @@ pub fn rule_stream_push(move st: RuleStreamState, chunk_samples: Vec<i64>, rules
             st.endpoint_valid = true
             st.endpoint_speech_end = st.speech_end
             st.endpoint_hyp = hyp.clone()
-            events.push(StreamEvent { kind: "stable", at: hyp.at, label: hyp.label.clone(), text: hyp.text.clone(), accepted: true, distance: hyp.distance, margin: hyp.margin, template_frames: hyp.template_frames, input_frames: hyp.input_frames })
+            events.push(StreamEvent { kind: "stable", at: hyp.at, label: hyp.label.clone(), text: hyp.text.clone(), accepted: true, distance: hyp.distance, margin: hyp.margin, template_frames: hyp.template_frames, input_frames: hyp.input_frames, pre_silence_ms: hyp.pre_silence_ms, speech_distance: hyp.speech_distance, speech_margin: hyp.speech_margin, teacher_label: hyp.teacher_label.clone(), teacher_distance: hyp.teacher_distance, teacher_margin: hyp.teacher_margin, teacher_agree: hyp.teacher_agree })
             st.stable_emitted = true
         }
     }
@@ -188,7 +217,7 @@ pub fn rule_stream_push(move st: RuleStreamState, chunk_samples: Vec<i64>, rules
     if st.in_speech && (st.silence_chunks >= silence_limit || end - st.speech_start >= 80000u64) {
         let fin = final_stream_event_cached(st, rules, end.to_f64() / 16000.0)
         if !st.stable_emitted && fin.accepted {
-            events.push(StreamEvent { kind: "stable", at: fin.at, label: fin.label.clone(), text: fin.text.clone(), accepted: true, distance: fin.distance, margin: fin.margin, template_frames: fin.template_frames, input_frames: fin.input_frames })
+            events.push(StreamEvent { kind: "stable", at: fin.at, label: fin.label.clone(), text: fin.text.clone(), accepted: true, distance: fin.distance, margin: fin.margin, template_frames: fin.template_frames, input_frames: fin.input_frames, pre_silence_ms: fin.pre_silence_ms, speech_distance: fin.speech_distance, speech_margin: fin.speech_margin, teacher_label: fin.teacher_label.clone(), teacher_distance: fin.teacher_distance, teacher_margin: fin.teacher_margin, teacher_agree: fin.teacher_agree })
         }
         events.push(move fin)
         st.in_speech = false
@@ -211,7 +240,7 @@ pub fn rule_stream_finish(move st: RuleStreamState, rules: RulesArtifactJ) -> Ru
     if st.in_speech {
         let fin = final_stream_event_cached(st, rules, st.pos.to_f64() / 16000.0)
         if !st.stable_emitted && fin.accepted {
-            events.push(StreamEvent { kind: "stable", at: fin.at, label: fin.label.clone(), text: fin.text.clone(), accepted: true, distance: fin.distance, margin: fin.margin, template_frames: fin.template_frames, input_frames: fin.input_frames })
+            events.push(StreamEvent { kind: "stable", at: fin.at, label: fin.label.clone(), text: fin.text.clone(), accepted: true, distance: fin.distance, margin: fin.margin, template_frames: fin.template_frames, input_frames: fin.input_frames, pre_silence_ms: fin.pre_silence_ms, speech_distance: fin.speech_distance, speech_margin: fin.speech_margin, teacher_label: fin.teacher_label.clone(), teacher_distance: fin.teacher_distance, teacher_margin: fin.teacher_margin, teacher_agree: fin.teacher_agree })
         }
         events.push(move fin)
         st.in_speech = false

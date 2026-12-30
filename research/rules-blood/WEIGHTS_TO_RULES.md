@@ -802,3 +802,62 @@ Additional validation experiments did not solve the residual errors:
 - the systematic pair may reflect real reduction/acoustic overlap in isolated casual speech rather than only a classifier defect.
 
 Machine-readable evidence: `results/msw-distinct50-train80-hybrid-streaming-summary.json` SHA256 `aba5381eeac85d75dbbb43a78e922702dd56364b187f1d03fcd38c797be75bb1`, plus raw final batch/stream JSONL files with matching `final-batch`/`final-stream` names.
+
+## 22. Context/duration rejection, causal frontend evidence, and the measured continuous-OOV boundary
+
+### Validation-selected context/duration artifact
+
+Artifact `artifacts/rules-msw-distinct50-train80-context-hybrid.json` SHA256 `b9d0bdcf9770be0527e55484ae90b8591db4109a8a7452bce6a4f7332c962101`, 1,244,444 bytes, is generated reproducibly by `scripts/build_context_gate_artifact.py` from the frozen hybrid artifact. It keeps the same 50 speech templates and 50 teacher-guided composite templates and changes only explicit acceptance logic:
+
+- observed/template duration ratio must be in `0.6..1.7`;
+- if the ratio is below `0.9`, acceptance requires either raw speech-DTW margin `>=0.3` or absolute distance `<=3.0`;
+- leading silence below 240 ms requires raw speech-DTW distance `<=3.4`; longer leading silence permits `<=4.0`;
+- raw speech margin must be at least `0.06`;
+- row-wise hybrid z-scores still rank labels, but are no longer the primary rejection signal because row-wise normalization destroys absolute OOV evidence.
+
+These constants were selected on validation only. The heldout evaluation below is reported as a Pareto/negative result, not as a passed scaling gate.
+
+### Exact streamed isolated-word result
+
+20 ms injected streaming, deterministic input timeline:
+
+| split | final correct/all | final wrong/all | FA among accepted | stable correct coverage | first-stable accuracy | stable word-end p95 |
+|---|---:|---:|---:|---:|---:|---:|
+| validation | **85.75%** | **3.0%** | **3.38%** | **85.25%** | **96.06%** | 255 ms |
+| heldout | 82.75% | 4.75% | 5.43% | 82.25% | 94.0% | **221 ms** |
+
+Thus the validation operating point formally crosses 85% correct/all and <5% FA, but heldout does not: correct/all and coverage fall below 85%, and FA among accepted is slightly above 5%. The latency target is met on heldout but missed by 5 ms on validation at p95. This is not sufficient to scale to 100 words.
+
+Machine-readable evidence: `results/msw-distinct50-context-gate-results.json` SHA256 `706e64aa22ddc27f27ac6386b089ad14171623b40edf98e42722d29fa89c153f`.
+
+### Continuous-OOV failure remains dominant
+
+For the same context/duration artifact on 88 continuous FLEURS validation rows:
+
+- 42.05% rows have at least one accepted stable event;
+- 35.23% rows have at least one accepted final event.
+
+The stricter no-exact-token-overlap subset does not solve this; the errors are mostly acoustically word-like fragments/coarticulated words rather than exact transcript-token overlap. Teacher/speech agreement and teacher margins do not separate these false segments without sacrificing isolated correct coverage, because teacher-guided templates share similar MFCC/DTW failure modes.
+
+A causal future-context diagnostic quantified the boundary. If output were delayed until 500 ms of following silence is confirmed, continuous validation rows with accepted stable/final events fall to 4.55%; at 300 ms the rate is still 9.09%, and at 200 ms 11.36%. A 300–500 ms confirmation window is incompatible with the stable word-end p95 <=250 ms requirement. Therefore continuous-OOV rejection cannot be solved by endpoint delay alone. This is a measured latency/OOV tradeoff, not a pass.
+
+### Duration-compensation and multi-prototype negative evidence
+
+The duration-shape rule improves validation precision but generalizes imperfectly: heldout correct/all dropped from 84.75% to 82.75% while row-level wrong accepts dropped from 6.25% to 4.75%. This is a Pareto tradeoff, not a solution.
+
+A fresh exact-speaker speech-only experiment with two DBA prototypes per word used 100 templates. Validation raw remained 91.0%, validation accepted correct/all was 88.0%, but heldout raw fell to 87.75% and heldout accepted correct/all to 83.75% with FA 6.42% among accepted. More prototype volume did not improve generalization. This confirms the earlier negative scaling lesson: discrimination/rejection and compositional constraints matter more than adding independent templates.
+
+### Fully causal frontend milestone and cascade CPU boundary
+
+A causal speech-only artifact using causal EMA mean normalization and backward deltas exists at `artifacts/rules-msw-distinct50-train80-speech-ema.json` SHA256 `0ab43589e90b8a7860157b6ff21941c583e01ce7fc72022fa5e60abf51dbd960`. Backward deltas are causal (`x[t]-x[t-1]`) unlike centered deltas, so frames do not depend on future audio. Whole-file batch isolated-word results are strong: validation accepted correct/all 86.25%, coverage 90.75%, FA 4.96%; heldout accepted correct/all 85.25%, coverage 89.5%, FA 4.75%. In 20 ms streaming validation it reached stable correct/all 85.75%, stable coverage 92.25%, and final correct/all 87.0%. First heldout streaming evaluation: final correct/all 83.75%, wrong/all 3.5%, FA among accepted 4.01%, stable correct coverage 83.0%, first-stable accuracy 95.13%, stable word-end p95 215 ms. This establishes that fully causal normalization/frontend quality can be competitive for isolated commands, although streaming heldout correct/all remains below the 85% gate.
+
+The same causal artifact is catastrophic on continuous FLEURS validation: 94.32% rows have an accepted stable event and 88.64% rows have an accepted final event. Thus causal EMA/backward-delta scores are not robust absolute OOV evidence even though isolated rejection looks good. The causal artifact is not a production replacement; continuous-OOV failure overrides the isolated-word batch gain. A separate stream-matched absolute-VAD causal experiment was also worse on continuous speech, confirming that segmentation/training distribution and normalization semantics must be controlled together.
+
+A 5-dimensional prefix pre-score plus full-dimensional top-5 cascade was implemented in Pure Blood. Offline validation preserved exactly the same predictions/accuracy, and streaming validation quality was unchanged, but measured CPU improved only about 5%. DTW arithmetic is therefore not the dominant streaming cost; frontend copying/allocation, repeated sequence construction, hybrid scoring orchestration, and template traversal dominate. Exact-cutoff pruning also preserved outputs but did not materially reduce CPU. A true incremental DTW cache is still required, but it must preserve causality/normalization semantics rather than pretending that whole-utterance UV statistics are known incrementally.
+
+### Immediate consequences
+
+1. Do not scale beyond 50 words yet: heldout correct/all/FA gates remain unmet, and continuous OOV is far from safe.
+2. The next quality improvement must be discriminative/compositional, not more prototypes or threshold-only tuning.
+3. Continuous rejection requires explicit boundary/context/coarticulation constraints or a compositional pronunciation verifier; silence context alone cannot meet both latency and OOV targets.
+4. Incremental CPU work should first reduce repeated allocation/vector copying and then implement causally valid incremental DTW state; low-dimensional cascade alone is insufficient.
