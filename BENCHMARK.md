@@ -280,12 +280,12 @@ Raw artifacts: `benchmark/results/robustness-file-dev-*` and `robustness-file-he
 
 These rows use realtime-paced `injectrt:` file input. They measure bridge/streaming behavior only and are **not** microphone or hardware latency evidence.
 
-| split | speech rows | WER (CI95) | TTFP wall p50/p95 | final wall p50/p95 | partial edit mean | replace events | first/last deletion | overflow rows |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| dev | 10 | 0.152749 [0.063036,0.275429] | 0.836 / 1.104 s | 5.425 / 7.195 s | 3.338 | 0 | 0 / 0 | 0 |
-| heldout | 5 | 0.219879 [0.073725,0.372821] | 0.631 / 0.772 s | 5.527 / 5.983 s | 3.528 | 0 | 0 / 0 | 0 |
+| split | speech rows | WER (CI95) | TTFP wall p50/p95 | final wall p50/p95 | post-input final p50/p95 | partial edit mean | replace events | first/last deletion | overflow rows |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| dev | 10 | 0.152749 [0.063036,0.275429] | 0.836 / 1.104 s | 5.425 / 7.195 s | 0.347 / 0.750 s | 3.338 | 0 | 0 / 0 | 0 |
+| heldout | 5 | 0.219879 [0.073725,0.372821] | 0.631 / 0.772 s | 5.527 / 5.983 s | 0.380 / 0.508 s | 3.528 | 0 | 0 / 0 | 0 |
 
-The heldout realtime selection also included the 30-second silence control separately: it ran for 30.15 seconds wall time, emitted no partial or committed speech, and ended with an empty hypothesis. Because it is non-speech, it is excluded from the speech latency rows above. Live small-sample CIs are wide; do not compare them with the larger file-mode split as if they were the same workload.
+The heldout realtime selection also included the 30-second silence control separately: it ran for 30.15 seconds wall time, emitted no partial or committed speech, and ended with an empty hypothesis. Because it is non-speech, it is excluded from the speech latency rows above. Post-input final latency is derived as `time_to_final_wall - manifest duration`; it includes harness startup/pacing jitter and is therefore an upper-bound operational measurement rather than a pure decoder timestamp. Live small-sample CIs are wide; do not compare them with the larger file-mode split as if they were the same workload.
 
 A separate 30.582-second committed synthetic paragraph fixture produced one upstream `replace` event at live finish. The replacement was consumed by the corrected harness/UI path; word-content edit distance versus the pre-replacement committed words was `0` in this fixture (the change was paragraph/formatting structure), and fixture WER was `0.208955`. Stress separately requires newline pseudo-words in the replacement and validates that the UI/CLI do not drop the event. Raw artifacts: `robustness-live-dev-*`, `robustness-live-heldout-*`, `robustness-live-replace-*`, and `fixtures/piper-ru-paragraphs-reference.txt`.
 
