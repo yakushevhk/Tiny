@@ -1296,3 +1296,35 @@ The first Pure Blood implementation of this model is now real and measured. `rul
 A fixed train-global cepstral normalization control was clearly negative under the corrected frontend: flexible validation accuracy fell to **60.75%** versus 73.5% for per-utterance UV normalization. Thus utterance-level variance normalization is not merely an implementation convenience; it carries substantial invariance needed by the compositional Gaussian model. This creates an explicit streaming research problem: reproduce the same normalization causally without destroying accuracy. Fixed-normalization failure must not be hidden when claiming streaming readiness.
 
 The corrected result also changes interpretation of earlier negative controls. PCA/tieing/whitening experiments were run under the wrong-trim contaminated regime and are not definitive evidence about the corrected model. They remain useful negative diagnostics but must be rerun before strong conclusions are drawn. The immediate correct next steps are strict heldout measurement without further tuning, runtime-size/CPU optimization, causal streaming normalization, blank/silence/OOV competition for continuous speech, and only then scaling beyond 100 words.
+
+### Correct-trim context sweep reaches 80.5% validation, but free EM and causal normalization remain negative
+
+The corrected compositional Gaussian model was re-evaluated as a controlled context/mixture/segmentation sweep rather than scaled blindly. Strict ordered segmental decoding improved monotonically up to ±6 frames of local context and then regressed at ±8:
+
+| correct-trim explicit Gaussian, mix8 unless noted | validation raw | validation top5 |
+|---|---:|---:|
+| ±1 context | 69.5% flexible | 90.75% |
+| ±2 context, strict | 75.5% | 93.5% |
+| ±3 context, strict | 76.625% | 94.125% |
+| ±4 context, strict | 77.875% | 94.875% |
+| ±5 context, strict | 78.375% | 94.875% |
+| ±6 context, strict | **79.75%** | **95.0%** |
+| ±8 context, flexible | 78.25% | 94.25% |
+| ±4 mix4 / mix16 controls | 77.375% / 76.75% flexible | 93.625% / 93.375% |
+
+Validation-only variance calibration further improved the ±6 strict model to **80.5% validation / 95.375% top5** at variance scale 0.75. A single untouched exact-speaker heldout evaluation after that validation freeze scored **78.375% / 94.75% top5** offline. This is a real improvement over the previous correct-trim heldout 75.25%, but still below the 85% gate; scaling beyond 100 words is not justified.
+
+The exported quantized Pure Blood artifact `artifacts/rules-msw100-gaussian-ctx6mix8-var075-q16.json` (11.48 MiB, 1,372 classes, 8 diagonal Gaussian mixtures, 195 context dimensions, 100 labels, 1,773 finite pronunciation states) was run end-to-end by the native Blood runtime. Native validation was **80.375% raw** on 800 rows and untouched heldout **78.25% raw**, close to offline references; all **100/100** simple silence/noise negative controls were rejected. Validation batch wall/user time was 98.75/97.16 s for 800 one-second rows with 106 MiB RSS; heldout was 89.60/86.89 s. Thus the unoptimized ±6 runtime costs about 0.11–0.12 CPU s per audio second, worse than the ±2 proof and not yet sufficient against the teacher CPU target. This is explicitly a correctness/accuracy milestone, not a CPU or streaming claim.
+
+Several important corrected negative results prevent false attribution:
+
+- free Viterbi/EM re-alignment of pronunciation states collapsed to **39.875% validation** despite converging mechanically; uniform teacher/artifact-constrained segmentation is a useful structural prior, and unconstrained EM overfits/destroys it;
+- teacher-hidden and spectral-flux phone-boundary variants were slightly worse than uniform correct-trim segmentation under strict decoding (**74.875%/74.75%** versus 75.5% at ±2);
+- shared covariance whitening was strongly negative (best diagonal-shrunk alpha=0.5 only **72.25%** versus 77.875% baseline at ±4), so concatenated-context correlation is not the main bottleneck;
+- full log-mel features collapsed (**48.75%**), while 20-coefficient cepstra were only marginally useful at ±2 strict (**76.625%**) and not better than the 13-coefficient frontend at ±4/±6;
+- short-window transient/high-frequency features were negative (**75.375%** versus 77.875% at ±4);
+- strict causal EMA normalization was much worse than UV (**69.625%** versus 75.5% at ±2), so causal streaming normalization remains unsolved;
+- hard duration constraints were essentially flat (80.625% versus 80.5% best), and whole-word total-duration penalties were slightly negative on the stronger ±6 model;
+- correct-trim dense quadratic symbolic posterior stayed at **70.75%**, below the Gaussian compositional model, and speech/Gaussian/posterior fusion plateaued at about **81% validation** despite an oracle union around 86.6%.
+
+The immediate consequence is that brute-force context helps but is expensive and insufficient. The next implementation priority is a selective/beam/cascade decoder that preserves the 80% accuracy while scoring only a small union of candidate classes, plus explicit blank/silence competition for continuous OOV. In offline validation, restricting the ±6 strict Gaussian answer to the top-20 speech-DTW candidates preserved accuracy almost exactly (about 80.4%) while those 20 candidates use only about 287 unique emission classes on average instead of all 1,372; this motivates a real pruned implementation rather than further uncontrolled context growth.

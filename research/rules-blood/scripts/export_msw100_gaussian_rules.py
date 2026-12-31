@@ -11,6 +11,7 @@ import numpy as np
 ROOT=Path(__file__).resolve().parents[1]
 MODEL=Path(os.environ.get('GAUSSIAN_MODEL','/tmp/msw100-triphone-gaussian-correcttrim-ctx2-mix8.pkl'))
 OUT=ROOT/os.environ.get('GAUSSIAN_OUT','artifacts/rules-msw100-gaussian-ctx2mix8-q16.json')
+VAR_SCALE=float(os.environ.get('GAUSSIAN_VAR_SCALE','1.0'))
 PRON=ROOT/'data/ru-mfa-pronunciation-msw100.json'
 
 def basekey(phones,u):
@@ -37,7 +38,7 @@ def main():
     # Training stored class variance + 0.03. Validation calibration selected a
     # broader explicit variance floor of 0.10 on validation only; export the
     # effective variance directly so runtime has no hidden calibration step.
-    var=np.maximum(np.asarray(model['var'],dtype=np.float32)-np.float32(0.03),np.float32(1e-5))+np.float32(0.10)
+    var=np.maximum(np.asarray(model['var'],dtype=np.float32)*np.float32(VAR_SCALE)-np.float32(0.03),np.float32(1e-5))+np.float32(0.10)
     logw=np.asarray(model['weights'],dtype=np.float32)
     k,mix,dims=mu.shape
     artifact={
@@ -45,14 +46,14 @@ def main():
       'mode':'gaussian-triphone-segmental',
       'license':'CC-BY-4.0 speech/rules derivative; MFA pronunciation CC-BY-4.0',
       'attribution':'MLCommons Mozilla Common Voice Russian isolated words; Montreal Forced Aligner russian_mfa pronunciation dictionary v2.0.0a; teacher-inspection research derivation from pinned Telegram TinyASR without copying neural weights',
-      'frontend':'cep-energy-uv-ctx2',
+      'frontend':os.environ.get('GAUSSIAN_FRONTEND','cep-energy-uv-ctx2'),
       'feature_weighting':'cep-energy-lifter',
       'teacher_trim_rel':0.02,
       'teacher_trim_pad_frames':6,
       'teacher_average_frames':1,
       'teacher_delta':False,
       'teacher_energy_zcr':True,
-      'gaussian_context_radius':2,
+      'gaussian_context_radius':int(os.environ.get('GAUSSIAN_RADIUS','2')),
       'gaussian_mixtures':mix,
       'gaussian_dims':dims,
       'gaussian_class_names':names,
@@ -75,9 +76,9 @@ def main():
         'training_manifest':'research/rules-blood/data/msw-ru-100-alltrain-manifest.jsonl',
         'training_rows':13770,
         'training_speakers':617,
-        'validation_selection':'ctx2 mix8 strict segmental with effective variance floor 0.10',
-        'validation_accuracy':0.6725,
-        'validation_top5':0.90125,
+        'validation_selection':os.environ.get('GAUSSIAN_SELECTION','ctx2 mix8 strict segmental with effective variance floor 0.10'),
+        'validation_accuracy':float(os.environ.get('GAUSSIAN_VALIDATION_ACCURACY','0.6725')),
+        'validation_top5':float(os.environ.get('GAUSSIAN_VALIDATION_TOP5','0.90125')),
         'neural_weights_copied':False,
         'runtime_teacher_required':False
       }

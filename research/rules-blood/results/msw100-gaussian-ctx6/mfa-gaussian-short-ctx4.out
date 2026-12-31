@@ -1,0 +1,2 @@
+mix 8 cluster sec 14.780513286590576
+gaussian mix 8 validation 0.75375 top5 0.93875 sec 34.86879897117615

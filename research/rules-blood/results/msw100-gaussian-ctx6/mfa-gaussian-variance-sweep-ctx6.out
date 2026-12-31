@@ -1,0 +1,4 @@
+correcttrim ctx6 variance-scale sweep 0.25 validation 0.78375 top5 0.9475 sec 16.805467128753662
+correcttrim ctx6 variance-scale sweep 0.5 validation 0.79625 top5 0.95125 sec 15.908477306365967
+correcttrim ctx6 variance-scale sweep 0.75 validation 0.805 top5 0.95375 sec 16.137085437774658
+correcttrim ctx6 variance-scale sweep 1.0 validation 0.7975 top5 0.95 sec 16.987855195999146

@@ -1,0 +1,2 @@
+mix 16 cluster sec 35.66580677032471
+gaussian mix 16 validation 0.7675 top5 0.93375 sec 57.359482526779175

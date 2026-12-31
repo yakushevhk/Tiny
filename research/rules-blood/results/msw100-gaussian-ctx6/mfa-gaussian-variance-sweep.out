@@ -1,0 +1,4 @@
+correcttrim variance-scale sweep 0.5 validation 0.76125 top5 0.9425 sec 6.473518371582031
+correcttrim variance-scale sweep 1.0 validation 0.755 top5 0.935 sec 4.615821361541748
+correcttrim variance-scale sweep 2.0 validation 0.6675 top5 0.885 sec 4.502253770828247
+correcttrim variance-scale sweep 4.0 validation 0.4725 top5 0.7275 sec 5.052348375320435

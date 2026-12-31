@@ -1,0 +1,2 @@
+mix 4 cluster sec 15.413254261016846
+gaussian mix 4 validation 0.77375 top5 0.93625 sec 32.23012351989746
