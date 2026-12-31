@@ -116,6 +116,15 @@ pub struct RulesArtifactJ {
     pub context_activity_window_ms: u64 = 4000u64
     pub context_activity_max: f64 = 1.0
     pub stable_endpoint_silence_chunks: u64 = 3u64
+    pub gaussian_context_radius: u64 = 0u64
+    pub gaussian_mixtures: u64 = 0u64
+    pub gaussian_dims: u64 = 0u64
+    pub gaussian_class_names: Vec<str> = []
+    pub gaussian_payload_encoding: str = ""
+    pub gaussian_payload_layout: str = ""
+    pub gaussian_payload_scale: f64 = 1000.0
+    pub gaussian_payload: str = ""
+    pub gaussian_lexicon: Vec<Vec<u64>> = []
     pub labels: Vec<RuleLabelJ> = []
     pub templates: Vec<RuleTemplateJ> = []
     pub teacher_templates: Vec<RuleTemplateJ> = []
@@ -151,6 +160,189 @@ pub struct RuleMatch {
 pub fn parse_rules_artifact(data: [u8]) -> Option<RulesArtifactJ> {
     let text = std.text.from_utf8_lossy(data)
     try { .Some(std.json.decode<RulesArtifactJ>(text)?) } catch { std.json.Bad { .. } => .None }
+}
+
+fn base64_value(c: u8) -> u64 {
+    if c >= 65u8 && c <= 90u8 { return (c - 65u8).to_u64() }
+    if c >= 97u8 && c <= 122u8 { return (c - 97u8).to_u64() + 26u64 }
+    if c >= 48u8 && c <= 57u8 { return (c - 48u8).to_u64() + 52u64 }
+    if c == 43u8 { return 62u64 }
+    if c == 47u8 { return 63u64 }
+    0u64
+}
+
+fn base64_decode(text: str) -> Vec<u8> {
+    let src = std.bytes.of_str(text).view_of()
+    let out: Vec<u8> = []
+    let i = 0u64
+    while i + 3u64 < src.len() {
+        let v0 = base64_value(src[i])
+        let v1 = base64_value(src[i + 1u64])
+        let v2 = base64_value(src[i + 2u64])
+        let v3 = base64_value(src[i + 3u64])
+        out.push((((v0 << 2u64) | (v1 >> 4u64)) & 255u64).to_u8())
+        if src[i + 2u64] != 61u8 {
+            out.push((((v1 << 4u64) | (v2 >> 2u64)) & 255u64).to_u8())
+        }
+        if src[i + 3u64] != 61u8 {
+            out.push((((v2 << 6u64) | v3) & 255u64).to_u8())
+        }
+        i += 4u64
+    }
+    move out
+}
+
+pub struct GaussianModel {
+    pub classes: u64 = 0u64
+    pub mixtures: u64 = 0u64
+    pub dims: u64 = 0u64
+    pub linear_coeffs: Vec<f64> = []
+    pub quadratic_coeffs: Vec<f64> = []
+    pub constants: Vec<f64> = []
+}
+
+fn signed_i16le(data: Vec<u8>, at: u64) -> f64 {
+    if at + 1u64 >= data.len() { return 0.0 }
+    let v = data[at].to_u64() + data[at + 1u64].to_u64() * 256u64
+    if v >= 32768u64 { v.to_f64() - 65536.0 } else { v.to_f64() }
+}
+
+pub fn gaussian_model_from_rules(rules: RulesArtifactJ) -> Option<GaussianModel> {
+    if rules.gaussian_payload_encoding != "base64-int16le-v1" { return .None }
+    let k = rules.gaussian_class_names.len()
+    let mix = rules.gaussian_mixtures
+    let dims = rules.gaussian_dims
+    if k == 0u64 || mix == 0u64 || dims == 0u64 { return .None }
+    let n = k * mix * dims
+    let nw = k * mix
+    let packed = base64_decode(rules.gaussian_payload)
+    if packed.len() < (n + n + nw) * 2u64 { return .None }
+    let scale = rules.gaussian_payload_scale
+    let linear_coeffs: Vec<f64> = []
+    let quadratic_coeffs: Vec<f64> = []
+    let constants: Vec<f64> = []
+    for km in 0u64..nw {
+        let base = km * dims
+        let constant = 0.0
+        for d in 0u64..dims {
+            let i = base + d
+            let mean = signed_i16le(packed, i * 2u64) / scale
+            let variance = signed_i16le(packed, (n + i) * 2u64) / scale
+            linear_coeffs.push(-mean / variance)
+            quadratic_coeffs.push(1.0 / variance)
+            constant += 0.5 * (mean * mean / variance + ln_approx(variance))
+        }
+        let log_weight = signed_i16le(packed, (n + n + km) * 2u64) / scale
+        constants.push(constant - log_weight)
+    }
+    .Some(GaussianModel { classes: k, mixtures: mix, dims: dims, linear_coeffs: move linear_coeffs, quadratic_coeffs: move quadratic_coeffs, constants: move constants })
+}
+
+fn gaussian_base_vector(f: FrontendFrame) -> Vec<f64> {
+    let out: Vec<f64> = []
+    for i in 0u64..f.cepstrum.len() {
+        let weight = if i < 5u64 { 1.0 } else if i < 13u64 { 0.55 } else { 1.0 }
+        out.push(f.cepstrum[i] * weight)
+    }
+    move out
+}
+
+fn gaussian_context_vectors(frames: Vec<FrontendFrame>, radius: u64) -> Vec<Vec<f64>> {
+    let base: Vec<Vec<f64>> = []
+    for f in frames { base.push(gaussian_base_vector(f)) }
+    let out: Vec<Vec<f64>> = []
+    for i in 0u64..base.len() {
+        let row: Vec<f64> = []
+        for offset in 0u64..(radius * 2u64 + 1u64) {
+            let j0 = if i + offset < radius { 0u64 } else { i + offset - radius }
+            let j = if j0 >= base.len() { base.len() - 1u64 } else { j0 }
+            for x in base[j] { row.push(x) }
+        }
+        out.push(move row)
+    }
+    move out
+}
+
+pub fn gaussian_frame_costs(vectors: Vec<Vec<f64>>, model: GaussianModel) -> Vec<Vec<f64>> {
+    let rows: Vec<Vec<f64>> = []
+    for z in vectors {
+        let row: Vec<f64> = []
+        for k in 0u64..model.classes {
+            let best = 1.0e100
+            for q in 0u64..model.mixtures {
+                let base = (k * model.mixtures + q) * model.dims
+                let cost = 0.0
+                for d in 0u64..model.dims {
+                    let x = z[d]
+                    cost += x * model.linear_coeffs[base + d] + 0.5 * x * x * model.quadratic_coeffs[base + d]
+                }
+                let wi = (k * model.mixtures + q)
+                let total = cost + model.constants[wi]
+                if total < best { best = total }
+            }
+            row.push(best)
+        }
+        rows.push(move row)
+    }
+    move rows
+}
+
+fn gaussian_segmental_cost(costs: Vec<Vec<f64>>, seq: Vec<u64>) -> f64 {
+    let len = costs.len()
+    let states = seq.len()
+    if len == 0u64 || states == 0u64 { return 1.0e100 }
+    let pref: Vec<Vec<f64>> = []
+    for u in 0u64..states {
+        let row: Vec<f64> = [0.0]
+        let acc = 0.0
+        for t in 0u64..len {
+            acc += costs[t][seq[u]]
+            row.push(acc)
+        }
+        pref.push(move row)
+    }
+    let width = len + 1u64
+    let prev: Vec<f64> = []
+    let cur: Vec<f64> = []
+    for _ in 0u64..width { prev.push(1.0e100);cur.push(1.0e100) }
+    prev[0u64] = 0.0
+    for u in 1u64..=states {
+        for j in 0u64..width { cur[j] = 1.0e100 }
+        let uu = u - 1u64
+        for t in u..=len {
+            let best = 1.0e100
+            for s in (u - 1u64)..t {
+                let cost = prev[s] + pref[uu][t] - pref[uu][s]
+                if cost < best { best = cost }
+            }
+            cur[t] = best
+        }
+        for j in 0u64..width { prev[j] = cur[j] }
+    }
+    prev[len] / len.to_f64()
+}
+
+pub fn gaussian_recognize_frames(frames: Vec<FrontendFrame>, rules: RulesArtifactJ, model: GaussianModel) -> Option<RuleMatch> {
+    if frames.is_empty() || rules.gaussian_lexicon.len() != rules.labels.len() { return .None }
+    let vectors = gaussian_context_vectors(frames, rules.gaussian_context_radius)
+    let costs = gaussian_frame_costs(vectors, model)
+    let best = 1.0e100
+    let second = 1.0e100
+    let bi = 0u64
+    for i in 0u64..rules.labels.len() {
+        let score = gaussian_segmental_cost(costs, rules.gaussian_lexicon[i])
+        if score < best {
+            second = best
+            best = score
+            bi = i
+        } else if score < second {
+            second = score
+        }
+    }
+    if best >= 1.0e90 { return .None }
+    let margin = second - best
+    let accepted = best <= rules.reject.max_distance && margin >= rules.reject.min_margin
+    .Some(RuleMatch { label: rules.labels[bi].id.clone(), text: rules.labels[bi].text.clone(), distance: best, margin: margin, template_frames: frames.len(), accepted: accepted, rejected: !accepted, input_frames: frames.len() })
 }
 
 fn dtw_cost(a: Vec<f64>, b: Vec<f64>) -> f64 {

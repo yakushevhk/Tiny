@@ -1139,3 +1139,160 @@ The important positive result is that a finite explicit algebraic nonlinear map 
 The same corrected experiment exposed a coverage flaw: strict context-edge dropping left only 5,781 of 8,000 train rows, deleting some short-word labels entirely. Edge-clamped replication is therefore required for any runtime-shaped bridge evaluation. With edge clamping and all 8,000 train rows, explicit DBA/DTW decoding in pseudo-hidden space scored only **52.375%** validation (top5 74.375%), versus **76.875%** (top5 88.25%) for true teacher-hidden oracle sequences. Fisher weighting of hidden dimensions improved both sides — pseudo to **54.25%** and oracle to **79.875%** — but preserved a 25.6pp representation gap. Fusion with ordinary acoustic DTW reached **77.125%** with Fisher-weighted pseudo-hidden evidence versus 75.875% for the acoustic baseline alone, while the true-hidden oracle fusion ceiling was **84.625%**. This quantifies the value of a perfect bridge and simultaneously shows that the current bridge is far from sufficient.
 
 A context sweep gave an important negative streaming result. Symmetric ±100 ms input context produced the best pseudo-hidden DTW validation (52.375%). Longer windows increased frame-wise cosine similarity (up to 0.553 at 400 ms past + 100 ms future) but monotonically reduced word-level DTW accuracy to 45.125%, indicating that regression accuracy is dominated by non-discriminative contextual/positional hidden components. Past-only causal windows were much worse: 40.875% with 200 ms past and 39.0% with 300 ms past. Reducing input PCA dimensionality from 32 to 16 also degraded accuracy (43.5%). Therefore the current memoryless bridge is not close to a streaming-usable symbolic state extractor, even though its finite quadratic form is encouraging as a mathematical extraction target.
+
+## 27. Full alltrain extraction and correctly segmented symbolic posteriors
+
+### Full exact-speaker teacher activation extraction
+
+The full alltrain activation extraction completed successfully: **13,770/13,770 train rows, 0 errors**, beam 1, production model unchanged, model SHA256 `78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69`. The research trace directory is about 7.8 GiB and is not vendored. This provides the intended 617-speaker exact-disjoint supervision set for bridge experiments.
+
+Scaling the pseudo-hidden bridge to alltrain produced only a small gain: Fisher-weighted pseudo-hidden DTW improved from 54.25% to **55.75%**, while the true-hidden oracle improved from 79.875% to **80.625%**. The representation gap therefore remains about 25pp and is not explained by train-row count. The alltrain true-hidden oracle fusion ceiling is **86.0%** validation; the actual pseudo-hidden fusion is only **77.375%**. This is the clearest quantitative measure of how much accuracy a perfect hidden bridge could unlock — and how far the current one remains.
+
+### TDT durations are not acoustic durations
+
+A direct frame classifier trained with TDT event `frame/duration` as if they were acoustic token intervals reached 29.5% frame accuracy across 168 pieces, but that supervision is methodologically invalid: forced TDT durations are transition skips, often only 1–4 encoder frames (10–40 ms), while the acoustic units in activation/flux segmentation cover most of a 300–600 ms word. This confirms the explicit warning that token duration must not be equated with acoustic duration. The 29.5% number is therefore retained only as a warning/control, not as evidence of a valid symbolic bridge.
+
+The corrected supervision uses activation-center boundaries refined by deterministic spectral flux (`activation-center-flux`). This produces real 10 ms acoustic feature intervals: 35,035 train segments, 612,651 supervised frames, mean segment length 17.49 frames. Frame-level hard classification remains difficult (**13.1%** across 168 context-independent pieces), reflecting coarticulation and uncertain boundaries, but sequence-level evidence is much stronger than hard frame accuracy suggests.
+
+### Tri-context symbolic posterior breakthrough
+
+The current best offline symbolic bridge uses:
+
+1. the existing explicit 15-dimensional cepstral/energy/zcr frontend;
+2. a ±100 ms context window (21 frames, 315 input dimensions);
+3. PCA compression and all degree-2 monomials;
+4. fixed ridge-regression coefficients targeting exact teacher-derived tri-context piece units;
+5. generalized DTW decoding over exact lexicon unit sequences.
+
+This is finite explicit algebra, not a neural network, but it is still a dense learned formula and is not yet accepted as final Pure Blood rule form. Validation-only scaling results:
+
+| target/input | validation raw | validation top5 |
+|---|---:|---:|
+| context-independent pieces, PCA32 | 56.5% | 79.875% |
+| context-independent pieces, PCA64 | 63.5% | 86.125% |
+| tri-context units, PCA32 | 59.25% | 83.5% |
+| tri-context units, PCA64 | 66.5% | 88.125% |
+| tri-context units, PCA64, class-balanced frames | **68.25%** | **88.75%** |
+
+Class-balanced frame sampling is therefore beneficial, while naive use of more natural-duration-dominated frames is not automatically better. PCA64 is currently the sweet spot; an initial PCA96 covariance experiment was invalid because it accidentally omitted the intercept term, so high-dimensional results are being rerun with an explicit bias column before interpretation.
+
+The balanced tri-context posterior is complementary to whole-word DTW: speech-only and symbolic-only agree on 60.75% of validation rows, speech alone rescues 15.875%, symbolic alone rescues 5.75%, and their union would be **82.375%**. In fixed score fusion with speech DTW, teacher-composite rules, exact trie evidence, and pseudo-hidden evidence, validation reached **80.75%** (best tuples around 0.4–0.5 speech, 0.1 comp, 0.2–0.25 trie, 0.05–0.1 hidden, 0.1–0.15 symbolic). This is still a validation research ceiling, not a heldout claim or runtime implementation. A simple explicit log-duration penalty adds at most about 0.125pp at this operating point.
+
+Sparsification is a negative legibility result: retaining the largest 50% of coefficients preserves accuracy (66.625% versus 66.5% dense), but retaining only the largest 25% drops to 63.25%. Thus the useful information is distributed across many coefficients rather than a small sparse rule set. Before any production use, the map must either be justified as transparent finite algebra with a complete machine-readable coefficient artifact or further distilled into genuinely sparse symbolic rules.
+
+Important compositional caveat: exact tri-context units can be word-specific in a closed 100-word lexicon, so this result does not yet prove general compositional recognition of unseen words. It does prove that teacher-derived symbolic posterior evidence carries complementary acoustic information for the residual morphological/short-word errors.
+
+### Corrected high-dimensional and segmental-duration controls
+
+The initial PCA96/full-frame covariance controls were invalid because the manual covariance solver omitted the intercept. After adding an explicit bias column, PCA96 still scored only **63.75%** validation (top5 86.375%), below the PCA64 balanced result. Thus PCA96 is a real negative result, not merely an implementation artifact; PCA64 remains the current sweet spot. The even larger PCA128 run was stopped after this was established because it was expensive and there was no evidence that increasing dimensionality was the limiting factor.
+
+A separate explicit segmental decoder used teacher-derived log-duration distributions for every tri-context unit and a true segmentation DP rather than frame-level elastic DTW. Mean-emission segmentation was poor (best 52.25%), while square-root-length-normalized emission improved to **63.25%** at duration weight 0.5. Stronger duration weights reduced accuracy, and all segmental variants remained below the 68.25% frame-DTW posterior decoder. This is an important negative result: adding explicit acoustic duration constraints alone does not solve the bridge; uncertain posterior frames and segmentation boundaries dominate. It also means duration modeling cannot yet be cited as the missing piece that closes the remaining accuracy gap.
+
+### Calibration is part of the symbolic decoder
+
+A replication attempt exposed a methodological error in several first-pass controls: class-output mean/std calibration was computed from the first 50,000 natural frames rather than the same balanced training sample used for regression. Because frame order is dominated by frequent units and early rows, this is not a representative calibration sample and cost about 8pp validation accuracy. After correction, the balanced tri64 baseline replicated at **68.625%** (top5 89.0%). Ridge alpha from 1 through 100 produced no meaningful difference, so regularization strength is not the current bottleneck. Balanced context-independent piece targets improved to **65.125%** but remain below tri-context targets.
+
+Calibration itself is decisive. Raw regression outputs scored only 62.375%; subtracting class means without variance scaling scored 62.5%; dividing by class standard deviations while preserving offsets scored **68.5%**; full mean/std standardization scored 68.25%. Thus the learned class offsets carry useful prior/evidence information and should not be removed, while per-class scale calibration is necessary. Temporal smoothing did not improve accuracy (best causal two-frame smoothing +0.25pp, within noise), and clipping/softmax transformations did not materially improve decoding; positive-only evidence reached 68.5% but did not improve score fusion.
+
+Corrected controls also show that center-only training is not better: training on central 75%/61% of segment frames scored 67.0%/67.875%, below the all-frame baseline. Boundary/transition frames are therefore useful sequence evidence rather than merely label noise. Explicit delta/acceleration augmentation cannot add information when those values are linear combinations of the already present fixed context window; as expected, corrected results were essentially invariant or slightly worse (67.25%). This negative should not be interpreted as evidence that temporal dynamics are useless — only that re-encoding linearly dependent dynamics does not expand the quadratic model class.
+
+Several plausible next controls were also negative. Heuristic soft crossfades at teacher/flux segment boundaries produced 67.875–68.25%, no better than the hard-target replica; uniform label smoothing did not help. Adding explicit word-relative position features reached 68.5%, essentially the baseline. Wide 40-band/13-cep input reached 68.125%, and mean-only CMVN reached 68.5% (top5 90.125%), both close to but not above the 68.625% baseline. Thus the result is robust to modest frontend/normalization changes, and the earlier apparent wide/CMVN collapse was mostly the calibration bug. A multiscale encoder-like input with coarse ±200–400 ms averages and whole-utterance mean/std was clearly worse (61.625% full / 62.5% causal), so simply adding long global context does not reproduce the teacher encoder and can amplify speaker/word-length nuisance variation.
+
+### Intra-unit temporal phases are the first real granularity improvement
+
+The negative results above pointed to a structural problem: exact BPE pieces can span several phones, and single-token words have no internal token boundaries at all. A frame classifier forced to emit the same piece label across an entire word cannot represent within-token acoustic progression. The next experiment therefore split each teacher/flux acoustic segment into ordered deterministic temporal phases and expanded the lexicon in the same order.
+
+Uniform phases improved monotonically up to about eight phases:
+
+| target granularity | validation raw | validation top5 |
+|---|---:|---:|
+| tri pieces, no phases | 68.625% | 89.0% |
+| tri pieces ×2 phases | 67.875% | 90.5% |
+| tri pieces ×3 phases | 69.375% | 90.5% |
+| tri pieces ×4 phases | 69.0% | 91.125% |
+| tri pieces ×5 phases | 70.0% | 91.25% |
+| tri pieces ×6 phases | 70.625% | 91.625% |
+| tri pieces ×8 phases | **71.125%** | **91.75%** |
+| tri pieces ×10 phases | 69.5% | 91.875% |
+| tri pieces ×12 phases | 70.5% | 92.0% |
+
+This is a small but real positive result: intra-unit temporal decomposition helps, while excessive uniform subdivision over-fragments short units. Context-independent piece×phase targets were worse (67.5% at 5 phases, 67.125% at 8), so cross-piece context still matters. Duration-adaptive phase counts — median teacher/flux unit duration divided by about 2.5 feature frames, capped at 12 — improved further to **71.5% validation / 91.75% top5** with 1,900 phase classes. This confirms the user requirement that token duration must not be equated with acoustic duration while also showing that measured acoustic duration structure is valuable.
+
+The improvement is still not a final runtime rule: classes remain exact tri-context BPE-piece phases, often word-specific in the closed 100-word lexicon, and 1,900 output classes make the dense quadratic map expensive. It is best interpreted as evidence that the next correct step is compositional phone/subphone or latent-state decomposition, not larger independent word templates. Uniform position features alone did not help, so the gain comes from ordered acoustic state decomposition rather than trivially knowing absolute word position.
+
+### Compositional MFA triphone phases reproduce the gain without word-piece templates
+
+The next experiment replaced exact BPE pieces with the licensed Montreal Forced Aligner Russian pronunciation entries already preserved in `data/ru-mfa-pronunciation-msw100.json` (CC-BY-4.0). Phones were aligned inside each isolated word and split into ordered phases; decoding used the explicit pronunciation sequence for each of the same 100 words. This is compositional: the inventory consists of reusable phones/triphones rather than word-specific BPE fragments.
+
+The first important negative is that context-independent phones are insufficient. With the same quadratic DSP→posterior bridge and DTW decoder, context-independent phones scored only about 55–56% validation, even with three phone-internal phases. Adding left or right context improved sharply; full triphone targets reached 67.375% without internal phases. Thus coarticulation/context is not optional detail — it is the dominant factor in this compositional representation.
+
+Ordered phone-internal phases again provided the decisive granularity improvement:
+
+| target inventory | validation raw | validation top5 |
+|---|---:|---:|
+| context-independent phones | 55.625% | 80.625% |
+| left-context phones | 63.375% | 85.75% |
+| right-context phones | 66.25% | 87.75% |
+| word-position phones | 61.25% | 83.625% |
+| triphones | 67.375% | 89.0% |
+| triphones ×2 phases | 70.0% | 89.875% |
+| triphones ×3 phases | **70.875%** | **90.5%** |
+| triphones ×4 phases | 70.625% | 90.625% |
+
+A strict segmental decoder with explicit duration priors improved context-independent phone decoding from 55.625% DTW to 58.125%, but remained far below context-dependent decoding. Mean-emission normalization was catastrophic (17.875–39.625%); raw summed negative log-posterior emissions were required. This confirms that duration information is useful but cannot replace accumulated acoustic evidence.
+
+A second methodological bug was then found in the first hidden-refinement implementation: dynamic-programming backtracking wrote internal boundaries at the wrong index and then overwrote the final boundary, so degenerate segmentations fell back to the uniform initialization. Consequently the earlier “hidden-refined” experiment was actually an accidental uniform-segmentation control. After fixing backtracking, teacher-hidden k-means refinement genuinely moved about 12.7% of frame positions, but validation slightly decreased (triphone×3: 70.25% versus 70.875% uniform/proportional; corrected hidden-refined piece phases 71.0% versus 71.5% adaptive uniform). This is now a real negative result: unsupervised hidden-space refinement of phone boundaries does **not** improve the downstream explicit symbolic bridge, despite producing plausible local segments. It should not be cited as teacher benefit.
+
+The strongest compositional result so far comes from using all 612,651 supervised frames rather than discarding most of them under a 220k cap. A class-balanced weighted covariance ridge over the full train set, still with explicit quadratic PCA64 features and uniform/proportional phone alignment, reached **71.5% validation / 91.5% top5** with 1,317 triphone×phase classes. This exactly matches the best exact-BPE adaptive-phase result while being compositional and much closer to the required phone/subword rule representation. It remains a research ceiling, not a final Pure Blood runtime rule: the frame posterior is still a dense statistical polynomial map and must be sparsified/audited or converted into explicit prototypes before it can satisfy the final no-ML-runtime requirement.
+
+Adaptive triphone phase counts gave another small improvement. Median aligned duration divided by 2.5 frames and capped at five phases produced 71.25% validation under the original capped training regime; shorter two-phase/longer four-phase variants were 70.125–70.75%. Applying the all-frame class-balanced covariance ridge to this adaptive inventory produced the current best compositional validation result: **71.75% raw / 91.75% top5**. This slightly exceeds the best exact-BPE adaptive result (71.5%) while using reusable triphone/phone units rather than word-specific pieces.
+
+Three segmentation alternatives were negative under controlled comparison:
+
+| supervision segmentation | triphone×phase validation |
+|---|---:|
+| uniform/proportional pronunciation allocation | **70.875%** capped / **71.75%** all-frame adaptive |
+| corrected teacher-hidden k-means refinement | 70.25% fixed3 |
+| piece-anchored teacher/flux allocation | 68.125% fixed3 |
+| explicit spectral-flux boundary adjustment | 68.875% fixed3 |
+
+This does not prove teacher boundaries useless — the piece/flux segmentation still defines the supervised speech region and exact token order — but it does falsify the simple assumption that more acoustically adaptive phone boundaries automatically improve the downstream symbolic posterior. Proportional duration-weighted allocation is currently the best supervision control.
+
+A legality gap remains but has narrowed materially. Fully explicit compositional acoustic templates built by averaging central cep-energy frames for the same triphone×phase inventory reached only 46.0% validation with ordinary squared DTW. Global variance weighting did not help materially (46.6–46.75%), while cosine-cost DTW reached 52.875% / 79.375% top5. Replacing fixed template concatenation with explicit diagonal-Gaussian mixture emissions improved this substantially:
+
+| explicit non-neural acoustic model | validation raw | validation top5 |
+|---|---:|---:|
+| fixed triphone-phase templates, squared DTW | 46.0% | 69.25% |
+| fixed triphone-phase templates, cosine DTW | 52.875% | 79.375% |
+| central-frame Gaussian mix4, flexible DTW | 57.0% | 79.625% |
+| ±1-frame context Gaussian mix4, flexible DTW | 60.875% | 84.0% |
+| ±1-frame context Gaussian mix4, strict segmental DP | **65.5%** | **86.875%** |
+| PCA48-context Gaussian mix4, flexible DTW | 37.5% | 60.25% |
+
+The strict segmental result is important: forcing every input frame to be consumed exactly once in the ordered pronunciation×phase sequence is worth about 4.6 points over flexible DTW. Explicit duration priors are nearly flat around the optimum (65.0–65.5%), so most of the gain comes from preventing state skipping/compression rather than from duration tuning. Frame normalization was negative (50.875% flexible DTW), and PCA-compressed context was much worse than raw ±1 cep-energy context, so the gain is not merely “more context”: local explicit dynamics matter, while high-dimensional unsupervised context destroys the generative emission calibration.
+
+This 65.5% is the first comparatively strong **non-neural, compositional, explicit acoustic-rule** result. It is still 6.25 points below the dense quadratic posterior ceiling (71.75%), but unlike that ceiling it consists only of deterministic DSP, reusable triphone-phase Gaussian means/variances/mixture weights, pronunciation sequences, and exact dynamic programming. Whether such classic Gaussian acoustic models satisfy the owner's “rules, not ML inference” requirement is still a legal/interpretability decision; they are far more auditable than the dense polynomial map, but they are still trainable statistical parameters and must not be misrepresented as hand-written phonetics.
+
+Finally, validation-fusion numbers require a correction. The best full-validation linear fusion around 80.5% partly overfits the validation rows. Repeated random half/half validation cross-validation of the same weight grid selected an average 81.3% on the tuning half but only **78.75%** on the untouched half — barely above the 76.625% speech-DTW baseline. Therefore large fusion gains cannot currently be claimed as generalizing. The defensible conclusion is narrower: symbolic posteriors are complementary (oracle union with speech DTW is about 83–86%), but a robust calibration/decoding method that realizes that complementarity has not yet been found.
+
+### Correct frontend alignment makes explicit Gaussian compositional rules competitive
+
+A decisive implementation error was found after the first Gaussian experiments. The compositional artifact correctly declared its runtime frontend as `trim_rel=0.02` with six padding frames, but the offline Gaussian training/evaluation scripts were still using the older default `trim_rel=0.08` with three padding frames. As a result, teacher/flux segment end positions often extended beyond the shorter trimmed feature sequence; reusable cache construction silently clamped those positions and duplicated edge frames. In the 13,770-row train set this affected 133,044 nominal frame positions, about 21.7% of the supervised frame inventory. This was not a model property and should not be interpreted as a teacher boundary failure: it was a frontend-alignment bug in the research harness.
+
+After correcting both training and validation to the declared frontend (`trim_rel=0.02`, `trim_pad=6`) and extracting central frames directly from the exact runtime DSP path, the same explicit diagonal-Gaussian triphone×phase model improved dramatically:
+
+| explicit compositional Gaussian result | validation raw | validation top5 |
+|---|---:|---:|
+| wrong-trim/edge-clamped ±2 mix8, flexible DTW | 65.625% | 88.5% |
+| wrong-trim/edge-clamped ±2 mix8, strict segmental | 67.25% | 90.125% |
+| correct-trim ±1 mix4, flexible DTW | 69.5% | 90.75% |
+| correct-trim ±2 mix8, flexible DTW | **73.5%** | **92.75%** |
+| correct-trim ±2 mix8, strict segmental DP | **75.5%** | **93.5%** |
+
+This is a major positive result. The explicit non-neural compositional model is now only about 1.1 points below the speech-only whole-word DTW validation baseline (76.625%) and above the previous dense quadratic posterior ceiling (71.75%). Unlike the dense posterior bridge, it consists only of deterministic cepstral/energy/ZCR DSP, reusable MFA triphone×phase Gaussian mixture parameters, finite pronunciation state sequences, and exact strict segmental dynamic programming. It is still a learned statistical acoustic model, not hand-written phonetic rules; legality under the owner's strict “rules, not ML inference” requirement remains conditional on accepting transparent classic Gaussian emissions as explicit rules. No neural weights, hidden vectors, ONNX, teacher runtime, or neural computation are present in the artifact or runtime.
+
+The first Pure Blood implementation of this model is now real and measured. `rules_runtime.blood` decodes a compact quantized int16/base64 payload into explicit linear/quadratic Gaussian coefficients, builds the same ±2 cep-energy context vectors, computes all emissions without any neural operations, and performs strict ordered segmental DP for the 100-word pronunciation lexicon. `main.blood` adds `gaussian-recognize` and `gaussian-batch`. On the exact speaker-disjoint validation split, native Blood scored **75.125% raw** on 800 rows, close to the offline Python/Numba strict reference at 75.5%; differences are attributable to quantized parameters and small independent DSP/log arithmetic differences, not to a hidden model. Negative-control evidence is strong for simple nonspeech: all **100/100** silence/white/pink/brown-noise controls were rejected when distance rejection was combined with the explicit constant-spectrum/ZCR guard. Runtime measurements for validation were wall/user about **29.1/29.1 s** for 800 one-second rows (about **0.036 CPU seconds per audio second**, single-threaded batch process) and maximum RSS about **60.9 MiB**. The native binary is about **559 KiB** and the compressed rule artifact **4.456 MiB**. This is not yet a streaming incremental implementation; UV normalization and ±2 context are whole-utterance/non-causal in the current isolated-word proof. A single untouched heldout evaluation after validation freeze scored **75.25% raw / correct-all** on 800 exact speaker-disjoint rows (accepted 99.875%, wrong/all 24.625%), with wall/user about **30.7/30.5 s** and RSS about **60.8 MiB**; no heldout rows were used to tune the model or rejection threshold.
+
+A fixed train-global cepstral normalization control was clearly negative under the corrected frontend: flexible validation accuracy fell to **60.75%** versus 73.5% for per-utterance UV normalization. Thus utterance-level variance normalization is not merely an implementation convenience; it carries substantial invariance needed by the compositional Gaussian model. This creates an explicit streaming research problem: reproduce the same normalization causally without destroying accuracy. Fixed-normalization failure must not be hidden when claiming streaming readiness.
+
+The corrected result also changes interpretation of earlier negative controls. PCA/tieing/whitening experiments were run under the wrong-trim contaminated regime and are not definitive evidence about the corrected model. They remain useful negative diagnostics but must be rerun before strong conclusions are drawn. The immediate correct next steps are strict heldout measurement without further tuning, runtime-size/CPU optimization, causal streaming normalization, blank/silence/OOV competition for continuous speech, and only then scaling beyond 100 words.

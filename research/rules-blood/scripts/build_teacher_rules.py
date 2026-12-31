@@ -17,9 +17,9 @@ from build_rule_artifacts import readwav,dba,dba_clusters,label_scores
 
 OUT=ROOT/'research/rules-blood'
 
-def uv_detail(x,normalize_mode='uv',feature_mode='cep-delta'):
+def uv_detail(x,normalize_mode='uv',feature_mode='cep-delta',trim_rel=0.08,trim_pad=3):
     raw=frames_from_pcm(x)
-    tr,a,b=speech_segment(raw)
+    tr,a,b=speech_segment(raw,rel=trim_rel,pad=trim_pad)
     z=cmvn(tr)[:,:CEP]
     if normalize_mode=='uv':
         sd=z.std(axis=0)+1e-6

@@ -10,7 +10,7 @@ pub struct BatchInputRowJ {
 }
 
 fn usage() needs { std.sys.Stdio } {
-    std.sys.Stdio.eprintln("usage: tiny-rules inspect-tzf <model.tzf> | recognize <rules.json> <audio.wav|audio.pcm> | batch <rules.json> <manifest.jsonl> [split] | batch-stream <rules.json> <manifest.jsonl> <split> <chunk-ms> | stream <rules.json> <audio.wav|audio.pcm> <chunk-ms:10|20|40> | stream-stdin <rules.json> <chunk-ms:10|20|40> [silence-ms] | deps")
+    std.sys.Stdio.eprintln("usage: tiny-rules inspect-tzf <model.tzf> | recognize <rules.json> <audio.wav|audio.pcm> | batch <rules.json> <manifest.jsonl> [split] | gaussian-recognize <rules.json> <audio.wav|audio.pcm> | gaussian-batch <rules.json> <manifest.jsonl> [split] | batch-stream <rules.json> <manifest.jsonl> <split> <chunk-ms> | stream <rules.json> <audio.wav|audio.pcm> <chunk-ms:10|20|40> | stream-stdin <rules.json> <chunk-ms:10|20|40> [silence-ms] | deps")
 }
 
 fn read_file(path: str) -> Option<Vec<u8>> needs { std.sys.Fs, std.sys.Stdio } {
@@ -123,6 +123,60 @@ fn stream_stdin_cmd(rules_path: str, chunk_text: str) -> u8 needs { std.sys.Env,
     0u8
 }
 
+fn gaussian_frontend(samples: Vec<i64>, rules: RulesArtifactJ) -> Vec<FrontendFrame> {
+    frontend_sequence_uv_configured_energy(move frontend_frames(samples), rules.teacher_trim_rel, rules.teacher_trim_pad_frames, rules.teacher_average_frames, rules.teacher_delta, rules.teacher_energy_zcr)
+}
+
+fn gaussian_recognize_cmd(rules_path: str, audio_path: str) -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let .Some(rules) = load_rules(rules_path) else { return 1u8 }
+    let .Some(model) = gaussian_model_from_rules(rules) else {
+        std.sys.Stdio.eprintln("rules artifact has no valid gaussian payload")
+        return 1u8
+    }
+    let .Some(pcm) = load_audio(audio_path) else { return 1u8 }
+    let frames = gaussian_frontend(pcm.samples, rules)
+    if gaussian_recognize_frames(frames.clone(), rules, model) is .Some(m0) {
+        let m = apply_constant_spectrum_guard(frames, move m0)
+        std.sys.Stdio.write_out("{\"type\":\"final\",\"label\":\"${m.label}\",\"text\":\"${m.text}\",\"accepted\":${bool_text(m.accepted)},\"distance\":${m.distance},\"margin\":${m.margin},\"frames\":${m.input_frames}}\n") ?? ()
+        0u8
+    } else {
+        std.sys.Stdio.write_out("{\"type\":\"unknown\",\"accepted\":false,\"rejected\":true}\n") ?? ()
+        0u8
+    }
+}
+
+fn gaussian_batch_cmd(rules_path: str, manifest_path: str, wanted_split: str) -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let .Some(rules) = load_rules(rules_path) else { return 1u8 }
+    let .Some(model) = gaussian_model_from_rules(rules) else {
+        std.sys.Stdio.eprintln("rules artifact has no valid gaussian payload")
+        return 1u8
+    }
+    let .Some(data) = read_file(manifest_path) else { return 1u8 }
+    let text = std.text.from_utf8_lossy(data)
+    let count = 0u64
+    for line in text.split("\n") {
+        if line.trim().is_empty() { continue }
+        try {
+            let row = std.json.decode<BatchInputRowJ>(line)?
+            if !wanted_split.is_empty() && row.split != wanted_split { continue }
+            let .Some(pcm) = load_audio(row.path) else { continue }
+            let frames = gaussian_frontend(pcm.samples, rules)
+            if gaussian_recognize_frames(frames.clone(), rules, model) is .Some(m0) {
+                let m = apply_constant_spectrum_guard(frames, move m0)
+                std.sys.Stdio.write_out("{\"id\":\"${row.id}\",\"split\":\"${row.split}\",\"true\":\"${row.label}\",\"pred\":\"${m.label}\",\"text\":\"${m.text}\",\"accepted\":${bool_text(m.accepted)},\"distance\":${m.distance},\"margin\":${m.margin},\"frames\":${m.input_frames}}\n") ?? ()
+            } else {
+                std.sys.Stdio.write_out("{\"id\":\"${row.id}\",\"split\":\"${row.split}\",\"true\":\"${row.label}\",\"pred\":\"unknown\",\"accepted\":false,\"rejected\":true}\n") ?? ()
+            }
+            count += 1u64
+        } catch { std.json.Bad { .. } => {
+            std.sys.Stdio.eprintln("bad manifest jsonl row")
+            return 1u8
+        } }
+    }
+    if count == 0u64 { return 1u8 }
+    0u8
+}
+
 fn batch_cmd(rules_path: str, manifest_path: str, wanted_split: str) -> u8 needs { std.sys.Fs, std.sys.Stdio } {
     let .Some(rules) = load_rules(rules_path) else { return 1u8 }
     let .Some(data) = read_file(manifest_path) else { return 1u8 }
@@ -214,6 +268,17 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
         let split = std.sys.Env.arg(3u64) ?? ""
         if rules.is_empty() || audio.is_empty() { usage(); return 2u8 }
         batch_cmd(rules, audio, split)
+    } else if cmd == "gaussian-recognize" {
+        let rules = std.sys.Env.arg(1u64) ?? ""
+        let audio = std.sys.Env.arg(2u64) ?? ""
+        if rules.is_empty() || audio.is_empty() { usage(); return 2u8 }
+        gaussian_recognize_cmd(rules, audio)
+    } else if cmd == "gaussian-batch" {
+        let rules = std.sys.Env.arg(1u64) ?? ""
+        let audio = std.sys.Env.arg(2u64) ?? ""
+        let split = std.sys.Env.arg(3u64) ?? ""
+        if rules.is_empty() || audio.is_empty() { usage(); return 2u8 }
+        gaussian_batch_cmd(rules, audio, split)
     } else if cmd == "batch-stream" {
         let rules = std.sys.Env.arg(1u64) ?? ""
         let audio = std.sys.Env.arg(2u64) ?? ""

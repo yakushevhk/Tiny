@@ -1,0 +1,3 @@
+pos 612651 expected 612651 classes 1372
+mix 8 cluster sec 10.43038034439087
+gaussian mix 8 validation 0.6075 top5 0.8825 sec 20.27047085762024
