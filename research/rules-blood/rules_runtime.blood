@@ -287,6 +287,127 @@ pub fn gaussian_frame_costs(vectors: Vec<Vec<f64>>, model: GaussianModel) -> Vec
     move rows
 }
 
+fn gaussian_class_cost(z: Vec<f64>, model: GaussianModel, k: u64) -> f64 {
+    let best = 1.0e100
+    for q in 0u64..model.mixtures {
+        let base = (k * model.mixtures + q) * model.dims
+        let cost = 0.0
+        for d in 0u64..model.dims {
+            let x = z[d]
+            cost += x * model.linear_coeffs[base + d] + 0.5 * x * x * model.quadratic_coeffs[base + d]
+        }
+        let wi = k * model.mixtures + q
+        let total = cost + model.constants[wi]
+        if total < best { best = total }
+    }
+    best
+}
+
+struct GaussianBeamLexicon {
+    state_classes: Vec<u64> = []
+    starts: Vec<u64> = []
+    lengths: Vec<u64> = []
+    ends: Vec<u64> = []
+    owners: Vec<u64> = []
+}
+
+fn gaussian_beam_lexicon(rules: RulesArtifactJ) -> GaussianBeamLexicon {
+    let out = GaussianBeamLexicon {}
+    for wi in 0u64..rules.gaussian_lexicon.len() {
+        let seq = rules.gaussian_lexicon[wi]
+        out.starts.push(out.state_classes.len())
+        out.lengths.push(seq.len())
+        out.ends.push(out.state_classes.len() + seq.len() - 1u64)
+        for cls in seq {
+            out.state_classes.push(cls)
+            out.owners.push(wi)
+        }
+    }
+    move out
+}
+
+fn gaussian_prune_beam(mut cur: Vec<f64>, width: u64) {
+    let ranked: Vec<(f64, u64)> = []
+    for h in 0u64..cur.len() {
+        if cur[h] < 1.0e90 { ranked.push((cur[h], h)) }
+    }
+    if ranked.len() <= width { return }
+    ranked.sort_by(|x: (f64, u64), y: (f64, u64)| -> std.Ordering {
+        if x.0 < y.0 { std.Ordering.Less }
+        else if x.0 > y.0 { std.Ordering.Greater }
+        else if x.1 < y.1 { std.Ordering.Less }
+        else if x.1 > y.1 { std.Ordering.Greater }
+        else { std.Ordering.Equal }
+    })
+    for i in width..ranked.len() {
+        cur[ranked[i].1] = 1.0e100
+    }
+}
+
+pub fn gaussian_beam_recognize_frames(frames: Vec<FrontendFrame>, rules: RulesArtifactJ, model: GaussianModel, width: u64) -> Option<RuleMatch> {
+    if frames.is_empty() || rules.gaussian_lexicon.len() != rules.labels.len() { return .None }
+    let vectors = gaussian_context_vectors(frames, rules.gaussian_context_radius)
+    let lex = gaussian_beam_lexicon(rules)
+    let states = lex.state_classes.len()
+    let len = vectors.len()
+    if states == 0u64 || len == 0u64 { return .None }
+    let prev: Vec<f64> = []
+    let cur: Vec<f64> = []
+    let cache: Vec<f64> = []
+    let cached: Vec<u8> = []
+    for _ in 0u64..states { prev.push(1.0e100);cur.push(1.0e100) }
+    for _ in 0u64..model.classes { cache.push(0.0);cached.push(0u8) }
+    for wi in 0u64..lex.starts.len() {
+        let h = lex.starts[wi]
+        prev[h] = gaussian_class_cost(vectors[0], model, lex.state_classes[h])
+    }
+    for t in 1u64..len {
+        for h in 0u64..states { cur[h] = 1.0e100 }
+        for k in 0u64..model.classes { cached[k] = 0u8 }
+        for h in 0u64..states {
+            if prev[h] < 1.0e90 {
+                let cls = lex.state_classes[h]
+                if cached[cls] == 0u8 {
+                    cache[cls] = gaussian_class_cost(vectors[t], model, cls)
+                    cached[cls] = 1u8
+                }
+                let stay = prev[h] + cache[cls]
+                if stay < cur[h] { cur[h] = stay }
+                let wi = lex.owners[h]
+                if h + 1u64 < lex.starts[wi] + lex.lengths[wi] {
+                    let target = h + 1u64
+                    let next_cls = lex.state_classes[target]
+                    if cached[next_cls] == 0u8 {
+                        cache[next_cls] = gaussian_class_cost(vectors[t], model, next_cls)
+                        cached[next_cls] = 1u8
+                    }
+                    let advance = prev[h] + cache[next_cls]
+                    if advance < cur[target] { cur[target] = advance }
+                }
+            }
+        }
+        gaussian_prune_beam(mut cur, width)
+        for h in 0u64..states { prev[h] = cur[h] }
+    }
+    let best = 1.0e100
+    let second = 1.0e100
+    let bi = 0u64
+    for wi in 0u64..lex.ends.len() {
+        let score = prev[lex.ends[wi]] / len.to_f64()
+        if score < best {
+            second = best
+            best = score
+            bi = wi
+        } else if score < second {
+            second = score
+        }
+    }
+    if best >= 1.0e90 { return .None }
+    let margin = second - best
+    let accepted = best <= rules.reject.max_distance && margin >= rules.reject.min_margin
+    .Some(RuleMatch { label: rules.labels[bi].id.clone(), text: rules.labels[bi].text.clone(), distance: best, margin: margin, template_frames: frames.len(), accepted: accepted, rejected: !accepted, input_frames: frames.len() })
+}
+
 fn gaussian_segmental_cost(costs: Vec<Vec<f64>>, seq: Vec<u64>) -> f64 {
     let len = costs.len()
     let states = seq.len()
@@ -323,26 +444,7 @@ fn gaussian_segmental_cost(costs: Vec<Vec<f64>>, seq: Vec<u64>) -> f64 {
 }
 
 pub fn gaussian_recognize_frames(frames: Vec<FrontendFrame>, rules: RulesArtifactJ, model: GaussianModel) -> Option<RuleMatch> {
-    if frames.is_empty() || rules.gaussian_lexicon.len() != rules.labels.len() { return .None }
-    let vectors = gaussian_context_vectors(frames, rules.gaussian_context_radius)
-    let costs = gaussian_frame_costs(vectors, model)
-    let best = 1.0e100
-    let second = 1.0e100
-    let bi = 0u64
-    for i in 0u64..rules.labels.len() {
-        let score = gaussian_segmental_cost(costs, rules.gaussian_lexicon[i])
-        if score < best {
-            second = best
-            best = score
-            bi = i
-        } else if score < second {
-            second = score
-        }
-    }
-    if best >= 1.0e90 { return .None }
-    let margin = second - best
-    let accepted = best <= rules.reject.max_distance && margin >= rules.reject.min_margin
-    .Some(RuleMatch { label: rules.labels[bi].id.clone(), text: rules.labels[bi].text.clone(), distance: best, margin: margin, template_frames: frames.len(), accepted: accepted, rejected: !accepted, input_frames: frames.len() })
+    gaussian_beam_recognize_frames(frames, rules, model, 500u64)
 }
 
 fn dtw_cost(a: Vec<f64>, b: Vec<f64>) -> f64 {
