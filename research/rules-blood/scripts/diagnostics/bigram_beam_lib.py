@@ -86,7 +86,7 @@ def decode_bigram(Z,lex,emi,fcost,uni,B,wip=20.0,fp=0.0,enter=0.0,exitp=0.0,lmsc
  return {'score':final,'events':events,'margins':margins,'endnow':endnow,'final_source':fs}
 
 
-def decode_sparse_bigram(Z,lex,emi,fcost,lm,wip=20.0,fp=0.0,enter=0.0,exitp=0.0,lmscale=1.0,skip=1e30,emap=None,advpen=0.0,framepen=0.0,durmin=None,durmax=None,durpen=0.0):
+def decode_sparse_bigram(Z,lex,emi,fcost,lm,wip=20.0,fp=0.0,enter=0.0,exitp=0.0,lmscale=1.0,skip=1e30,emap=None,advpen=0.0,framepen=0.0,durmin=None,durmax=None,durpen=0.0,durmean=None,durstd=None):
  # lm keys: edge_prev, edge_next, edge_cost, rowconst, up, alpha, unigram.
  S=lex['nstates'];T=len(Z);V=len(lm['unigram']);INF=1e30
  starts=lex['start'];ends=lex['end'];wid=lex['wid']
@@ -150,6 +150,9 @@ def decode_sparse_bigram(Z,lex,emi,fcost,lm,wip=20.0,fp=0.0,enter=0.0,exitp=0.0,
   dur=(t-st+1).astype(np.float32)
   over=np.maximum(0.0,dur-durmax);under=np.maximum(0.0,durmin-dur)
   endpen=durpen*(over+under)
+  if durmean is not None:
+   z=(dur-durmean)/np.maximum(durstd,1e-3)
+   endpen=endpen+durpen*z*z
   endprev=endraw+endpen
   endprev[st<0]=INF
   endnow[t]=endprev;prevp=newp;curstart=newstart

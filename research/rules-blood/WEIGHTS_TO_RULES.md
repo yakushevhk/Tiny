@@ -1410,3 +1410,22 @@ Exact-reference oracle results improved in the desired direction for several dif
 
 A further supervision invariant is now explicit in the traces: TDT events carry `duration` values including zero. About 1% of nonblank events have duration zero in a 200-file sample. The current interval reconstruction uses frame differences and therefore handles most nonzero durations correctly, but it still gives zero-duration emissions a small nonzero span through the `frame+1` boundary convention. This must be corrected and, more importantly, token emission time must continue to be treated as a constraint/alignment signal rather than literal acoustic duration. This is exactly the owner's earlier warning and remains an active extraction-correctness item.
 
+
+### Type-aware emission collision fix and explicit context oracle
+
+A further implementation root cause was found in the continuous beam research prototype. Exact triphone Gaussian classes and marginalized phone-backoff Gaussian classes both use zero-based numeric indices into different inventories. The first compressed-emission implementation deduplicated states by numeric class alone, so exact class `N`, lexical-backoff class `N`, and pseudo-phone backoff class `N` could incorrectly share one emission. In the 100-target plus pseudo-phone control lexicon this affected **94 colliding numeric classes and 389/1,271 states**. The corrected implementation deduplicates by explicit `(type,class)` identity and distinguishes intentional pseudo-phone backoff (`typ=2`) from missing-context lexical backoff (`typ=1`). This is a correctness fix independent of whether end-to-end accuracy immediately improves.
+
+The first fixed full 88-row validation control did **not** solve continuous decoding: target-only fixed beam coverage was **29/161 target references (18.0%)**, with 317 false target events and 35 false events on the 10 target-free rows, versus 31/161 (19.3%), 324, and 41 for the previous colliding implementation. Thus the collision fix is necessary but insufficient; it slightly reduces false output while losing a few marginal correct events. It must not be represented as a performance breakthrough.
+
+A separate oracle experiment measured whether explicit finite-state language context carries information beyond local acoustics. For 120 teacher-forced target intervals, filler-normalized local scans competed each correct target against corrected broad neighbor-first anti-candidates. Using true adjacent words only as an upper-bound context signal, explicit Wikipedia bigram costs improved target-win rate as follows:
+
+| oracle boundary/context scan, 120 refs | target-win |
+|---|---:|
+| acoustic scan only | **61/120 = 50.8%** |
+| causal left context, beta=50 | **78/120 = 65.0%** |
+| left+right context, beta=50 | **89/120 = 74.2%** |
+| left+right context, beta=80 | **90/120 = 75.0%** |
+
+This is not runtime evidence because boundaries and adjacent words are oracle-supplied. It is nevertheless strong proof that explicit n-gram/FST context can correct exactly the observed morphological errors: examples rescued at beta=50 include `к этому` over `этом`, `то есть` over `является`, and `было` over `был`; `со всем` remains a genuine near-homophone boundary ambiguity because `со+всем` differs from `совсем` mainly in one reduced vowel and requires lexical/contextual evidence rather than local acoustics.
+
+After the type-aware collision fix, the compact target+context beam became meaningfully cleaner on the first eight positive validation rows: the same **4/14 target coverage** as the target-only control but only **10 false target events instead of 29**. On the first eight target-free rows, four rows had zero target events; the other four still produced seven target false accepts (`этом`, `стран`, `его`, `были`, `хотел`, `что`, `как`). This is progress in explicit competition but remains far above the <5% row-level OOV gate and does not yet establish high recall. Controlled pseudo-backoff penalties were negative: `PBEP` 5/10/20 did not improve coverage and increased false lexical accepts because making unknown speech expensive forces the decoder to hallucinate lexical words. Per-frame pseudo occupancy penalties were likewise not a solution once explicit Gaussian duration costs were present. The next structural requirement is therefore a word-like unknown-speech path with one entry cost per contiguous phone region plus transition/duration constraints, not merely a larger per-phone penalty.

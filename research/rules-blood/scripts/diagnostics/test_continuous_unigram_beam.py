@@ -1,7 +1,7 @@
 # Research prototype: flat explicit continuous lexicon beam with Gaussian emissions,
 # optional filler loop, and unigram lexical transition costs. This is not the final runtime;
 # it tests whether compositional explicit decoding can replace per-keyword rescans.
-import sys,json,pickle,collections,re,math,time
+import sys,json,pickle,collections,re,math,time,os
 import numpy as np
 from numba import njit,prange
 sys.path.insert(0,'/tmp')
@@ -79,22 +79,41 @@ def build_lexicon(vocab,entries,model,pmf,per=2):
    if (not force_backoff) and all(k in ni for k in keys):
     for k in keys:cls.append(ni[k]);typ.append(0);wid.append(wi);pos.append(u);depth.append(dep);dep+=1
    else:
-    pkeys=sorted([k for k in pnames if k.startswith(p+'#p')],key=lambda x:int(x.rsplit('#p',1)[1]))
-    if not pkeys:continue
-    qs2=sorted(set(int(round(x)) for x in np.linspace(0,len(pkeys)-1,min(per,len(pkeys)))))
-    for k in (pkeys[q] for q in qs2):cls.append(pni[k]);typ.append(1);wid.append(wi);pos.append(u);depth.append(dep);dep+=1
-    miss+=1
+    # Explicit context backoff: unseen triphones use one-sided continuous-context
+    # Gaussian classes when available, then the fully marginalized phone model.
+    used=False
+    if not force_backoff:
+     l='<w>' if u==0 else phones[u-1];r='</w>' if u+1==len(phones) else phones[u+1]
+     cand=[f'R|{p}|{r}',f'L|{l}|{p}'] if os.environ.get('ONEMODE','right')=='right' else [f'L|{l}|{p}',f'R|{p}|{r}']
+     for basek in cand:
+      nn2=nph.get(basek,0)
+      if nn2<=0:continue
+      qs1=sorted(set(int(round(x)) for x in np.linspace(0,nn2-1,min(per,nn2))));keys1=[basek+'#p'+str(q) for q in qs1]
+      if keys1 and all(k in ni for k in keys1):
+       for k in keys1:cls.append(ni[k]);typ.append(0);wid.append(wi);pos.append(u);depth.append(dep);dep+=1
+       used=True;break
+    if not used:
+     pkeys=sorted([k for k in pnames if k.startswith(p+'#p')],key=lambda x:int(x.rsplit('#p',1)[1]))
+     if not pkeys:continue
+     qs2=sorted(set(int(round(x)) for x in np.linspace(0,len(pkeys)-1,min(per,len(pkeys)))))
+     bt=2 if force_backoff else 1
+     for k in (pkeys[q] for q in qs2):cls.append(pni[k]);typ.append(bt);wid.append(wi);pos.append(u);depth.append(dep);dep+=1
+     miss+=1
   ends.append(len(cls)-1);lens.append(len(cls)-st);missing[w]=miss
  arr=lambda x,dtype=np.int32:np.array(x,dtype=dtype)
  return {'cls':arr(cls),'typ':arr(typ),'wid':arr(wid),'start':arr(starts),'end':arr(ends),'lens':arr(lens),'depth':arr(depth),'missing':missing,'nstates':len(cls)}
 
 def emissions_lexicon(Z,lex,*args):
- first=np.unique(lex['cls'],return_index=True)[1]
- u=lex['cls'][first];typu=lex['typ'][first];inv=np.empty(len(lex['cls']),dtype=np.int32)
- inv[first]=np.arange(len(first),dtype=np.int32)
- # np.unique sorted `first` by class, not state order; recompute inverse directly.
- inv=np.searchsorted(u,lex['cls'])
- return emissions_parallel(Z,u,typu,*args),inv
+ # Exact triphone classes and marginalized phone-backoff classes use overlapping
+ # numeric indices into different Gaussian inventories. They therefore must be
+ # deduplicated by (type,class), never by class alone; likewise intentional
+ # pseudo-phone backoff (typ=2) must remain distinct from missing-context lexical
+ # backoff (typ=1) so explicit backoff penalties apply to the intended path.
+ key=lex['cls'].astype(np.int64)*(int(lex['typ'].max())+1)+lex['typ'].astype(np.int64)
+ ukey,first=np.unique(key,return_index=True)
+ u=lex['cls'][first];typu=lex['typ'][first]
+ inv=np.searchsorted(ukey,key)
+ return emissions_parallel(Z,u,typu,*args),inv.astype(np.int32)
 
 def decode(Z,lex,emi,fcost,uni,wip=0.0,fp=0.0,enter=0.0,exitp=0.0,skip=1e30,emap=None,advpen=0.0):
  S=lex['nstates'];T=len(Z);INF=1e30
