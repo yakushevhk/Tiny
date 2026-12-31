@@ -1454,3 +1454,61 @@ Two related negative results constrain the next design. First, simple DSP bounda
 Wide competitor scans show why broad multiword competition remains necessary. Exact+one-sided acoustics strongly prefer correct `уважением` over false `время` (**424.75 vs 125.80**) and correct `восточно` over false `была` (**164.25 vs 131.41**) in fair windows. In contrast, correct `побережья` and `приветствовал` remain strongly negative under the current continuous Gaussian model, and false `больше` remains very high (**504.08**). A controlled missing-pronunciation test adding explicit rule-based `буш`/`буша` entries showed partial evidence for the coverage hypothesis: `буша` became positive (**220.13**, aligned 405–440), although it still did not beat false `больше`. Thus antiword coverage, pronunciation rules, duration occupancy, and LM context are complementary; none is sufficient alone.
 
 Finally, a configuration-contamination lesson is now explicit: lattice generation and lattice verification must use the same `TRIMREL`/trim frontend. A full-88 lattice run initially used the default robust trim while the verifier used near-no-trim features, shifting references by roughly 37 frames and invalidating comparison. That run was discarded and restarted with matched `TRIMREL=1e-9`; only matched-frontend lattice evidence is admissible.
+
+### Calibrated overlapping-context acoustic scale, full88 verifier baseline, and compositional antiword evidence
+
+A further calibration root cause was isolated in the lattice verifier. The acoustic feature at each DSP frame is a concatenated 13-frame context window. Adjacent observations therefore share most underlying cepstral frames, so treating every emitted context window as statistically independent inflates acoustic evidence by roughly an order of magnitude. The continuous beam already used an acoustic scale near 0.1 in several controlled local experiments, but the scan verifier had accidentally used raw scale 1.0 while keeping explicit phone-transition penalties fixed. Controlled scans at scale 0.05–0.1 are therefore not arbitrary score tuning: they correct a dependence/calibration mismatch between Gaussian emissions and explicit finite-state transition costs.
+
+Hard wide-window competitor scans at calibrated scale 0.05 reverse exactly the previously unexplained broad-competitor failures:
+
+| fixed wide-window competition, scale 0.05 | result |
+|---|---|
+| `восточно` vs false fragment `была` | **78.75 vs 25.45**, correct wins |
+| `побережья` vs false fragment `они` | **56.92 vs 39.25**, correct wins |
+| `приветствовал` vs false fragment `больше` | **57.86 vs 47.75**, correct wins |
+| `уважением` vs false fragment `время` | **69.55 vs 32.12**, correct wins |
+
+At scale 0.1 the same direction holds for `восточно`, `побережья`, and `уважением`; `приветствовал` is positive but still slightly below `больше` (56.40 vs 90.46). Explicit rule-generated `буша` becomes positive but does not beat `больше` at 0.1; at 0.05 the correct full word already wins before G2P. This is strong evidence that broad compositional competition can reject fragments, provided the correct word or multiword path is actually represented in the decoder.
+
+A full88 matched-frontend lattice run was completed with `TRIMREL=1e-9`. An operational bug in the output naming (row id only, no selection index) was corrected by recovering indices from per-row logs; no acoustic rows were rerun for that fix. The calibrated scale-0.05 verifier over all 88 validation rows produced 3,870 scan candidates, including 77 strict-positive candidate instances. Without broad antiword competition it still fails OOV badly. After overlap NMS, examples are:
+
+| scale-0.05 verifier, no broad competition | strict TP | strict FP | target-free rows with FA |
+|---|---:|---:|---:|
+| no duration penalty, score >=15 | 42 | 718 | 10/10 |
+| duration lambda20, score >=15 | 18 | 145 | 10/10 |
+| duration lambda20, score >=30 | 5 | 17 | 2/10 |
+| duration lambda50, score >=30 | 2 | 3 | 0/10, but only 5 positive rows hit |
+
+Thus the calibration fix is necessary but not sufficient: thresholding can reject target-free rows only by destroying command coverage. This confirms that rejection must come from explicit competing lexical/phone paths rather than a scalar threshold.
+
+Explicit LM context was then tested as a post hoc lattice-candidate feature. It is useful for morphology but harmful as a global additive acceptance bonus. In overlapping candidate groups containing a strict true candidate, acoustic score alone chose the true form in **41/60** groups; adding sparse-Wikipedia context reward chose it in **45/60**. Concrete corrections include false `чтобы` → true `что` and false `эта` → true `это`. However adding the same LM reward globally increased accepted false candidates because almost any speech region can find some plausible context in a broad lattice. Therefore LM context should arbitrate overlapping lexical competitors inside a finite-state decoder, not independently raise acceptance thresholds.
+
+The deterministic orthographic Russian G2P baseline was improved and measured against the open MFA pronunciations of the 100-command lexicon. It is deliberately explicit and small: letter-to-phone rules, palatalization, final/adjacent devoicing, affricates, exceptional `его/-ого/-его/сегодня/чт-`, and a few vowel-reduction variants because stress is unknown. Current controlled coverage is **42/100 exactly matching** the MFA reference and mean phone-edit distance **0.162 per reference phone** when the best variant is used. This is not yet a runtime component, but it validates a transparent pronunciation-coverage mechanism for proper nouns/OOV items absent from MFA. Upstream FLEURS train analysis shows 1,045 missing orthographic types and 1,793 missing tokens out of 28,600 (about 6.3% tokens), so pronunciation coverage is a real requirement rather than a corner case.
+
+The decisive target-free diagnostic is now compositional. For each of the 10 target-free validation rows, the highest-scoring false verifier candidate was compared in a wide fixed window with the correct transcript word(s) known only for oracle analysis. At scale 0.05, correct broad words or concatenated multiword phone sequences usually dominate the false fragment. Examples:
+
+| row | false fragment | correct competing path evidence |
+|---|---|---|
+| ru-0093-1536 | `того` 25.13 | `о необходимости` sequence **62.72**, `необходимости` 56.34 |
+| ru-0096-1531 | `этого` 56.16 | correct `восточного` **83.16** |
+| ru-0099-1598 | `который` 31.57 | correct `врезался` **50.16** |
+| ru-0112-1598 | `том` 36.66 | `внутри здания` sequence **87.39** |
+| ru-0204-1531 | `этого` 25.07 | correct `восточного` **59.53** |
+| ru-0237-1598 | `который` 39.22 | `три человека` sequence **55.46**, `человека` 52.87 |
+| ru-0256-1531 | `этого` 26.90 | `африканские острова` sequence **77.43** |
+| ru-0287-1650 | `было` 27.65 | `активную жизнь` sequence **38.16** |
+| ru-0303-1527 | `решения` 47.75 | `с нарушением` sequence **59.91**, `нарушением` 49.01 |
+| ru-0305-1536 | `нас` 40.29 | correct `помещениях` **120.55**, `оставаться` 49.96 |
+
+These are oracle diagnostics, not runtime accuracy: transcript identities were used only to test whether the explicit acoustic model contains enough evidence. They do not count as validation performance. The conclusion is nevertheless important: the main missing component is a scalable compositional lexicon/multiword decoder and candidate generator, not necessarily a better isolated-word acoustic score.
+
+A prefix-tree compatibility test gives a positive implementation signal. Left-context-only lexical acoustics (`L|left|phone`, backed off to marginalized phone classes when necessary) preserve the correct winner in all four hard wide-window scans:
+
+| hard case, scale 0.05 | exact+one-sided margin direction | left-context-only result |
+|---|---|---|
+| `восточно` vs `была` | correct | **58.81 vs 13.33** |
+| `побережья` vs `они` | correct | **72.02 vs 23.85** |
+| `приветствовал` vs `больше` | correct | **54.44 vs 42.24** |
+| `уважением` vs `время` | correct | **37.21 vs 29.23** |
+
+Left-context units are compatible with a pronunciation-prefix trie because their identity depends only on the prefix already decoded, unlike exact triphones that require future right context. A full 20,308-word flat lexicon control has 325,976 states, takes about 21 seconds and 1.75 GiB RSS for one row in the unoptimized Python/numba research decoder, and writes about 55 MiB of dense `endnow` lattice per row. The first prefix-trie construction for the same vocabulary has **104,842 acoustic states in 52,541 nodes** and only **1,513 compressed emission rows** for the test row, about a 3.1x state reduction before further sharing/pruning. This is the immediate implementation path: broad prefix-trie/WFST candidate generation, calibrated scale, explicit duration/transition costs, LM arbitration among overlapping competitors, and target command verification.

@@ -18,7 +18,7 @@ def prepare_candidates(pk,rid,candwords):
  r=pk['rows'][rid];Z,ta=pk['feat_ta'](r)
  cand=sorted(set(w for w in candwords if w in pk['entries']))
  lex=build_lexicon(cand,pk['entries'],model,pmf,per=2)
- cost=flattened_state_costs(Z,lex['cls'].astype(np.int64),lex['typ'].astype(np.int64),*a,20.0)
+ cost=flattened_state_costs(Z,lex['cls'].astype(np.int64),lex['typ'].astype(np.int64),*a,20.0)*ascale
  return {'row':r,'Z':Z,'cand':cand,'lex':lex,'cost':cost,'pk':pk}
 
 def vocab_targetctx_phone():
@@ -47,12 +47,13 @@ cm=pickle.load(open('/tmp/triphone-gaussian-blanksplit22-one-sided16-adapttrain.
 pbx=np.load('/tmp/ruwiki-mfa-phone-bigram.npz');pindx={str(p):i for i,p in enumerate(pbx['phones'])}
 ctxcomp=compile_context_loop(cm,(pindx,pbx['costs'].astype(np.float32)),per=2)
 vocab=vocab_targetctx_phone();targets=set(json.load(open('/home/ubuntu/repos/Tiny/research/rules-blood/data/ru-mfa-pronunciation-msw100.json'))['lexicon'])
+ascale=float(os.environ.get('VASCALE','0.1'))
 pp=float(os.environ.get('VPP','20'));restart=float(os.environ.get('VRESTART','1000000'));mid=float(os.environ.get('VMID','1000000'))
 sel=os.environ.get('SELIDX')
-indices=[int(sel)] if sel is not None else list(range(8))+list(range(78,86))
+indices=[int(sel)] if sel is not None else (list(range(88)) if os.environ.get('ALL88','0')=='1' else list(range(8))+list(range(78,86)))
 allout=[]
 for ii in indices:
- fs=glob.glob(f'/tmp/beam-config-nbp20all{ii}-*.pkl')
+ fs=glob.glob(f"/tmp/beam-config-{os.environ.get('BEAMTAG','nbp20all')}{ii}-*.pkl")
  if not fs:continue
  x=pickle.load(open(fs[0],'rb'));rid=x['row'];t0=time.time()
  ev=extract_events(x,vocab,targets,K=int(os.environ.get('K','10')),minframe=5)
@@ -69,8 +70,8 @@ for ii in indices:
     if hi-lo<8:continue
     key=(lo,hi)
     if key not in cache:
-     zz=st['Z'][lo:hi];flow=prep_filler(pk['prepfill'](zz))
-     inc=context_loop_fast_cost(ctxcost[lo:hi],ctxcomp,phonepen=pp,enter=0.0,costscale=1.0,restartpen=restart,midstartpen=mid)[1].astype(np.float32)
+     zz=st['Z'][lo:hi];flow=prep_filler(pk['prepfill'](zz))*ascale
+     inc=context_loop_fast_cost(ctxcost[lo:hi],ctxcomp,phonepen=pp,enter=0.0,costscale=ascale,restartpen=restart,midstartpen=mid)[1].astype(np.float32)
      cache[key]=(np.minimum(flow,inc).astype(np.float32),st['cost'][lo:hi])
     ff,cc=cache[key]
     phonepos=(st['lex']['depth'][ids_by[w]]//2).astype(np.int64)
@@ -84,9 +85,9 @@ for ii in indices:
   good=any(w==rw and overlap(best[1],best[2],ra,rb)>=0.3 for rw,ra,rb in x['refs'])
   rows.append({'ii':ii,'row':rid,'word':w,'end':int(t),'rank':int(rank),'endcost':float(endcost),'score':best[0],'mean':mean,'positive_windows':pos,'start':best[1],'finish':best[2],'good':bool(good),'durchi':chi,'durabs':abspen,'durz':zsum,'durrate':rate,'durations':list(map(int,best[7]))})
  print('ROWOUT',ii,rid,'cand',len(rows),'prepare_scan_sec',round(time.time()-t0,2),flush=True)
- outpath=f'/tmp/lattice-durverify-{ii}.pkl';pickle.dump(rows,open(outpath,'wb'))
+ outpath=f"/tmp/lattice-{os.environ.get('OUTTAG','durverify')}-{ii}.pkl";pickle.dump(rows,open(outpath,'wb'))
  allout.extend(rows)
-if sel is None:pickle.dump(allout,open('/tmp/lattice-durverify-all.pkl','wb'))
+if sel is None:pickle.dump(allout,open(f"/tmp/lattice-{os.environ.get('OUTTAG','durverify')}-all.pkl",'wb'))
 # compact summary
 for lam in [0,20,50,100]:
  for th in [0,50,100]:
