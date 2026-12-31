@@ -1100,3 +1100,42 @@ The untouched heldout set remains unevaluated for the 100-word system. Current v
 6. residual errors are dominated by diffuse short-word and morphological-ending confusions (`который/которые`, `эта/это`, `была/было`, final vowel/consonant alternations), not by a few fixable pairwise outliers.
 
 Therefore 100-word scaling is still **not** claimed. Uniform temporal end-weighting was already tested and is a clear negative: weight 1 reproduced 76.625%/78.375% raw/combined, while 1.5x/2x/4x weights reduced accuracy monotonically (for example 2x last-30% weighting fell to 73.0% raw). This means naive emphasis destroys useful whole-word evidence; any ending rule must be selective/alignment-aware rather than a global temporal weight. The next validation-only hypotheses are explicit final-unit verification using exact piece alignment and a real lexicon trie/WFST that uses piece-level transition/duration/rejection constraints rather than concatenating static prototypes. All diagnostic scripts preserved for these experiments are under `scripts/diagnostics/`; they are offline research code and are not runtime dependencies.
+
+## 26. First exact lexicon trie, continuous-OOV boundary, and corrected nonlinear bridge
+
+### Generalized lexicon-trie DTW/Viterbi diagnostic
+
+`scripts/diagnostics/test_lexicon_trie_decoder100.py` implements the first structural exact lexicon-trie decoder rather than a label-conditioned concatenation verifier. It builds a trie over exact teacher-piece unit sequences and performs generalized DTW dynamic programming over `(input frame, trie state)` with three explicit moves:
+
+1. input repetition/self-loop,
+2. simultaneous input+template progress,
+3. template compression at the same input frame.
+
+Ascending trie/state order is topological for this recurrence, so the decoder is exact for the implemented graph rather than a beam approximation. The first HMM-like version scored only 32–39% because it forced one input frame per template state; measured template paths average 44.68 frames while inputs average 29.8 frames, making fast speech impossible. Adding the same-row compression move raised isolated validation accuracy to **70.875%** (top5 88.875%). This is close to the independently concatenated piece-unit score (71.125%) and confirms that the implementation is structurally meaningful, but it is still below whole-word variance DTW. Duration/transition penalties were nearly neutral: best validation 71.125% at a small progress penalty, only +0.25pp over the unpenalized trie. Fusion with the existing hybrid score peaked at **78.625%** validation, only +0.25pp over the existing 78.375% combination. Thus the exact trie is a necessary decoder substrate, not yet an accuracy breakthrough.
+
+### Continuous free-start trie OOV result
+
+`scripts/diagnostics/test_continuous_trie_oov100.py` extends the same trie to continuous FLEURS speech with a free lexical restart at every frame. This experiment is deliberately unfavorable: it asks whether the lexicon alone can avoid hallucinating closed-set words in unrestricted open speech. It cannot. Without blank/filler scoring, continuous rows almost always contain some chance segment whose normalized cost overlaps the isolated-word operating range:
+
+- at the isolated 85% best-score quantile, **69/69 (100%)** continuous heldout rows had an accepted lexical match;
+- using the isolated median margin as an additional gate reduced continuous accepted rows to **8/69 (11.6%)**, but isolated coverage collapsed to **47.875%** and correct/all to **45.75%**;
+- higher coverage operating points again accepted nearly all continuous rows.
+
+This is a rigorous negative result. It proves that boundary detection plus margin gating is not sufficient for a continuous closed lexicon. The missing component is a genuine competing blank/silence/filler path with transition and insertion costs, ideally a phonotactic filler model constrained by teacher-derived piece transitions. Until that exists, continuous trie decoding cannot satisfy the <5% OOV false-accept gate with high command coverage. This also clarifies why the current production-like streaming rules use endpoint-specific verification rather than free continuous lexical decoding.
+
+### Corrected nonlinear waveform→pseudo-hidden bridge
+
+After fixing the 25 Hz→100 Hz alignment bug, direct frame regression was re-evaluated with a ±100 ms explicit DSP context window around each encoder frame. The corrected baseline is much stronger than the invalid first experiment but still far below teacher-hidden separability:
+
+| bridge/target representation | validation frame cosine | validation word diagnostic |
+|---|---:|---:|
+| linear ridge DSP→PCA32 hidden | 0.332 | **65.69%** |
+| explicit degree-2 polynomial over PCA32(DSP context) | **0.458** | **72.24%** |
+| MLP research ceiling, not runtime-eligible | 0.470 | 71.55% |
+| true teacher PCA32 hidden oracle | — | **92.41%** |
+
+The important positive result is that a finite explicit algebraic nonlinear map — PCA projection, all degree-2 monomials, and fixed linear coefficients — nearly matches the nonlinear neural research ceiling for this frame-wise formulation. This is not a hidden neural network and contains no recurrent state or matrix-weight inference beyond explicit multiply/add rules, but it is still a dense learned formula and therefore must be sparsified/audited before being called a final Pure Blood rule. The large residual oracle gap (about 20pp) means frame-wise memoryless regression does not capture enough long contextual/recurrent structure.
+
+The same corrected experiment exposed a coverage flaw: strict context-edge dropping left only 5,781 of 8,000 train rows, deleting some short-word labels entirely. Edge-clamped replication is therefore required for any runtime-shaped bridge evaluation. With edge clamping and all 8,000 train rows, explicit DBA/DTW decoding in pseudo-hidden space scored only **52.375%** validation (top5 74.375%), versus **76.875%** (top5 88.25%) for true teacher-hidden oracle sequences. Fisher weighting of hidden dimensions improved both sides — pseudo to **54.25%** and oracle to **79.875%** — but preserved a 25.6pp representation gap. Fusion with ordinary acoustic DTW reached **77.125%** with Fisher-weighted pseudo-hidden evidence versus 75.875% for the acoustic baseline alone, while the true-hidden oracle fusion ceiling was **84.625%**. This quantifies the value of a perfect bridge and simultaneously shows that the current bridge is far from sufficient.
+
+A context sweep gave an important negative streaming result. Symmetric ±100 ms input context produced the best pseudo-hidden DTW validation (52.375%). Longer windows increased frame-wise cosine similarity (up to 0.553 at 400 ms past + 100 ms future) but monotonically reduced word-level DTW accuracy to 45.125%, indicating that regression accuracy is dominated by non-discriminative contextual/positional hidden components. Past-only causal windows were much worse: 40.875% with 200 ms past and 39.0% with 300 ms past. Reducing input PCA dimensionality from 32 to 16 also degraded accuracy (43.5%). Therefore the current memoryless bridge is not close to a streaming-usable symbolic state extractor, even though its finite quadratic form is encouraging as a mathematical extraction target.
