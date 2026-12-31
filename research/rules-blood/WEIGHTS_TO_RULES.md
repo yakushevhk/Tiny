@@ -990,11 +990,16 @@ Accelerated 20 ms injected validation CPU:
 
 The isolated validation teacher comparison remains **26.67 CPU s** versus **8.28 CPU s**, or **3.22x lower CPU**, in the same limited accelerated paired scope. Continuous CPU increased versus the previous isolated-only verifier because two explicit phone-chain DPs are evaluated for endpoints; reducing this without weakening OOV rejection is now the main CPU target. The continuous rows are long multiword utterances, so this is not directly comparable to isolated-row CPU.
 
+### Fresh 30-minute wall-clock paced soak
+
+`results/msw-distinct50-boundary-shape-paced-stdin-soak.json` is a fresh exact-artifact/exact-binary paced stdin run completed after the final validation. It injected 1,500 licensed heldout rows with 200 ms gaps over **1,800.004 wall seconds** using 20 ms chunks. The process exited 0, emitted a final/unknown event in every row window (**1,500/1,500 covered**, 1,508 final/unknown events total, 8 extra segmentations), had **0 missing final rows**, used **93.44 CPU seconds** (**0.0519 CPU/audio-second**), and peaked at **6,208 KiB RSS**. Event SHA256 `4359ccd50f56e4bc27edd22201c3c57c031cded403a8385e1279e22044e52ad7`.
+
+This is wall-clock no-loss/backpressure evidence, not accuracy evidence: because rows were injected back-to-back with only short gaps, the strict endpoint rule emitted only one stable event. It does not claim microphone capture, continuous recognition quality, or stable-output coverage.
+
 ### Gate decision and next step
 
 The 50-word frozen milestone now passes both isolated and continuous heldout safety gates. Scaling preparation to 100 real spoken words is justified, but scaling itself is not claimed in this milestone. Before/while scaling, the next work is:
 
-1. finish a fresh 30-minute wall-clock paced soak on this exact artifact/binary;
-2. reduce duplicate isolated/continuous phone-chain DP work with bounded incremental state or a unified lexicon trie;
-3. analyze the two residual `страны` continuous false accepts and harden boundary/coarticulation evidence without heldout tuning;
-4. build the actual pronunciation trie/WFST decoder, because the current compositional evidence still verifies a closed-set hypothesis rather than freely decoding continuous speech.
+1. reduce duplicate isolated/continuous phone-chain DP work with bounded incremental state or a unified lexicon trie;
+2. analyze the two residual `страны` continuous false accepts and harden boundary/coarticulation evidence without heldout tuning;
+3. build the actual pronunciation trie/WFST decoder, because the current compositional evidence still verifies a closed-set hypothesis rather than freely decoding continuous speech.
