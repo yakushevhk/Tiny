@@ -17,6 +17,10 @@ pub struct StreamEvent {
     pub teacher_distance: f64 = 0.0
     pub teacher_margin: f64 = 0.0
     pub teacher_agree: bool = false
+    pub segment_start: f64 = 0.0
+    pub segment_end: f64 = 0.0
+    pub segmental_score: f64 = 1.0e100
+    pub segmental_frames: u64 = 0u64
 }
 
 pub fn pcm16_raw(data: [u8]) -> Vec<i64> {
@@ -54,7 +58,7 @@ fn bool_text(x: bool) -> str {
 }
 
 pub fn stream_event_json(e: StreamEvent) -> str {
-    "{\"type\":\"${e.kind}\",\"at\":${e.at},\"label\":\"${e.label}\",\"text\":\"${e.text}\",\"accepted\":${bool_text(e.accepted)},\"distance\":${e.distance},\"margin\":${e.margin},\"template_frames\":${e.template_frames},\"input_frames\":${e.input_frames},\"pre_silence_ms\":${e.pre_silence_ms},\"speech_distance\":${e.speech_distance},\"speech_margin\":${e.speech_margin},\"teacher_label\":\"${e.teacher_label}\",\"teacher_distance\":${e.teacher_distance},\"teacher_margin\":${e.teacher_margin},\"teacher_agree\":${bool_text(e.teacher_agree)}}"
+    "{\"type\":\"${e.kind}\",\"at\":${e.at},\"label\":\"${e.label}\",\"text\":\"${e.text}\",\"accepted\":${bool_text(e.accepted)},\"distance\":${e.distance},\"margin\":${e.margin},\"template_frames\":${e.template_frames},\"input_frames\":${e.input_frames},\"pre_silence_ms\":${e.pre_silence_ms},\"speech_distance\":${e.speech_distance},\"speech_margin\":${e.speech_margin},\"teacher_label\":\"${e.teacher_label}\",\"teacher_distance\":${e.teacher_distance},\"teacher_margin\":${e.teacher_margin},\"teacher_agree\":${bool_text(e.teacher_agree)},\"segment_start\":${e.segment_start},\"segment_end\":${e.segment_end},\"segmental_score\":${e.segmental_score},\"segmental_frames\":${e.segmental_frames}}"
 }
 
 /// Incremental deterministic streaming recognizer state. It accepts mono 16 kHz
@@ -77,6 +81,10 @@ pub struct RuleStreamState {
     pub segment_pre_samples: u64 = 0u64
     pub pause_run_samples: u64 = 0u64
     pub segment_pre_silence_samples: u64 = 0u64
+    pub segment_pre_activity: f64 = 0.0
+    pub segment_pre_activity_long: f64 = 0.0
+    pub voice_history: Vec<u64> = []
+    pub voice_history_chunk_samples: u64 = 0u64
     pub fe: IncrementalFrontend
 }
 
@@ -89,7 +97,34 @@ pub fn rule_stream_new() -> RuleStreamState {
     RuleStreamState { fe: incremental_frontend_new() }
 }
 
-fn apply_stream_context_gate(m0: RuleMatch, pre_silence_ms: u64, rules: RulesArtifactJ) -> RuleMatch {
+fn voice_activity_fraction(st: RuleStreamState, before: u64, window_samples: u64) -> f64 {
+    let start_min = if before > window_samples { before - window_samples } else { 0u64 }
+    let voiced = 0u64
+    let total = 0u64
+    for x in st.voice_history {
+        let start = x / 2u64
+        if start >= start_min && start < before {
+            total += 1u64
+            if x % 2u64 == 1u64 { voiced += 1u64 }
+        }
+    }
+    if total == 0u64 { return 0.0 }
+    voiced.to_f64() / total.to_f64()
+}
+
+fn push_voice_history(move st: RuleStreamState, start: u64, len: u64, voiced: bool) -> RuleStreamState {
+    st.voice_history.push(start * 2u64 + if voiced { 1u64 } else { 0u64 })
+    st.voice_history_chunk_samples = len
+    let cutoff = if start > 96000u64 { start - 96000u64 } else { 0u64 }
+    let kept: Vec<u64> = []
+    for x in st.voice_history {
+        if x / 2u64 >= cutoff { kept.push(x) }
+    }
+    st.voice_history = move kept
+    move st
+}
+
+fn apply_stream_context_gate(m0: RuleMatch, pre_silence_ms: u64, pre_activity: f64, pre_activity_long: f64, rules: RulesArtifactJ) -> RuleMatch {
     let m = m0.clone()
     if rules.context_pre_silence_ms > 0u64 {
         let max_distance = if pre_silence_ms < rules.context_pre_silence_ms { rules.context_short_speech_max_distance } else { rules.context_long_speech_max_distance }
@@ -98,7 +133,24 @@ fn apply_stream_context_gate(m0: RuleMatch, pre_silence_ms: u64, rules: RulesArt
             m.rejected = true
         }
     }
-    move m
+    let gated = apply_acceptance_rule(m, pre_activity, rules)
+    if pre_activity_long > rules.context_activity_max {
+        gated.accepted = false
+        gated.rejected = true
+    }
+    move gated
+}
+
+fn stable_stream_event_accepted(e: StreamEvent, pre_activity: f64, rules: RulesArtifactJ) -> bool {
+    let m = RuleMatch { accepted: e.accepted, rejected: !e.accepted, input_frames: e.input_frames, template_frames: e.template_frames, segmental_score: e.segmental_score, speech_distance: e.speech_distance, speech_margin: e.speech_margin }
+    apply_stable_acceptance_rule(m, pre_activity, rules).accepted
+}
+
+fn stream_segment_times(st: RuleStreamState) -> Vec<f64> {
+    let start_samples = if st.speech_start > st.segment_pre_samples { st.speech_start - st.segment_pre_samples } else { 0u64 }
+    let padded_end0 = st.speech_end + 800u64
+    let padded_end = if padded_end0 < st.pos { padded_end0 } else { st.pos }
+    [start_samples.to_f64() / 16000.0, padded_end.to_f64() / 16000.0]
 }
 
 fn final_stream_event(st: RuleStreamState, rules: RulesArtifactJ, at: f64) -> StreamEvent {
@@ -109,10 +161,11 @@ fn final_stream_event(st: RuleStreamState, rules: RulesArtifactJ, at: f64) -> St
     let wanted = st.segment_pre_samples + voiced_len + 800u64
     let part = copy_samples(st.fe.samples, 0u64, wanted)
     if recognize_samples_any(part, rules) is .Some(m0) {
-        let m = apply_stream_context_gate(m0, st.segment_pre_silence_samples / 16u64, rules)
-        StreamEvent { kind: if m.accepted { "final" } else { "unknown" }, at, label: m.label.clone(), text: m.text.clone(), accepted: m.accepted, distance: m.distance, margin: m.margin, template_frames: m.template_frames, input_frames: incremental_frontend_for_rules(st.fe, rules).len(), pre_silence_ms: st.segment_pre_silence_samples / 16u64, speech_distance: m.speech_distance, speech_margin: m.speech_margin, teacher_label: m.teacher_label.clone(), teacher_distance: m.teacher_distance, teacher_margin: m.teacher_margin, teacher_agree: m.teacher_agree }
+        let m1 = with_segmental_score_frames(st.fe.frames, m0, rules)
+        let m = apply_stream_context_gate(m1, st.segment_pre_silence_samples / 16u64, st.segment_pre_activity, st.segment_pre_activity_long, rules)
+        StreamEvent { kind: if m.accepted { "final" } else { "unknown" }, at, label: m.label.clone(), text: m.text.clone(), accepted: m.accepted, distance: m.distance, margin: m.margin, template_frames: m.template_frames, input_frames: incremental_frontend_for_rules(st.fe, rules).len(), pre_silence_ms: st.segment_pre_silence_samples / 16u64, speech_distance: m.speech_distance, speech_margin: m.speech_margin, teacher_label: m.teacher_label.clone(), teacher_distance: m.teacher_distance, teacher_margin: m.teacher_margin, teacher_agree: m.teacher_agree, segment_start: stream_segment_times(st)[0u64], segment_end: stream_segment_times(st)[1u64], segmental_score: m.segmental_score, segmental_frames: m.segmental_frames }
     } else {
-        StreamEvent { kind: "unknown", at, label: "", text: "", accepted: false, distance: 0.0, margin: 0.0, template_frames: 0u64, input_frames: 0u64, pre_silence_ms: st.segment_pre_silence_samples / 16u64, speech_distance: 0.0, speech_margin: 0.0 }
+        StreamEvent { kind: "unknown", at, label: "", text: "", accepted: false, distance: 0.0, margin: 0.0, template_frames: 0u64, input_frames: 0u64, pre_silence_ms: st.segment_pre_silence_samples / 16u64, speech_distance: 0.0, speech_margin: 0.0, segment_start: stream_segment_times(st)[0u64], segment_end: stream_segment_times(st)[1u64], segmental_score: 1.0e100, segmental_frames: 0u64 }
     }
 }
 
@@ -143,6 +196,8 @@ pub fn rule_stream_push(move st: RuleStreamState, chunk_samples: Vec<i64>, rules
         st.speech_start = start
         st.segment_pre_samples = st.pre_roll.len()
         st.segment_pre_silence_samples = st.pause_run_samples
+        st.segment_pre_activity = voice_activity_fraction(st, start, 32000u64)
+        st.segment_pre_activity_long = voice_activity_fraction(st, start, 64000u64)
         st.fe = incremental_frontend_new()
         if !st.pre_roll.is_empty() {
             st.fe = incremental_frontend_push(move st.fe, st.pre_roll.clone())
@@ -174,9 +229,11 @@ pub fn rule_stream_push(move st: RuleStreamState, chunk_samples: Vec<i64>, rules
             st.since_partial = 0u64
             let part = st.fe.samples.clone()
             let cached_frames = incremental_frontend_for_rules(st.fe, rules)
-            if (if rules.partial_speech_only { recognize_partial_frames(cached_frames, rules) } else { recognize_samples_prefetched(part, cached_frames, rules) }) is .Some(m0) {
-                let m = apply_stream_context_gate(m0, st.segment_pre_silence_samples / 16u64, rules)
-                events.push(StreamEvent { kind: "partial", at: end.to_f64() / 16000.0, label: m.label.clone(), text: m.text.clone(), accepted: m.accepted, distance: m.distance, margin: m.margin, template_frames: m.template_frames, input_frames: cached_frames.len(), pre_silence_ms: st.segment_pre_silence_samples / 16u64, speech_distance: m.speech_distance, speech_margin: m.speech_margin, teacher_label: m.teacher_label.clone(), teacher_distance: m.teacher_distance, teacher_margin: m.teacher_margin, teacher_agree: m.teacher_agree })
+            let use_stream_hybrid = !rules.partial_speech_only && rules.hybrid_teacher_weight > 0.0 && !rules.teacher_templates.is_empty()
+            if (if rules.partial_speech_only { recognize_partial_frames(cached_frames, rules) } else if use_stream_hybrid { recognize_hybrid_stream_frames(cached_frames, st.fe.frames, rules) } else { recognize_samples_prefetched(part, cached_frames, rules) }) is .Some(m0) {
+                let m1 = if m0.accepted { with_segmental_score_frames(st.fe.frames, m0, rules) } else { m0.clone() }
+                let m = apply_stream_context_gate(m1, st.segment_pre_silence_samples / 16u64, st.segment_pre_activity, st.segment_pre_activity_long, rules)
+                events.push(StreamEvent { kind: "partial", at: end.to_f64() / 16000.0, label: m.label.clone(), text: m.text.clone(), accepted: m.accepted, distance: m.distance, margin: m.margin, template_frames: m.template_frames, input_frames: cached_frames.len(), pre_silence_ms: st.segment_pre_silence_samples / 16u64, speech_distance: m.speech_distance, speech_margin: m.speech_margin, teacher_label: m.teacher_label.clone(), teacher_distance: m.teacher_distance, teacher_margin: m.teacher_margin, teacher_agree: m.teacher_agree, segment_start: stream_segment_times(st)[0u64], segment_end: stream_segment_times(st)[1u64], segmental_score: m.segmental_score, segmental_frames: m.segmental_frames })
                 if m.accepted && m.label == st.last_partial {
                     st.repeat_partial += 1u64
                 } else if m.accepted {
@@ -191,8 +248,8 @@ pub fn rule_stream_push(move st: RuleStreamState, chunk_samples: Vec<i64>, rules
                 let ratio = cached_frames.len().to_f64() / m.template_frames.to_f64()
                 let complete_enough = ratio >= rules.stable_min_completion
                 let max_stable_distance = if rules.stable_max_distance > 0.0 { rules.stable_max_distance } else { 1.0e100 }
-                if rules.stable_partial_enabled && complete_enough && m.distance <= max_stable_distance && ((st.repeat_partial >= 2u64 && m.margin >= repeat_margin) || (m.accepted && m.margin >= single_margin)) {
-                    events.push(StreamEvent { kind: "stable", at: end.to_f64() / 16000.0, label: m.label.clone(), text: m.text.clone(), accepted: true, distance: m.distance, margin: m.margin, template_frames: m.template_frames, input_frames: cached_frames.len(), pre_silence_ms: st.segment_pre_silence_samples / 16u64, speech_distance: m.speech_distance, speech_margin: m.speech_margin, teacher_label: m.teacher_label.clone(), teacher_distance: m.teacher_distance, teacher_margin: m.teacher_margin, teacher_agree: m.teacher_agree })
+                if rules.stable_partial_enabled && complete_enough && m.distance <= max_stable_distance && apply_stable_acceptance_rule(m, st.segment_pre_activity, rules).accepted && ((st.repeat_partial >= 2u64 && m.margin >= repeat_margin) || (m.accepted && m.margin >= single_margin)) {
+                    events.push(StreamEvent { kind: "stable", at: end.to_f64() / 16000.0, label: m.label.clone(), text: m.text.clone(), accepted: true, distance: m.distance, margin: m.margin, template_frames: m.template_frames, input_frames: cached_frames.len(), pre_silence_ms: st.segment_pre_silence_samples / 16u64, speech_distance: m.speech_distance, speech_margin: m.speech_margin, teacher_label: m.teacher_label.clone(), teacher_distance: m.teacher_distance, teacher_margin: m.teacher_margin, teacher_agree: m.teacher_agree, segment_start: stream_segment_times(st)[0u64], segment_end: stream_segment_times(st)[1u64], segmental_score: m.segmental_score, segmental_frames: m.segmental_frames })
                     st.repeat_partial = 0u64
                     st.stable_emitted = true
                 }
@@ -204,11 +261,11 @@ pub fn rule_stream_push(move st: RuleStreamState, chunk_samples: Vec<i64>, rules
     // configured final endpoint so a short intra-word gap cannot change final recognition.
     if st.in_speech && !st.stable_emitted && st.silence_chunks >= 3u64 {
         let hyp = final_stream_event(st, rules, end.to_f64() / 16000.0)
-        if hyp.accepted {
+        if stable_stream_event_accepted(hyp, st.segment_pre_activity, rules) {
             st.endpoint_valid = true
             st.endpoint_speech_end = st.speech_end
             st.endpoint_hyp = hyp.clone()
-            events.push(StreamEvent { kind: "stable", at: hyp.at, label: hyp.label.clone(), text: hyp.text.clone(), accepted: true, distance: hyp.distance, margin: hyp.margin, template_frames: hyp.template_frames, input_frames: hyp.input_frames, pre_silence_ms: hyp.pre_silence_ms, speech_distance: hyp.speech_distance, speech_margin: hyp.speech_margin, teacher_label: hyp.teacher_label.clone(), teacher_distance: hyp.teacher_distance, teacher_margin: hyp.teacher_margin, teacher_agree: hyp.teacher_agree })
+            events.push(StreamEvent { kind: "stable", at: hyp.at, label: hyp.label.clone(), text: hyp.text.clone(), accepted: true, distance: hyp.distance, margin: hyp.margin, template_frames: hyp.template_frames, input_frames: hyp.input_frames, pre_silence_ms: hyp.pre_silence_ms, speech_distance: hyp.speech_distance, speech_margin: hyp.speech_margin, teacher_label: hyp.teacher_label.clone(), teacher_distance: hyp.teacher_distance, teacher_margin: hyp.teacher_margin, teacher_agree: hyp.teacher_agree, segment_start: hyp.segment_start, segment_end: hyp.segment_end, segmental_score: hyp.segmental_score, segmental_frames: hyp.segmental_frames })
             st.stable_emitted = true
         }
     }
@@ -216,8 +273,8 @@ pub fn rule_stream_push(move st: RuleStreamState, chunk_samples: Vec<i64>, rules
     // Five seconds is far above the isolated-command domain while preventing unbounded growth.
     if st.in_speech && (st.silence_chunks >= silence_limit || end - st.speech_start >= 80000u64) {
         let fin = final_stream_event_cached(st, rules, end.to_f64() / 16000.0)
-        if !st.stable_emitted && fin.accepted {
-            events.push(StreamEvent { kind: "stable", at: fin.at, label: fin.label.clone(), text: fin.text.clone(), accepted: true, distance: fin.distance, margin: fin.margin, template_frames: fin.template_frames, input_frames: fin.input_frames, pre_silence_ms: fin.pre_silence_ms, speech_distance: fin.speech_distance, speech_margin: fin.speech_margin, teacher_label: fin.teacher_label.clone(), teacher_distance: fin.teacher_distance, teacher_margin: fin.teacher_margin, teacher_agree: fin.teacher_agree })
+        if !st.stable_emitted && stable_stream_event_accepted(fin, st.segment_pre_activity, rules) {
+            events.push(StreamEvent { kind: "stable", at: fin.at, label: fin.label.clone(), text: fin.text.clone(), accepted: true, distance: fin.distance, margin: fin.margin, template_frames: fin.template_frames, input_frames: fin.input_frames, pre_silence_ms: fin.pre_silence_ms, speech_distance: fin.speech_distance, speech_margin: fin.speech_margin, teacher_label: fin.teacher_label.clone(), teacher_distance: fin.teacher_distance, teacher_margin: fin.teacher_margin, teacher_agree: fin.teacher_agree, segment_start: fin.segment_start, segment_end: fin.segment_end, segmental_score: fin.segmental_score, segmental_frames: fin.segmental_frames })
         }
         events.push(move fin)
         st.in_speech = false
@@ -231,6 +288,7 @@ pub fn rule_stream_push(move st: RuleStreamState, chunk_samples: Vec<i64>, rules
         // 50 ms of causal pre-roll at 16 kHz.
         if st.pre_roll.len() > 800u64 { st.pre_roll = copy_samples(st.pre_roll, st.pre_roll.len() - 800u64, st.pre_roll.len()) }
     }
+    st = push_voice_history(move st, start, chunk_samples.len(), voiced)
     st.pos = end
     RuleStreamStep { state: move st, events: move events }
 }
@@ -239,8 +297,8 @@ pub fn rule_stream_finish(move st: RuleStreamState, rules: RulesArtifactJ) -> Ru
     let events: Vec<StreamEvent> = []
     if st.in_speech {
         let fin = final_stream_event_cached(st, rules, st.pos.to_f64() / 16000.0)
-        if !st.stable_emitted && fin.accepted {
-            events.push(StreamEvent { kind: "stable", at: fin.at, label: fin.label.clone(), text: fin.text.clone(), accepted: true, distance: fin.distance, margin: fin.margin, template_frames: fin.template_frames, input_frames: fin.input_frames, pre_silence_ms: fin.pre_silence_ms, speech_distance: fin.speech_distance, speech_margin: fin.speech_margin, teacher_label: fin.teacher_label.clone(), teacher_distance: fin.teacher_distance, teacher_margin: fin.teacher_margin, teacher_agree: fin.teacher_agree })
+        if !st.stable_emitted && stable_stream_event_accepted(fin, st.segment_pre_activity, rules) {
+            events.push(StreamEvent { kind: "stable", at: fin.at, label: fin.label.clone(), text: fin.text.clone(), accepted: true, distance: fin.distance, margin: fin.margin, template_frames: fin.template_frames, input_frames: fin.input_frames, pre_silence_ms: fin.pre_silence_ms, speech_distance: fin.speech_distance, speech_margin: fin.speech_margin, teacher_label: fin.teacher_label.clone(), teacher_distance: fin.teacher_distance, teacher_margin: fin.teacher_margin, teacher_agree: fin.teacher_agree, segment_start: fin.segment_start, segment_end: fin.segment_end, segmental_score: fin.segmental_score, segmental_frames: fin.segmental_frames })
         }
         events.push(move fin)
         st.in_speech = false

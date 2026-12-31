@@ -6,13 +6,11 @@ Current state:
 
 - pure Blood CLI/runtime: WAV/PCM16 16 kHz mono, explicit FFT/mel/cepstrum frontend, finite-lexicon DTW, VAD, incremental 10/20/40 ms streaming, genuine `stream-stdin` PCM input, partial/stable/final/unknown events;
 - no runtime ML/LLM/ONNX/Python/Rust ASR/network/teacher/model-file dependency or hidden neural fallback;
-- final validated artifact `artifacts/rules-union-validated.json`: 35 commands, 340 explicit templates from a union of speech-only whole-word DTW and teacher-guided context-dependent phone-composite rules;
+- current frozen artifact `artifacts/rules-msw-distinct50-train80-segmental-context-hybrid.json`: 50 exact-speaker isolated Russian words, causal speech templates, teacher-guided composite templates, 171 teacher-aligned tri-context phone units, explicit duration/context/rejection rules;
 - instrumented TinyASR is used offline only for forced TDT alignment/activation supervision; it is never needed by the runtime;
-- current MSC heldout (not exact-speaker clean; methodologically contaminated by earlier exploratory inspection): raw top1 93.75%, accepted coverage 96.88%, accepted-correct/all 92.19%, false accepts among accepted 4.84%;
-- deterministic digital tempo cascade improves digital fast speech: raw 80.47→90.62% at 1.2x and 52.34→88.67% at 1.4x; this is not natural fast human speech evidence;
-- batch negative controls: 100/100 silence/white-noise/tone/continuous-Russian-OOV whole-file inputs produce zero accepted insertions;
-- critical limitation: streaming segmentation of continuous Russian OOV produces many false command fragments; do not use this as continuous-speech rejection evidence;
-- provisional-endpoint stable emission now reaches 89.06% first-stable correct coverage at 92.68% first-stable accuracy and word-end→stable p95 245 ms on the contaminated/session-proxy MSC heldout; exact-speaker-clean evidence remains missing.
+- untouched speaker-disjoint heldout streaming result: 80.5% stable correct/all, 96.7% first-stable accuracy, 205 ms energy-boundary stable p95, 85.5% final correct/all, 3.25% wrong/all;
+- continuous Russian OOV remains the blocking safety problem: 5.8% heldout rows still have an accepted final event and 8.7% an accepted stable event, so do not scale or treat this as continuous-speech ASR;
+- pinned Metal-reference audit: `METAL_REFERENCE.md`; it is an offline neural-inference oracle reference only, not a runtime shortcut.
 
 Build/test:
 
@@ -22,9 +20,9 @@ blood check .
 blood test .
 blood build . -o /tmp/tiny-rules
 /tmp/tiny-rules deps
-/tmp/tiny-rules recognize artifacts/rules-union-validated.json input.wav
-/tmp/tiny-rules stream artifacts/rules-union-validated.json input.wav 20 100
-cat input.pcm | /tmp/tiny-rules stream-stdin artifacts/rules-union-validated.json 20 100
+/tmp/tiny-rules recognize artifacts/rules-msw-distinct50-train80-segmental-context-hybrid.json input.wav
+/tmp/tiny-rules stream artifacts/rules-msw-distinct50-train80-segmental-context-hybrid.json input.wav 20 100
+cat input.pcm | /tmp/tiny-rules stream-stdin artifacts/rules-msw-distinct50-train80-segmental-context-hybrid.json 20 100
 ```
 
-Exact artifact/binary hashes and the 30-minute wall-clock paced stdin soak are recorded in `WEIGHTS_TO_RULES.md` only after regeneration; do not trust older numbers for newer artifacts.
+Exact artifact/binary hashes, paired teacher CPU evidence, raw JSONL outputs, and wall-clock paced stdin soak evidence are recorded in `WEIGHTS_TO_RULES.md` and `results/`; do not trust older numbers for newer artifacts.

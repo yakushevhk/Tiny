@@ -31,6 +31,13 @@ pub struct RuleTreeNodeJ {
 }
 
 @derive(std.Json)
+pub struct RuleSegmentalUnitJ {
+    pub frames: Vec<Vec<f64>> = []
+    pub duration_mean: f64 = 1.0
+    pub duration_std: f64 = 1.0
+}
+
+@derive(std.Json)
 pub struct RulesArtifactJ {
     pub format: str = ""
     pub mode: str = "dtw"
@@ -86,6 +93,22 @@ pub struct RulesArtifactJ {
     pub hybrid_fixed_teacher_scale: f64 = 0.5831499603379584
     pub hybrid_teacher_topk: u64 = 0u64
     pub hybrid_teacher_fill_z: f64 = 3.0
+    pub segmental_units: Vec<RuleSegmentalUnitJ> = []
+    pub segmental_lexicon: Vec<Vec<u64>> = []
+    pub segmental_duration_weight: f64 = 0.3
+    pub segmental_duration_deviation: f64 = 2.0
+    pub accept_feature_mean: Vec<f64> = []
+    pub accept_feature_scale: Vec<f64> = []
+    pub accept_linear_coef: Vec<f64> = []
+    pub accept_linear_intercept: f64 = 0.0
+    pub accept_linear_threshold_logit: f64 = 0.0
+    pub stable_accept_feature_mean: Vec<f64> = []
+    pub stable_accept_feature_scale: Vec<f64> = []
+    pub stable_accept_linear_coef: Vec<f64> = []
+    pub stable_accept_linear_intercept: f64 = 0.0
+    pub stable_accept_linear_threshold_logit: f64 = 0.0
+    pub context_activity_window_ms: u64 = 4000u64
+    pub context_activity_max: f64 = 1.0
     pub labels: Vec<RuleLabelJ> = []
     pub templates: Vec<RuleTemplateJ> = []
     pub teacher_templates: Vec<RuleTemplateJ> = []
@@ -108,6 +131,9 @@ pub struct RuleMatch {
     pub teacher_distance: f64 = 0.0
     pub teacher_margin: f64 = 0.0
     pub teacher_agree: bool = false
+    pub input_frames: u64 = 0u64
+    pub segmental_score: f64 = 1.0e100
+    pub segmental_frames: u64 = 0u64
 }
 
 pub fn parse_rules_artifact(data: [u8]) -> Option<RulesArtifactJ> {
@@ -153,6 +179,147 @@ pub fn dtw_frames(a: Vec<Vec<f64>>, b: Vec<Vec<f64>>) -> f64 {
         for j in 0u64..width { prev[j] = cur[j] }
     }
     prev[b.len()] / (a.len() + b.len()).to_f64()
+}
+
+fn segmental_unit_cost(frames: Vec<FrontendFrame>, start: u64, end: u64, proto: Vec<Vec<f64>>, feature_weights: Vec<f64>) -> f64 {
+    let len = end - start
+    let klen = proto.len()
+    if len == 0u64 || klen == 0u64 { return 1000000000.0 }
+    if len == 1u64 {
+        let c1 = 0.0
+        for d in 0u64..proto[0u64].len() {
+            let weight = if d < feature_weights.len() { feature_weights[d] } else { 1.0 }
+            let z = frames[start].cepstrum[d] * weight - proto[0u64][d]
+            c1 += z * z
+        }
+        return c1 / proto[0u64].len().to_f64()
+    }
+    let cost = 0.0
+    for k in 0u64..klen {
+        let pos = if klen > 1u64 { k.to_f64() * (len - 1u64).to_f64() / (klen - 1u64).to_f64() } else { 0.0 }
+        let lo = pos.floor().to_u64()
+        let hi0 = lo + 1u64
+        let hi = if hi0 < len { hi0 } else { len - 1u64 }
+        let frac = pos - lo.to_f64()
+        for d in 0u64..proto[k].len() {
+            let weight = if d < feature_weights.len() { feature_weights[d] } else { 1.0 }
+            let xv = (frames[start + lo].cepstrum[d] * (1.0 - frac) + frames[start + hi].cepstrum[d] * frac) * weight
+            let z = xv - proto[k][d]
+            cost += z * z
+        }
+    }
+    cost / (klen * proto[0u64].len()).to_f64()
+}
+
+pub fn segmental_score_frames(frames: Vec<FrontendFrame>, seq: Vec<u64>, rules: RulesArtifactJ) -> f64 {
+    let tlen = frames.len()
+    let ulen = seq.len()
+    if tlen == 0u64 || ulen == 0u64 || rules.segmental_units.is_empty() { return 1.0e100 }
+    let width = tlen + 1u64
+    let dp: Vec<f64> = []
+    for _ in 0u64..((ulen + 1u64) * width) { dp.push(1.0e18) }
+    dp[0u64] = 0.0
+    for ui in 1u64..=ulen {
+        let unit_index = seq[ui - 1u64]
+        if unit_index >= rules.segmental_units.len() { return 1.0e100 }
+        let unit = rules.segmental_units[unit_index].clone()
+        let mean = unit.duration_mean
+        let sd = unit.duration_std
+        let lo0 = (mean - rules.segmental_duration_deviation * sd).floor().to_i64()
+        let lo1 = if lo0 > 1i64 { lo0.to_u64() } else { 1u64 }
+        let hi = (mean + rules.segmental_duration_deviation * sd).ceil().to_u64() + 1u64
+        for t in 1u64..=tlen {
+            let best = 1.0e18
+            let maxd = if hi < t { hi } else { t }
+            if lo1 <= maxd {
+                for dur in lo1..=maxd {
+                    let prev = t - dur
+                    let prev_score = dp[(ui - 1u64) * width + prev]
+                    if prev_score < 1.0e17 {
+                        let cost = segmental_unit_cost(frames, prev, t, unit.frames, rules.feature_weights)
+                        let dz = (dur.to_f64() - mean) / sd
+                        let total = prev_score + cost + rules.segmental_duration_weight * dz * dz
+                        if total < best { best = total }
+                    }
+                }
+            }
+            dp[ui * width + t] = best
+        }
+    }
+    dp[ulen * width + tlen] / ulen.to_f64()
+}
+
+fn attach_segmental_score(m0: RuleMatch, segmental_frames: Vec<FrontendFrame>, rules: RulesArtifactJ) -> RuleMatch {
+    let m = m0.clone()
+    if !rules.segmental_units.is_empty() && m.input_frames > 0u64 {
+        let li = label_index(rules.labels, m.label)
+        if li is .Some(i) && i < rules.segmental_lexicon.len() {
+            m.segmental_score = segmental_score_frames(segmental_frames, rules.segmental_lexicon[i], rules)
+            m.segmental_frames = segmental_frames.len()
+        }
+    }
+    move m
+}
+
+pub fn apply_acceptance_rule(m0: RuleMatch, pre_activity: f64, rules: RulesArtifactJ) -> RuleMatch {
+    let m = m0.clone()
+    if m.accepted && !rules.accept_linear_coef.is_empty() && (rules.accept_linear_coef.len() == 7u64 || rules.accept_linear_coef.len() == 10u64) {
+        let ratio = m.input_frames.to_f64() / m.template_frames.to_f64()
+        let seg = if m.segmental_score > 2.0 { 2.0 } else { m.segmental_score }
+        let features: Vec<f64> = [seg, m.speech_distance, m.speech_margin, ratio, pre_activity, m.input_frames.to_f64(), m.template_frames.to_f64()]
+        if rules.accept_linear_coef.len() == 10u64 {
+            features.push(m.teacher_distance)
+            features.push(m.teacher_margin)
+            features.push(if m.teacher_agree { 1.0 } else { 0.0 })
+        }
+        let logit = rules.accept_linear_intercept
+        for i in 0u64..rules.accept_linear_coef.len() {
+            logit += rules.accept_linear_coef[i] * (features[i] - rules.accept_feature_mean[i]) / rules.accept_feature_scale[i]
+        }
+        if logit < rules.accept_linear_threshold_logit {
+            m.accepted = false
+            m.rejected = true
+        }
+    }
+    move m
+}
+
+pub fn apply_stable_acceptance_rule(m0: RuleMatch, pre_activity: f64, rules: RulesArtifactJ) -> RuleMatch {
+    let m = m0.clone()
+    if m.accepted && !rules.stable_accept_linear_coef.is_empty() && (rules.stable_accept_linear_coef.len() == 7u64 || rules.stable_accept_linear_coef.len() == 10u64) {
+        let ratio = m.input_frames.to_f64() / m.template_frames.to_f64()
+        let seg = if m.segmental_score > 2.0 { 2.0 } else { m.segmental_score }
+        let features: Vec<f64> = [seg, m.speech_distance, m.speech_margin, ratio, pre_activity, m.input_frames.to_f64(), m.template_frames.to_f64()]
+        if rules.stable_accept_linear_coef.len() == 10u64 {
+            features.push(m.teacher_distance)
+            features.push(m.teacher_margin)
+            features.push(if m.teacher_agree { 1.0 } else { 0.0 })
+        }
+        let logit = rules.stable_accept_linear_intercept
+        for i in 0u64..rules.stable_accept_linear_coef.len() {
+            logit += rules.stable_accept_linear_coef[i] * (features[i] - rules.stable_accept_feature_mean[i]) / rules.stable_accept_feature_scale[i]
+        }
+        if logit < rules.stable_accept_linear_threshold_logit {
+            m.accepted = false
+            m.rejected = true
+        }
+    }
+    move m
+}
+
+fn segmental_teacher_frontend(samples: Vec<i64>, rules: RulesArtifactJ) -> Vec<FrontendFrame> {
+    frontend_sequence_uv_configured_energy(move frontend_frames(samples), rules.teacher_trim_rel, rules.teacher_trim_pad_frames, rules.teacher_average_frames, rules.teacher_delta, rules.teacher_energy_zcr)
+}
+
+pub fn with_segmental_score(samples: Vec<i64>, m0: RuleMatch, rules: RulesArtifactJ) -> RuleMatch {
+    if rules.segmental_units.is_empty() { return m0.clone() }
+    attach_segmental_score(m0, segmental_teacher_frontend(samples, rules), rules)
+}
+
+pub fn with_segmental_score_frames(base_frames: Vec<FrontendFrame>, m0: RuleMatch, rules: RulesArtifactJ) -> RuleMatch {
+    if rules.segmental_units.is_empty() { return m0.clone() }
+    let frames = frontend_sequence_uv_configured_energy(base_frames.clone(), rules.teacher_trim_rel, rules.teacher_trim_pad_frames, rules.teacher_average_frames, rules.teacher_delta, rules.teacher_energy_zcr)
+    attach_segmental_score(m0, frames, rules)
 }
 
 fn label_index(labels: Vec<RuleLabelJ>, id: str) -> Option<u64> {
@@ -208,7 +375,7 @@ fn second_smallest(values: Vec<f64>) -> f64 {
 }
 
 fn duration_shape_ok(duration_ratio: f64, speech_distance: f64, speech_margin: f64, rules: RulesArtifactJ) -> bool {
-    if duration_ratio >= rules.duration_compensation_min_ratio { return true }
+    if duration_ratio < rules.duration_compensation_min_ratio { return false }
     speech_margin >= rules.duration_compensation_margin || speech_distance <= rules.duration_compensation_distance
 }
 
@@ -256,13 +423,14 @@ pub fn recognize_frames(input: Vec<Vec<f64>>, rules: RulesArtifactJ) -> Option<R
     let margin = b2 - best[bi]
     let label = rules.labels[bi].clone()
     let duration_ratio = input.len().to_f64() / template.frames.len().to_f64()
-    let accepted = best[bi] <= rules.reject.max_distance && margin >= rules.reject.min_margin && duration_ratio <= rules.max_duration_ratio && duration_ratio >= rules.min_duration_ratio && duration_shape_ok(duration_ratio, best[bi], margin, rules)
+    let accepted = best[bi] <= rules.reject.max_distance && margin >= rules.reject.min_margin && ((duration_ratio <= rules.max_duration_ratio && duration_ratio >= rules.min_duration_ratio) || duration_shape_ok(duration_ratio, best[bi], margin, rules))
     .Some(RuleMatch {
         label: template.label.clone(),
         text: label.text,
         distance: best[bi],
         margin,
         template_frames: template.frames.len(),
+        input_frames: input.len(),
         accepted,
         rejected: !accepted,
         speech_distance: best[bi],
@@ -614,8 +782,8 @@ fn recognize_hybrid_frame_sequences(speech_frames: Vec<FrontendFrame>, teacher_f
     let margin = b2 - bv
     let label = rules.labels[bi].clone()
     let duration_ratio = speech_frames.len().to_f64() / rules.templates[bi].frames.len().to_f64()
-    let accepted = bv <= rules.reject.max_distance && margin >= rules.reject.min_margin && duration_ratio <= rules.max_duration_ratio && duration_ratio >= rules.min_duration_ratio && speech_gate_ok && duration_shape_ok(duration_ratio, speech_best, speech_second - speech_best, rules)
-    .Some(RuleMatch { label: label.id.clone(), text: label.text.clone(), distance: bv, margin, template_frames: rules.templates[bi].frames.len(), accepted, rejected: !accepted, speech_distance: speech_best, speech_margin: speech_second - speech_best, speech_label: rules.labels[speech_pred_i].id.clone(), teacher_label: rules.labels[teacher_pred_i].id.clone(), teacher_distance: teacher_best, teacher_margin: teacher_second - teacher_best, teacher_agree: speech_pred_i == teacher_pred_i })
+    let accepted = bv <= rules.reject.max_distance && margin >= rules.reject.min_margin && ((duration_ratio <= rules.max_duration_ratio && duration_ratio >= rules.min_duration_ratio) || duration_shape_ok(duration_ratio, speech_best, speech_second - speech_best, rules)) && speech_gate_ok
+    .Some(RuleMatch { label: label.id.clone(), text: label.text.clone(), distance: bv, margin, template_frames: rules.templates[bi].frames.len(), input_frames: speech_frames.len(), accepted, rejected: !accepted, speech_distance: speech_best, speech_margin: speech_second - speech_best, speech_label: rules.labels[speech_pred_i].id.clone(), teacher_label: rules.labels[teacher_pred_i].id.clone(), teacher_distance: teacher_best, teacher_margin: teacher_second - teacher_best, teacher_agree: speech_pred_i == teacher_pred_i })
 }
 
 pub fn recognize_hybrid_samples(samples: Vec<i64>, rules: RulesArtifactJ) -> Option<RuleMatch> {
@@ -627,6 +795,16 @@ pub fn recognize_hybrid_samples(samples: Vec<i64>, rules: RulesArtifactJ) -> Opt
     }
     let teacher_frames = frontend_sequence_uv_configured_energy(base, rules.teacher_trim_rel, rules.teacher_trim_pad_frames, rules.teacher_average_frames, rules.teacher_delta, rules.teacher_energy_zcr)
     recognize_hybrid_frame_sequences(speech_frames, teacher_frames, rules)
+}
+
+pub fn recognize_hybrid_stream_frames(speech_frames: Vec<FrontendFrame>, base_frames: Vec<FrontendFrame>, rules: RulesArtifactJ) -> Option<RuleMatch> {
+    if rules.teacher_templates.is_empty() || rules.hybrid_teacher_weight <= 0.0 { return .None }
+    let teacher_frames = frontend_sequence_uv_configured_energy(base_frames.clone(), rules.teacher_trim_rel, rules.teacher_trim_pad_frames, rules.teacher_average_frames, rules.teacher_delta, rules.teacher_energy_zcr)
+    if recognize_hybrid_frame_sequences(speech_frames, teacher_frames, rules) is .Some(m) {
+        .Some(move apply_constant_spectrum_guard(speech_frames, move m))
+    } else {
+        .None
+    }
 }
 
 pub fn recognize_partial_frames(frames: Vec<FrontendFrame>, rules: RulesArtifactJ) -> Option<RuleMatch> {
@@ -669,13 +847,13 @@ pub fn recognize_samples_prefetched(samples: Vec<i64>, frames: Vec<FrontendFrame
         // validated averaging/delta/energy pipeline. This is an explicit ensemble of
         // two symbolic rule systems, not a neural or teacher runtime.
         if recognize_hybrid_samples(samples, rules) is .Some(m) {
-            .Some(move apply_constant_spectrum_guard(frames, move m))
+            .Some(move apply_constant_spectrum_guard(frames, m))
         } else {
             .None
         }
     } else {
         if recognize_frames(frontend_vectors_weighted(frames, rules), rules) is .Some(m) {
-            .Some(move apply_constant_spectrum_guard(frames, move m))
+            .Some(move apply_constant_spectrum_guard(frames, m))
         } else {
             .None
         }

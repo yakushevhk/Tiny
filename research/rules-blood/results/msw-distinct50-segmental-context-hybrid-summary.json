@@ -1,0 +1,219 @@
+{
+  "type": "msw-distinct50-segmental-context-hybrid-summary",
+  "artifact": "artifacts/rules-msw-distinct50-train80-segmental-context-hybrid.json",
+  "artifact_sha256": "0e787ce55a1dd49c71ad3a2c3bd7248cd875be5bcfed6824a707b56d7766ebb0",
+  "artifact_bytes": 1057512,
+  "binary_sha256": "4cf292a45f972a5b1617136fb277d89b40ec95b1a5c6899e5d853f8b90e1fd9d",
+  "binary_bytes": 524456,
+  "runtime_deps": {
+    "ml_runtime": false,
+    "llm": false,
+    "onnx": false,
+    "rust_asr": false,
+    "python_asr": false,
+    "network": false,
+    "teacher_runtime": false,
+    "requires_model_files": false
+  },
+  "splits": {
+    "isolated_validation": {
+      "rows": 400,
+      "partial": {
+        "accepted_rows": 0.2725,
+        "correct_rows": 0.255,
+        "wrong_rows": 0.0175,
+        "accepted_events": 125,
+        "first_accuracy": 0.8990825688073395
+      },
+      "stable": {
+        "accepted_rows": 0.855,
+        "correct_rows": 0.8325,
+        "wrong_rows": 0.0225,
+        "accepted_events": 342,
+        "first_accuracy": 0.9736842105263158
+      },
+      "final": {
+        "accepted_rows": 0.89,
+        "correct_rows": 0.86,
+        "wrong_rows": 0.03,
+        "accepted_events": 356,
+        "first_accuracy": 0.9662921348314607
+      },
+      "benchmark": {
+        "user_cpu_seconds": 8.44,
+        "peak_rss_kib": 14208.0
+      },
+      "energy_boundary_eval": {
+        "stable_correct_coverage": 0.8325,
+        "final_correct_coverage": 0.86,
+        "first_stable_accuracy": 0.9736842105263158,
+        "first_stable_wrong_rate": 0.0225,
+        "word_end_to_stable_correct": {
+          "n": 333,
+          "mean": 0.10575075075075074,
+          "p50": 0.07500000000000007,
+          "p95": 0.24899999999999978,
+          "max": 0.5049999999999999
+        },
+        "note": "Event timestamps are deterministic input-timeline positions from injected offline WAV. They exclude wall-clock processing jitter; CPU/audio evidence is reported separately."
+      }
+    },
+    "isolated_heldout": {
+      "rows": 400,
+      "partial": {
+        "accepted_rows": 0.24,
+        "correct_rows": 0.225,
+        "wrong_rows": 0.015,
+        "accepted_events": 103,
+        "first_accuracy": 0.9166666666666666
+      },
+      "stable": {
+        "accepted_rows": 0.8325,
+        "correct_rows": 0.805,
+        "wrong_rows": 0.0275,
+        "accepted_events": 333,
+        "first_accuracy": 0.9669669669669669
+      },
+      "final": {
+        "accepted_rows": 0.8875,
+        "correct_rows": 0.855,
+        "wrong_rows": 0.0325,
+        "accepted_events": 355,
+        "first_accuracy": 0.9633802816901409
+      },
+      "benchmark": {
+        "user_cpu_seconds": 7.77,
+        "peak_rss_kib": 14336.0
+      },
+      "energy_boundary_eval": {
+        "stable_correct_coverage": 0.805,
+        "final_correct_coverage": 0.855,
+        "first_stable_accuracy": 0.9669669669669669,
+        "first_stable_wrong_rate": 0.0275,
+        "word_end_to_stable_correct": {
+          "n": 322,
+          "mean": 0.09854037267080745,
+          "p50": 0.07500000000000007,
+          "p95": 0.20500000000000007,
+          "max": 0.3549999999999999
+        },
+        "note": "Event timestamps are deterministic input-timeline positions from injected offline WAV. They exclude wall-clock processing jitter; CPU/audio evidence is reported separately."
+      }
+    },
+    "continuous_validation": {
+      "rows": 88,
+      "partial": {
+        "accepted_rows": 0.011363636363636364,
+        "correct_rows": 0.0,
+        "wrong_rows": 0.011363636363636364,
+        "accepted_events": 1,
+        "first_accuracy": 0.0
+      },
+      "stable": {
+        "accepted_rows": 0.022727272727272728,
+        "correct_rows": 0.0,
+        "wrong_rows": 0.022727272727272728,
+        "accepted_events": 2,
+        "first_accuracy": 0.0
+      },
+      "final": {
+        "accepted_rows": 0.022727272727272728,
+        "correct_rows": 0.0,
+        "wrong_rows": 0.022727272727272728,
+        "accepted_events": 2,
+        "first_accuracy": 0.0
+      },
+      "benchmark": {
+        "user_cpu_seconds": 44.51,
+        "peak_rss_kib": 11392.0
+      },
+      "stable_or_final_rows": 0.03409090909090909,
+      "any_accepted_rows": 0.045454545454545456
+    },
+    "continuous_heldout": {
+      "rows": 69,
+      "partial": {
+        "accepted_rows": 0.028985507246376812,
+        "correct_rows": 0.0,
+        "wrong_rows": 0.028985507246376812,
+        "accepted_events": 2,
+        "first_accuracy": 0.0
+      },
+      "stable": {
+        "accepted_rows": 0.08695652173913043,
+        "correct_rows": 0.0,
+        "wrong_rows": 0.08695652173913043,
+        "accepted_events": 6,
+        "first_accuracy": 0.0
+      },
+      "final": {
+        "accepted_rows": 0.057971014492753624,
+        "correct_rows": 0.0,
+        "wrong_rows": 0.057971014492753624,
+        "accepted_events": 4,
+        "first_accuracy": 0.0
+      },
+      "benchmark": {
+        "user_cpu_seconds": 37.36,
+        "peak_rss_kib": 11136.0
+      },
+      "stable_or_final_rows": 0.08695652173913043,
+      "any_accepted_rows": 0.11594202898550725
+    }
+  },
+  "teacher_comparison": {
+    "type": "teacher-msw-sequential-file-benchmark",
+    "split": "validation",
+    "rows": 400,
+    "beam": 1,
+    "threads": 1,
+    "audio_seconds": 400.0,
+    "wall_seconds_after_load": 26.884923998004524,
+    "cpu_seconds_after_load": 26.669999999999998,
+    "cpu_per_audio_second": 0.066675,
+    "model_load_cpu_seconds": 0.44,
+    "model_load_wall_seconds": 0.4450380799971754,
+    "peak_rss_kib": 67072,
+    "contains_true_rate": 0.5525,
+    "note": "sequential accelerated file-mode teacher execution; not paced live streaming; research-only neural teacher"
+  },
+  "raw_results": {
+    "isolated_validation_events": {
+      "path": "results/msw-distinct50-segmental-validation-stream.jsonl",
+      "sha256": "0002178ef424b0f8937ee9f9086c4a365b6ddc3763db298bbeb3438f4f2bc24f"
+    },
+    "isolated_heldout_events": {
+      "path": "results/msw-distinct50-segmental-heldout-stream.jsonl",
+      "sha256": "07337df3f9d1f885e889352f3d75841edc38d306b2d0a935b15f4cc7c4fb6758"
+    },
+    "continuous_validation_events": {
+      "path": "results/fleurs-continuous-validation-segmental-stream.jsonl",
+      "sha256": "21fd3eddec49b2946a1cfb4f91a257c980a46ab44bb5652c28f1dad6788df24d"
+    },
+    "continuous_heldout_events": {
+      "path": "results/fleurs-continuous-heldout-segmental-stream.jsonl",
+      "sha256": "aec55b4b20146c93c9dcf64dc82d2a3a0308fc59a3a52d7a30f29705adfe911a"
+    },
+    "validation_energy_eval": {
+      "path": "results/msw-distinct50-segmental-validation-energy-eval.json",
+      "sha256": "85d788822531b5e1aa00d4284e218e824e49747d6ee2850466e2d1caa7650c7c"
+    },
+    "heldout_energy_eval": {
+      "path": "results/msw-distinct50-segmental-heldout-energy-eval.json",
+      "sha256": "23099dfc772b77f8fb50f41e8890c30f12635d4f89a600aec9db125ea471631d"
+    },
+    "teacher_benchmark": {
+      "path": "results/msw-teacher-validation-beam1-threads1.json",
+      "sha256": "4c1664682079e73745353c2ecb217f89abe3d885495294e6f0a7a0d1bbbe83f4"
+    }
+  },
+  "cpu_comparison": {
+    "scope": "400 identical MSW validation clips; teacher sequential accelerated file mode beam1 threads1 after model load vs Pure Blood injected streaming batch, same machine",
+    "teacher_cpu_seconds": 26.669999999999998,
+    "rules_cpu_seconds": 8.44,
+    "teacher_cpu_per_audio_second": 0.066675,
+    "rules_cpu_per_audio_second": 0.021099999999999997,
+    "teacher_divided_by_rules_cpu": 3.159952606635071,
+    "comparability_caveat": "not a paced-live teacher comparison; teacher is open-vocabulary neural file mode, rules runtime is closed 50-word symbolic streaming simulation"
+  }
+}

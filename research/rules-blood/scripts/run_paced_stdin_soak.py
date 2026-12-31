@@ -28,8 +28,8 @@ def rss_kib(pid):
     return None
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--binary',required=True);ap.add_argument('--rules',required=True);ap.add_argument('--minutes',type=float,default=30.0);ap.add_argument('--chunk-ms',type=int,default=20);ap.add_argument('--out',default=str(ROOT/'research/rules-blood/results/rules-paced-stdin-soak.json'));a=ap.parse_args()
-    rows=[x for x in (json.loads(line) for line in open(ROOT/'research/rules-blood/data/msc-ru-manifest.jsonl')) if x['split']=='heldout']
+    ap=argparse.ArgumentParser();ap.add_argument('--binary',required=True);ap.add_argument('--rules',required=True);ap.add_argument('--minutes',type=float,default=30.0);ap.add_argument('--chunk-ms',type=int,default=20);ap.add_argument('--manifest',default=str(ROOT/'research/rules-blood/data/msc-ru-manifest.jsonl'));ap.add_argument('--split',default='heldout');ap.add_argument('--out',default=str(ROOT/'research/rules-blood/results/rules-paced-stdin-soak.json'));a=ap.parse_args()
+    rows=[x for x in (json.loads(line) for line in open(a.manifest)) if x['split']==a.split]
     clips=[(x['id'],x['label'],readpcm(x['path'])) for x in rows]
     chunk_bytes=32*a.chunk_ms;gap=np.zeros(3200,dtype='<i2').tobytes() # 200 ms reset silence
     cmd=[a.binary,'stream-stdin',a.rules,str(a.chunk_ms),'100']
