@@ -1,5 +1,6 @@
 # Exact finite-state bigram transition step for the flat continuous lexicon beam.
 import numpy as np
+from numba import njit
 
 def decode_bigram(Z,lex,emi,fcost,uni,B,wip=20.0,fp=0.0,enter=0.0,exitp=0.0,lmscale=1.0,skip=1e30,emap=None,advpen=0.0):
  S=lex['nstates'];T=len(Z);V=len(uni);INF=1e30
@@ -86,7 +87,29 @@ def decode_bigram(Z,lex,emi,fcost,uni,B,wip=20.0,fp=0.0,enter=0.0,exitp=0.0,lmsc
  return {'score':final,'events':events,'margins':margins,'endnow':endnow,'final_source':fs}
 
 
-def decode_sparse_bigram(Z,lex,emi,fcost,lm,wip=20.0,fp=0.0,enter=0.0,exitp=0.0,lmscale=1.0,skip=1e30,emap=None,advpen=0.0,framepen=0.0,durmin=None,durmax=None,durpen=0.0,durmean=None,durstd=None):
+@njit(cache=True)
+def make_boundary_costs(flux,ibpen):
+ # Relative internal-onset cost. A word may legitimately start at a weak/vowel
+ # onset, but if a much stronger spectral boundary appears inside its early
+ # portion, the finite-state path probably started one word too early. This is
+ # fundamentally different from an absolute word-start flux penalty.
+ T=len(flux);out=np.zeros((T,T),dtype=np.float32)
+ for st in range(T):
+  a=max(0,st-2);b=min(T,st+3);startmax=0.0
+  for q in range(a,b):
+   if flux[q]>startmax:startmax=flux[q]
+  maxend=min(T,st+100)
+  for end in range(st+5,maxend):
+   dur=end-st+1;look=max(6,int(0.45*dur));ua=st+3;ub=min(T,st+look+1)
+   inside=0.0
+   for q in range(ua,ub):
+    if flux[q]>inside:inside=flux[q]
+   excess=inside-startmax-10.0
+   if excess>0.0:
+    v=ibpen*min(2.0,excess/40.0);out[st,end]=v
+ return out
+
+def decode_sparse_bigram(Z,lex,emi,fcost,lm,wip=20.0,fp=0.0,enter=0.0,exitp=0.0,lmscale=1.0,skip=1e30,emap=None,advpen=0.0,framepen=0.0,durmin=None,durmax=None,durpen=0.0,durmean=None,durstd=None,startcost=None,boundarycost=None):
  # lm keys: edge_prev, edge_next, edge_cost, rowconst, up, alpha, unigram.
  S=lex['nstates'];T=len(Z);V=len(lm['unigram']);INF=1e30
  starts=lex['start'];ends=lex['end'];wid=lex['wid']
@@ -136,8 +159,9 @@ def decode_sparse_bigram(Z,lex,emi,fcost,lm,wip=20.0,fp=0.0,enter=0.0,exitp=0.0,
    use=fb<trans
    trans[use]=fb[use];pred[use]=-2
   stcost=trans+wip
+  scost=float(startcost[t]) if startcost is not None else 0.0
   for wi,st in enumerate(starts):
-   val=stcost[wi]+eclex[st]
+   val=stcost[wi]+eclex[st]+scost
    if val<newp[st]:newp[st]=val;bp[t,st]=2;newstart[st]=t
   spred[t]=pred
   fold=fprev;fc=float(fcost[t]+fp)
@@ -153,6 +177,9 @@ def decode_sparse_bigram(Z,lex,emi,fcost,lm,wip=20.0,fp=0.0,enter=0.0,exitp=0.0,
   if durmean is not None:
    z=(dur-durmean)/np.maximum(durstd,1e-3)
    endpen=endpen+durpen*z*z
+  if boundarycost is not None:
+   for ei in range(len(ends)):
+    if st[ei]>=0:endpen[ei]+=boundarycost[st[ei],t]
   endprev=endraw+endpen
   endprev[st<0]=INF
   endnow[t]=endprev;prevp=newp;curstart=newstart

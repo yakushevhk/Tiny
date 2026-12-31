@@ -4,8 +4,27 @@ sys.path.insert(0,'/tmp');sys.path.insert(0,'/home/ubuntu/repos/Tiny/research/ru
 exec(open('/tmp/eval_sparse_beam_grid.py').read().split('lm=dict(')[0])
 # The exec prefix defines robust feature/interval helpers. Rebuild all model-specific state explicitly.
 from test_continuous_unigram_beam import build_lexicon,emissions_lexicon,filler_frames,filler_frames_lse,norm
-from bigram_beam_lib import decode_sparse_bigram
+from bigram_beam_lib import decode_sparse_bigram,make_boundary_costs
 from build_fleurs_phone_rules import load_entries
+
+def raw_flux(row,nframes):
+ raw=frames_from_pcm(readwav(row['path']));tr,ta,tb=speech_segment_robust(raw)
+ n=min(nframes,len(tr));flux=np.zeros(nframes,dtype=np.float32)
+ if n>1:flux[1:n]=np.sqrt(((tr[1:n,:13]-tr[:n-1,:13])**2).sum(axis=1))
+ return flux
+
+def flux_startcost(row,nframes,spen):
+ # Explicit acoustic word-onset prior: starts near a local spectral-flux peak are
+ # cheap, starts inside steady phone acoustics are expensive. Flux is computed in
+ # the same robust-trimmed cepstral frontend, before context concatenation.
+ raw=frames_from_pcm(readwav(row['path']));tr,ta,tb=speech_segment_robust(raw)
+ n=min(nframes,len(tr));flux=np.zeros(n,dtype=np.float32)
+ if n>1:flux[1:]=np.sqrt(((tr[1:n,:13]-tr[:n-1,:13])**2).sum(axis=1))
+ out=np.full(nframes,spen,dtype=np.float32)
+ for t in range(nframes):
+  a=max(0,t-4);b=min(n,t+5);mx=float(np.max(flux[a:b])) if b>a else 0.0
+  strength=min(1.0,mx/40.0);out[t]=spen*(1.0-strength)
+ return out
 
 def load_model_pickle(modelpath,pmfpath):
  model=pickle.load(open(modelpath,'rb'));pmf=pickle.load(open(pmfpath,'rb'))
@@ -163,7 +182,9 @@ def main():
    npharr=np.array([len(entries.get(w,[x])) for w,x in zip(vocab,[1]*len(vocab))],dtype=np.float32)
    durmin=npharr*durlow;durmax=npharr*durhigh
   else:durmin=durmax=None
-  out=decode_sparse_bigram(Z,lex,emi,fc,lm,wip=wiparr,fp=fp,lmscale=lms,skip=skip,emap=emap,advpen=advpen,framepen=framepenarr,durmin=durmin,durmax=durmax,durpen=durpen,durmean=durmean,durstd=durstd)
+  spen=float(os.environ.get('STARTPEN','0'));startcost=flux_startcost(r,len(Z),spen) if spen>0 else None
+  ibpen=float(os.environ.get('IBPEN','0'));bcost=make_boundary_costs(raw_flux(r,len(Z)),ibpen) if ibpen>0 else None
+  out=decode_sparse_bigram(Z,lex,emi,fc,lm,wip=wiparr,fp=fp,lmscale=lms,skip=skip,emap=emap,advpen=advpen,framepen=framepenarr,durmin=durmin,durmax=durmax,durpen=durpen,durmean=durmean,durstd=durstd,startcost=startcost,boundarycost=bcost)
   words=[vocab[w] for w,aa,bb in out['events']]
   tev=[]
   for w,aa,bb in out['events']:

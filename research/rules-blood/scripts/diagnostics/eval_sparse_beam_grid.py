@@ -1,6 +1,6 @@
 # Position-aware parameter grid for the sparse broad-vocabulary bigram beam.
 # Truth requires overlap with teacher-forced target intervals, not merely presence in the transcript.
-import sys,json,numpy as np,pickle,time
+import sys,json,numpy as np,pickle,time,os
 sys.path.insert(0,'/tmp');sys.path.insert(0,'/home/ubuntu/repos/Tiny/research/rules-blood/scripts')
 import build_teacher_rules as B
 from build_rule_artifacts import readwav
@@ -16,7 +16,8 @@ def speech_segment_robust(feat,rel=0.02,pad=6,min_frames=4,q=0.98):
  if len(feat)==0:return feat,0,0
  e=feat[:,CEP];ref=float(np.quantile(e,q));ids=np.where(e>=ref+np.log(rel))[0]
  if len(ids)==0:return feat,0,len(feat)
- a=max(0,int(ids[0])-pad);b=min(len(feat),int(ids[-1])+pad+1)
+ lead=int(os.environ.get("LEADPAD",str(pad))) if "os" in globals() else pad
+ a=max(0,int(ids[0])-lead);b=min(len(feat),int(ids[-1])+pad+1)
  if b-a<min_frames:
   c=(a+b)//2;a=max(0,c-min_frames//2);b=min(len(feat),a+min_frames)
  return feat[a:b],a,b
