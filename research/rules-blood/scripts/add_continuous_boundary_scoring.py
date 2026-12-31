@@ -32,9 +32,9 @@ def backoff_candidates(key,units):
     return [],'missing'
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--base',required=True);ap.add_argument('--continuous',default=str(ROOT/'artifacts/fleurs-continuous-context-units.json'));ap.add_argument('--out',required=True);a=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--base',required=True);ap.add_argument('--continuous',default=str(ROOT/'artifacts/fleurs-continuous-context-units.json'));ap.add_argument('--manifest',default=str(ROOT/'data/msw-ru-distinct50-d3-train80-manifest.jsonl'));ap.add_argument('--pron',default=str(ROOT/'data/ru-mfa-pronunciation-msw100.json'));ap.add_argument('--traces',default='/tmp/msw-teacher-traces-distinct50-train80/beam1/train80');ap.add_argument('--out',required=True);a=ap.parse_args()
     base=json.load(open(a.base));cont=json.load(open(a.continuous));units=cont['units']
-    msw_keys,protos,dm,ds,labelseq,meta=extract_segmental(ROOT/'data/msw-ru-distinct50-d3-train80-manifest.jsonl',ROOT/'data/ru-mfa-pronunciation-msw100.json','/tmp/msw-teacher-traces-distinct50-train80/beam1/train80')
+    msw_keys,protos,dm,ds,labelseq,meta=extract_segmental(a.manifest,a.pron,a.traces)
     # Aggregates are cached by key. Missing continuous centers fall back to the isolated unit,
     # which adds no boundary evidence for that unit but keeps the finite-state chain complete.
     resolved={};fallbacks={};isolated_by_key={k:{'frames':protos[i].tolist(),'duration_mean':dm[i],'duration_std':ds[i],'count':1} for i,k in enumerate(msw_keys)}

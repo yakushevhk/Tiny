@@ -11,9 +11,9 @@ ROOT=Path(__file__).resolve().parents[3]
 OUT=ROOT/'research/rules-blood'
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--speech-artifact',default=str(OUT/'artifacts/rules-msw-distinct50-train80-speech-dtw.json'));ap.add_argument('--out',default=str(OUT/'artifacts/rules-msw-distinct50-train80-hybrid.json'));a=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--speech-artifact',default=str(OUT/'artifacts/rules-msw-distinct50-train80-speech-dtw.json'));ap.add_argument('--teacher-artifact',default=str(OUT/'artifacts/rules-msw-distinct50-train80-teacher-acf22.json'));ap.add_argument('--trace-dir',default='/tmp/msw-teacher-traces-distinct50-train80/beam1/train80');ap.add_argument('--teacher-weight',type=float,default=0.2);ap.add_argument('--out',default=str(OUT/'artifacts/rules-msw-distinct50-train80-hybrid.json'));a=ap.parse_args()
     speech_path=Path(a.speech_artifact);speech=json.load(open(speech_path))
-    teacher=json.load(open(OUT/'artifacts/rules-msw-distinct50-train80-teacher-acf22.json'))
+    teacher_path=Path(a.teacher_artifact);teacher=json.load(open(teacher_path))
     labels=speech['labels']
     teacher_templates=[]
     for z in teacher['lexicon']:
@@ -25,7 +25,7 @@ def main():
         'feature_weights':speech['feature_weights'],
         'frontend_trim_rel':speech['frontend_trim_rel'],'frontend_trim_pad_frames':speech['frontend_trim_pad_frames'],'frontend_average_frames':speech['frontend_average_frames'],'frontend_delta':speech['frontend_delta'],'frontend_energy_zcr':speech.get('frontend_energy_zcr',False),'frontend_normalization':speech.get('frontend_normalization','uv'),'frontend_ema_alpha':speech.get('frontend_ema_alpha',0.05),'frontend_backward_delta':speech.get('frontend_backward_delta',False),'frontend_train_mean':speech.get('frontend_train_mean',[]),'frontend_train_scales':speech.get('frontend_train_scales',[]),
         'teacher_trim_rel':0.02,'teacher_trim_pad_frames':6,'teacher_average_frames':1,'teacher_delta':False,'teacher_energy_zcr':True,
-        'hybrid_teacher_weight':0.2,'teacher_dtw_band':0,
+        'hybrid_teacher_weight':a.teacher_weight,'teacher_dtw_band':0,
         'dtw_band':8,'tempo_cascade_threshold':0.0,
         'partial_interval_ms':160,'partial_speech_only':True,'partial_max_distance':speech['reject']['max_distance'],'partial_min_margin':speech['reject']['min_margin'],'max_duration_ratio':1.7,'stable_repeat_margin':0.3,'stable_partial_enabled':False,'stable_single_margin':1.0,'stable_min_completion':0.6,'stable_max_distance':-0.5,
         'labels':labels,'templates':speech['templates'],'teacher_templates':teacher_templates,
@@ -39,8 +39,8 @@ def main():
         'provenance':{
             'manifest':speech['provenance']['manifest'],
             'speech_artifact_sha256':hashlib.sha256(speech_path.read_bytes()).hexdigest(),'speech_artifact_path':str(speech_path),
-            'teacher_extraction_artifact_sha256':hashlib.sha256((OUT/'artifacts/rules-msw-distinct50-train80-teacher-acf22.json').read_bytes()).hexdigest(),
-            'teacher_trace_dir':'/tmp/msw-teacher-traces-distinct50-train80/beam1/train80 (offline local research traces; not needed at runtime)',
+            'teacher_extraction_artifact_sha256':hashlib.sha256(teacher_path.read_bytes()).hexdigest(),'teacher_extraction_artifact_path':str(teacher_path),
+            'teacher_trace_dir':a.trace_dir+' (offline local research traces; not needed at runtime)',
             'teacher_trace_index_sha256':teacher['provenance']['trace_index_sha256'],
             'model_sha256':teacher['provenance']['model_sha256'],
             'speaker_split':'custom exact hashed speaker-disjoint train/validation/heldout; zero speaker overlap; validation/heldout row IDs unchanged across train-scaling manifests'

@@ -1,0 +1,20 @@
+{
+  "artifact": "/home/ubuntu/repos/Tiny/research/rules-blood/artifacts/rules-msw100-train80-hybrid-variance.json",
+  "artifact_sha256": "83cf7296d7b5827a3be0f02e33d5c5bee9c87265faf7bc0e4b5bfc76eebf75be",
+  "artifact_bytes": 2680262,
+  "seconds": 30.903600215911865,
+  "validation": {
+    "raw_accuracy": 0.76875,
+    "top5_truth_coverage": 0.94125,
+    "reject_scan": {
+      "coverage": 1.0,
+      "accepted_correct_all": 0.76875,
+      "false_accept_rate_of_accepted": 0.23125,
+      "raw_accuracy": 0.76875
+    },
+    "max_distance": -1.4317462152294127,
+    "min_margin": 0.0005485984097721719
+  },
+  "speech_validation_accuracy": 0.75875,
+  "teacher_validation_accuracy": 0.72375
+}

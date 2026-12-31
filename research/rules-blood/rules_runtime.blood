@@ -13,6 +13,7 @@ pub struct RuleTemplateJ {
     pub source: str = ""
     pub sources: Vec<str> = []
     pub frames: Vec<Vec<f64>> = []
+    pub variance: Vec<Vec<f64>> = []
 }
 
 @derive(std.Json, Copy)
@@ -45,6 +46,7 @@ pub struct RulesArtifactJ {
     pub attribution: str = ""
     pub frontend: str = ""
     pub feature_weights: Vec<f64> = []
+    pub feature_weighting: str = "legacy-repeated"
     pub dtw_band: u64 = 0u64
     pub speech_cascade_prefix_dims: u64 = 0u64
     pub speech_cascade_full_topk: u64 = 0u64
@@ -79,6 +81,8 @@ pub struct RulesArtifactJ {
     pub frontend_ema_alpha: f64 = 0.05
     pub frontend_train_mean: Vec<f64> = []
     pub frontend_train_scales: Vec<f64> = []
+    pub speech_variance_floor: f64 = 0.3
+    pub teacher_variance_floor: f64 = 0.7
     pub hybrid_teacher_weight: f64 = 0.0
     pub teacher_trim_rel: f64 = 0.02
     pub teacher_trim_pad_frames: u64 = 6u64
@@ -468,6 +472,54 @@ fn dtw_frames_reuse(a: Vec<Vec<f64>>, b: Vec<Vec<f64>>, mut prev: Vec<f64>, mut 
     prev[b.len()] / norm
 }
 
+fn dtw_cost_weighted(a: Vec<f64>, b: Vec<f64>, variance: Vec<f64>, floor: f64) -> f64 {
+    if a.len() != b.len() || variance.len() != b.len() { return 1.0e100 }
+    let cost = 0.0
+    for k in 0u64..a.len() {
+        let d = a[k] - b[k]
+        cost += d * d / (variance[k] + floor)
+    }
+    cost / a.len().to_f64()
+}
+
+fn dtw_frames_weighted_reuse(a: Vec<Vec<f64>>, b: Vec<Vec<f64>>, variance: Vec<Vec<f64>>, variance_floor: f64, mut prev: Vec<f64>, mut cur: Vec<f64>, cutoff: f64, band: u64) -> f64 {
+    if a.is_empty() || b.is_empty() || variance.len() != b.len() { return 1.0e100 }
+    let width = b.len() + 1u64
+    for j in 0u64..width { prev[j] = 1.0e100;cur[j] = 1.0e100 }
+    prev[0u64] = 0.0
+    let norm = (a.len() + b.len()).to_f64()
+    for i in 1u64..=a.len() {
+        cur[0u64] = 1.0e100
+        if band > 0u64 {
+            for j in 1u64..=b.len() { cur[j] = 1.0e100 }
+        }
+        let center = (i * b.len()) / a.len()
+        let lo = if band == 0u64 { 1u64 } else if center > band { center - band } else { 1u64 }
+        let hi0 = if band == 0u64 { b.len() } else { center + band + 1u64 }
+        let hi = if hi0 < b.len() { hi0 } else { b.len() }
+        for j in lo..=hi {
+            let cost = dtw_cost_weighted(a[i - 1u64], b[j - 1u64], variance[j - 1u64], variance_floor)
+            let best = prev[j].min(prev[j - 1u64]).min(cur[j - 1u64])
+            cur[j] = cost + best
+        }
+        if cutoff < 1.0e90 {
+            let lower = cur[lo]
+            for j in (lo + 1u64)..=hi { if cur[j] < lower { lower = cur[j] } }
+            if lower / norm > cutoff { return cutoff + 1.0 }
+        }
+        for j in 0u64..width { prev[j] = cur[j] }
+    }
+    prev[b.len()] / norm
+}
+
+fn dtw_template_score(input: Vec<Vec<f64>>, template: RuleTemplateJ, variance_floor: f64, mut prev: Vec<f64>, mut cur: Vec<f64>, cutoff: f64, band: u64) -> f64 {
+    if template.variance.is_empty() {
+        dtw_frames_reuse(input, template.frames, mut prev, mut cur, cutoff, band)
+    } else {
+        dtw_frames_weighted_reuse(input, template.frames, template.variance, variance_floor, mut prev, mut cur, cutoff, band)
+    }
+}
+
 fn second_smallest(values: Vec<f64>) -> f64 {
     if values.len() < 2u64 { return 1.0e100 }
     let first = 1.0e100
@@ -505,7 +557,7 @@ pub fn recognize_frames(input: Vec<Vec<f64>>, rules: RulesArtifactJ) -> Option<R
         // distance is a safe exact cutoff: non-negative future DTW cost can
         // never make an already-worse template enter the top two labels.
         let cutoff = if seen_labels == rules.labels.len() { second_smallest(best) } else { 1.0e100 }
-        let d = dtw_frames_reuse(input, t.frames, mut prev, mut cur, cutoff, rules.dtw_band)
+        let d = dtw_template_score(input, t, rules.speech_variance_floor, mut prev, mut cur, cutoff, rules.dtw_band)
         if label_index(rules.labels, t.label) is .Some(li) {
             if best[li] >= 1.0e90 { seen_labels += 1u64 }
             if d < best[li] {
@@ -621,8 +673,25 @@ pub fn frontend_vectors_weighted(frames: Vec<FrontendFrame>, rules: RulesArtifac
     for f in frames {
         let v: Vec<f64> = []
         for i in 0u64..f.cepstrum.len() {
-            let wi = if i < rules.feature_weights.len() { i } else { i % rules.feature_weights.len() }
-            v.push(f.cepstrum[i] * rules.feature_weights[wi])
+            let weight = if rules.feature_weighting == "cepstral-blocks" {
+                // Modern artifacts store unweighted cepstra. Apply the static
+                // lifter once to base and delta cepstral blocks, never to the
+                // normalized energy/ZCR dimensions inserted between them.
+                if f.cepstrum.len() == 28u64 {
+                    if i < 13u64 { rules.feature_weights[i] } else if i < 15u64 { 1.0 } else { rules.feature_weights[(i - 15u64) % rules.feature_weights.len()] }
+                } else if f.cepstrum.len() == 15u64 {
+                    if i < 13u64 { rules.feature_weights[i] } else { 1.0 }
+                } else {
+                    rules.feature_weights[i % rules.feature_weights.len()]
+                }
+            } else {
+                // Legacy artifacts were induced with liftered cepstra but still
+                // used this repeated runtime weighting. Preserve their frozen
+                // behavior exactly for regression comparability.
+                let wi = if i < rules.feature_weights.len() { i } else { i % rules.feature_weights.len() }
+                rules.feature_weights[wi]
+            }
+            v.push(f.cepstrum[i] * weight)
         }
         out.push(move v)
     }
@@ -718,7 +787,7 @@ fn dtw_frames_prefix_reuse(a: Vec<Vec<f64>>, b: Vec<Vec<f64>>, mut prev: Vec<f64
 
 fn score_label_distances_speech(input: Vec<Vec<f64>>, templates: Vec<RuleTemplateJ>, rules: RulesArtifactJ, band: u64) -> Vec<f64> {
     if rules.speech_cascade_prefix_dims == 0u64 || rules.speech_cascade_full_topk == 0u64 {
-        return score_label_distances(input, templates, rules, band)
+        return score_label_distances(input, templates, rules, band, rules.speech_variance_floor)
     }
     let maxlen = 1u64
     for t in templates { if t.frames.len() >= maxlen { maxlen = t.frames.len() + 1u64 } }
@@ -739,7 +808,7 @@ fn score_label_distances_speech(input: Vec<Vec<f64>>, templates: Vec<RuleTemplat
     for t in templates {
         if label_index(rules.labels, t.label) is .Some(li) {
             if vec_contains_u64(allowed0, li) {
-                let d = dtw_frames_reuse(input, t.frames, mut prev, mut cur, 1.0e100, band)
+                let d = dtw_template_score(input, t, rules.speech_variance_floor, mut prev, mut cur, 1.0e100, band)
                 if d < best[li] { best[li] = d }
             }
         }
@@ -747,7 +816,7 @@ fn score_label_distances_speech(input: Vec<Vec<f64>>, templates: Vec<RuleTemplat
     move best
 }
 
-fn score_label_distances(input: Vec<Vec<f64>>, templates: Vec<RuleTemplateJ>, rules: RulesArtifactJ, band: u64) -> Vec<f64> {
+fn score_label_distances(input: Vec<Vec<f64>>, templates: Vec<RuleTemplateJ>, rules: RulesArtifactJ, band: u64, variance_floor: f64) -> Vec<f64> {
     let best: Vec<f64> = []
     for _ in rules.labels { best.push(1.0e100) }
     let maxlen = 1u64
@@ -762,7 +831,7 @@ fn score_label_distances(input: Vec<Vec<f64>>, templates: Vec<RuleTemplateJ>, ru
         // top-two label distances. This preserves scores while skipping most
         // of the DP lattice for poor candidates.
         let cutoff = if seen_labels == rules.labels.len() { second_smallest(best) } else { 1.0e100 }
-        let d = dtw_frames_reuse(input, t.frames, mut prev, mut cur, cutoff, band)
+        let d = dtw_template_score(input, t, variance_floor, mut prev, mut cur, cutoff, band)
         if label_index(rules.labels, t.label) is .Some(li) {
             if best[li] >= 1.0e90 { seen_labels += 1u64 }
             if d < best[li] { best[li] = d }
@@ -798,7 +867,7 @@ fn top_indices_by_score(scores: Vec<f64>, count: u64) -> Vec<u64> {
     move out
 }
 
-fn score_label_distances_pruned(input: Vec<Vec<f64>>, templates: Vec<RuleTemplateJ>, rules: RulesArtifactJ, band: u64, allowed: Vec<u64>) -> Vec<f64> {
+fn score_label_distances_pruned(input: Vec<Vec<f64>>, templates: Vec<RuleTemplateJ>, rules: RulesArtifactJ, band: u64, allowed: Vec<u64>, variance_floor: f64) -> Vec<f64> {
     let best: Vec<f64> = []
     for _ in 0u64..rules.labels.len() { best.push(1.0e100) }
     let maxlen = 1u64
@@ -809,7 +878,7 @@ fn score_label_distances_pruned(input: Vec<Vec<f64>>, templates: Vec<RuleTemplat
     for t in templates {
         if label_index(rules.labels, t.label) is .Some(li) {
             if vec_contains_u64(allowed, li) {
-                let d = dtw_frames_reuse(input, t.frames, mut prev, mut cur, 1.0e100, band)
+                let d = dtw_template_score(input, t, variance_floor, mut prev, mut cur, 1.0e100, band)
                 if d < best[li] { best[li] = d }
             }
         }
@@ -853,13 +922,13 @@ fn recognize_hybrid_frame_sequences(speech_frames: Vec<FrontendFrame>, teacher_f
         let topk = if rules.hybrid_teacher_topk == 0u64 { rules.labels.len() } else { rules.hybrid_teacher_topk }
         let allowed = top_indices_by_score(ds, topk)
         for _ in 0u64..rules.labels.len() { dt.push(rules.hybrid_teacher_fill_z) }
-        let raw_teacher = score_label_distances_pruned(frontend_vectors_weighted(teacher_frames, rules), rules.teacher_templates, rules, rules.teacher_dtw_band, allowed)
+        let raw_teacher = score_label_distances_pruned(frontend_vectors_weighted(teacher_frames, rules), rules.teacher_templates, rules, rules.teacher_dtw_band, allowed, rules.teacher_variance_floor)
         for i in 0u64..rules.labels.len() {
             if raw_teacher[i] < 1.0e90 { dt[i] = (raw_teacher[i] - rules.hybrid_fixed_teacher_mean) / rules.hybrid_fixed_teacher_scale }
         }
     } else {
         ds = zscore_distances(move raw_speech)
-        dt = zscore_distances(score_label_distances(frontend_vectors_weighted(teacher_frames, rules), rules.teacher_templates, rules, rules.teacher_dtw_band))
+        dt = zscore_distances(score_label_distances(frontend_vectors_weighted(teacher_frames, rules), rules.teacher_templates, rules, rules.teacher_dtw_band, rules.teacher_variance_floor))
     }
     let speech_pred_i = 0u64
     let teacher_pred_i = 0u64

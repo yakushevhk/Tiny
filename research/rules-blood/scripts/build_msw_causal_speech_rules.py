@@ -32,26 +32,26 @@ def backward_delta_rows(f):
     for i in range(len(f)):out[i]=f[i]-(f[i-1] if i else f[i])
     return out
 
-def ema_transform(z,mean,scales,alpha=0.05):
+def ema_transform(z,mean,scales,alpha=0.05,average_frames=2):
     c=z[:,:CEP].astype(float).copy();m=mean.copy();out=np.empty_like(c)
     for i in range(len(c)):
         m=(1.0-alpha)*m+alpha*c[i]
         out[i]=(c[i]-m)/scales
     out=out*SM.W
-    n=(len(out)//2)*2
-    if n>=2:out=out[:n].reshape(n//2,2,out.shape[1]).mean(axis=1)
+    n=(len(out)//average_frames)*average_frames
+    if n>=average_frames and average_frames>1:out=out[:n].reshape(n//average_frames,average_frames,out.shape[1]).mean(axis=1)
     return np.concatenate([out,backward_delta_rows(out)],axis=1)
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--manifest',default=str(OUT/'data/msw-ru-distinct50-d3-train80-manifest.jsonl'));ap.add_argument('--alpha',type=float,default=.05);ap.add_argument('--out',default=str(OUT/'artifacts/rules-msw-distinct50-train80-speech-ema.json'));ap.add_argument('--eval-out',default=str(OUT/'results/msw-distinct50-train80-speech-ema-eval.json'));a=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--manifest',default=str(OUT/'data/msw-ru-distinct50-d3-train80-manifest.jsonl'));ap.add_argument('--alpha',type=float,default=.05);ap.add_argument('--average-frames',type=int,default=2);ap.add_argument('--skip-heldout',action='store_true');ap.add_argument('--out',default=str(OUT/'artifacts/rules-msw-distinct50-train80-speech-ema.json'));ap.add_argument('--eval-out',default=str(OUT/'results/msw-distinct50-train80-speech-ema-eval.json'));a=ap.parse_args()
     t0=time.time();rows=SM.load_rows(a.manifest);mean,scales=pooled_stats(rows)
-    raws=[trimmed(x) for x in rows];feats=[ema_transform(z,mean,scales,a.alpha) for z in raws]
+    raws=[trimmed(x) for x in rows];feats=[ema_transform(z,mean,scales,a.alpha,a.average_frames) for z in raws]
     labels=sorted(set(x['label'] for x in rows));templates=[]
     for lab in labels:
         ids=[i for i,x in enumerate(rows) if x['split']=='train' and x['label']==lab]
         for proto,members in dba_clusters([feats[i] for i in ids],1,iters=4):templates.append({'label':lab,'source':'msw-train80-ema-causal-dba','sources':[rows[i]['id'] for i in ids],'frames':proto})
     evals={}
-    for split in ['validation','heldout']:
+    for split in ['validation']+([] if a.skip_heldout else ['heldout']):
         ev,labs,S=SM.evaluate(rows,feats,templates,split)
         # validation-only rejection scan; heldout uses frozen validation point
         if split=='validation':
@@ -67,9 +67,9 @@ def main():
             md=evals['validation']['max_distance'];mm=evals['validation']['min_margin']
         zrows=SM.rejection(ev,md,mm);st=SM.stats(zrows);st['max_distance']=md;st['min_margin']=mm;st['rows_detail']=zrows;evals[split]=st
     labelmeta=[{'id':x,'text':x,'phonemes':[]} for x in labels]
-    artifact={'format':'tiny-rules-v1','mode':'dtw','license':'CC-BY-4.0','attribution':'Explicit speech-only whole-word DTW baseline induced from MLCommons MSW Russian v1.0 with fully causal EMA cepstral mean normalization. No teacher TinyASR or neural inference.','frontend':'mfcc13 selective lifter causal EMA mean fixed train scales backward-delta edge-preserve rel0005 pad6 avg2 delta','feature_weights':[float(x) for x in SM.W],'frontend_trim_rel':.005,'frontend_trim_pad_frames':6,'frontend_average_frames':2,'frontend_delta':True,'frontend_energy_zcr':False,'frontend_normalization':'ema-causal','frontend_backward_delta':True,'frontend_ema_alpha':a.alpha,'frontend_train_mean':[float(x) for x in mean],'frontend_train_scales':[float(x) for x in scales],'dtw_band':8,'tempo_cascade_threshold':0.0,'labels':labelmeta,'templates':[dict(z,frames=z['frames'].round(6).tolist()) for z in templates],'reject':{'max_distance':evals['validation']['max_distance'],'min_margin':evals['validation']['min_margin']},'provenance':{'manifest':a.manifest,'manifest_sha256':hashlib.sha256(Path(a.manifest).read_bytes()).hexdigest(),'normalization':'EMA mean initialized at train pooled mean; scales fixed train pooled std; update before subtracting each current frame','speaker_split':'custom exact hashed speaker-disjoint train/validation/heldout; zero speaker overlap'}}
+    artifact={'format':'tiny-rules-v1','mode':'dtw','license':'CC-BY-4.0','attribution':'Explicit speech-only whole-word DTW baseline induced from MLCommons MSW Russian v1.0 with fully causal EMA cepstral mean normalization. No teacher TinyASR or neural inference.','frontend':'mfcc13 selective lifter causal EMA mean fixed train scales backward-delta edge-preserve rel0005 pad6 avg2 delta','feature_weights':[float(x) for x in SM.W],'frontend_trim_rel':.005,'frontend_trim_pad_frames':6,'frontend_average_frames':a.average_frames,'frontend_delta':True,'frontend_energy_zcr':False,'frontend_normalization':'ema-causal','frontend_backward_delta':True,'frontend_ema_alpha':a.alpha,'frontend_train_mean':[float(x) for x in mean],'frontend_train_scales':[float(x) for x in scales],'dtw_band':8,'tempo_cascade_threshold':0.0,'labels':labelmeta,'templates':[dict(z,frames=z['frames'].round(6).tolist()) for z in templates],'reject':{'max_distance':evals['validation']['max_distance'],'min_margin':evals['validation']['min_margin']},'provenance':{'manifest':a.manifest,'manifest_sha256':hashlib.sha256(Path(a.manifest).read_bytes()).hexdigest(),'normalization':'EMA mean initialized at train pooled mean; scales fixed train pooled std; update before subtracting each current frame','speaker_split':'custom exact hashed speaker-disjoint train/validation/heldout; zero speaker overlap'}}
     out=Path(a.out);out.write_text(json.dumps(artifact,ensure_ascii=False,separators=(',',':')))
     result={'artifact':str(out),'artifact_sha256':hashlib.sha256(out.read_bytes()).hexdigest(),'artifact_bytes':out.stat().st_size,'alpha':a.alpha,'seconds':time.time()-t0,'evaluation':evals,'validation_selection':'rejection scan validation only; heldout evaluated once after artifact freeze'}
     Path(a.eval_out).write_text(json.dumps(result,ensure_ascii=False,indent=2,default=lambda o:int(o) if hasattr(o,'item') else str(o)))
-    print(json.dumps({'artifact_sha256':result['artifact_sha256'],'validation':{k:v for k,v in evals['validation'].items() if k!='rows_detail'},'heldout':{k:v for k,v in evals['heldout'].items() if k!='rows_detail'},'seconds':result['seconds']},ensure_ascii=False,default=lambda o:int(o) if hasattr(o,'item') else str(o)))
+    print(json.dumps({'artifact_sha256':result['artifact_sha256'],'validation':{k:v for k,v in evals['validation'].items() if k!='rows_detail'},'heldout':({k:v for k,v in evals['heldout'].items() if k!='rows_detail'} if 'heldout' in evals else None),'average_frames':a.average_frames,'seconds':result['seconds']},ensure_ascii=False,default=lambda o:int(o) if hasattr(o,'item') else str(o)))
 if __name__=='__main__':main()
