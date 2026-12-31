@@ -95,6 +95,8 @@ pub struct RulesArtifactJ {
     pub hybrid_teacher_fill_z: f64 = 3.0
     pub segmental_units: Vec<RuleSegmentalUnitJ> = []
     pub segmental_lexicon: Vec<Vec<u64>> = []
+    pub continuous_units: Vec<RuleSegmentalUnitJ> = []
+    pub continuous_lexicon: Vec<Vec<u64>> = []
     pub segmental_duration_weight: f64 = 0.3
     pub segmental_duration_deviation: f64 = 2.0
     pub accept_feature_mean: Vec<f64> = []
@@ -109,6 +111,7 @@ pub struct RulesArtifactJ {
     pub stable_accept_linear_threshold_logit: f64 = 0.0
     pub context_activity_window_ms: u64 = 4000u64
     pub context_activity_max: f64 = 1.0
+    pub stable_endpoint_silence_chunks: u64 = 3u64
     pub labels: Vec<RuleLabelJ> = []
     pub templates: Vec<RuleTemplateJ> = []
     pub teacher_templates: Vec<RuleTemplateJ> = []
@@ -133,6 +136,11 @@ pub struct RuleMatch {
     pub teacher_agree: bool = false
     pub input_frames: u64 = 0u64
     pub segmental_score: f64 = 1.0e100
+    pub continuous_score: f64 = 1.0e100
+    pub onset_ratio: f64 = 0.0
+    pub offset_ratio: f64 = 0.0
+    pub onset_slope: f64 = 0.0
+    pub offset_slope: f64 = 0.0
     pub segmental_frames: u64 = 0u64
 }
 
@@ -211,23 +219,23 @@ fn segmental_unit_cost(frames: Vec<FrontendFrame>, start: u64, end: u64, proto: 
     cost / (klen * proto[0u64].len()).to_f64()
 }
 
-pub fn segmental_score_frames(frames: Vec<FrontendFrame>, seq: Vec<u64>, rules: RulesArtifactJ) -> f64 {
+fn segmental_score_units(frames: Vec<FrontendFrame>, seq: Vec<u64>, units: Vec<RuleSegmentalUnitJ>, duration_weight: f64, duration_deviation: f64, feature_weights: Vec<f64>) -> f64 {
     let tlen = frames.len()
     let ulen = seq.len()
-    if tlen == 0u64 || ulen == 0u64 || rules.segmental_units.is_empty() { return 1.0e100 }
+    if tlen == 0u64 || ulen == 0u64 || units.is_empty() { return 1.0e100 }
     let width = tlen + 1u64
     let dp: Vec<f64> = []
     for _ in 0u64..((ulen + 1u64) * width) { dp.push(1.0e18) }
     dp[0u64] = 0.0
     for ui in 1u64..=ulen {
         let unit_index = seq[ui - 1u64]
-        if unit_index >= rules.segmental_units.len() { return 1.0e100 }
-        let unit = rules.segmental_units[unit_index].clone()
+        if unit_index >= units.len() { return 1.0e100 }
+        let unit = units[unit_index].clone()
         let mean = unit.duration_mean
         let sd = unit.duration_std
-        let lo0 = (mean - rules.segmental_duration_deviation * sd).floor().to_i64()
+        let lo0 = (mean - duration_deviation * sd).floor().to_i64()
         let lo1 = if lo0 > 1i64 { lo0.to_u64() } else { 1u64 }
-        let hi = (mean + rules.segmental_duration_deviation * sd).ceil().to_u64() + 1u64
+        let hi = (mean + duration_deviation * sd).ceil().to_u64() + 1u64
         for t in 1u64..=tlen {
             let best = 1.0e18
             let maxd = if hi < t { hi } else { t }
@@ -236,9 +244,9 @@ pub fn segmental_score_frames(frames: Vec<FrontendFrame>, seq: Vec<u64>, rules: 
                     let prev = t - dur
                     let prev_score = dp[(ui - 1u64) * width + prev]
                     if prev_score < 1.0e17 {
-                        let cost = segmental_unit_cost(frames, prev, t, unit.frames, rules.feature_weights)
+                        let cost = segmental_unit_cost(frames, prev, t, unit.frames, feature_weights)
                         let dz = (dur.to_f64() - mean) / sd
-                        let total = prev_score + cost + rules.segmental_duration_weight * dz * dz
+                        let total = prev_score + cost + duration_weight * dz * dz
                         if total < best { best = total }
                     }
                 }
@@ -249,28 +257,107 @@ pub fn segmental_score_frames(frames: Vec<FrontendFrame>, seq: Vec<u64>, rules: 
     dp[ulen * width + tlen] / ulen.to_f64()
 }
 
+pub fn segmental_score_frames(frames: Vec<FrontendFrame>, seq: Vec<u64>, rules: RulesArtifactJ) -> f64 {
+    segmental_score_units(frames, seq, rules.segmental_units, rules.segmental_duration_weight, rules.segmental_duration_deviation, rules.feature_weights)
+}
+
+pub fn continuous_score_frames(frames: Vec<FrontendFrame>, seq: Vec<u64>, rules: RulesArtifactJ) -> f64 {
+    segmental_score_units(frames, seq, rules.continuous_units, rules.segmental_duration_weight, rules.segmental_duration_deviation, rules.feature_weights)
+}
+
 fn attach_segmental_score(m0: RuleMatch, segmental_frames: Vec<FrontendFrame>, rules: RulesArtifactJ) -> RuleMatch {
     let m = m0.clone()
     if !rules.segmental_units.is_empty() && m.input_frames > 0u64 {
         let li = label_index(rules.labels, m.label)
         if li is .Some(i) && i < rules.segmental_lexicon.len() {
             m.segmental_score = segmental_score_frames(segmental_frames, rules.segmental_lexicon[i], rules)
+            if !rules.continuous_units.is_empty() && i < rules.continuous_lexicon.len() {
+                m.continuous_score = continuous_score_frames(segmental_frames, rules.continuous_lexicon[i], rules)
+            }
             m.segmental_frames = segmental_frames.len()
         }
     }
     move m
 }
 
-pub fn apply_acceptance_rule(m0: RuleMatch, pre_activity: f64, rules: RulesArtifactJ) -> RuleMatch {
+fn wave_boundary_shape(samples: Vec<i64>) -> Vec<f64> {
+    let hop = 160u64
+    let n = samples.len() / hop
+    if n < 4u64 { return [0.0, 0.0, 0.0, 0.0] }
+    let ms: Vec<f64> = []
+    for i in 0u64..n {
+        let sum = 0.0
+        for j in (i * hop)..((i + 1u64) * hop) {
+            let x = samples[j].to_f64() / 32768.0
+            sum += x * x
+        }
+        ms.push(sum / hop.to_f64() + 1.0e-12)
+    }
+    let k0 = n / 3u64
+    let k = if k0 < 8u64 { if k0 > 0u64 { k0 } else { 1u64 } } else { 8u64 }
+    let maxall = 0.0
+    let maxstart = 0.0
+    let maxend = 0.0
+    for v in ms {
+        if v > maxall { maxall = v }
+    }
+    for i in 0u64..k {
+        if ms[i] > maxstart { maxstart = ms[i] }
+    }
+    for i in (n - k)..n {
+        if ms[i] > maxend { maxend = ms[i] }
+    }
+    let onset_ratio = sqrt_approx(maxstart / maxall)
+    let offset_ratio = sqrt_approx(maxend / maxall)
+    let log0 = 0.5 * ln_approx(ms[0])
+    let logk = 0.5 * ln_approx(ms[k])
+    let loglast = 0.5 * ln_approx(ms[n - 1u64])
+    let logbeforeend = 0.5 * ln_approx(ms[n - 1u64 - k])
+    [onset_ratio, offset_ratio, (logk - log0) / k.to_f64(), (loglast - logbeforeend) / k.to_f64()]
+}
+
+pub fn with_wave_boundary_shape(samples: Vec<i64>, m0: RuleMatch) -> RuleMatch {
     let m = m0.clone()
-    if m.accepted && !rules.accept_linear_coef.is_empty() && (rules.accept_linear_coef.len() == 7u64 || rules.accept_linear_coef.len() == 10u64) {
-        let ratio = m.input_frames.to_f64() / m.template_frames.to_f64()
+    let shape = wave_boundary_shape(samples)
+    m.onset_ratio = shape[0u64]
+    m.offset_ratio = shape[1u64]
+    m.onset_slope = shape[2u64]
+    m.offset_slope = shape[3u64]
+    move m
+}
+
+pub fn apply_acceptance_rule(m0: RuleMatch, pre_activity: f64, pre_activity_long: f64, pre_silence_ms: u64, rules: RulesArtifactJ) -> RuleMatch {
+    let m = m0.clone()
+    if m.accepted && !rules.accept_linear_coef.is_empty() && (rules.accept_linear_coef.len() == 7u64 || rules.accept_linear_coef.len() == 10u64 || rules.accept_linear_coef.len() == 14u64 || rules.accept_linear_coef.len() == 16u64 || rules.accept_linear_coef.len() == 20u64) {
+        let ratio0 = m.input_frames.to_f64() / m.template_frames.to_f64()
+        let ratio = if ratio0 > 3.0 { 3.0 } else { ratio0 }
         let seg = if m.segmental_score > 2.0 { 2.0 } else { m.segmental_score }
-        let features: Vec<f64> = [seg, m.speech_distance, m.speech_margin, ratio, pre_activity, m.input_frames.to_f64(), m.template_frames.to_f64()]
-        if rules.accept_linear_coef.len() == 10u64 {
-            features.push(m.teacher_distance)
-            features.push(m.teacher_margin)
+        let sd = if m.speech_distance > 10.0 { 10.0 } else { m.speech_distance }
+        let sm = if m.speech_margin > 5.0 { 5.0 } else { m.speech_margin }
+        let features: Vec<f64> = [seg, sd, sm, ratio, pre_activity, m.input_frames.to_f64(), m.template_frames.to_f64()]
+        if rules.accept_linear_coef.len() >= 10u64 {
+            features.push(if m.teacher_distance < -10.0 { -10.0 } else { m.teacher_distance })
+            features.push(if m.teacher_margin > 5.0 { 5.0 } else { m.teacher_margin })
             features.push(if m.teacher_agree { 1.0 } else { 0.0 })
+        }
+        if rules.accept_linear_coef.len() >= 14u64 {
+            features.push(pre_activity_long)
+            features.push(pre_silence_ms.to_f64() / 1000.0)
+            features.push(if m.distance < -10.0 { -10.0 } else { m.distance })
+            features.push(if m.margin > 5.0 { 5.0 } else { m.margin })
+        }
+        if rules.accept_linear_coef.len() >= 16u64 {
+            let cs = if m.continuous_score > 2.0 { 2.0 } else { m.continuous_score }
+            let delta0 = cs - seg
+            let delta = if delta0 < -2.0 { -2.0 } else if delta0 > 2.0 { 2.0 } else { delta0 }
+            features.push(cs)
+            features.push(delta)
+        }
+        if rules.accept_linear_coef.len() == 20u64 {
+            features.push(m.onset_ratio)
+            features.push(m.offset_ratio)
+            features.push(m.onset_slope)
+            features.push(m.offset_slope)
         }
         let logit = rules.accept_linear_intercept
         for i in 0u64..rules.accept_linear_coef.len() {
@@ -284,16 +371,38 @@ pub fn apply_acceptance_rule(m0: RuleMatch, pre_activity: f64, rules: RulesArtif
     move m
 }
 
-pub fn apply_stable_acceptance_rule(m0: RuleMatch, pre_activity: f64, rules: RulesArtifactJ) -> RuleMatch {
+pub fn apply_stable_acceptance_rule(m0: RuleMatch, pre_activity: f64, pre_activity_long: f64, pre_silence_ms: u64, rules: RulesArtifactJ) -> RuleMatch {
     let m = m0.clone()
-    if m.accepted && !rules.stable_accept_linear_coef.is_empty() && (rules.stable_accept_linear_coef.len() == 7u64 || rules.stable_accept_linear_coef.len() == 10u64) {
-        let ratio = m.input_frames.to_f64() / m.template_frames.to_f64()
+    if m.accepted && !rules.stable_accept_linear_coef.is_empty() && (rules.stable_accept_linear_coef.len() == 7u64 || rules.stable_accept_linear_coef.len() == 10u64 || rules.stable_accept_linear_coef.len() == 14u64 || rules.stable_accept_linear_coef.len() == 16u64 || rules.stable_accept_linear_coef.len() == 20u64) {
+        let ratio0 = m.input_frames.to_f64() / m.template_frames.to_f64()
+        let ratio = if ratio0 > 3.0 { 3.0 } else { ratio0 }
         let seg = if m.segmental_score > 2.0 { 2.0 } else { m.segmental_score }
-        let features: Vec<f64> = [seg, m.speech_distance, m.speech_margin, ratio, pre_activity, m.input_frames.to_f64(), m.template_frames.to_f64()]
-        if rules.stable_accept_linear_coef.len() == 10u64 {
-            features.push(m.teacher_distance)
-            features.push(m.teacher_margin)
+        let sd = if m.speech_distance > 10.0 { 10.0 } else { m.speech_distance }
+        let sm = if m.speech_margin > 5.0 { 5.0 } else { m.speech_margin }
+        let features: Vec<f64> = [seg, sd, sm, ratio, pre_activity, m.input_frames.to_f64(), m.template_frames.to_f64()]
+        if rules.stable_accept_linear_coef.len() >= 10u64 {
+            features.push(if m.teacher_distance < -10.0 { -10.0 } else { m.teacher_distance })
+            features.push(if m.teacher_margin > 5.0 { 5.0 } else { m.teacher_margin })
             features.push(if m.teacher_agree { 1.0 } else { 0.0 })
+        }
+        if rules.stable_accept_linear_coef.len() >= 14u64 {
+            features.push(pre_activity_long)
+            features.push(pre_silence_ms.to_f64() / 1000.0)
+            features.push(if m.distance < -10.0 { -10.0 } else { m.distance })
+            features.push(if m.margin > 5.0 { 5.0 } else { m.margin })
+        }
+        if rules.stable_accept_linear_coef.len() >= 16u64 {
+            let cs = if m.continuous_score > 2.0 { 2.0 } else { m.continuous_score }
+            let delta0 = cs - seg
+            let delta = if delta0 < -2.0 { -2.0 } else if delta0 > 2.0 { 2.0 } else { delta0 }
+            features.push(cs)
+            features.push(delta)
+        }
+        if rules.stable_accept_linear_coef.len() == 20u64 {
+            features.push(m.onset_ratio)
+            features.push(m.offset_ratio)
+            features.push(m.onset_slope)
+            features.push(m.offset_slope)
         }
         let logit = rules.stable_accept_linear_intercept
         for i in 0u64..rules.stable_accept_linear_coef.len() {

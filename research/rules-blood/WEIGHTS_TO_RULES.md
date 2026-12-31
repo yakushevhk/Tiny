@@ -926,3 +926,75 @@ This comparison is useful but limited: the teacher is open-vocabulary neural fil
 ### Current gate decision
 
 Do **not** scale to 100 words yet. Isolated-word evidence now meets the frozen gates, but continuous heldout OOV is still above 5%. Next work must improve compositional/boundary evidence rather than add templates: better phone/unit prototypes with dynamic features, explicit silence/OOV competing states, coarticulation-aware edges, and eventually lexicon trie/WFST decoding rather than label-conditioned verification alone.
+
+## 24. Boundary-shape continuous rejection milestone: isolated and continuous heldout gates pass
+
+### Artifact, rules, and provenance
+
+Frozen artifact `artifacts/rules-msw-distinct50-train80-boundary-shape.json` SHA256 `4fe953991412ea56d8d4af5e00f6aaff6bcc2cee308ce4aec94eef90b658ffc4`, 1,290,496 bytes, is generated reproducibly by:
+
+1. `scripts/build_fleurs_continuous_context_units.py`: exact TDT forced-alignment traces on licensed FLEURS train continuous speech, MFA pronunciations, cross-word context keys (`<c>`), sentence-edge keys, and activation-center-flux boundaries. It produced 195/199 usable train rows, 2,875 extracted units, and 171 retained unit types after coverage filtering; four rows with unusable/missing pronunciation evidence were skipped. Artifact `artifacts/fleurs-continuous-context-units.json` SHA256 `d1ed5211d6c9392b3bfc243c2e58c5ecd8fa29b22a4b846d514ed0c2bb2701bc`.
+2. `scripts/add_continuous_boundary_scoring.py`: combines the continuous units with the isolated phone-chain verifier. For every label it prefers exact cross-word context, then edge backoff, then context-independent units, then isolated word-boundary units. The final artifact exposes explicit `segmental_unit_keys` and `continuous_unit_keys` so the acoustic unit inventory is machine-inspectable rather than hidden.
+3. `scripts/fit_continuous_rejection_rules.py`: fits one explicit linear acceptance rule on train only. Positive examples are correct isolated endpoint hypotheses; negative examples are wrong isolated hypotheses plus all continuous-train endpoint hypotheses. No heldout rows are used in fitting. Final threshold 0.0, stable threshold 0.5, stable endpoint confirmation 2 silent 20 ms chunks.
+
+The rule has 20 explicit features: capped segmental cost, speech DTW distance/margin, duration ratio, causal prior activity, input/template frames, teacher-guided whole-word distance/margin/agreement, long-window prior activity, leading silence, hybrid distance/margin, continuous-context verifier cost and continuous-minus-isolated delta, plus four waveform-boundary shape measurements. The boundary shape measurements are normalized onset/offset log-energy ratios and slopes computed directly from PCM; they require no teacher and no neural inference. Runtime remains finite symbolic dynamic programming plus explicit linear arithmetic.
+
+A runtime implementation bug was found during validation: feature-vector assembly used exact length equality for the 14- and 16-feature blocks, so a 20-feature artifact omitted the intervening continuous/context features and trapped with a bounds error. This was fixed to cumulative `>=14`/`>=16` assembly before all reported final measurements. The bug never changed the frozen artifact or offline fit; it was a Blood runtime plumbing error caught by the first full streaming run.
+
+Train fit at the frozen threshold: 3,528/3,996 correct isolated rows (88.27%), 117 wrong rows (2.93%), and 3/199 continuous rows (1.51%) with accepted final hypotheses. Training numbers are optimization diagnostics only, not quality claims.
+
+### Exact validation result, 20 ms injected streaming
+
+Machine-readable summary `results/msw-distinct50-boundary-shape-summary.json` SHA256 `96d5072e6caa7dcc1e456e96fdbc8e16c3651da3d00bb219b7063d367543e37a`; raw event hashes are in `results/msw-distinct50-boundary-shape-result-hashes.txt`.
+
+MSW 50-word validation, 400 rows, energy-derived input-timeline latency:
+
+- stable correct/all **85.25%**; stable wrong/all **4.75%**; first-stable accuracy **94.72%**;
+- stable word-end p95 **225 ms**; final correct/all **86.5%**;
+- FLEURS continuous validation accepted rows: **0/88 = 0%** for stable, final, union stable/final, and any accepted event.
+
+This satisfies the validation targets simultaneously, including continuous OOV below 5%.
+
+### Locked speaker-disjoint heldout result
+
+Heldout was evaluated once after validation selection; it was not used for threshold tuning.
+
+MSW 50-word heldout, 400 rows:
+
+- stable correct/all **85.0%**; stable wrong/all **3.5%**; first-stable accuracy **96.05%**;
+- stable word-end p95 **175 ms**; final correct/all **86.25%**; unknown/rejected final rows **9.75%**;
+- FLEURS continuous heldout accepted rows: **2/69 = 2.90%** for stable, final, and union stable/final. Both false accepts were labeled `страны` (`ru-0291-1638`, `ru-0326-1638`). No additional accepted partial rows occurred.
+
+Thus the frozen gates are now met on untouched speaker-disjoint isolated data and continuous Russian OOV data: stable coverage >=80%, stable p95 <=250 ms, final correct/all >=85%, wrong/false accepts <5%, and continuous accepted rows <5%. This is still a closed 50-word command recognizer; the continuous test measures hallucination rejection, not continuous transcription.
+
+Negative controls on the exact final binary/artifact: **100/100 rows had zero accepted partial/stable/final events** across 50 synthetic continuous-Russian OOV rows, 4 silence rows, 10 tone rows, and 36 white-noise rows. Tones remain controls only and are not speech evidence.
+
+### Ablations and what actually helped
+
+Validation-only feature ablations are in `results/msw-distinct50-boundary-shape-ablation-summary.json`:
+
+- 14 features (whole-word/context evidence) could reach 84–86.5% correct with low continuous rows only at strict operating points, but wrong isolated rows remained material.
+- 16 features adding teacher-guided continuous-context phone-unit competition gave a small positive improvement in train/validation rejection. The effect is real but not dominant.
+- 20 features adding explicit waveform boundary onset/offset shape gave the largest reduction in continuous hallucinations. On the final frozen validation configuration it eliminates continuous false accepts while preserving >=85% stable coverage, and this generalized to 2.9% heldout continuous rows.
+
+This is evidence for compositional/boundary-aware rules, not merely adding more templates. The continuous verifier is still label-conditioned verification rather than a full lexicon trie/WFST decoder.
+
+### CPU and memory
+
+Local lint-clean Linux binary used for final measurements: SHA256 `f5fbfddef30a7a2505748dec20fa72317840831345ac832e358ee101c09d5723`, 534,696 bytes. Runtime dependency declaration remains exactly all false for ML runtime, LLM, ONNX, Rust/Python ASR, network, teacher runtime, and required model files.
+
+Accelerated 20 ms injected validation CPU:
+
+- isolated 400 rows: **8.28 CPU s**, peak RSS **14,720 KiB**;
+- continuous 88 rows: **76.35 CPU s**, peak RSS **11,904 KiB**.
+
+The isolated validation teacher comparison remains **26.67 CPU s** versus **8.28 CPU s**, or **3.22x lower CPU**, in the same limited accelerated paired scope. Continuous CPU increased versus the previous isolated-only verifier because two explicit phone-chain DPs are evaluated for endpoints; reducing this without weakening OOV rejection is now the main CPU target. The continuous rows are long multiword utterances, so this is not directly comparable to isolated-row CPU.
+
+### Gate decision and next step
+
+The 50-word frozen milestone now passes both isolated and continuous heldout safety gates. Scaling preparation to 100 real spoken words is justified, but scaling itself is not claimed in this milestone. Before/while scaling, the next work is:
+
+1. finish a fresh 30-minute wall-clock paced soak on this exact artifact/binary;
+2. reduce duplicate isolated/continuous phone-chain DP work with bounded incremental state or a unified lexicon trie;
+3. analyze the two residual `страны` continuous false accepts and harden boundary/coarticulation evidence without heldout tuning;
+4. build the actual pronunciation trie/WFST decoder, because the current compositional evidence still verifies a closed-set hypothesis rather than freely decoding continuous speech.
