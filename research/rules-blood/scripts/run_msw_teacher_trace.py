@@ -19,12 +19,12 @@ def forced_ids(text):
         if ids:return ids
     return []
 
-def choose(rows,per_label):
+def choose(rows,per_label,split='train'):
     out=[]
     for lab in sorted(set(x['label'] for x in rows)):
-        rr=[x for x in rows if x['split']=='train' and x['label']==lab]
+        rr=[x for x in rows if x['split']==split and x['label']==lab]
         rr=sorted(rr,key=lambda x:x['speaker_id'])
-        out.extend(rr[:per_label])
+        out.extend(rr if per_label==0 else rr[:per_label])
     return out
 
 def one(job):
@@ -42,9 +42,9 @@ def one(job):
     return {'id':x['id'],'label':x['label'],'split':x['split'],'speaker_id':x['speaker_id'],'forced_score':final.get('forced_score'),'forced_count':final.get('forced_count'),'nonblank_forced_events':len(ev),'token_count':final.get('token_count'),'encoder_frames':final.get('encoder_frames'),'ids':ids,'prefix':str(prefix)}
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--manifest',default=str(ROOT/'research/rules-blood/data/msw-ru-100-manifest.jsonl'));ap.add_argument('--out',default='/tmp/msw-teacher-traces');ap.add_argument('--beam',type=int,default=1);ap.add_argument('--per-label',type=int,default=8);ap.add_argument('--jobs',type=int,default=8);ap.add_argument('--keep-matrices',action='store_true');a=ap.parse_args()
-    rows=[json.loads(x) for x in open(a.manifest)];chosen=choose(rows,a.per_label)
-    outroot=Path(a.out)/f'beam{a.beam}'/f'train{a.per_label}';outroot.mkdir(parents=True,exist_ok=True)
+    ap=argparse.ArgumentParser();ap.add_argument('--manifest',default=str(ROOT/'research/rules-blood/data/msw-ru-100-manifest.jsonl'));ap.add_argument('--out',default='/tmp/msw-teacher-traces');ap.add_argument('--beam',type=int,default=1);ap.add_argument('--per-label',type=int,default=8);ap.add_argument('--split',default='train',choices=['train','validation','heldout']);ap.add_argument('--jobs',type=int,default=8);ap.add_argument('--keep-matrices',action='store_true');a=ap.parse_args()
+    rows=[json.loads(x) for x in open(a.manifest)];chosen=choose(rows,a.per_label,a.split)
+    outroot=Path(a.out)/f'beam{a.beam}'/f'{a.split}{a.per_label}';outroot.mkdir(parents=True,exist_ok=True)
     t=time.time();outs=[]
     with ThreadPoolExecutor(max_workers=a.jobs) as ex:
         futs=[ex.submit(one,(x,outroot,a.beam,a.keep_matrices)) for x in chosen]

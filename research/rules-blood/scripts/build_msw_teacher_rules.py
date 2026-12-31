@@ -37,8 +37,9 @@ def main():
     ap.add_argument('--validation-out',default=str(OUT/'results/msw100-teacher-compositional-validation.json'))
     ap.add_argument('--method',default='activation-center-flux')
     ap.add_argument('--feature-mode',default='cep-energy')
+    ap.add_argument('--unit-space',default='phones',choices=['phones','pieces'])
     ap.add_argument('--offset',type=float,default=-14.0)
-    ap.add_argument('--clusters',type=int,default=1);ap.add_argument('--combinations',type=int,default=1)
+    ap.add_argument('--clusters',type=int,default=1);ap.add_argument('--combinations',type=int,default=1);ap.add_argument('--max-members-per-unit',type=int,default=0)
     ap.add_argument('--evaluate-heldout',action='store_true',help='one-time final evaluation only after validation freeze')
     a=ap.parse_args()
     if a.feature_mode!='cep-energy':raise SystemExit('this validated extractor currently supports cep-energy only')
@@ -47,15 +48,15 @@ def main():
     rows=[json.loads(x) for x in open(a.manifest)]
     pron=json.load(open(OUT/'data/ru-mfa-pronunciation-msw100.json'))
     train=[x for x in rows if x['split']=='train']
-    units,lex,used,missing=B.extract_segments(train,a.traces,offset=a.offset,method=a.method,delta_mode='segment',unit_context='tri',normalize_mode='uv',feature_mode=a.feature_mode,unit_space='phones',pron=pron)
-    protos=B.build_prototypes(units,a.clusters)
+    units,lex,used,missing=B.extract_segments(train,a.traces,offset=a.offset,method=a.method,delta_mode='segment',unit_context='tri',normalize_mode='uv',feature_mode=a.feature_mode,unit_space=a.unit_space,pron=pron if a.unit_space=='phones' else None)
+    protos=B.build_prototypes(units,a.clusters,a.max_members_per_unit or None)
     templates,missing_units=B.compose_lexicon(lex,protos,a.combinations,'tri')
     print(json.dumps({'stage':'extracted','units':len(protos),'lexicon':len(templates),'used_rows':len(used),'missing_rows':len(missing),'seconds':time.time()-t0}),flush=True)
     artifact={
         'format':'tiny-teacher-compositional-msw-v2','license':'CC-BY-4.0',
         'teacher':'offline instrumented Telegram TinyASR forced token alignment only; absent at runtime',
         'runtime_rule_kind':'explicit cepstral/energy/zcr context-dependent phone-group prototypes composed through deterministic lexicon; no neural inference',
-        'method':a.method,'clusters':a.clusters,'combinations':a.combinations,'unit_space':'phones','unit_context':'tri','feature_mode':a.feature_mode,
+        'method':a.method,'clusters':a.clusters,'combinations':a.combinations,'max_members_per_unit':a.max_members_per_unit or None,'unit_space':a.unit_space,'unit_context':'tri','feature_mode':a.feature_mode,
         'frontend':{'trim_rel':0.02,'trim_pad_frames':6,'uv':True,'average_frames':1,'delta':False,'energy_zcr':True,'cep_lifter':[1.0]*5+[0.55]*8},
         'feature_offset_frames':a.offset,
         'units':{k:{'count':v['count'],'frames':v['frames'].round(6).tolist(),'members':v['members']} for k,v in protos.items()},

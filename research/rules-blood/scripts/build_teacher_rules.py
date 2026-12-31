@@ -239,9 +239,11 @@ def extract_segments(rows,trace_dir,offset=0,method='curve-dp',delta_mode='segme
         used.append({'id':r['id'],'label':r['label'],'pieces':pieces,'segments':rowsegs,'score':score,'trim':[int(a),int(b)]})
     return units,lex,used,missing
 
-def build_prototypes(units,clusters=1):
+def build_prototypes(units,clusters=1,max_members_per_unit=None):
     protos={}
     for key,xs in sorted(units.items()):
+        if max_members_per_unit is not None and len(xs)>max_members_per_unit:
+            xs=xs[:max_members_per_unit]
         seqs=[z['frames'] for z in xs]
         members=[{'row':z['row'],'piece':z['piece'],'token_id':z['token_id'],'encoder_interval':z['encoder_interval']} for z in xs]
         if clusters<=1:

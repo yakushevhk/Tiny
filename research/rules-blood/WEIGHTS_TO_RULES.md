@@ -1003,3 +1003,100 @@ The 50-word frozen milestone now passes both isolated and continuous heldout saf
 1. reduce duplicate isolated/continuous phone-chain DP work with bounded incremental state or a unified lexicon trie;
 2. analyze the two residual `страны` continuous false accepts and harden boundary/coarticulation evidence without heldout tuning;
 3. build the actual pronunciation trie/WFST decoder, because the current compositional evidence still verifies a closed-set hypothesis rather than freely decoding continuous speech.
+
+## 25. Hundred-word scaling and waveform→symbolic bridge boundary
+
+### Expanded exact-speaker corpus and data-scaling result
+
+`data/msw-ru-100-alltrain-manifest.jsonl` expands the same locked 100-word MSW benchmark from 80 train rows/word to all usable exact-speaker train rows while preserving validation and heldout row IDs/order byte-for-byte. It contains **15,370 rows**: 13,770 train rows from **617 exact speakers**, plus the unchanged 800 validation and 800 heldout rows. Provenance and speaker-disjoint checks are in `data/msw-ru-100-alltrain-provenance.json`; audio remains a local licensed research cache and is not vendored.
+
+Validation-only scaling result:
+
+| system | validation raw | validation top5 | best teacher-combination diagnostic |
+|---|---:|---:|---:|
+| alltrain speech-only variance DTW, 1 prototype/word | **76.625%** | 93.375% | **78.375%** |
+| 2 prototypes/word | 76.125% | 93.625% | 78.0% |
+| 3 prototypes/word | 76.375% | 93.875% | 77.875% |
+
+Thus a **5.75x increase in train rows** produced only about a 1–2 percentage-point improvement over the train80 system. Exact exemplar nearest-neighbour control was worse than averaged prototypes: 52.875% with 20 speaker-diverse exemplars/word versus 76.625% for variance-weighted DBA prototypes. This is evidence that the bottleneck is no longer simple train-template count.
+
+Duration-conditioned prototypes gave a small validation gain (best edge 0.25 s: speech 77.75%, combined about 78.625%) but fast rows below 0.18 s remained weak (about 55.1%). Adaptive avg1/avg2 selection was negative (best about 76.25%, below the fixed avg2 baseline). Train-outlier filtering was monotonically negative. Score-level logistic reranking reached at most 77.5%; deeper score trees overfit.
+
+### Teacher-aligned token pieces versus proportional phone groups
+
+A direct comparison tested whether the proportional BPE-piece→MFA-phone partition was the compositional bottleneck. On train80, exact teacher-aligned BPE piece units scored:
+
+| unit/context scheme | validation raw |
+|---|---:|
+| pieces, context-independent | 55.0% |
+| pieces, position context | 61.625% |
+| pieces, tri-context | **69.125%** |
+
+The corresponding train80 phone-group compositional result was about 62.875%, so exact teacher symbols were substantially better with scarce data. With alltrain extraction the gap mostly closed:
+
+- phone-group compositional artifact `artifacts/rules-msw100-alltrain-teacher-compositional.json`, SHA256 `35166bfd3f4f61ea9497e69c896370b0e7fdce5be1c37e9a5c7cd58804d578c8`: validation raw **70.375%** in its builder result (70.25% in the later re-evaluation);
+- exact piece compositional artifact `artifacts/rules-msw100-alltrain-pieces-compositional.json`, SHA256 `e3836792c01f4d4fb6a7cb1aa86fe2040345da83f30c530b8215cc7efa823a6d`: validation raw **71.25%** builder result / 71.125% re-evaluation.
+
+Piece units are therefore the better representation but only marginally after data scaling. Three-way score fusion of causal whole-word DTW + phone composites + piece composites did **not** exceed the existing 78.375% validation combination; their errors are highly correlated. This is a positive representational result but not a sufficient accuracy improvement.
+
+### Hidden ceiling and corrected bridge evidence
+
+The teacher hidden representation itself is highly separable on the same speaker-disjoint validation task. Fixed segment statistics over offline teacher encoder outputs gave approximately **85.375%** nearest-centroid validation accuracy and **92.875–93.0%** explicit linear diagnostic accuracy. This proves that the acoustic task is separable in the teacher representation; it does not prove that representation is reachable from non-neural DSP.
+
+An initial hidden-frame regression diagnostic was methodologically invalid because it paired 25 Hz encoder outputs with 100 Hz DSP frames without the 4x rate conversion and trim offset. That result was corrected and superseded. Correct alignment uses the same `output_frame * 4 + offset - trim_start` mapping as teacher rule extraction. Even after correction, direct local linear regression remained weak:
+
+| input context | validation cosine | validation R²-like |
+|---|---:|---:|
+| 200 ms past, zero lookahead | 0.569 | 0.115 |
+| 200 ms past + 100 ms future | 0.548–0.549 | 0.115 |
+| 300 ms past + 100 ms future | **0.607** | **0.136** |
+| 200 ms past + 200 ms future | 0.531 | 0.133 |
+
+Offset sweeps preferred earlier alignments but also changed edge-frame sample composition, so they are diagnostics rather than proof of an exact timestamp. The robust conclusion is that local explicit DSP windows linearly explain only a small fraction of teacher hidden variance.
+
+A controlled linear recurrence experiment tested the missing long-memory integration hypothesis. It fit `h[t] ≈ A h[t-1] + B x[t]` from explicit DSP input `x[t]` and teacher hidden state `h[t-1]`. Teacher-forced one-step prediction looked deceptively strong (validation cosine about 0.942, R² about 0.875), but the h-only control already had essentially the same score; adding DSP improved teacher-forced R² by only about 0.0003. Free-running rollout from zero state failed:
+
+| recurrence/input | rollout cosine | rollout R²-like | nearest-centroid validation |
+|---|---:|---:|---:|
+| full input, alpha 100 | 0.231 | -0.356 | 8.0% |
+| zeroed DSP input, alpha 100 | 0.190 | -0.509 | 4.875% |
+| full input, alpha 10000 | **0.318** | **-0.094** | **8.0%** |
+| zeroed DSP input, alpha 10000 | 0.258 | -0.146 | 5.0% |
+
+The input does contribute something over zeroed input, but the explicit linear recurrence is dominated by copy dynamics and is not a viable bridge. This is now the clearest measured mathematical boundary: teacher hidden states integrate long nonlinear contextual information that neither local linear regression nor a simple explicit linear recurrence can reconstruct from the current DSP features.
+
+### Sparse/direct symbolic classifier controls
+
+Several direct waveform/DSP→symbolic-state approximations were evaluated validation-only:
+
+- fixed whole-word segment statistics: linear logistic validation **67.125%**, ridge 51.25%, shallow trees 32–34%;
+- fixed-length resampled whole-word sequences: logistic validation **67.0%** at 20 frames and 64.625% at 30 frames, ridge about 53%, tree16 33.375%;
+- teacher-aligned unit-segment classification: logistic **39.1%** per unit but only **14.6%** of rows had all oracle-boundary units correct; random forest reached 40.8% despite near-100% train accuracy;
+- context-independent or edge-collapsed units did not improve over full tri-context units;
+- frame-level exact decision trees were much worse: depth8 about 5–7% frame accuracy, depth12 7.1%, and depth20 only 6.3% validation despite 52.4% train accuracy, showing severe overfitting rather than a sparse rule solution;
+- naive teacher-hidden KMeans latent-state compositional templates reached only 13.0%/18.875%/**22.25%** for K=32/64/128. Hidden clusters were dominated by common positional/blank-like states and did not form reliable acoustic phone units.
+
+These are negative results, but they are informative: simple fixed statistics, sparse local trees, and naive hidden clustering are not enough. Elastic sequence alignment in the existing DTW rules remains stronger than those direct classifiers.
+
+### Explicit spectral-feature controls
+
+Classical explicit feature enrichments were also negative or insufficient:
+
+- LPC/formant trajectories: best validation raw **74.625%** at scale 0.25, slightly below the speech baseline; stronger formant weights degraded accuracy;
+- variance-weighted causal log-mel/whitened-mel: best raw **73.0%** (`white0.01` + backward delta), still below cepstral variance DTW, and best teacher combination about 76.625%;
+- spectral scalars/bands/flatness/flux additions from the earlier sweep did not improve the hybrid combination beyond baseline.
+
+These results do not rule out better hand-designed DSP, but they reject the easy hypothesis that simply adding conventional spectral detail closes the hidden/DSP gap.
+
+### Current hundred-word interpretation
+
+The untouched heldout set remains unevaluated for the 100-word system. Current validation evidence says:
+
+1. the task is separable in the teacher encoder representation;
+2. exact teacher token alignment is better than proportional phone mapping, especially with scarce data;
+3. scaling real licensed train audio helps only modestly;
+4. neither direct linear hidden regression nor simple recurrent linearization provides a usable waveform→hidden bridge;
+5. sparse frame/unit trees, fixed sequence classifiers, exact exemplars, naive latent clusters, and ordinary spectral additions are all insufficient;
+6. residual errors are dominated by diffuse short-word and morphological-ending confusions (`который/которые`, `эта/это`, `была/было`, final vowel/consonant alternations), not by a few fixable pairwise outliers.
+
+Therefore 100-word scaling is still **not** claimed. Uniform temporal end-weighting was already tested and is a clear negative: weight 1 reproduced 76.625%/78.375% raw/combined, while 1.5x/2x/4x weights reduced accuracy monotonically (for example 2x last-30% weighting fell to 73.0% raw). This means naive emphasis destroys useful whole-word evidence; any ending rule must be selective/alignment-aware rather than a global temporal weight. The next validation-only hypotheses are explicit final-unit verification using exact piece alignment and a real lexicon trie/WFST that uses piece-level transition/duration/rejection constraints rather than concatenating static prototypes. All diagnostic scripts preserved for these experiments are under `scripts/diagnostics/`; they are offline research code and are not runtime dependencies.
