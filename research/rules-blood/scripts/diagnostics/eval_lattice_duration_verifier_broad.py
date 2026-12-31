@@ -11,7 +11,7 @@ var=np.maximum(model['var']*0.75-0.03,1e-5)+0.1
 a=(model['mu'].astype(np.float32),(1/var).astype(np.float32),np.log(var).astype(np.float32),model['weights'].astype(np.float32),pmf['mu'].astype(np.float32),(1/np.maximum(pmf['var'],1e-5)).astype(np.float32),np.log(np.maximum(pmf['var'],1e-5)).astype(np.float32),pmf['weights'].astype(np.float32))
 from fast_cascade_lib import prepare,prep_filler,extract_events,build_lexicon
 from scanword_lookup_lib import scanword_lookup_trace,flattened_state_costs
-from scanword_duration_lib import scanword_lookup_trace_dur
+from scanword_duration_lib import scanword_lookup_trace_dur,scanword_lookup_trace_dur_cost
 from context_phone_filler_lib import compile_context_loop,context_loop_fast,context_cost_matrix,context_loop_fast_cost
 
 def prepare_candidates(pk,rid,candwords):
@@ -24,7 +24,7 @@ def prepare_candidates(pk,rid,candwords):
 def vocab_targetctx_phone():
  pmf2=pickle.load(open('/tmp/fleurs-phone-backoff-blanksplit22-mix16.pkl','rb'))
  if os.environ.get('FULLVOCAB','0')=='1':
-  lm=dict(np.load('/tmp/ruwiki-sparse-lm-top20000-alpha3.npz'));vocab=list(map(str,lm['vocab']))
+  lm=dict(np.load(os.environ.get('SCANLM','/tmp/ruwiki-sparse-lm-top20000-alpha3.npz')));vocab=list(map(str,lm['vocab']))
  else:
   lm=dict(np.load('/tmp/ruwiki-sparse-lm-top10000-alpha3.npz'));oldv=list(map(str,lm['vocab']));cx=set(pickle.load(open('/tmp/target-context-v1.pkl','rb'))['context'])
   keep=[i for i,w in enumerate(oldv) if w in cx];vocab=[oldv[i] for i in keep]
@@ -58,21 +58,49 @@ def extract_events_broad(x,vocab,targets,K=6,minframe=5):
   loc0=max(0,t-3);loc1=min(T,t+4)
   for brank,li in enumerate(order[t,:K]):
    wi=int(lexinds[li]);vv=E[:,wi]
-   if np.isfinite(vv[t]) and vv[t]<1e20 and vv[t]<=np.min(vv[loc0:loc1])+1e-6:
+   # Retain competitive top-K word ends even when terminal self-loops keep
+   # decreasing the cumulative endnow cost. Scanning, not endnow curvature,
+   # estimates the acoustic boundary; the old local-minimum rule missed correct
+   # broad context words such as `сезоне` (rank 4 at the true end).
+   if np.isfinite(vv[t]) and vv[t]<1e20:
     ev.append((t,vocab[wi],int(brank),float(vv[t])))
+ # always retain final backtraced output events: terminal-state self-loops mean
+ # endnow local minima often miss correct words even when the global path uses them.
+ for wi,a,b in x.get('events',[]):
+  if 0<=b<len(E) and not vocab[wi].startswith('<ph_'):
+   ev.append((int(b),vocab[wi],0,float(E[b,wi])))
  # always retain command-target events even when they are outside broad top-K
  ev.extend(extract_events(x,vocab,targets,K=int(os.environ.get('TARGETK','30')),minframe=minframe))
- ev.sort();out=[]
- for z in ev:
-  if out and z[1]==out[-1][1] and z[0]-out[-1][0]<=8:
-   if z[3]<out[-1][3]:out[-1]=z
-  else:out.append(z)
+ # Cluster duplicate word-end evidence independently per word. Sorting purely by
+ # frame interleaves words and therefore fails to collapse repeated top-K ends.
+ byword={}
+ for z in ev:byword.setdefault(z[1],[]).append(z)
+ out=[]
+ for w,zz in byword.items():
+  zz.sort()
+  cur=[]
+  for z in zz:
+   if cur and z[0]-cur[-1][0]<=8:cur.append(z)
+   else:
+    if cur:out.append(min(cur,key=lambda q:(q[2],q[3])))
+    cur=[z]
+  if cur:out.append(min(cur,key=lambda q:(q[2],q[3])))
+ out.sort()
  return out
 
 cm=pickle.load(open('/tmp/triphone-gaussian-blanksplit22-one-sided16-adapttrain.pkl','rb'))
 pbx=np.load('/tmp/ruwiki-mfa-phone-bigram.npz');pindx={str(p):i for i,p in enumerate(pbx['phones'])}
 ctxcomp=compile_context_loop(cm,(pindx,pbx['costs'].astype(np.float32)),per=2)
 vocab=vocab_targetctx_phone();targets=set(json.load(open('/home/ubuntu/repos/Tiny/research/rules-blood/data/ru-mfa-pronunciation-msw100.json'))['lexicon'])
+# Keep only active-vocabulary pronunciations; the full MFA dict is ~416k words
+# and dominates verifier RSS even though only a small lattice vocabulary is used.
+entries={w:entries[w] for w in vocab if w in entries}
+if os.environ.get('REDUCE_FINAL_E','0')=='1':
+ # Explicit continuous-speech vowel-reduction control. Word-final MFA /e/ is
+ # frequently realized closer to [ɪ]; this is a pronunciation-variant rule,
+ # not weight retraining. Scanner-only ablation before any runtime adoption.
+ entries={w:(ph[:-1]+['ɪ'] if ph and str(ph[-1]).casefold()=='e' else ph) for w,ph in entries.items()}
+ pk=dict(pk);pk['entries']=entries
 ascale=float(os.environ.get('VASCALE','0.1'))
 pp=float(os.environ.get('VPP','20'));restart=float(os.environ.get('VRESTART','1000000'));mid=float(os.environ.get('VMID','1000000'))
 sel=os.environ.get('SELIDX')
@@ -101,15 +129,15 @@ for ii in indices:
      cache[key]=(np.minimum(flow,inc).astype(np.float32),st['cost'][lo:hi])
     ff,cc=cache[key]
     phonepos=(st['lex']['depth'][ids_by[w]]//2).astype(np.int64)
-    ac,rs,re,odur=scanword_lookup_trace_dur(cc,ids_by[w],phonepos,ff,len(entries[w]))
-    scans.append((float(ac),int(rs+lo),int(re+lo),lo,hi,dur,off,odur))
+    ac,rs,re,odur,pcost,pfill=scanword_lookup_trace_dur_cost(cc,ids_by[w],phonepos,ff,len(entries[w]))
+    scans.append((float(ac),int(rs+lo),int(re+lo),lo,hi,dur,off,odur,pcost,pfill))
   if not scans:continue
   best=max(scans,key=lambda z:z[0]);mean=float(np.mean([z[0] for z in scans]));pos=sum(z[0]>0 for z in scans)
   chi,abspen,zsum,rate=duration_metrics(list(map(int,best[7])),entries[w])
   # Label by the scan-aligned interval rather than the lattice end alone: teacher
   # target intervals are TDT-quantized, while scan boundaries are acoustic estimates.
   good=any(w==rw and overlap(best[1],best[2],ra,rb)>=0.3 for rw,ra,rb in x['refs'])
-  rows.append({'ii':ii,'row':rid,'word':w,'end':int(t),'rank':int(rank),'endcost':float(endcost),'score':best[0],'mean':mean,'positive_windows':pos,'start':best[1],'finish':best[2],'good':bool(good),'durchi':chi,'durabs':abspen,'durz':zsum,'durrate':rate,'durations':list(map(int,best[7]))})
+  rows.append({'ii':ii,'row':rid,'word':w,'end':int(t),'rank':int(rank),'endcost':float(endcost),'score':best[0],'mean':mean,'positive_windows':pos,'start':best[1],'finish':best[2],'good':bool(good),'durchi':chi,'durabs':abspen,'durz':zsum,'durrate':rate,'durations':list(map(int,best[7])),'phonecost':list(map(float,best[8])),'phonegain':list(map(float,np.asarray(best[9])-np.asarray(best[8]))),'scanlist':[(float(z[0]),int(z[5]),int(z[6]),int(z[1]),int(z[2])) for z in scans]})
  print('ROWOUT',ii,rid,'cand',len(rows),'prepare_scan_sec',round(time.time()-t0,2),flush=True)
  outpath=f"/tmp/lattice-{os.environ.get('OUTTAG','durverify')}-{ii}.pkl";pickle.dump(rows,open(outpath,'wb'))
  allout.extend(rows)

@@ -76,13 +76,14 @@ def build_lexicon(vocab,entries,model,pmf,per=2):
    # Pseudo-phone unknown-speech units must use the context-marginalized
    # phone backoff even if an isolated triphone happens to exist.
    force_backoff=w.startswith('<ph_')
-   if (not force_backoff) and all(k in ni for k in keys):
+   forcemode=os.environ.get('FORCEBACKOFF','exact')
+   if (not force_backoff) and forcemode=='exact' and all(k in ni for k in keys):
     for k in keys:cls.append(ni[k]);typ.append(0);wid.append(wi);pos.append(u);depth.append(dep);dep+=1
    else:
     # Explicit context backoff: unseen triphones use one-sided continuous-context
     # Gaussian classes when available, then the fully marginalized phone model.
     used=False
-    if not force_backoff:
+    if (not force_backoff) and forcemode in ('exact','one'):
      l='<w>' if u==0 else phones[u-1];r='</w>' if u+1==len(phones) else phones[u+1]
      cand=[f'R|{p}|{r}',f'L|{l}|{p}'] if os.environ.get('ONEMODE','right')=='right' else [f'L|{l}|{p}',f'R|{p}|{r}']
      for basek in cand:

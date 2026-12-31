@@ -1512,3 +1512,44 @@ A prefix-tree compatibility test gives a positive implementation signal. Left-co
 | `уважением` vs `время` | correct | **37.21 vs 29.23** |
 
 Left-context units are compatible with a pronunciation-prefix trie because their identity depends only on the prefix already decoded, unlike exact triphones that require future right context. A full 20,308-word flat lexicon control has 325,976 states, takes about 21 seconds and 1.75 GiB RSS for one row in the unoptimized Python/numba research decoder, and writes about 55 MiB of dense `endnow` lattice per row. The first prefix-trie construction for the same vocabulary has **104,842 acoustic states in 52,541 nodes** and only **1,513 compressed emission rows** for the test row, about a 3.1x state reduction before further sharing/pruning. This is the immediate implementation path: broad prefix-trie/WFST candidate generation, calibrated scale, explicit duration/transition costs, LM arbitration among overlapping competitors, and target command verification.
+
+### Corrected Wiki normalization, morphological competition, and short-function-word evidence
+
+A major implementation error was found in the Wikipedia language-model extraction used by the continuous decoder research. The original normalizer applied NFKD and removed combining acute accents but never recomposed NFC. Russian `й` therefore decomposed into `и` + combining breve and was then split or corrupted by the `[а-яё]+` tokenizer: examples include `который` becoming a false `которыи`-like form and `сейчас` splitting around the combining mark. This affected unigram, bigram, and trigram counts and helps explain why the first explicit LM arbitration underperformed its oracle upper bound.
+
+The corrected extractor uses NFKD, removes the stress mark, recomposes NFC, and then casefolds/tokenizes. Rebuilt licensed-Wikipedia artifacts from the same 10k-article research cache are `/tmp/ruwiki-ngrams-10g-fixed.pkl` (591,998 unigram types, 6,160,479 bigram types, 10,105,442 trigram types, 14,905,396 tokens) and `/tmp/ruwiki-sparse-lm-fixed-top20000-alpha3.npz` (20,192 vocabulary entries and 2,252,791 sparse edges). The old sparse LM is retained only as a corrupted-control artifact and must not be used for new beam generation.
+
+Corrected-LM oracle evidence is positive but remains an upper bound, not runtime recognition: on the controlled validation oracle set the corrected causal-left context improved target-win rate from about **58.75% acoustic-only** to **76.875%**, and non-causal left+right context to **82.5%**. These numbers use true neighboring words/intervals and therefore measure the information available to a decoder, not achieved decoding accuracy.
+
+Two concrete row-1 (`ru-0006-1587`) corrections show why this matters:
+
+1. The missing morphological form `сообщено` is absent from MFA entries. Localized morphological-family scan augmentation with explicit G2P added `сообщено` at frames 340–397 with filler-normalized score **93.7**, almost tied with false/neighboring `сообщил` at **94.2**; `сообщены`/`сообщена` were also close. Corrected raw LM costs strongly favor the true sequence: `было→сообщено` cost **7.34** versus `было→сообщил` cost **19.48**, and `сообщено→в` cost **1.95** versus `сообщил→в` cost **2.98**.
+2. Pseudo-phone-supported short-word scanning added the correct function word `в` at frames 222–240 with positive acoustic gain **+5.96**. With exact first-order lattice DP, no duration penalty in candidate dedup (`dl=0`), overlap penalty 0.5, and the corrected LM, the decoder selected the linguistically correct chain **`заболевания в этом`**. With `dl=2`, the duration-z penalty preferred a longer boundary of `заболевания`, destroyed the chain, and selected wrong morphological competitors. Thus duration penalties are useful for rejecting stretched pseudo-phone fragments but are not yet safe as boundary-selection costs.
+
+This is a real but narrow positive result. The same row still over-segments later speech into frequent fragments such as `все/же/более`, and full-subset joint decoding remains poor. Controlled 24-row subset joint metrics (16 positive rows plus target-free rows 78–85) under corrected LM and short/morph augmentation were still approximately **6–9 true target hits versus 136–213 false target instances**, with almost every negative row producing at least one false target-like event depending on insertion/LM settings. These are not acceptance gates; they demonstrate that global chain decoding is still the bottleneck.
+
+A benchmark-labeling root cause was also isolated. Rows called “target-free” are target-free only for the original 100-command set, not for common Russian words that happen to be in that set. Licensed transcripts in negative rows genuinely contain casefolded tokens such as `это`, `что`, `было`, `как`, `они`, `этом`, and `мне`. Examples: row 79 begins `Это` and contains `было/мне`; row 80 contains `Они/было/как`; row 83 begins `В этом`; row 84 contains `что/было`. Counting those true lexical occurrences as hallucinated command false accepts is invalid. Evaluation now excludes casefold exact transcript tokens when measuring negative-row false accepts, while morphological variants not present in the transcript remain false. Even after this correction, false accepts remain high; the label fix is necessary but does not solve decoding.
+
+### Blank/transition filler and trigram negative evidence
+
+Teacher blanks are not uniform silence. The first blank-transition filler experiment trained a 16/32-component explicit Gaussian-mixture artifact from teacher blank timeline spans. A corrected v2 artifact (`train_fleurs_interword_blank_filler.py`) includes only blanks whose next nonblank BPE piece starts a new orthographic word, excluding TDT blanks between pieces inside a word. It uses 138,428 context-window frames from 1,341 upstream train rows. This is offline teacher-guided supervision only; the resulting runtime rule representation is explicit waveform/DSP mixture scoring.
+
+Controlled row-1 scans combining low-energy filler with this inter-word blank filler show a large rejection effect but not yet better identity competition:
+
+|| low filler | low+interword-blank filler |
+|---|---:|---:|
+| correct `этом` | 31.72 | 24.48 |
+| false `этому` | 27.26 | 22.12 |
+| correct `сезоне` | 28.83 | 2.47 |
+| false `более` | 41.54 | 15.77 |
+| false short `у` | 21.76 | 11.33 |
+| false short `же` | 19.35 | 6.93 |
+| correct `было` | 30.59 | 24.22 |
+
+Thus blank-transition competition sharply reduces fragment acceptance scores, but it also reduces correct long-word gains; false `более` still dominates correct reduced `сезоне` acoustically. It is promising as a rejection/OOV background, not as a standalone solution to morphological identity.
+
+A beam-pruned second-order trigram lattice decoder was implemented with corrected raw n-gram backoff. The row-1 result is currently a controlled negative/insufficient result: even at beam width 100 it preferred direct false `этому` over the correct `заболевания в этом` chain, whereas exact first-order decoding with the same lattice selected the correct chain. Sparse trigram backoff changes almost every transition cost because most exact triples are unseen, and beam pruning interacts with oversegmented positive fragments. Exact second-order decoding or a better backoff/interpolation implementation is required before claiming trigram value. The earlier oracle trigram signal therefore still does not transfer to runtime decoding.
+
+### Corrected-LM beam regeneration evidence
+
+A row-1 controlled recall-beam regeneration using the corrected sparse LM already shows a large candidate-generation difference. At the teacher reference end for `этом`, corrected-LM beam rank improved from approximately **10,338** in the corrupted-LM beam to **0** in the corrected-LM beam; `было` changed from rank **1** to **12**. This is candidate recall/rank evidence, not recognition accuracy, but it confirms that the normalization bug materially damaged the beam search itself rather than only post hoc arbitration. Full 24-row corrected-LM beam regeneration and rescanning are therefore required before final comparison; current poor joint-decoding metrics still use lattices seeded mostly by corrupted-LM beams.
