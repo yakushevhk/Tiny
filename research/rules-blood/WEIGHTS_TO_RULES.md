@@ -1617,3 +1617,117 @@ Several controlled negative results narrow the search:
 Frame-level inspection gives a precise boundary cause for early words. Around reference `тысячи` 27–75, frames 27–38 are very low energy and are explained better by filler than by the correct initial `R|t̪|ɨ` unit; the correct initial unit becomes competitive only near frames 39–40. Thus teacher reference starts include leading closure/transition material that should often be filler, while false interior words such as `мили` exploit free filler skipping and start at frame 50. This is not solved by scalar thresholds: the joint decoder needs explicit allocation of edge frames among filler, previous word, and next word, plus duration states that preserve alternate starts instead of terminal-only filtering.
 
 The immediate next implementation requirement is therefore a multi-start/beam duration-aware lexical decoder: retain several start-time hypotheses per trie state or explicit occupancy states, score correct mixture/logsumexp consistently for target and filler, use tight duration only as a soft state-dependent model, and penalize terminal-state continuation through low-energy/interword acoustics. Scaling vocabulary or LM before fixing this overextension mechanism is expected to increase fluent hallucinations, as demonstrated by the controlled row-0 lattice.
+
+
+## Canonical-phone discriminative posterior and contrastive lexical arcs (2027-01-01)
+
+### Explicit posterior rule artifact
+
+The next controlled bridge experiment replaced the 9,385 context-dependent Gaussian classes with a canonical-phone posterior trained only offline on the licensed continuous FLEURS adaptation rows. The artifact is not a hidden neural network and is not used as teacher fallback: it is a set of explicit arrays — input scaler, fixed PCA rotation, degree-2 polynomial expansion, quadratic coefficients, class mean/std calibration, and class names. A runtime implementation can evaluate it as deterministic arithmetic, but this is still a research hypothesis rather than an accepted final architecture.
+
+The compact posterior artifact is `/tmp/cont-phone-posterior-pca32.pkl`: 77 canonical phone classes, 921,972 continuous frames, qdim 561, approximately 353 KiB. A 262-class canonical phone/phase variant (`/tmp/cont-phonephase-posterior-pca32.pkl`, approximately 1.2 MiB) was also trained as an ablation.
+
+Important negative evidence: frame-level canonical-phone accuracy remains low even on train-like frames (for example `s̪` about 3.8% and `o` about 3.6%). Nevertheless sequence-level contrastive scans are informative. This discrepancy is explicitly unresolved and must not be hidden in future claims.
+
+### Hard-neighbor controlled result
+
+A filler/background cost was defined directly from the posterior as the best unconstrained phone explanation per frame:
+
+```text
+free_cost[t] = -max_phone posterior[t, phone]
+```
+
+A constrained pronunciation is then compared against this free-phone background. With a per-frame prior of 1.0 on the controlled hard-neighbor set, posterior correct-wins were 9/12 with mean correct-minus-wrong delta +6.8667; the older context-dependent Gaussian control won only 5/12 with mean delta -1.975. A prior sweep showed that larger priors increase margins but also increase overextension:
+
+| prior | correct wins | mean delta |
+|---:|---:|---:|
+| 0.5 | 9/12 | 6.47 |
+| 1.0 | 9/12 | 6.87 |
+| 1.5 | 9/12 | 10.26 |
+| 2.0 | 8/12 | 15.70 |
+| 2.5 | 8/12 | 23.06 |
+
+The absolute margin therefore cannot be interpreted without a duration/boundary control.
+
+### Why canonical trie states are needed
+
+The older context-dependent trie still encoded pause-edge or one-sided context units. The canonical experiment builds a plain pronunciation-prefix trie whose acoustic state is only the canonical center phone; word/context identity remains in the lexicon topology, not in a hidden acoustic class. The broad top-20k lexicon produces 102,770 acoustic states over 51,386 prefix nodes and 20,192 terminal words.
+
+A first implementation produced numerically impossible values because posterior emissions were passed in `(time, phone)` order while the decoder indexes `(state, time)`. After transposing/copying emissions, the same row produced finite interpretable margins. The invalid pre-transpose artifact is superseded and must not be cited.
+
+### Contrastive start retention
+
+Multi-start decoding initially retained alternative word starts by raw cumulative cost. This was shown to be biased toward late starts. For example, fixed-start scans for `солнечная` gave approximately +20.31 for start 339, +19.76 for start 348, but only +8.39 for start 357; raw cumulative pruning nevertheless kept the late start. The corrected rule ranks competing starts by filler-contrastive local cost:
+
+```text
+rank = (path_cost - word_start_base_cost)
+       - (filler_prefix[end+1] - filler_prefix[start])
+```
+
+This is the same quantity that determines terminal arc margin. After the correction, correct row-0 arcs became substantially less compressed, including:
+
+- `солнечная`: start 339/end 390, margin about +14.1;
+- `система`: start 377/end 414, margin about +27.4;
+- `что`: start 321/end 357, margin about +32.2;
+- `имени`: start 182/end 234, margin about +42.3;
+- `вокруг`: start 498/end 533, margin about +21.9;
+- `солнца`: start 574/end 593, margin about +13.5.
+
+Row 1 broad diagnostic: all 10 transcript words had arcs; 9 were positive and 9 ended within ±16 DSP frames of the padded weak reference. Row 7 broad diagnostic: all 5 transcript words had arcs; 4 positive and 3 end±16. These remain diagnostics over weak padded teacher references, not final recognition accuracy.
+
+### Energy gate and trailing silence
+
+Center energy is dimension 30 in the ctx2 feature layout. A rolling energy-range gate lowers the per-frame prior in flat low-energy regions. This removed the previous trailing-silence hallucination: before gating, a false long `алла` arc had margin about +62.6 near the end of row 0; after prior 2.0 plus gating, trailing frame-700 short arcs were negative (roughly -8.5 to -10.2). This is a deterministic DSP rule, not neural inference.
+
+### Robust phone occupancy
+
+The first phone-occupancy cost used a clipped histogram whose maximum penalty was only a few units. Because the prior gives a reward every frame, stretching a final phone across many following frames could still win. The controlled scan had instead used a robust q10/q90 occupancy rule that is zero inside the central empirical range and convex outside it. Replaying that rule inside the trie gives correct local peaks and a clear decay after the true end. Examples on row 0 at prior 2.0, phone-duration scale 1.0:
+
+- `назад` peaks at end 130/start 93 with margin +44.6 and falls below zero by end 157;
+- `солнечная` peaks at end 390/start 339 with margin +16.2 and falls below zero around end 422;
+- `система` peaks at end 414/start 377 with margin +28.4 and falls below zero around end 458.
+
+This is a real improvement in local boundary shape. It does not solve overlapping adjacent words: correct arcs can remain positive into the next word because coarticulation and canonical-phone ambiguity still make the final phone a partial explanation of following speech.
+
+### Controlled negatives and remaining bottleneck
+
+An offline arc-duration rescoring experiment using coarse TDT-derived word-duration statistics was run at penalties 1 and 4. It did not recover the correct chain and sometimes introduced false short target-like events such as `нас`. It is therefore a controlled negative, not an adopted rule. The duration statistics themselves are coarse and quantized by TDT token timing, so they must not be treated as exact acoustic truth.
+
+Keeping every predecessor end in bounded-gap segmental DP (`ALLPRED=1`) also did not change the first row-0 hallucinated chains. Even with strong correct arcs, DP still chooses compositional broad-vocabulary hallucinations such as `д/ц/и/реализации/алгоритм/ввели/сша/...` because the correct independent arcs overlap heavily. For example, the best independent row-0 arcs can overlap by tens of frames (`лет`, `назад`, `человек`, `по`), so strict non-overlap DP cannot assemble the true chain merely by adding correct words to the vocabulary.
+
+This is now the sharpest formulation of the remaining continuous-decoding bottleneck:
+
+1. posterior + robust occupancy creates strong local correct arcs;
+2. those arcs are not jointly compatible because starts are often pulled into the preceding word;
+3. broad compositional competitors can tile the same speech with fluent but wrong words;
+4. scalar thresholds, generic Wiki LM, coarse word-duration penalties, and exact adjacency/all-predecessor DP do not solve that incompatibility.
+
+The next required experiment is therefore joint backtrace or boundary-aware competition inside the finite-state beam itself, not larger anti-vocabulary and not another scalar threshold. A single-start backtrace decoder exists in the research library, but the contrastive multi-start decoder currently trades exact backtrace for start retention; closing that gap is a concrete implementation task.
+
+### Joint backtrace, phone/phase posterior, and all-transition DP correction
+
+A second implementation step restored exact joint backtrace for the single-start finite-state beam and added explicit canonical-phone occupancy to that decoder. The occupancy-aware single-start row-0 research decode takes about 5 seconds in the Python/Numba prototype, versus roughly 100 seconds for the K=4 contrastive diagnostic; this is a research implementation datapoint, not a Pure Blood runtime performance claim. The joint path is non-overlapping by construction, unlike independent terminal arcs.
+
+The first canonical-phone joint decode still mostly hallucinated broad words, although it recovered exact `сказал` around frames 286–314. Adding filler predecessor memory is necessary because correct continuous words are often separated by several filler frames; without it, bigram context disappears whenever a short blank/coarticulatory gap exists.
+
+The phone/phase posterior is materially better for joint segmentation even though it was mixed in fixed-boundary hard-neighbor scans. On row 0, the exact occupancy-aware joint decode with the 262-class canonical phone/phase posterior recovers the non-overlapping correct fragment:
+
+```text
+назад 104–130
+сказал 286–312
+что 321–336
+```
+
+This is the first time the joint finite-state decoder, rather than independent oracle arcs, recovered a multiword correct fragment of the row-0 continuous transcript. PCA64 canonical-phone decoding recovered `назад` but not `сказал что`; generic LM scale 0.05–0.2 did not further improve the row-0 chain. This does not mean the problem is solved: rows 1 and 7 remain mostly hallucinated.
+
+Row-7 diagnosis sharply separates arc existence from joint competition. Even in the single-start occupancy decoder, correct independent arcs exist and are strong: `это` around 544–569 has margin about +22.9 and `заявление` around 604–643 about +13.8. The joint decoder nevertheless chooses fragment hallucinations such as `э`+`алла` and `гелий`/`жене` over the same speech. Thus the next bottleneck is acoustic/sequence competition, not absence of the correct lexical arcs. High LM scale is not a safe fix: at scale 0.5–1.0 row 7 produces fluent but false target-like events (`сша`, `что`) in wrong regions, reconfirming that a generic Wiki LM must not be used as a global acceptance objective.
+
+A separate structural bug was found in the offline segmental-DP diagnostic. It iterated only explicit incoming sparse-LM bigram edges when choosing predecessors. If an edge was missing, that predecessor transition was impossible even when the acoustic path was good and even at low LM scale. Since the Wiki edge set is deliberately sparse, this made many correct chains formally impossible and invalidated part of the earlier DP interpretation. The corrected diagnostic allows every bounded-gap predecessor acoustically and uses the sparse LM only to adjust transition cost. After this correction, row-0 DP consistently recovers the correct `сказал` arc in several low-LM configurations. Allowing overlapping arcs with a simple penalty is not a solution: overlap penalty 1 creates degenerate heavily overlapping chains, while penalties 3–5 mostly return to hallucinated non-overlapping tiling with only `сказал` correct.
+
+Current interpretation:
+
+1. exact joint non-overlap is essential;
+2. correct arcs often exist but lose to phonetically tiled fragments;
+3. phone/phase posterior + occupancy is currently the best controlled acoustic representation;
+4. generic LM can arbitrate only after acoustic competition is much closer;
+5. the immediate implementation gap is multi-start/contrastive start retention with exact joint backtrace, plus sharper posterior training/alignment.
