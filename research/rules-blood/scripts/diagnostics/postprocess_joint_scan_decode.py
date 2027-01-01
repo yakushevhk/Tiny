@@ -42,7 +42,10 @@ def paircost(a,b):
   return 25.0
  ia,ib=vi[a],vi[b];row=outgoing(a)
  if ib in row:return row[ib]
- return float(ROWCONST[ia]-la-np.log(UPARR[ib]))
+ out=float(ROWCONST[ia]-la-np.log(UPARR[ib]))
+ # Missing sparse outgoing rows are -inf, not free transitions. Use the raw
+ # smoothed licensed-count fallback instead of an infinite cost-space reward.
+ return out if np.isfinite(out) else (raw_pair_cost(a,b) if rawuni is not None else 25.0)
 def ovlen(a,b):return max(0,min(a['finish'],b['finish'])-max(a['start'],b['start'])+1)
 def overlap_frac(a,b):
  x=ovlen(a,b);return x/max(1,min(a['finish']-a['start']+1,b['finish']-b['start']+1))
@@ -69,6 +72,7 @@ try:
  negative_true_words={ii:set(_re.findall(r'[а-яё]+',_cont[ii]['ref'].casefold())) for ii in range(len(_cont))}
 except Exception:
  negative_true_words={}
+RATEPEN=float(os.environ.get('RATEPEN','0'))
 
 def dedup(rr,dl):
  # exact/near duplicates of the same word are scan-boundary variants; keep the best
@@ -98,6 +102,9 @@ def decode(rr,dl,beta,wip,minscore,maxov,ovp):
    # containment is a competing analysis, not a successor even when short.
    if ov>0 and ov/max(1,min(p['finish']-p['start']+1,z['finish']-z['start']+1))>0.55:continue
    val=dp[j]+z['asc']-wip-beta*paircost(p['word'],z['word'])-ovp*ov
+   if RATEPEN:
+    rz=float(z.get('durrate',1.0) or 1.0);rp=float(p.get('durrate',1.0) or 1.0)
+    val-=RATEPEN*abs(np.log((rz+0.2)/(rp+0.2)))
    if val>dp[i]:dp[i]=val;pi[i]=j
  bi=int(np.argmax(dp)) if n else -1;path=[]
  while bi>=0:
@@ -261,7 +268,7 @@ def mapfloat(x):
 grid=([tuple(mapfloat(x) for x in spec.split(',')) for spec in os.environ.get('GRID','2,2,5,0,8,5').split(';')] if os.environ.get('SMOKE','0')=='1' else None)
 if grid is None:
  grid=[(dl,beta,wip,minscore,maxov,ovp) for dl in [0,2,4] for beta in [0,1,2,3] for wip in [0,5,10,20] for minscore in [0,10] for maxov in [4,8] for ovp in [0,5]]
-for dl,beta,wip,minscore,maxov,ovp in grid:
+for dl,beta,wip,minscore,maxov,ovp in ([] if os.environ.get('SKIPPATHGRID','0')=='1' else grid):
       tp,fp,rh,pr,nf,det=score_paths(dl,beta,wip,minscore,maxov,ovp)
       row=(tp,fp,-nf,rh,pr,dl,beta,wip,minscore,maxov,ovp,nf)
       best.append(row)

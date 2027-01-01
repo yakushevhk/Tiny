@@ -13,6 +13,8 @@ from fast_cascade_lib import prepare,prep_filler,extract_events,build_lexicon
 from scanword_lookup_lib import scanword_lookup_trace,flattened_state_costs
 from scanword_duration_lib import scanword_lookup_trace_dur,scanword_lookup_trace_dur_cost
 from context_phone_filler_lib import compile_context_loop,context_loop_fast,context_cost_matrix,context_loop_fast_cost
+if '/tmp' not in sys.path:sys.path.insert(0,'/tmp')
+from scanword_duration_explicit_lib import scanword_lookup_duration_explicit,duration_cost_matrix
 
 def prepare_candidates(pk,rid,candwords):
  r=pk['rows'][rid];Z,ta=pk['feat_ta'](r)
@@ -106,6 +108,7 @@ pp=float(os.environ.get('VPP','20'));restart=float(os.environ.get('VRESTART','10
 sel=os.environ.get('SELIDX')
 indices=[int(sel)] if sel is not None else (list(range(88)) if os.environ.get('ALL88','0')=='1' else list(range(8))+list(range(78,86)))
 allout=[]
+beamvi={w:i for i,w in enumerate(vocab)}
 for ii in indices:
  fs=glob.glob(f"/tmp/beam-config-{os.environ.get('BEAMTAG','nbp20all')}{ii}-*.pkl")
  if not fs:continue
@@ -117,7 +120,7 @@ for ii in indices:
  ids_by={w:np.where(st['lex']['wid']==cj)[0].astype(np.int64) for cj,w in enumerate(st['cand'])}
  for t,w,rank,endcost in ev:
   if w not in ids_by or not len(ids_by[w]):continue
-  nph=len(entries[w]);durs=sorted(set([max(10,4*nph),max(12,5*nph),max(14,6*nph)]));scans=[]
+  nph=len(entries[w]);durs=sorted(set([max(12,int(float(os.environ.get("SCANMINDPH","6"))*nph)),max(16,int(float(os.environ.get("SCANMIDDPH","8"))*nph)),max(20,int(float(os.environ.get("SCANMAXDPH","10"))*nph))]));scans=[]
   for dur in durs:
    for off in (-5,0,5):
     bb=int(round(t+off));aa=bb-dur;lo=max(0,aa-15);hi=min(len(st['Z']),bb+16)
@@ -129,7 +132,15 @@ for ii in indices:
      cache[key]=(np.minimum(flow,inc).astype(np.float32),st['cost'][lo:hi])
     ff,cc=cache[key]
     phonepos=(st['lex']['depth'][ids_by[w]]//2).astype(np.int64)
-    ac,rs,re,odur,pcost,pfill=scanword_lookup_trace_dur_cost(cc,ids_by[w],phonepos,ff,len(entries[w]))
+    if os.environ.get("DUREXPLICIT","0")=="1":
+     dmkey=(w,len(entries[w]))
+     if dmkey not in cache:
+      dm=duration_cost_matrix(entries[w],durstats,32);cache[dmkey]=(dm,float(dm[:,1:].min(axis=1).sum()))
+     dm,dmin=cache[dmkey]
+     ac,rs,re,odur,pcost,pfill=scanword_lookup_duration_explicit(cc,ids_by[w],phonepos,ff,dm)
+     if os.environ.get("DURCENTER","1")=="1":ac+=dmin
+    else:
+     ac,rs,re,odur,pcost,pfill=scanword_lookup_trace_dur_cost(cc,ids_by[w],phonepos,ff,len(entries[w]))
     scans.append((float(ac),int(rs+lo),int(re+lo),lo,hi,dur,off,odur,pcost,pfill))
   if not scans:continue
   best=max(scans,key=lambda z:z[0]);mean=float(np.mean([z[0] for z in scans]));pos=sum(z[0]>0 for z in scans)
@@ -137,7 +148,11 @@ for ii in indices:
   # Label by the scan-aligned interval rather than the lattice end alone: teacher
   # target intervals are TDT-quantized, while scan boundaries are acoustic estimates.
   good=any(w==rw and overlap(best[1],best[2],ra,rb)>=0.3 for rw,ra,rb in x['refs'])
-  rows.append({'ii':ii,'row':rid,'word':w,'end':int(t),'rank':int(rank),'endcost':float(endcost),'score':best[0],'mean':mean,'positive_windows':pos,'start':best[1],'finish':best[2],'good':bool(good),'durchi':chi,'durabs':abspen,'durz':zsum,'durrate':rate,'durations':list(map(int,best[7])),'phonecost':list(map(float,best[8])),'phonegain':list(map(float,np.asarray(best[9])-np.asarray(best[8]))),'scanlist':[(float(z[0]),int(z[5]),int(z[6]),int(z[1]),int(z[2])) for z in scans]})
+  bv=beamvi.get(w)
+  if bv is not None and t<len(x['endnow']):
+   _row=x['endnow'][int(t)].copy();_bc=float(_row[bv]);_row[bv]=1e30;beamgap=float(_bc-np.min(_row))
+  else:beamgap=0.0
+  rows.append({'ii':ii,'row':rid,'word':w,'end':int(t),'rank':int(rank),'endcost':float(endcost),'beamgap':beamgap,'score':best[0],'mean':mean,'positive_windows':pos,'start':best[1],'finish':best[2],'good':bool(good),'durchi':chi,'durabs':abspen,'durz':zsum,'durrate':rate,'durations':list(map(int,best[7])),'phonecost':list(map(float,best[8])),'phonegain':list(map(float,np.asarray(best[9])-np.asarray(best[8]))),'scanlist':[(float(z[0]),int(z[5]),int(z[6]),int(z[1]),int(z[2])) for z in scans]})
  print('ROWOUT',ii,rid,'cand',len(rows),'prepare_scan_sec',round(time.time()-t0,2),flush=True)
  outpath=f"/tmp/lattice-{os.environ.get('OUTTAG','durverify')}-{ii}.pkl";pickle.dump(rows,open(outpath,'wb'))
  allout.extend(rows)

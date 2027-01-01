@@ -77,7 +77,16 @@ def build_lexicon(vocab,entries,model,pmf,per=2):
    # phone backoff even if an isolated triphone happens to exist.
    force_backoff=w.startswith('<ph_')
    forcemode=os.environ.get('FORCEBACKOFF','exact')
-   if (not force_backoff) and forcemode=='exact' and all(k in ni for k in keys):
+   boundary_back=os.environ.get('BOUNDBACK','0')=='1' and len(phones)>0
+   # Word-boundary exact units encode a pause/utterance edge. In continuous
+   # speech that edge is usually cross-word context instead, so optionally use
+   # the known inner side at word edges: right-context for initial phones and
+   # left-context for final phones. Single-phone words fall back to the fully
+   # marginalized phone because neither cross-word side is fixed locally.
+   edge_initial=boundary_back and u==0
+   edge_final=boundary_back and u+1==len(phones)
+   exact_allowed=not (boundary_back and (edge_initial or edge_final))
+   if (not force_backoff) and forcemode=='exact' and exact_allowed and all(k in ni for k in keys):
     for k in keys:cls.append(ni[k]);typ.append(0);wid.append(wi);pos.append(u);depth.append(dep);dep+=1
    else:
     # Explicit context backoff: unseen triphones use one-sided continuous-context
@@ -85,7 +94,10 @@ def build_lexicon(vocab,entries,model,pmf,per=2):
     used=False
     if (not force_backoff) and forcemode in ('exact','one'):
      l='<w>' if u==0 else phones[u-1];r='</w>' if u+1==len(phones) else phones[u+1]
-     cand=[f'R|{p}|{r}',f'L|{l}|{p}'] if os.environ.get('ONEMODE','right')=='right' else [f'L|{l}|{p}',f'R|{p}|{r}']
+     if boundary_back and edge_initial and edge_final:cand=[]
+     elif boundary_back and edge_initial:cand=[f'R|{p}|{r}']
+     elif boundary_back and edge_final:cand=[f'L|{l}|{p}']
+     else:cand=[f'R|{p}|{r}',f'L|{l}|{p}'] if os.environ.get('ONEMODE','right')=='right' else [f'L|{l}|{p}',f'R|{p}|{r}']
      for basek in cand:
       nn2=nph.get(basek,0)
       if nn2<=0:continue

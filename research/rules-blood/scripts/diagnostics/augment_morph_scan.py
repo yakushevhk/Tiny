@@ -2,7 +2,7 @@
 # Seed: existing recall-beam word. Explicit suffix/case/verb alternation generates
 # corpus-attested morphological neighbors; missing MFA pronunciations use readable G2P.
 import os,sys,pickle,glob,json,time,difflib,numpy as np
-os.environ.setdefault('SELIDX','1');os.environ.setdefault('BEAMTAG','asc01lowidx');os.environ.setdefault('FULLVOCAB','1');os.environ.setdefault('VASCALE','0.05');os.environ.setdefault('FORCEBACKOFF','one')
+os.environ.setdefault('SELIDX','1');os.environ.setdefault('BEAMTAG','asc01lowidx');os.environ.setdefault('FULLVOCAB','1');os.environ.setdefault('VASCALE','0.05');os.environ.setdefault('FORCEBACKOFF','exact')
 src=open('/tmp/eval_lattice_duration_verifier_broad.py').read().split('for ii in indices:')[0]
 exec(src)
 sys.path.insert(0,'/tmp')
@@ -31,19 +31,19 @@ def scan_one(st,cost,lex,wi,seq,t,ctxcost):
  ids=np.where(lex['wid']==wi)[0].astype(np.int64)
  if not len(ids):return None
  phonepos=(lex['depth'][ids]//2).astype(np.int64);nph=len(seq);scans=[]
- for dur in sorted(set([max(10,4*nph),max(12,5*nph),max(14,6*nph)])):
+ for dur in sorted(set([max(12,6*nph),max(16,8*nph),max(20,10*nph)])):
   for off in (-5,0,5):
    bb=int(round(t+off));aa=bb-dur;lo=max(0,aa-15);hi=min(len(st['Z']),bb+16)
    if hi-lo<8:continue
    zz=st['Z'][lo:hi];flow=prep_filler(pk['prepfill'](zz))*ascale
-   inc=context_loop_fast_cost(ctxcost[lo:hi],ctxcomp,phonepen=20.0,enter=0.0,costscale=ascale,restartpen=1e6,midstartpen=1e6)[1].astype(np.float32)
+   inc=context_loop_fast_cost(ctxcost[lo:hi],ctxcomp,phonepen=20.0,enter=0.0,costscale=ascale,restartpen=float(os.environ.get("VRESTART","0")),midstartpen=float(os.environ.get("VMID","1e6")))[1].astype(np.float32)
    ff=np.minimum(flow,inc).astype(np.float32);cc=cost[lo:hi]
    ac,rs,re,odur,pcost,pfill=scanword_lookup_trace_dur_cost(cc,ids,phonepos,ff,len(seq))
    scans.append((float(ac),int(rs+lo),int(re+lo),list(map(int,odur)),list(map(float,pcost)),list(map(float,pfill)),dur,off))
  return max(scans,key=lambda z:z[0]) if scans else None
 ii=int(os.environ.get('MORPHIDX','1'))
 fs=glob.glob(f"/tmp/beam-config-{os.environ.get('BEAMTAG','asc01lowidx')}{ii}-*.pkl")
-x=pickle.load(open(fs[0],'rb'));rid=x['row'];old=pickle.load(open(f'/tmp/lattice-ascfinal-{ii}.pkl','rb'))
+x=pickle.load(open(fs[0],'rb'));rid=x['row'];intag=os.environ.get('INTAG','ascfinal');old=pickle.load(open(f'/tmp/lattice-{intag}-{ii}.pkl','rb'))
 seed_events=[]
 for wi,aa,bb in x['events']:
  w=vocab[wi] if wi<len(vocab) else ''
@@ -79,7 +79,7 @@ for wi,w in enumerate(cand):
   # Label if it happens to be a target.
   q['good']=any(w==rw and overlap(rs,re,ra,rb)>=0.3 for rw,ra,rb in x['refs'])
   added.append(q);out.append(q)
-outpath=f'/tmp/lattice-ascmorph-{ii}.pkl';pickle.dump(out,open(outpath,'wb'))
+outpath=f"/tmp/lattice-{os.environ.get('OUTTAG2','ascmorph')}-{ii}.pkl";pickle.dump(out,open(outpath,'wb'))
 print('added',len(added),'sec',round(time.time()-t0,2),'out',outpath,flush=True)
 for q in sorted(added,key=lambda z:-z['score'])[:40]:print('MORPH',q['word'],q['start'],q['finish'],round(q['score'],1),'seed',q['morphseed'],'g2p',q['g2p'],flush=True)
 for w in ['сообщено','сообщены','сообщена','сезоне','этом','этот','этой']:
