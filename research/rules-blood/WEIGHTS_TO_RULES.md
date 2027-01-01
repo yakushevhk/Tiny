@@ -2007,3 +2007,40 @@ Per-speaker confidence calibration, MSW distinct50 heldout streaming (400 rows, 
 | 0.2 | 13/19 | 0.68 |
 
 The margin score is genuinely calibrated: monotone relationship between confidence and empirical correctness, with the dominant bin (margin 1.0) perfectly accurate. Per-speaker spread is large and consistent with the measured speaker-variability wall: acceptance rate mean 0.89 per speaker but ranging 0.0-1.0 (p10 0.65); correct/all per speaker mean 0.842, worst speakers 0.0. Recognition quality is strongly speaker-dependent — the quantitative system-level echo of the root cause measured acoustically in the minimal-pair experiments. This is the honest calibration picture a product must expose: high-confidence decisions are trustworthy (241/241), low-confidence decisions are not, and some speakers are simply outside the reliable operating envelope of a template system.
+
+## Streaming runtime engineering: exact chunk invariance (2027-01-01)
+
+Problem measured: recognition output depended on transport chunk size. The same input WAV decoded at 10/20/40 ms chunks produced divergent event streams — at 20 ms the stream accepted false `чтобы` on a `что` input while 10/40 ms rejected everything. Root causes: VAD energy computed per input chunk (edge smearing depends on chunk duration), silence/endpoint counting in units of chunks (quantization error up to chunk size), partial cadence quantized the same way.
+
+Fix: internal fixed-quantum processing in `rules_stream.blood`. Input samples of any chunk size are appended to a bounded pending buffer and drained in fixed 160-sample (10 ms) quanta; all VAD, endpoint, partial, and segmentation logic operates only on quanta. `rule_stream_finish` flushes the trailing sub-quantum remainder. Chunk size is now purely a transport property.
+
+Verification (test commands: `blood check .` ok, `blood test .` 19/19 pass):
+- Exact invariance: md5 of full event streams identical across 10/20/40 ms chunks on test inputs (`e5f57d83`/`e5f57d83`/`e5f57d83` for the probe rows).
+- Paired before/after on the untouched MSW distinct50 heldout streaming evaluation (400 rows, same artifact, same evaluation script):
+
+| metric | before (chunk-dependent) | after (chunk-invariant) |
+|---|---:|---:|
+| final correct coverage | 0.8625 | 0.86 |
+| stable correct coverage | 0.85 | 0.8425 |
+| first-stable accuracy | 0.960 | 0.947 |
+| first-stable wrong rate | 0.035 | 0.0475 |
+| stable word-end latency p95 | 0.175 s | **0.137 s** |
+
+Honest interpretation: accuracy is unchanged within noise (differences are 3-5 rows of 400, and the comparison is against the old chunk-20 behavior specifically — the old system gave different numbers at other chunk sizes, which was exactly the defect), while word-end latency improved 22% (0.175 to 0.137 s p95) because finer VAD quanta resolve endpoints earlier. The correctness property — output depends only on the sample stream — is now exact, which is the prerequisite for every subsequent streaming measurement being meaningful at all.
+
+## Layer-wise teacher analysis: where extractable structure lives (2027-01-01)
+
+Per OWNER-JAN01-1845, intermediate encoder layer traces (projection, stack0-5, output; dims per validated config 512/192/256/384/512/384/256/512) were probed with the same speaker-disjoint distillation protocol as SE-2: ridge regression from explicit mel features, correlation on untouched validation rows, mean/best over top-variance dims:
+
+| layer | mean corr | best dim corr |
+|---|---:|---:|
+| projection | 0.168 | 0.504 |
+| stack0 | 0.263 | 0.486 |
+| stack1 | 0.273 | 0.542 |
+| stack2 | **0.396** | 0.605 |
+| stack3 | **0.383** | **0.621** |
+| stack4 | 0.367 | 0.544 |
+| stack5 | 0.130 | 0.254 |
+| output | 0.134 | 0.260 |
+
+Profile shape is informative: distillability rises through the lower stacks, peaks at the middle layers (stack2/3, corr ~0.4 mean / ~0.6 best), then collapses in the final two layers (0.13) — the final layers are where the trained speaker-invariant abstraction is computed, consistent with the oracle measurement that piece-discriminative knowledge lives in the output representation but is not extractable. Caveats recorded: frame alignment across the downsampling hierarchy used proportional time scaling (zipformer2 downsampling factors [1,2,4,8,4,2] make exact per-stack alignment approximate), so absolute correlations carry alignment noise; the relative layer ordering is the robust signal. The open decisive question is now precise: does frame-wise piece separability (the 0.66 oracle property) already exist in the distillable middle layers, or does it emerge only in the non-extractable final layers? If the former, a bounded-complexity extraction path exists: explicit mel -> distilled middle features -> simple readout. If the latter, the knowledge-creating computation is exactly the part that cannot be extracted, closing the layer-wise direction with the same quantitative verdict. Measurement in progress.

@@ -92,6 +92,7 @@ pub struct RuleStreamState {
     pub segment_pre_activity_long: f64 = 0.0
     pub voice_history: Vec<u64> = []
     pub voice_history_chunk_samples: u64 = 0u64
+    pub pending: Vec<i64> = []
     pub fe: IncrementalFrontend
 }
 
@@ -185,14 +186,19 @@ fn final_stream_event_cached(st: RuleStreamState, rules: RulesArtifactJ, at: f64
     final_stream_event(st, rules, at)
 }
 
-pub fn rule_stream_push(move st: RuleStreamState, chunk_samples: Vec<i64>, rules: RulesArtifactJ, chunk_ms: u64, silence_ms: u64) -> RuleStreamStep {
+/// Quantum-level streaming step. All VAD, endpoint, and partial logic operates on
+/// fixed 10 ms quanta so that recognition output depends only on the input sample
+/// sequence, never on how the caller chunked delivery. This is the chunk-invariance
+/// core: chunk size is a transport property, not a recognition parameter.
+fn rule_stream_push_quantum(move st: RuleStreamState, chunk_samples: Vec<i64>, rules: RulesArtifactJ, silence_ms: u64) -> RuleStreamStep {
     let events: Vec<StreamEvent> = []
     if chunk_samples.is_empty() { return RuleStreamStep { state: move st, events: move events } }
     let energy_threshold = 0.00001
-    let silence_limit0 = silence_ms / chunk_ms
+    let quantum_ms = 10u64
+    let silence_limit0 = silence_ms / quantum_ms
     let silence_limit = if silence_limit0 > 1u64 { silence_limit0 } else { 1u64 }
-    let partial_interval = if rules.partial_interval_ms >= chunk_ms { rules.partial_interval_ms } else { chunk_ms }
-    let partial_every0 = partial_interval / chunk_ms
+    let partial_interval = if rules.partial_interval_ms >= quantum_ms { rules.partial_interval_ms } else { quantum_ms }
+    let partial_every0 = partial_interval / quantum_ms
     let partial_every = if partial_every0 > 1u64 { partial_every0 } else { 1u64 }
     let start = st.pos
     let end = st.pos + chunk_samples.len()
@@ -301,7 +307,40 @@ pub fn rule_stream_push(move st: RuleStreamState, chunk_samples: Vec<i64>, rules
     RuleStreamStep { state: move st, events: move events }
 }
 
+/// Chunk-invariant streaming push. Incoming samples of any chunk size are appended
+/// to a bounded pending buffer and processed internally in fixed 160-sample (10 ms)
+/// quanta. For chunk sizes that are multiples of 10 ms the emitted event stream is
+/// exactly identical regardless of chunking; for other sizes it differs only by
+/// sub-quantum rounding of delivery, never by recognition logic.
+pub fn rule_stream_push(move st: RuleStreamState, chunk_samples: Vec<i64>, rules: RulesArtifactJ, chunk_ms: u64, silence_ms: u64) -> RuleStreamStep {
+    let events: Vec<StreamEvent> = []
+    for x in chunk_samples { st.pending.push(x) }
+    let quantum = 160u64
+    while st.pending.len() >= quantum {
+        let q = copy_samples(st.pending, 0u64, quantum)
+        st.pending = copy_samples(st.pending, quantum, st.pending.len())
+        let step = rule_stream_push_quantum(move st, q, rules, silence_ms)
+        st = move step.state
+        for e in step.events { events.push(e.clone()) }
+    }
+    RuleStreamStep { state: move st, events: move events }
+}
+
 pub fn rule_stream_finish(move st: RuleStreamState, rules: RulesArtifactJ) -> RuleStreamStep {
+    // Flush any trailing sub-quantum remainder as one final short quantum so that
+    // recognition depends on all input samples, then endpoint as before.
+    if !st.pending.is_empty() {
+        let pend = st.pending.clone()
+        let step = rule_stream_push_quantum(move st, pend, rules, 100u64)
+        st = move step.state
+        st.pending = []
+        let step_events = step.events
+        let fin_step = rule_stream_finish(move st, rules)
+        let out: Vec<StreamEvent> = []
+        for e in step_events { out.push(e.clone()) }
+        for e in fin_step.events { out.push(e.clone()) }
+        return RuleStreamStep { state: move fin_step.state, events: move out }
+    }
     let events: Vec<StreamEvent> = []
     if st.in_speech {
         let fin = final_stream_event_cached(st, rules, st.pos.to_f64() / 16000.0)
