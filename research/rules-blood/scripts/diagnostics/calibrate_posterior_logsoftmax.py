@@ -16,6 +16,15 @@ def load_labels(src,phase=True):
   key=parts[1].casefold()
   if phase:key=key+'#p'+k.rsplit('#p',1)[1]
   pool[key].append(X)
+ if os.environ.get('FILLER',''):
+  fillerobj=pickle.load(open(os.environ.get('FILLER'),'rb'))
+  fillerX=(fillerobj['low'] if isinstance(fillerobj,dict) and 'low' in fillerobj else fillerobj).astype(np.float32)
+  if fillerX.shape[1]==195:
+   keep=[]
+   for b in range(4,9):keep.extend(range(b*15,(b+1)*15))
+   fillerX=fillerX[:,keep]
+  pool['<filler>']=[fillerX]
+  if isinstance(fillerobj,dict) and 'high' in fillerobj and os.environ.get('FILLERHIGH','1')!='0':pool['<filler_high>']=[fillerobj['high'].astype(np.float32)]
  return pool
 
 def main():
@@ -32,7 +41,7 @@ def main():
   xs.append(X);ys.append(np.full(len(X),ni[n],dtype=np.int32))
  X=np.concatenate(xs,axis=0);y=np.concatenate(ys)
  P=[]
- for st in range(0,len(X),20000):P.append(posterior_scores(X[st:st+20000],model).astype(np.float64))
+ for st in range(0,len(X),20000):P.append(posterior_scores(X[st:st+20000],model).astype(np.float32))
  P=np.concatenate(P,axis=0)
  rowmax=P.max(axis=1,keepdims=True)
  def nll(alpha):

@@ -13,12 +13,15 @@ def loop_for(row,pm,per=3):
  return constrained_free_loop(P,list(pm['names']),0,ww,per=per,pdurscale=1.0,coef=0.5)[1]
 
 _LCACHE={}
+_MCACHE={}
 def resid(row,pm,P,w,a,b,per=3):
  exact=any('|' in str(n) for n in pm['names'])
  if exact:
   os.environ.setdefault('CTXBETA','0.25');os.environ.setdefault('EDGEEXACT','0')
   raw,counts,phones,units=d.align_word_precomputed_exact(row,pm,P,w,per,a,b)
-  Ploop,loopnames=center_marginal(P,list(pm['names']))
+  mkey=(id(P),id(pm),P.shape)
+  if mkey not in _MCACHE:_MCACHE[mkey]=center_marginal(P,list(pm['names']))
+  Ploop,loopnames=_MCACHE[mkey]
  else:
   raw,counts,phones=d.align_word_precomputed(row,pm,P,w,per,a,b)
   Ploop=P;loopnames=list(pm['names'])

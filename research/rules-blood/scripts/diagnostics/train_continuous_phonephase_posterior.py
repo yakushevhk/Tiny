@@ -18,13 +18,16 @@ for k,X in cf.items():
  pool[key].append(X)
 fillerX=None
 if os.environ.get('FILLER',''):
- fillerX=pickle.load(open(os.environ.get('FILLER'),'rb')).astype(np.float32)
+ fillerobj=pickle.load(open(os.environ.get('FILLER'),'rb'))
+ fillerX=(fillerobj['low'] if isinstance(fillerobj,dict) and 'low' in fillerobj else fillerobj).astype(np.float32)
  if fillerX.shape[1]==195:
   keep=[]
   for b in range(4,9):keep.extend(range(b*15,(b+1)*15))
   fillerX=fillerX[:,keep]
  if fillerX.shape[1]!=75:raise ValueError(('filler dim',fillerX.shape))
  pool['<filler>']=[fillerX]
+ if isinstance(fillerobj,dict) and 'high' in fillerobj and os.environ.get('FILLERHIGH','1')!='0':
+  pool['<filler_high>']=[fillerobj['high'].astype(np.float32)]
 names=sorted(pool);ni={k:i for i,k in enumerate(names)}
 xs=[];ys=[]
 for c in names:
@@ -54,9 +57,10 @@ for c in range(K):
  ix=np.where(y==c)[0]
  if len(ix)>1000:ix=ix[np.linspace(0,len(ix)-1,1000).round().astype(int)]
  ixs.append(ix)
-ix=np.sort(np.concatenate(ixs));P=[]
+ix=np.sort(np.concatenate(ixs));psum=np.zeros(K,dtype=np.float64);psq=np.zeros(K,dtype=np.float64);pn=0
 for st in range(0,len(ix),20000):
- ii=ix[st:st+20000];Q=poly.transform(pca.transform(sc.transform(X[ii]))).astype(np.float64);Q=np.concatenate([Q,np.ones((len(ii),1))],axis=1);P.append(Q@coef)
-P=np.concatenate(P,axis=0);mu=P.mean(0);sd=P.std(0)+1e-6
+ ii=ix[st:st+20000];Q=poly.transform(pca.transform(sc.transform(X[ii]))).astype(np.float64);Q=np.concatenate([Q,np.ones((len(ii),1))],axis=1);P=Q@coef
+ psum+=P.sum(0);psq+=(P*P).sum(0);pn+=len(P)
+mu=psum/max(1,pn);var=psq/max(1,pn)-mu*mu;sd=np.sqrt(np.maximum(var,1e-12))+1e-6
 pickle.dump({'scaler':sc,'input_pca':pca,'poly':poly,'coef':coef,'mean':mu,'std':sd,'names':names,'pcadim':pcadim,'alpha':alpha,'cwexp':float(os.environ.get('CWEXP','1')),'frames':N,'provenance':'continuous cw22 ctx2 off14 sref frames, canonical phones or canonical phone/phase states aggregated across exact triphone contexts'},open(out,'wb'))
 print(json.dumps({'out':out,'sec':time.time()-t0,'classes':K,'frames':N,'qdim':qdim},ensure_ascii=False),flush=True)

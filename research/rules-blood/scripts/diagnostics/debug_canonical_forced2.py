@@ -190,7 +190,7 @@ def align_word_precomputed_exact(row,pm,P,w,per,a,b,extleft=None,extright=None):
   # relative to other contexts of the same center unit. This avoids the
   # granularity penalty of a 4.6k-class exact posterior while still using
   # cross-word coarticulation evidence.
-  cachekey=(id(pm),P.shape[0],P.shape[1])
+  cachekey=(id(pm),id(P),P.shape[0],P.shape[1])
   cache=align_word_precomputed_exact._ctxcache if hasattr(align_word_precomputed_exact,'_ctxcache') else {}
   if cache.get('key')!=cachekey:
    names=list(pm['names'])
