@@ -1773,3 +1773,28 @@ Controlled conclusions:
 6. generic Wiki LM still must not be used as an unrestricted acceptance objective.
 
 Next experiment: improve the acoustic posterior/context representation and explicit free-loop/OOV background rather than tuning scalar thresholds further. In particular, the residual baseline must become more discriminative for long reduced speech and must not allow fragments such as `вне`/`мне` to tile `заявление` cheaply.
+
+### Phonotactic free-loop correction and filler posterior controls (2026-01-01)
+
+Follow-up inspection of the free-phone background exposed two implementation defects. First, the background could close a phone and immediately reopen the same phone, resetting occupancy and bypassing the duration constraint. Second, it could concatenate phonotactically impossible or extremely rare phone sequences, making the background artificially strong. Both defects inflate forced-word residuals. The controlled correction disallows same-phone restart and uses an explicit lexical phone-bigram finite-state constraint derived from the pronunciation lexicon.
+
+A frequency-weighted phone-bigram variant uses the corrected sparse Wiki unigram distribution as offline evidence. At transition scale 0.5, hard-case residual competition improves in a meaningful way: `сказал` 12.3 slightly beats `сказок` 12.7, while `сказано` is 32.9; `назад` improves to 6.9 versus `глаза` 16.7; `что` improves to 3.0 versus `уже` 26.9. At scale 1.0, `заявление` improves to 27.3 versus `мне` 39.4, `президент` 44.8, `тесты` 101.8 and `гелий` 161.8. These are controlled same-interval diagnostics, not acceptance thresholds.
+
+Residual exact-cover decoding after the weighted-phonotactic update remains mixed. Row 0 still often selects spanning `сказано 284–328` instead of the correct `сказал → что` chain. This is not explained by the Wiki bigram: `сказал→что` costs 1.246 and `сказано→что` 1.395, so context is nearly neutral; positive word insertion cost additionally penalizes the correct two-word chain. Setting word insertion cost to zero does not solve the problem because earlier context is already wrong and fragments remain acoustically cheap. Thus wip is not the main corrective variable.
+
+A separate controlled test merged length-marked consonant classes (for example `z̪ː` into `z̪`) by max-pooling calibrated posterior scores. This improved some same-interval residuals (`заявление` 33.2→29.3 and correctly flipped `сказал` above `сказок`), but direct finite-state decoding became worse on row 0 and only mixed on row 7. Max-pooling multiple calibrated class outputs creates a multiple-hypothesis bias; it is therefore not adopted. A train-time merged class model remains a possible future controlled experiment, but inference-time max merging is a negative result.
+
+Two filler-aware explicit posterior variants were trained offline as research artifacts. One uses generic all-speech filler frames; the other uses 45,850 low-energy teacher-blank frames extracted in the exact ctx2/off14 feature layout. The blank-filler model is explicitly exported coefficients, not a hidden neural runtime. In hard cases with filler switch cost 2 it preserves the correct trend: `это/эта` 7.1, `заявление` 31.4 versus `президент` 48.9 and `гелий` 180.0, `назад` 7.6 versus `глаза` 17.5, `сказал` 11.9 versus `сказок` 12.0, and `что` 2.8 versus `уже` 26.6. The crucial overextension test remains negative: spanning `сказано 284–328` residual 10.8 is still cheaper than correct `сказал 284–313` 11.9 plus `что 320–337` 2.8 once word-insertion/context effects are included. Filler does explain leading/trailing low-energy frames, but the stolen inter-word transition is high-energy/coarticulatory and is not rejected as silence.
+
+Forced-phone mismatch analysis explains why the spanning competitor survives: in `сказано`, the `n̪` portion is strongly matched over 11 frames and even extends into the transition toward `что`; the final weak vowel costs too little to overturn the strong earlier evidence. Conversely, correct `что` has usable but imperfect posterior evidence. The bottleneck is therefore not simply missing silence modelling. It is the lack of a boundary/cross-word transition constraint and the lack of reliable preceding lexical context (`аристарх` is outside the corrected Wiki top-20k vocabulary and was not part of the compact controlled lattice).
+
+Controlled conclusions:
+
+1. disallowing same-phone restart is a necessary correction to the free background;
+2. weighted explicit phonotactics improve same-interval morphology discrimination and long-word competition;
+3. they do not solve cross-word overextension or fragment tiling by themselves;
+4. blank/filler posterior is useful for silence but insufficient for high-energy coarticulatory boundary stealing;
+5. inference-time max-merging of length-marked posterior classes is not adopted;
+6. the next implementation priority is active-state/beam pruning over the broad lexicon plus explicit boundary-transition scoring, not further scalar wip/phi tuning.
+
+The compact row diagnostics remain oracle-enriched because rare correct words such as `заявление` were explicitly inserted into the small lattice. This is valid for testing whether the decoder can represent and rank the correct arc, but it is not a broad-vocabulary runtime accuracy claim.

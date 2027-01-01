@@ -34,7 +34,7 @@ X=np.concatenate(xs,axis=0);y=np.concatenate(ys);N=len(y);K=len(names)
 print('frames',N,'classes',K,'dim',X.shape[1],flush=True)
 sub=np.arange(0,N,3);sc=StandardScaler().fit(X[sub]);pca=PCA(n_components=pcadim,random_state=0).fit(sc.transform(X[sub]));poly=PolynomialFeatures(degree=2,include_bias=False)
 qdim=len(poly.fit_transform(pca.transform(sc.transform(X[:2])))[0])+1
-cnt=np.bincount(y,minlength=K).astype(np.float64);cw=(N/(K*cnt)).astype(np.float64)
+cnt=np.bincount(y,minlength=K).astype(np.float64);cw=(N/(K*cnt)).astype(np.float64)**float(os.environ.get("CWEXP","1"))
 print('qdim',qdim,'weights',cw.min(),cw.max(),flush=True)
 xtx=np.zeros((qdim,qdim),dtype=np.float64);xty=np.zeros((qdim,K),dtype=np.float64);chunk=20000
 # class-grouped input: aggregate each contiguous class segment inside each chunk
@@ -58,5 +58,5 @@ ix=np.sort(np.concatenate(ixs));P=[]
 for st in range(0,len(ix),20000):
  ii=ix[st:st+20000];Q=poly.transform(pca.transform(sc.transform(X[ii]))).astype(np.float64);Q=np.concatenate([Q,np.ones((len(ii),1))],axis=1);P.append(Q@coef)
 P=np.concatenate(P,axis=0);mu=P.mean(0);sd=P.std(0)+1e-6
-pickle.dump({'scaler':sc,'input_pca':pca,'poly':poly,'coef':coef,'mean':mu,'std':sd,'names':names,'pcadim':pcadim,'alpha':alpha,'frames':N,'provenance':'continuous cw22 ctx2 off14 sref frames, canonical phones or canonical phone/phase states aggregated across exact triphone contexts'},open(out,'wb'))
+pickle.dump({'scaler':sc,'input_pca':pca,'poly':poly,'coef':coef,'mean':mu,'std':sd,'names':names,'pcadim':pcadim,'alpha':alpha,'cwexp':float(os.environ.get('CWEXP','1')),'frames':N,'provenance':'continuous cw22 ctx2 off14 sref frames, canonical phones or canonical phone/phase states aggregated across exact triphone contexts'},open(out,'wb'))
 print(json.dumps({'out':out,'sec':time.time()-t0,'classes':K,'frames':N,'qdim':qdim},ensure_ascii=False),flush=True)
