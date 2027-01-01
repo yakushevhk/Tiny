@@ -1,4 +1,5 @@
 import sys,pickle,numpy as np
+from numba import njit
 sys.path.insert(0,'/tmp')
 import row_duration_scan_lib,debug_canonical_forced2 as d,probe_boundback_scan as pb
 from test_posterior_scan_row0 import posterior_scores
@@ -29,6 +30,37 @@ BASE,PI,TRCOST,TRCOUNTS=build_phone_lm()
 def word_phono_cost(pp):
  return float(sum(TRCOST[PI[str(a).casefold()],PI[str(b).casefold()]] for a,b in zip(pp,pp[1:]) if str(a).casefold() in PI and str(b).casefold() in PI))
 
+
+@njit(cache=True)
+def _loopcost2_numba(emi,pc,tr,per,maxr):
+ R,T=emi.shape;NP=tr.shape[0];INF=1e20
+ cost=np.full(R,INF,dtype=np.float32);occ=np.zeros(R,dtype=np.int16)
+ for ip in range(NP):
+  cost[ip*per]=emi[ip*per,0];occ[ip*per]=1
+ for t in range(1,T):
+  new=np.full(R,INF,dtype=np.float32);no=np.zeros(R,dtype=np.int16)
+  for z in range(R):
+   ec=emi[z,t]
+   if cost[z]<INF/2 and cost[z]+ec<new[z]:new[z]=cost[z]+ec;no[z]=occ[z]+1
+   if z%per and cost[z-1]<INF/2 and cost[z-1]+ec<new[z]:new[z]=cost[z-1]+ec;no[z]=occ[z-1]+1
+  close=np.full(NP,INF,dtype=np.float32)
+  for ip in range(NP):
+   z=ip*per+per-1
+   if cost[z]<INF/2:
+    rr=int(occ[z])
+    if rr>maxr:rr=maxr
+    close[ip]=cost[z]+pc[ip,rr]
+  for jp in range(NP):
+   best=INF
+   for ip in range(NP):
+    v=close[ip]+tr[ip,jp]
+    if v<best:best=v
+   z=jp*per;v=best+emi[z,t]
+   if v<new[z]:new[z]=v;no[z]=1
+  cost=new;occ=no
+ return float(np.min(cost))
+
+
 def loopcost2(P,names,per=3,pdurscale=1.0,coef=0.5,trscale=1.0):
  by={}
  for i,n in enumerate(names):
@@ -52,25 +84,7 @@ def loopcost2(P,names,per=3,pdurscale=1.0,coef=0.5,trscale=1.0):
   for j,b in enumerate(phones):
    if i!=j and a in PI and b in PI:tr[i,j]=trscale*TRCOST[PI[a],PI[b]]
    elif i==j:tr[i,j]=np.inf
- INF=1e20;cost=np.full(R,INF,dtype=np.float32);occ=np.zeros(R,dtype=np.int16)
- for ip in range(NP):cost[ip*per]=emi[ip*per,0];occ[ip*per]=1
- for t in range(1,T):
-  new=np.full(R,INF,dtype=np.float32);no=np.zeros(R,dtype=np.int16)
-  for z in range(R):
-   ec=emi[z,t]
-   if cost[z]<INF/2 and cost[z]+ec<new[z]:new[z]=cost[z]+ec;no[z]=occ[z]+1
-   if z%per and cost[z-1]<INF/2 and cost[z-1]+ec<new[z]:new[z]=cost[z-1]+ec;no[z]=occ[z-1]+1
-  close=np.full(NP,INF,dtype=np.float32)
-  for ip in range(NP):
-   z=ip*per+per-1
-   if cost[z]<INF/2:
-    rr=min(int(occ[z]),maxr);close[ip]=cost[z]+pc[ip,rr]*pdurscale
-  bestclose=(close[:,None]+tr).min(axis=0)
-  for jp in range(NP):
-   z=jp*per;v=bestclose[jp]+emi[z,t]
-   if v<new[z]:new[z]=v;no[z]=1
-  cost=new;occ=no
- return float(np.min(cost))
+ return _loopcost2_numba(emi,pc*pdurscale,tr,per,maxr)
 
 def pron(w):
  if w in pb.g['entries']:return pb.g['entries'][w]
@@ -78,6 +92,6 @@ def pron(w):
  import explicit_russian_g2p as rg2p
  return rg2p.variants(w)[0]
 def resid(row,pm,P,w,a,b,trs):
- raw,fill,margin,counts,phones=d.align_word(row,pm,w,3,a,b,prior=0)
+ raw,counts,phones=d.align_word_precomputed(row,pm,P,w,3,a,b)
  lc=loopcost2(P[a:b+1],list(pm['names']),trscale=trs)
  return raw+trs*word_phono_cost(pron(w))-lc

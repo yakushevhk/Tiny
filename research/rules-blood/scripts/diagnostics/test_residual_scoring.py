@@ -1,7 +1,9 @@
-import sys,pickle,numpy as np
+import sys,pickle,numpy as np,os
 sys.path.insert(0,'/tmp')
 import row_duration_scan_lib,debug_canonical_forced2 as d
 from test_canonical_posterior_trie import constrained_free_loop
+import loop_weighted_phonot_lib as wpl
+from exact_context_utils import center_marginal
 from test_posterior_scan_row0 import posterior_scores
 
 def loop_for(row,pm,per=3):
@@ -12,12 +14,26 @@ def loop_for(row,pm,per=3):
 
 _LCACHE={}
 def resid(row,pm,P,w,a,b,per=3):
- raw,fill,margin,counts,phones=d.align_word(row,pm,w,per,a,b,prior=0)
- key=(id(P),int(a),int(b),int(per))
+ exact=any('|' in str(n) for n in pm['names'])
+ if exact:
+  os.environ.setdefault('CTXBETA','0.25');os.environ.setdefault('EDGEEXACT','0')
+  raw,counts,phones,units=d.align_word_precomputed_exact(row,pm,P,w,per,a,b)
+  Ploop,loopnames=center_marginal(P,list(pm['names']))
+ else:
+  raw,counts,phones=d.align_word_precomputed(row,pm,P,w,per,a,b)
+  Ploop=P;loopnames=list(pm['names'])
+ trs=float(os.environ.get('TRSCALE','0.5'))
+ key=(id(P),int(a),int(b),int(per),trs,exact)
  if key not in _LCACHE:
-  ps=P[a:b+1];ww=np.zeros(ps.shape[0],dtype=np.float32)
-  _LCACHE[key]=float(constrained_free_loop(ps,list(pm['names']),0,ww,per=per,pdurscale=1.0,coef=0.5)[1][-1])
+  ps=Ploop[a:b+1]
+  # The normalization path is not an unconstrained best-phone sequence: it
+  # pays the same explicit duration and corpus-derived phone-transition costs
+  # as lexical hypotheses. Exact-context posteriors are first marginalized to
+  # center phone/phase units so normalization is not penalized merely for
+  # having a finer contextual label inventory.
+  _LCACHE[key]=float(wpl.loopcost2(ps,loopnames,per=per,pdurscale=1.0,coef=0.5,trscale=trs))
  lc=_LCACHE[key]
+ raw=raw+trs*wpl.word_phono_cost(wpl.pron(w))
  return raw-lc,raw,lc,counts
 
 def main():
