@@ -20,7 +20,7 @@ def build_canonical_trie(vocab,entries,per=2):
     if path[:-1]:children[nodes[tuple(path[:-1])]].append(nodes[tup])
   terminal[nodes[tuple(pp)]].append(wi[w])
  cls=[];typ=[];node=[];phase=[];pred=[];startflag=[];termwid=[];termstate=[];center=[]
- laststate={}
+ laststate={};noderanges={}
  for nid in range(1,len(nodes)):
   p=phone[nid];dep=depthd[nid]
   loc=[]
@@ -31,12 +31,12 @@ def build_canonical_trie(vocab,entries,per=2):
     startflag.append(1 if dep==1 else 0)
    else:
     pred.append(st-1);startflag.append(0)
-  laststate[nid]=loc[-1]
+  laststate[nid]=loc[-1];noderanges[nid]=loc
  for nid,ws in enumerate(terminal):
   if nid in laststate:
    for wid in ws:termwid.append(wid);termstate.append(laststate[nid])
  arr=lambda x,d=np.int32:np.array(x,dtype=d)
- return {'cls':arr(cls),'typ':arr(typ),'node':arr(node),'phase':arr(phase),'pred':arr(pred),'startflag':arr(startflag),'termwid':arr(termwid),'termstate':arr(termstate),'depth':arr([depthd[n] for n in node]),'nstates':len(cls),'nnodes':len(nodes),'center':center,'entries':len(vocab)}
+ return {'noderanges':noderanges,'cls':arr(cls),'typ':arr(typ),'node':arr(node),'phase':arr(phase),'pred':arr(pred),'startflag':arr(startflag),'termwid':arr(termwid),'termstate':arr(termstate),'depth':arr([depthd[n] for n in node]),'nstates':len(cls),'nnodes':len(nodes),'center':center,'entries':len(vocab)}
 
 def posterior_trie_inputs(Z,lex,model,prior=1.5,phaseaware=False):
  P=posterior_scores(Z,model);names=list(model['names']);pi={p:i for i,p in enumerate(names)}
@@ -46,17 +46,25 @@ def posterior_trie_inputs(Z,lex,model,prior=1.5,phaseaware=False):
   for n in names:
    if '#p' in n:
     c,q=n.rsplit('#p',1);by.setdefault(c,[]).append((int(q),n))
-  inds=[];missing=[]
+  inds=[];missing=[];trie_nph=max(1,int(max(lex['phase']))+1)
   for st,p in enumerate(lex['center']):
    av=by.get(p,[])
    if av:
-    q=0 if lex['phase'][st]==0 else max(x[0] for x in av)
+    maxq=max(x[0] for x in av);nph=trie_nph
+    q=int(round((float(lex['phase'][st])/max(1,nph-1))*maxq))
     hit=min(av,key=lambda z:abs(z[0]-q))[1];inds.append(pi[hit])
    else:inds.append(-1);missing.append(p)
  else:
   inds=[pi.get(p,-1) for p in lex['center']]
  u=sorted(set(x for x in inds if x>=0));rem={x:i for i,x in enumerate(u)}
- base=(-P[:,u]).astype(np.float32).T.copy()
+ base=(-P[:,u]).astype(np.float32)
+ cbscale=float(os.environ.get('CBIAS','0'))
+ if cbscale!=0:
+  cnts=pickle.load(open(os.environ.get('CLASSCOUNTS','/tmp/phonephase-counts.pkl'),'rb'))
+  cc=np.array([cnts.get(names[x],1) for x in u],dtype=np.float64)
+  freq=cc/cc.sum();bcost=-np.log(freq);bcost=bcost-bcost.mean()
+  base=base+cbscale*bcost[None,:].astype(np.float32)
+ base=base.T.copy()
  if os.environ.get('EGATE','0')!='0':
   e=Z[:,30].astype(np.float32);rr=np.zeros_like(e)
   for t in range(len(e)):
@@ -66,10 +74,76 @@ def posterior_trie_inputs(Z,lex,model,prior=1.5,phaseaware=False):
  emi=base-float(prior)*ww[None,:]
  emap=np.array([rem.get(x,0) for x in inds],dtype=np.int64)
  free=(-P.max(axis=1)).astype(np.float32)
- return emi,emap,free,P
+ return emi,emap,free,P,ww
+
+
+def constrained_free_loop(P,names,prior,ww,per=3,pdurscale=1.0,coef=0.5):
+ # Duration-constrained free-phone background. Unlike max-frame posterior,
+ # this path must advance through explicit phone phases and close empirical
+ # phone occupancies before switching phones. It is still speaker-independent
+ # explicit DSP/posterior computation, not a neural runtime.
+ by={}
+ for i,n in enumerate(names):
+  if '#p' in n:
+   c,q=n.rsplit('#p',1)
+   try:q=int(q)
+   except Exception:continue
+  else:c=n;q=0
+  by.setdefault(c,[]).append((q,i))
+ phones=sorted(by);per=max(1,int(per));R=len(phones)*per;T=P.shape[0]
+ rem=np.zeros(R,dtype=np.int64);phid=np.zeros(R,dtype=np.int64);phnum=[]
+ for ip,p in enumerate(phones):
+  av=sorted(by[p]);maxq=max(q for q,i in av);phnum.append(p)
+  for q in range(per):
+   want=int(round((q/max(1,per-1))*maxq)) if per>1 else 0
+   qq,oi=min(av,key=lambda z:abs(z[0]-want));z=ip*per+q;rem[z]=oi;phid[z]=ip
+ emi=(-P[:,rem]).astype(np.float32).T.copy()
+ if prior!=0:emi=emi-float(prior)*ww[None,:]
+ maxr=48;pc=np.zeros((len(phones),maxr+1),dtype=np.float32)
+ for ip,ph in enumerate(phones):pc[ip]=robust_duration_cost_matrix([ph],pb.g['durstats'],maxr,coef)[0]
+ INF=1e20;cost=np.full(R,INF,dtype=np.float32);occ=np.zeros(R,dtype=np.int16)
+ for ip in range(len(phones)):
+  z=ip*per;cost[z]=emi[z,0];occ[z]=1
+ cum=np.zeros(T,dtype=np.float32)
+ for t in range(T):
+  if t:
+   new=np.full(R,INF,dtype=np.float32);no=np.zeros(R,dtype=np.int16)
+   for z in range(R):
+    ec=emi[z,t]
+    if cost[z]<INF/2 and cost[z]+ec<new[z]:new[z]=cost[z]+ec;no[z]=occ[z]+1
+    if z%per and cost[z-1]<INF/2 and cost[z-1]+ec<new[z]:new[z]=cost[z-1]+ec;no[z]=occ[z-1]+1
+   close=INF
+   for ip in range(len(phones)):
+    z=ip*per+per-1
+    if cost[z]<INF/2:
+     rr=min(int(occ[z]),maxr);v=cost[z]+pc[ip,rr]*pdurscale
+     if v<close:close=v
+   for ip in range(len(phones)):
+    z=ip*per;v=close+emi[z,t]
+    if v<new[z]:new[z]=v;no[z]=1
+   cost=new;occ=no
+  cum[t]=float(np.min(cost))
+ inc=np.r_[cum[0],np.diff(cum)].astype(np.float32)
+ return inc,cum
 
 def main():
- lm=dict(np.load(os.environ.get('TRIELM','/tmp/ruwiki-sparse-lm-fixed-top20000-alpha3.npz')));vocab=list(map(str,lm['vocab']));entries={w:pb.g['entries'][w] for w in vocab if w in pb.g['entries']}
+ lm=dict(np.load(os.environ.get('TRIELM','/tmp/ruwiki-sparse-lm-fixed-top20000-alpha3.npz')));vocab=list(map(str,lm['vocab']))
+ if os.environ.get('VOCABTOP','0')!='0':
+  vocab=vocab[:int(os.environ.get('VOCABTOP','1000'))]
+  import json
+  extra=[w for w in os.environ.get('EXTRAWORDS','').split(',') if w]
+  try:extra+=list(json.load(open('/home/ubuntu/repos/Tiny/research/rules-blood/data/ru-mfa-pronunciation-msw100.json'))['lexicon'])
+  except Exception:pass
+  for w in extra:
+   if w not in vocab:vocab.append(w)
+ import explicit_russian_g2p as rg2p
+ entries={}
+ for w in vocab:
+  if w in pb.g['entries']:entries[w]=pb.g['entries'][w]
+  elif w in pb.g.get('allentries',{}):entries[w]=pb.g['allentries'][w]
+  else:
+   vv=rg2p.variants(w)
+   if vv:entries[w]=vv[0]
  lex=build_canonical_trie(vocab,entries,per=int(os.environ.get('PER','2')))
  print('lex states',lex['nstates'],'nodes',lex['nnodes'],'terminals',len(lex['termwid']))
  wstats=pickle.load(open('/tmp/fleurs-word-durations-continuous.pkl','rb'))['words'];phstats=pickle.load(open('/tmp/fleurs-phone-duration-stats-blanksplit22.pkl','rb'))['phones']
@@ -85,16 +159,18 @@ def main():
  sp=int(os.environ.get('SEL','0'));row=row_duration_scan_lib.build_row(sp,['что']);Z=row['Z']
  pm=pickle.load(open(os.environ.get('POST','/tmp/cont-phone-posterior-pca32.pkl'),'rb'))
  phase=os.environ.get('PHASEPOST','0')!='0'
- emi,emap,free,P=posterior_trie_inputs(Z,lex,pm,float(os.environ.get('PRIOR','1.5')),phase)
+ emi,emap,free,P,ww=posterior_trie_inputs(Z,lex,pm,float(os.environ.get('PRIOR','1.5')),phase)
  if os.environ.get('HYBRIDFILL','0')!='0':fc=np.minimum(free,row['ff']).astype(np.float32)
  else:fc=free
+ if os.environ.get('FLOOP','0')!='0':
+  fc,loopcum=constrained_free_loop(P,list(pm['names']),float(os.environ.get('PRIOR','1.5')),ww,per=int(os.environ.get('PER','2')),pdurscale=float(os.environ.get('PDUR','0.25')),coef=float(os.environ.get('PHCOEF','0.5')))
  maxr=48;phcost=np.zeros((lex['nstates'],maxr+1),dtype=np.float32)
  for si,p in enumerate(lex['center']):
   if os.environ.get('ROBUSTPH','1')!='0':cc=robust_duration_cost_matrix([p],pb.g['durstats'],maxr,float(os.environ.get('PHCOEF','0.5')))[0]
   else:
    cc=duration_cost_matrix([p],pb.g['durstats'],maxr,0.5)[0];cc=cc-cc[1:].min()
   phcost[si]=cc
- t0=time.time();events=[];final=None
+ t0=time.time();events=[];final=None;margin2=np.full_like(margin,-np.inf) if 'margin' in locals() else None;start2=np.full_like(start,-1) if 'start' in locals() else None
  if os.environ.get('DECODER','contrast') in ('single','singleocc'):
   dec=decode_trie_phoneocc_fc if os.environ.get('DECODER','contrast')=='singleocc' else decode_trie_fc
   kw={}
@@ -111,11 +187,19 @@ def main():
    if st>=0:margin[t,w]=(pref[t+1]-pref[st])-localcost[t,w]-float(os.environ.get('WIP','5'))
   print('events',[(vocab[w],a,b) for w,a,b in events],'final',final)
  else:
-  fh,endnow,margin,start,minend,minendwid=decode_trie_multistart_contrast_phoneocc_fc(emi,fc,lex,lm,wip=float(os.environ.get('WIP','5')),fp=float(os.environ.get('FP','0')),enter=float(os.environ.get('ENTER','0')),exitp=float(os.environ.get('EXITP','0')),emap=emap,occpen=float(os.environ.get('OCC','0')),durmean=dm,durstd=ds,durpen=float(os.environ.get('DPEN','0')),durmin=dmin,durmax=dmax,K=int(os.environ.get('K','2')),statecap=int(os.environ.get('SCAP','24')),phcost=phcost,pdurscale=float(os.environ.get('PDUR','0.25')))
+  fh,endnow,margin,start,margin2,start2,minend,minendwid,predwid,predend,endstart,events,final=decode_trie_multistart_contrast_phoneocc_fc(emi,fc,lex,lm,wip=float(os.environ.get('WIP','5')),fp=float(os.environ.get('FP','0')),enter=float(os.environ.get('ENTER','0')),exitp=float(os.environ.get('EXITP','0')),emap=emap,occpen=float(os.environ.get('OCC','0')),durmean=dm,durstd=ds,durpen=float(os.environ.get('DPEN','0')),durmin=dmin,durmax=dmax,K=int(os.environ.get('K','2')),statecap=int(os.environ.get('SCAP','24')),phcost=phcost,pdurscale=float(os.environ.get('PDUR','0.25')))
+ if margin2 is None:margin2=np.full_like(margin,-np.inf);start2=np.full_like(start,-1)
+ print('events',[(vocab[w],a,b) for w,a,b in events],'final',final)
  print('decode',time.time()-t0)
  tag=os.environ.get('TAG','')+'-ct'
  out=f"/tmp/canonpost-{sp}-k{os.environ.get('K','2')}-prior{os.environ.get('PRIOR','1.5')}-wip{os.environ.get('WIP','5')}-pdur{os.environ.get('PDUR','0.25')}-hy{os.environ.get('HYBRIDFILL','0')}-hd{os.environ.get('HARDDUR','1')}-rb{os.environ.get('ROBUSTPH','1')}{tag}.pkl"
- obj={'sp':sp,'row':row['st']['row'],'vocab':vocab,'marginnow':margin,'startnow':start,'fc':fc,'fhist':fh,'config':dict(os.environ),'lexmeta':{'nstates':lex['nstates'],'nnodes':lex['nnodes']},'events':events,'final':final}
+ obj={'sp':sp,'row':row['st']['row'],'vocab':vocab,'marginnow':margin,'startnow':start,'margin2now':margin2,'start2now':start2,'fc':fc,'fhist':fh,'config':dict(os.environ),'lexmeta':{'nstates':lex['nstates'],'nnodes':lex['nnodes']},'events':events,'final':final}
+ if os.environ.get('COMPACTTARGETS','0')!='0':
+  import json
+  tw=sorted(json.load(open('/home/ubuntu/repos/Tiny/research/rules-blood/data/ru-mfa-pronunciation-msw100.json'))['lexicon'])
+  keep=sorted(set([w for w in tw if w in vocab]+[vocab[wid] for wid,a,b in events if 0<=wid<len(vocab)]+[w for w in os.environ.get('EXTRAWORDS','').split(',') if w in vocab and w]))
+  ids=np.array([vocab.index(w) for w in keep],dtype=np.int64);tws=keep
+  obj['marginnow']=margin[:,ids].copy();obj['startnow']=start[:,ids].copy();obj['margin2now']=margin2[:,ids].copy();obj['start2now']=start2[:,ids].copy();obj['vocab']=tws;obj['compacttargets']=True
  if os.environ.get('SAVEEND','0')!='0':obj['endnow']=endnow
  pickle.dump(obj,open(out,'wb'))
  print('saved',out)

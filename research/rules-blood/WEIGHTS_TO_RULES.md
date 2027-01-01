@@ -1731,3 +1731,45 @@ Current interpretation:
 3. phone/phase posterior + occupancy is currently the best controlled acoustic representation;
 4. generic LM can arbitrate only after acoustic competition is much closer;
 5. the immediate implementation gap is multi-start/contrastive start retention with exact joint backtrace, plus sharper posterior training/alignment.
+
+### Start diversity, residual scoring, and boundary refinement (2026-01-01)
+
+The first contrastive multi-start implementation still compressed distinct word-start hypotheses because nearby starts occupied all retained slots. Row-7 `это` top-two exported starts were only one frame apart (535/534), so multi-start nominally existed but did not preserve acoustic alternatives. The implementation now treats starts within three DSP frames as duplicates. At K=4 this is a structural improvement: row 7 emits correct `это 544–569` instead of prior false `тесты 534–569`, and row 0 emits correct `назад 96–132`. It still emits many broad-vocabulary hallucinations; this is a decoder-structure fix, not final accuracy.
+
+Residual scoring was introduced because raw posterior costs reward known phones and therefore make fragment tiling inherently attractive. For each candidate interval, the forced canonical word-path cost is compared with a duration-constrained free-phone-loop cost independently recomputed on exactly the same interval. This is not a neural runtime component; it is an explicit deterministic rule artifact. Controlled hard cases after correcting the interval computation:
+
+- row 7, interval 543–563: `это`/`эта` residual 7.6 versus `сша` 14.4 and `тесты` 19.2 (`это`/`эта` have identical MFA pronunciation and cannot be acoustically separated);
+- row 7, interval 596–646: `заявление` 38.6 versus `президент` 54.7, `мне` 62.1, `тесты` 116.7, `гелий` 182.0;
+- row 0, interval 96–131: `назад` 13.3 versus `глаза` 23.4;
+- row 0, interval 285–313: `сказал` 14.4 versus `сказок` 14.2 and `сказано` 34.1;
+- row 0, interval 321–337: `что` 6.1 versus `уже` 30.1;
+- row 0, interval 574–592: false `ан` 18.4 still beats `солнца` 23.1.
+
+Literal correct wins are only 3/6, but two additional cases are principled near-ties requiring context (`это/эта` exact pronunciation tie and `сказал/сказок` morphology). The result supports residual scoring as a better local competition measure than raw cumulative posterior cost.
+
+TDT/reference boundaries remain padded and unreliable. A local boundary refinement probe changes residuals materially: row-7 `это` improves from 25.3 at seed 535–569 to 7.6 at 543–563, `заявление` from 47.5 at 588–645 to 38.6 at 596–646, and row-0 `назад` from 24.0 to 13.3. Thus residual scoring is highly boundary-sensitive; acceptance cannot be based on a single seed interval.
+
+A first residual-lattice exact-cover DP uses candidate cost `residual + word_insertion + beta*LM_transition` and speech-dependent filler. It confirms both progress and the remaining failure mode. Row 0 at phi 1.0, beta 0.2, wip 3 reconstructs correct adjacent arcs:
+
+```text
+назад 96–131 (residual 13.3)
+сказал 288–319 (residual 16.0)
+что 320–337 (residual 6.1)
+```
+
+The `сказал` end is overextended relative to the weak reference but remains within the ±16 DSP-frame diagnostic tolerance. Other configurations prefer the spanning morphological competitor `сказано 284–328`; beta 0.2 is important because it favors the correct `сказал → что` chain, while very low LM weight often selects `сказано`. This is evidence that residual+LM joint decoding can arbitrate morphology, but the same rows still contain many false broad words (`бельгии`, `лишь`, `артист`), so precision/OOV remains unsolved.
+
+Row 7 residual DP can select correct `это 544–569` in multiple configurations. At phi 0.8, beta 0.5, wip 5 it emits `нам`, `что`, `людей`, `это` and rejects trailing fragments, but still does not recover `заявление`. At higher LM weight it can instead hallucinate fluent long words (`поэтому`, `сегодня`). The correct `заявление` arc exists in the residual lattice (596–646, residual 38.6), yet loses the global objective to fragment tiling or filler. The direct same-interval acoustic comparison strongly favors `заявление` over long false competitors, so the remaining problem is global sequence/coverage calibration rather than absence of the correct candidate.
+
+A first absolute center-energy filler replacement removed leading low-energy false short arcs, but it also changed global economics enough that correct `сказал → что`/`это` sometimes lost to overextended variants. It is therefore not adopted yet. The rolling-range speech measure used in the initial lattice is saturated and must not be treated as a robust energy gate.
+
+Controlled conclusions:
+
+1. start diversity is necessary; nominal K>1 without diversity is insufficient;
+2. residual scoring is more interpretable than raw posterior margin and strongly separates correct long words from same-interval long competitors;
+3. exact-cover residual DP can now recover `назад → сказал → что` and `это` without hidden neural inference;
+4. positive word insertion cost can favor spanning morphological hallucinations such as `сказано`; filler/LM calibration must be joint, not scalar;
+5. long-word coverage remains unsolved because `заявление` has high absolute residual even when it dominates direct same-interval competition;
+6. generic Wiki LM still must not be used as an unrestricted acceptance objective.
+
+Next experiment: improve the acoustic posterior/context representation and explicit free-loop/OOV background rather than tuning scalar thresholds further. In particular, the residual baseline must become more discriminative for long reduced speech and must not allow fragments such as `вне`/`мне` to tile `заявление` cheaply.
