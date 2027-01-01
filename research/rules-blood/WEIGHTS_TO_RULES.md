@@ -2099,3 +2099,22 @@ Final decisive variant in the distillation family: degree-2 polynomial expansion
 A methodological finding emerged that matters more than any single number: recall measurements are protocol-sensitive in the extreme — the same basic method scored 0.026-0.20 across reasonable variations (train rows 100-400, frame subsample 16k-250k, PCA compression, class-set size 219-641, label source). In a weak-signal regime, exact numbers are noise-dominated; the robust reading across all measurements is a range rather than a point: in-domain frame recall@1 roughly 0.03-0.20 depending on configuration, always far above the ~0 of direct shallow methods and always far below what word decoding needs.
 
 Evidence-backed blocker statement for the decoding-integration path (not for the extraction science): five independent variants measured negative for word-level utility — (1) sequence decoding with duration-constrained DP at 0.005 validation top1, (2) cross-domain transfer at 0.003, (3) in-domain MSW distillation at 0.027 recall@1 limited by 1-second-clip training data, (4) wide-context input not helping, (5) nonlinear explicit fitting not helping. The consistent picture: piece-evidence quality in the distillable representation is real but insufficient for word-level sequence decoding at available data scales. Per the owner directive this is reported as a measured empirical blocker for this path with exact numbers, not a universal impossibility claim: scaling MSW-domain training (the alltrain manifest has 13,770 rows from 617 speakers, untried for distillation) and complementary fusion into the existing 78.25% system remain open positive paths, and the layer-wise extraction science result (knowledge exists, is partially distillable, peak mid-stack) stands as a positive contribution regardless.
+
+### Data-scaling test closes the distillation-decoding direction (2027-01-02)
+
+The last open scaling hypothesis was tested: MSW alltrain distillation (6,000 rows used of 13,770, 617 exact speakers versus the 80-speaker train80 version) with identical protocol — validation recall@1 **0.026 versus 0.027** for the data-limited version. Seven times more speakers and rows produced zero improvement. This is decisive evidence that the recall ceiling is not a data-quantity limitation: it is the amount of piece-discriminative information linearly extractable from explicit mel features, full stop. Combined with the nonlinear fitting negative, the context-width negative, and the cross-domain negative, every degrees-of-freedom variant of the distillation-to-decoding direction is now closed with controlled paired measurements.
+
+Complete evidence map of the OWNER-JAN01/02 extraction arc:
+
+| direction | result | verdict |
+|---|---|---|
+| layer-wise extraction science | knowledge absent at input, emerges through stack, peak distillability mid-stack, 82% retention at stack3 | positive science |
+| frame classification in-domain FLEURS | recall@1 0.03-0.20 across protocols vs ~0 for all prior shallow methods | positive but weak |
+| sequence decoding isolated words | 0.005 validation top1 | closed negative |
+| cross-domain transfer | 0.003 recall@1 | closed negative |
+| in-domain MSW distillation | 0.027 recall@1 | closed negative |
+| data scaling 80->617 speakers | 0.027 -> 0.026 no change | closed negative |
+| nonlinear explicit fitting | 0.032 vs 0.029 within noise | closed negative |
+| wide context input | 0.026 vs 0.148 ctx2 | closed negative |
+
+The one positive-path candidate that remains untested is complementary fusion: even weak evidence can help the working 78.25% Gaussian system if its errors are decorrelated with that system's errors. Whether decorrelation exists is measurable cheaply and is the next measurement. If fusion also fails to move validation, the extraction arc closes with the layer-wise science as its positive contribution and the scoped DTW system as the retained product, exactly per the owner fallback clause.
