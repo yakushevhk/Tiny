@@ -1575,3 +1575,45 @@ The corrected-LM experiment also produced an important negative result. The true
 Independent-scan boundary pathology is now concrete. In row 9 both correct `что` and correct following `до` have their best independent arcs starting around 642 and ending around 669–672, almost completely overlapping, whereas references are contiguous (`что` 650–666, `до` 666–682). Non-overlapping joint decoding cannot use those independently overextended arcs. This validates the user's boundary/context constraint: the next decoder must perform boundary-aware joint allocation of edge frames (or direct finite-state lexical beam), not merely concatenate independent fixed-start scan winners.
 
 The immediate validated direction is therefore: shared-prefix finite-state broad lexicon beam with explicit filler gaps, target-asymmetric insertion priors, word/segment duration modeling that does not destroy long correct words, numeral normalization, and pairwise/joint boundary refinement. Scaling anti-vocabulary before those mechanisms would only increase hallucinated competition.
+
+### Context-variant trie, local arc evidence, and overextended false-word pathology
+
+The next controlled experiment replaced the first left-context-only prefix trie with a proper context-variant pronunciation trie (`trie_beam_fast_lib.py:build_trie_context_lexicon`). Each trie node is copied for the possible right contexts of its center phone. Continuation copies can advance only through the parent variant whose right context is the child phone, so future lexical branches are represented as parallel hypotheses without consuming future audio. Boundary backoff follows the validated scan representation: initial phones use known right context rather than pause-edge `<w>` units; final phones use known left context because cross-word right context is unknown; internal phones prefer exact triphones and then one-sided continuous-context backoff. For the corrected top-20k Wiki vocabulary the row-0 research lexicon has **141,349 acoustic states in 51,386 nodes**, but only **4,989 unique compressed emission rows** for the row; Python/numba decode is about 2.6–5.4 s/row. These are research measurements, not Pure Blood runtime claims.
+
+Two implementation defects in the first trie beam were isolated and repaired. First, `L|<w>|phone` word-initial classes encode utterance/pause edges and are systematically wrong inside running speech. Second, cumulative terminal cost is not a useful local word score: correct words can be acoustically present but receive poor cumulative rank because earlier segmentation was wrong. The decoder now exposes `localnow` and `startnow` in addition to cumulative `endnow`. `localnow` is the acoustic path cost since the explicit word start, so filler-normalized arc margin can be computed as `sum(filler[start:end]) - localnow[end]`. This converts the trie into a boundary-aware lexical arc generator rather than a one-pass transcript heuristic.
+
+Controlled row-0 (`ru-0003-1615`) evidence shows that correct compositional arcs do exist even when the global transcript is wrong. With context-variant units, hard duration bounds, and occupancy 0.1:
+
+| correct word | approximate best local evidence near reference |
+|---|---|
+| `солнечная` | rank **1**, margin **8.59**, arc 348–399 |
+| `вращается` | rank **22**, margin **8.00**, arc 449–498 |
+| `система` | rank **84**, margin **3.01**, arc 403–439 |
+| `сказал` | rank **95**, margin about **−0.60**, arc 286–306 |
+| `тысячи` | rank **148**, margin **1.45**, arc 50–74 |
+| `что` | rank **176**, margin **3.86**, arc 326–339 |
+
+`аристарх` is absent from the top-20k vocabulary but present in the top-50k LM vocabulary and MFA/G2P entries; this is a lexicon-coverage gap, not an acoustic failure. `солнца` and `назад` sometimes have no valid hard-duration arc because terminal-state self-loops still merge into overextended paths before terminal duration can be applied. This confirms the earlier theoretical warning: a terminal duration penalty cannot fully repair paths after Viterbi has already discarded alternative starts.
+
+The same local-arc lattice exposes the exact false-positive mechanism. Wrong broad words are not merely fluent; they receive larger explicit acoustic margins by stretching across several correct words or into trailing low-energy frames:
+
+| false arc | margin | length | correct structure underneath |
+|---|---:|---:|---|
+| `вычислить` 367–420 | **14.92** | 54 | overlaps correct `солнечная`/`система` region |
+| `мандат` 525–589 | **17.21** | 65 | overlaps correct `вокруг/солнца` region |
+| `прибытии` 596–691 | **39.22** | 96 | tail of `солнца` plus trailing low-energy frames |
+| `мили` 50–93 | about **14.9** in loose scan | 44 | reduced interior of `тысячи/лет` region |
+
+Segmental DP over these local arcs reproduces the failure cleanly: without LM it selects `мили/зло/аннексии/вычислить/насчитывается/лондон/прибытии`; adding oracle correct arcs does not change the winner because false arcs have larger acoustic margins. Sparse Wiki bigram LM in the segmental DP is again a controlled negative as a global objective: at moderate/high scale it creates fluent but wrong chains such as `площади москвы прибыла`. This confirms the previous conclusion with local arcs rather than scan artifacts: LM may arbitrate close correct competitors later, but cannot be the primary OOV/acceptance mechanism.
+
+Several controlled negative results narrow the search:
+
+1. **Positive advancement penalty** (`advpen` 0.5–2) suppresses long false words but destroys correct long-word arcs even faster; it is not a usable duration model.
+2. **Tight hard duration gates** reduce trailing-silence overextension (`прибытии` margin falls 39.2→26.2 and end 691→661), but correct `система` loses its valid 403–439 arc because teacher-derived word durations include blank/coarticulatory padding and are longer than the acoustic word core. Simple hard word-duration gates are therefore unsafe.
+3. **Variance floor/sharpening ablations** do not reverse the main false winners. Raw variance slightly improves correct `что` over `мили`, but false `мандата` still beats correct `солнца` on the correct reference interval.
+4. **Proper mixture logsumexp instead of max-component scoring** changes costs by only hundredths in these hard cases and does not alter rankings. The max-component approximation is therefore not the main cause of hallucinations.
+5. **Occupancy penalty** is necessary but insufficient: 0.05–0.1 removes some free-duration pathology, while 0.5–1.0 collapses almost all lexical coverage.
+
+Frame-level inspection gives a precise boundary cause for early words. Around reference `тысячи` 27–75, frames 27–38 are very low energy and are explained better by filler than by the correct initial `R|t̪|ɨ` unit; the correct initial unit becomes competitive only near frames 39–40. Thus teacher reference starts include leading closure/transition material that should often be filler, while false interior words such as `мили` exploit free filler skipping and start at frame 50. This is not solved by scalar thresholds: the joint decoder needs explicit allocation of edge frames among filler, previous word, and next word, plus duration states that preserve alternate starts instead of terminal-only filtering.
+
+The immediate next implementation requirement is therefore a multi-start/beam duration-aware lexical decoder: retain several start-time hypotheses per trie state or explicit occupancy states, score correct mixture/logsumexp consistently for target and filler, use tight duration only as a soft state-dependent model, and penalize terminal-state continuation through low-energy/interword acoustics. Scaling vocabulary or LM before fixing this overextension mechanism is expected to increase fluent hallucinations, as demonstrated by the controlled row-0 lattice.
