@@ -1798,3 +1798,13 @@ Controlled conclusions:
 6. the next implementation priority is active-state/beam pruning over the broad lexicon plus explicit boundary-transition scoring, not further scalar wip/phi tuning.
 
 The compact row diagnostics remain oracle-enriched because rare correct words such as `заявление` were explicitly inserted into the small lattice. This is valid for testing whether the decoder can represent and rank the correct arc, but it is not a broad-vocabulary runtime accuracy claim.
+
+### Active-state rank-beam pruning over the broad lexicon (2026-01-01)
+
+Exact breadth-first search over the full corrected Wiki top-20k trie is too slow for iterative validation (about 90 s/row in the Python/Numba research prototype). The first pruning attempt used raw cumulative cost and failed for a structural reason: hypotheses at different depths and positions are not comparable. The corrected experiment prunes by the same contrastive rank used for start-diverse insertion, namely accumulated local acoustic cost minus filler cost over the hypothesis interval.
+
+Width-20 rank pruning is too narrow and loses correct controlled structure. Width 25 is the first useful controlled point. On the controlled top-1000 row-0 lattice it reduces decode time from about 11.5 s unpruned to 1.85 s while retaining inspected correct arcs (`назад 96–132`, the `сказал`/`сказано` competition around 285–329, and `что` candidates). Widths 30–35 retain the same qualitative structure at higher cost. An active-child-list expansion was also implemented so pruned inactive states are not rescanned for self-loop/advancement. It is output-identical in the controlled test and gives only a small additional speedup at width 25; the main speedup is rank pruning, not the active-list representation.
+
+The important validation is broad-vocabulary survival, not direct output quality. With the full corrected Wiki top-20k lexicon (154,155 trie states), width-25 rank pruning decodes row 0 in 6.20 s and row 7 in 16.00 s. Row 0 retains correct `назад 96–132`; row 7 retains correct acoustic homophone `эта 544–569` at the `это` interval (`это` and `эта` have identical MFA pronunciation). Relative to the prior exact broad diagnostic at about 90 s/row, this is roughly 5.6–14.5× faster depending on row while preserving the inspected correct arcs. These are research-prototype complexity measurements, not Pure Blood runtime performance claims.
+
+Direct broad output still contains many hallucinated words, so pruning is not an accuracy or OOV solution by itself. It is adopted only as a validated search-space reduction that makes further boundary/posterior experiments practical. Detailed command-level evidence is stored in `results/posterior-active-beam-pruning.txt`.

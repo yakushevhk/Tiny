@@ -4,7 +4,8 @@ import row_duration_scan_lib
 from test_residual_scoring import resid
 from test_posterior_scan_row0 import posterior_scores
 
-def build(sel,tag='xms2',per=3,topn=20,maxarcs=2500):
+def build(sel,tag='xms2',per=3,topn=20,maxarcs=None):
+ if maxarcs is None:maxarcs=int(os.environ.get('MAXARCS','500'))
  import glob
  fs=glob.glob(f'/tmp/canonpost-{sel}-k*-prior2.0-wip5-pdur1.0-hy0-hd0-rb1{tag}-ct.pkl')
  artpath=fs[0]
@@ -66,4 +67,5 @@ def build(sel,tag='xms2',per=3,topn=20,maxarcs=2500):
  for c in sorted(out,key=lambda c:c['residual'])[:20]:print(c['w'],c['a'],c['b'],round(c['residual'],1),'m',round(c['margin'],1))
  return obj
 if __name__=='__main__':
- for x in [int(z) for z in sys.argv[1:] or [0,7]]:build(x)
+ rows=[int(z) for z in (sys.argv[1:] or os.environ.get('SEL','0').split(','))]
+ for x in rows:build(x,tag=os.environ.get('TAG','xms2'))

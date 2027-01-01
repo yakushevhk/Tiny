@@ -1,0 +1,29 @@
+Controlled active-beam pruning diagnostic, 2026-01-01.
+Research Python/Numba prototype only; not a Pure Blood runtime performance claim.
+
+Configuration: canonical phone/phase posterior PCA32, PER=3, PDUR=1.0,
+K=4, start-diversity radius 3, rank-based contrastive beam, WIP=5,
+PRIOR=2.0, LMS=0, HARDDUR=0. Width is in contrastive-rank units.
+
+Controlled VOCABTOP1000 row 0:
+- unpruned earlier diagnostic: about 11.5 s decode.
+- width 20: correct target structure degraded/lost; not adopted.
+- width 25: 1.85 s, correct arcs retained (`назад 96-132`,
+  `сказал`/`сказано` competition around 285-329, `что` candidates).
+- width 30: 3.76 s, same qualitative correct-arc retention.
+- width 35: 3.2-3.9 s, same qualitative correct-arc retention.
+Active-child-list expansion is output-identical to full predecessor scan in
+this controlled test and slightly faster at width 25 (about 15%), but is not
+the main speedup; rank pruning is.
+
+Broad corrected Wiki top-20k lexicon (154,155 trie states):
+- row 0 width 25: 6.20 s; correct `назад 96-132` survives direct decoding.
+- row 7 width 25: 16.00 s; correct acoustic homophone `эта 544-569`
+  survives at the same interval as `это` (MFA pronunciation tie).
+- prior exact broad diagnostic was about 90 s/row. Width-25 pruning is
+  therefore roughly 5.6-14.5x faster depending on row, while preserving the
+  controlled correct arcs inspected here.
+
+Important limitation: direct output still contains many false broad words.
+Beam pruning is validated here only as a search complexity reduction that
+retains inspected correct arcs, not as an accuracy/OOV solution.

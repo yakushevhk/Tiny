@@ -461,6 +461,7 @@ def trie_beam_multistart(emi,fcost,lexcls,pred,startflag,termstate,termwid,wipar
  # and as filler-normalized local margins.
  S=len(lexcls);T=len(fcost);V=len(wiparr);INF=1e30
  pcost=np.full((S,K),INF,dtype=np.float32);pstart=np.full((S,K),-1,dtype=np.int16)
+ pactive=np.empty(S,dtype=np.int32);pnact=0
  pbase=np.full((S,K),INF,dtype=np.float32);ppred=np.full((S,K),-3,dtype=np.int16)
  endnow=np.full((T,V),INF,dtype=np.float32)
  marginnow=np.full((T,V),-INF,dtype=np.float32)
@@ -561,6 +562,7 @@ def trie_beam_multistart_occcap(emi,fcost,lexcls,pred,startflag,termstate,termwi
  # trailing silence merely because its continuous density is negative there.
  S=len(lexcls);T=len(fcost);V=len(wiparr);INF=1e30
  pcost=np.full((S,K),INF,dtype=np.float32);pstart=np.full((S,K),-1,dtype=np.int16)
+ pactive=np.empty(S,dtype=np.int32);pnact=0
  pbase=np.full((S,K),INF,dtype=np.float32);ppred=np.full((S,K),-3,dtype=np.int16);ppend=np.full((S,K),-1,dtype=np.int16);pocc=np.zeros((S,K),dtype=np.int16)
  endnow=np.full((T,V),INF,dtype=np.float32);marginnow=np.full((T,V),-INF,dtype=np.float32);startnow=np.full((T,V),-1,dtype=np.int16);margin2now=np.full((T,V),-INF,dtype=np.float32);start2now=np.full((T,V),-1,dtype=np.int16);predwidnow=np.full((T,V),-2,dtype=np.int16);predendnow=np.full((T,V),-1,dtype=np.int16);endstartnow=np.full((T,V),-1,dtype=np.int16)
  pref=np.empty(T+1,dtype=np.float32);acc=0.0;pref[0]=0.0
@@ -649,7 +651,7 @@ def insert_hyp_contrast(costs,starts,bases,preds,pends,occs,ranks,cost,start,bas
  costs[pos]=cost;starts[pos]=start;bases[pos]=base;preds[pos]=pred;pends[pos]=pend;occs[pos]=occ;ranks[pos]=rank
 
 @njit(cache=True)
-def trie_beam_multistart_phoneocc_contrast(emi,fcost,lexcls,pred,startflag,termstate,termwid,wiparr,fp,enter,exitp,emap,use_emap,advpen,occpen,durmean,durstd,durpen,durmin,durmax,K,statecap,depth,phcost,pdurscale):
+def trie_beam_multistart_phoneocc_contrast(emi,fcost,lexcls,pred,startflag,termstate,termwid,wiparr,fp,enter,exitp,emap,use_emap,advpen,occpen,durmean,durstd,durpen,durmin,durmax,K,statecap,depth,phcost,pdurscale,beamwidth,childptr,childflat,startlist):
  # Multistart beam with explicit canonical-phone occupancy. Unlike the endpoint
  # state cap prototype, occupancy survives the two endpoint phases of one phone and
  # is closed with an empirical duration cost when the next phone starts (and at
@@ -657,6 +659,7 @@ def trie_beam_multistart_phoneocc_contrast(emi,fcost,lexcls,pred,startflag,terms
  # but inside the shared-prefix finite-state search.
  S=len(lexcls);T=len(fcost);V=len(wiparr);INF=1e30;maxr=phcost.shape[1]-1
  pcost=np.full((S,K),INF,dtype=np.float32);pstart=np.full((S,K),-1,dtype=np.int16)
+ pactive=np.empty(S,dtype=np.int32);pnact=0
  pbase=np.full((S,K),INF,dtype=np.float32);ppred=np.full((S,K),-3,dtype=np.int16);ppend=np.full((S,K),-1,dtype=np.int16);pocc=np.zeros((S,K),dtype=np.int16);prank=np.full((S,K),INF,dtype=np.float32)
  endnow=np.full((T,V),INF,dtype=np.float32);marginnow=np.full((T,V),-INF,dtype=np.float32);startnow=np.full((T,V),-1,dtype=np.int16);margin2now=np.full((T,V),-INF,dtype=np.float32);start2now=np.full((T,V),-1,dtype=np.int16);predwidnow=np.full((T,V),-2,dtype=np.int16);predendnow=np.full((T,V),-1,dtype=np.int16);endstartnow=np.full((T,V),-1,dtype=np.int16)
  pref=np.empty(T+1,dtype=np.float32);acc=0.0;pref[0]=0.0
@@ -669,31 +672,55 @@ def trie_beam_multistart_phoneocc_contrast(emi,fcost,lexcls,pred,startflag,terms
   if t>0:ge=minend[t-1]
   base_start=fprev+exitp;ssrc=0
   if ge<base_start:base_start=ge;ssrc=1
-  # self-loop within same acoustic endpoint state and same canonical phone
-  for s in range(S):
-   ei=emap[s] if use_emap else s;ec=emi[ei,t]+occpen
-   for q in range(K):
-    if pstart[s,q]>=0 and pocc[s,q]<statecap*2:
-     insert_hyp_contrast(ncost[s],nstart[s],nbase[s],npred[s],npend[s],nocc[s],nrank[s],pcost[s,q]+ec,pstart[s,q],pbase[s,q],ppred[s,q],ppend[s,q],pocc[s,q]+1,K,pref,t)
-  # deterministic trie/prefix advancement; close phone only when depth changes
-  for s in range(S):
-   pi=pred[s]
-   if pi>=0:
-    ei=emap[s] if use_emap else s;base_ec=emi[ei,t]+occpen+advpen
-    for q in range(K):
-     if pstart[pi,q]<0:continue
-     if depth[s]==depth[pi]:
-      insert_hyp_contrast(ncost[s],nstart[s],nbase[s],npred[s],npend[s],nocc[s],nrank[s],pcost[pi,q]+base_ec,pstart[pi,q],pbase[pi,q],ppred[pi,q],ppend[pi,q],pocc[pi,q]+1,K,pref,t)
-     else:
-      rr=pocc[pi,q]
-      if rr>maxr:rr=maxr
-      closec=phcost[pi,rr]*pdurscale
-      insert_hyp_contrast(ncost[s],nstart[s],nbase[s],npred[s],npend[s],nocc[s],nrank[s],pcost[pi,q]+closec+base_ec,pstart[pi,q],pbase[pi,q],ppred[pi,q],ppend[pi,q],1,K,pref,t)
-  startpredid=np.int16(fillpred if ssrc==0 else minendwid[t-1] if t>0 else -2);startpend=np.int16(fillpend if ssrc==0 else t-1 if t>0 else -1)
-  for s in range(S):
-   if startflag[s]:
+  # self-loop within same acoustic endpoint state and same canonical phone.
+  # Beam-pruned decoding must not scan the whole trie for extensions: retain
+  # only active states and expand their explicit child lists.  Full-width
+  # fallback scans are kept when pruning is disabled.
+  if beamwidth>0:
+   for ai in range(pnact):
+    s=pactive[ai]
     ei=emap[s] if use_emap else s;ec=emi[ei,t]+occpen
-    insert_hyp_contrast(ncost[s],nstart[s],nbase[s],npred[s],npend[s],nocc[s],nrank[s],base_start+ec,t,base_start,startpredid,startpend,1,K,pref,t)
+    for q in range(K):
+     if pstart[s,q]>=0 and pocc[s,q]<statecap*2:
+      insert_hyp_contrast(ncost[s],nstart[s],nbase[s],npred[s],npend[s],nocc[s],nrank[s],pcost[s,q]+ec,pstart[s,q],pbase[s,q],ppred[s,q],ppend[s,q],pocc[s,q]+1,K,pref,t)
+   for ai in range(pnact):
+    pi=pactive[ai]
+    for ci in range(childptr[pi],childptr[pi+1]):
+     s=childflat[ci]
+     ei=emap[s] if use_emap else s;base_ec=emi[ei,t]+occpen+advpen
+     for q in range(K):
+      if pstart[pi,q]<0:continue
+      if depth[s]==depth[pi]:
+       insert_hyp_contrast(ncost[s],nstart[s],nbase[s],npred[s],npend[s],nocc[s],nrank[s],pcost[pi,q]+base_ec,pstart[pi,q],pbase[pi,q],ppred[pi,q],ppend[pi,q],pocc[pi,q]+1,K,pref,t)
+      else:
+       rr=pocc[pi,q]
+       if rr>maxr:rr=maxr
+       closec=phcost[pi,rr]*pdurscale
+       insert_hyp_contrast(ncost[s],nstart[s],nbase[s],npred[s],npend[s],nocc[s],nrank[s],pcost[pi,q]+closec+base_ec,pstart[pi,q],pbase[pi,q],ppred[pi,q],ppend[pi,q],1,K,pref,t)
+  else:
+   for s in range(S):
+    ei=emap[s] if use_emap else s;ec=emi[ei,t]+occpen
+    for q in range(K):
+     if pstart[s,q]>=0 and pocc[s,q]<statecap*2:
+      insert_hyp_contrast(ncost[s],nstart[s],nbase[s],npred[s],npend[s],nocc[s],nrank[s],pcost[s,q]+ec,pstart[s,q],pbase[s,q],ppred[s,q],ppend[s,q],pocc[s,q]+1,K,pref,t)
+   for s in range(S):
+    pi=pred[s]
+    if pi>=0:
+     ei=emap[s] if use_emap else s;base_ec=emi[ei,t]+occpen+advpen
+     for q in range(K):
+      if pstart[pi,q]<0:continue
+      if depth[s]==depth[pi]:
+       insert_hyp_contrast(ncost[s],nstart[s],nbase[s],npred[s],npend[s],nocc[s],nrank[s],pcost[pi,q]+base_ec,pstart[pi,q],pbase[pi,q],ppred[pi,q],ppend[pi,q],pocc[pi,q]+1,K,pref,t)
+      else:
+       rr=pocc[pi,q]
+       if rr>maxr:rr=maxr
+       closec=phcost[pi,rr]*pdurscale
+       insert_hyp_contrast(ncost[s],nstart[s],nbase[s],npred[s],npend[s],nocc[s],nrank[s],pcost[pi,q]+closec+base_ec,pstart[pi,q],pbase[pi,q],ppred[pi,q],ppend[pi,q],1,K,pref,t)
+  startpredid=np.int16(fillpred if ssrc==0 else minendwid[t-1] if t>0 else -2);startpend=np.int16(fillpend if ssrc==0 else t-1 if t>0 else -1)
+  for si in range(len(startlist)):
+   s=startlist[si]
+   ei=emap[s] if use_emap else s;ec=emi[ei,t]+occpen
+   insert_hyp_contrast(ncost[s],nstart[s],nbase[s],npred[s],npend[s],nocc[s],nrank[s],base_start+ec,t,base_start,startpredid,startpend,1,K,pref,t)
   fold=fprev;fc=fcost[t]+fp
   if ge+enter<fold:
    fnew=ge+enter+fc
@@ -722,6 +749,24 @@ def trie_beam_multistart_phoneocc_contrast(emi,fcost,lexcls,pred,startflag,terms
   for w in range(V):
    if endnow[t,w]<me:me=endnow[t,w];mw=w
   minend[t]=me;minendwid[t]=mw
+  if beamwidth>0:
+   bbest=INF
+   for s in range(S):
+    for q in range(K):
+     if nstart[s,q]>=0 and nrank[s,q]<bbest:bbest=nrank[s,q]
+   blim=bbest+beamwidth
+   for s in range(S):
+    for q in range(K):
+     if nstart[s,q]>=0 and nrank[s,q]>blim:
+      nstart[s,q]=-1;ncost[s,q]=INF
+  nactive=np.empty(S,dtype=np.int32);nna=0
+  for s in range(S):
+   has=False
+   for q in range(K):
+    if nstart[s,q]>=0:has=True
+   if has:
+    nactive[nna]=s;nna+=1
+  pactive=nactive;pnact=nna
   pcost=ncost;pstart=nstart;pbase=nbase;ppred=npred;ppend=npend;pocc=nocc;prank=nrank
  # Exact chain reconstruction using predecessor metadata captured at word start.
  final=fhist[T-1];fs=1;fw=-1;fv=INF
@@ -745,7 +790,7 @@ def trie_beam_multistart_phoneocc_contrast(emi,fcost,lexcls,pred,startflag,terms
  events.reverse()
  return fhist,endnow,marginnow,startnow,margin2now,start2now,minend,minendwid,predwidnow,predendnow,endstartnow,events,final
 
-def decode_trie_multistart_contrast_phoneocc_fc(emi,fc,lex,lm,wip=20.0,fp=0.0,enter=0.0,exitp=0.0,emap=None,advpen=0.0,occpen=0.0,durmean=None,durstd=None,durpen=0.0,durmin=None,durmax=None,K=2,statecap=24,phcost=None,pdurscale=0.25):
+def decode_trie_multistart_contrast_phoneocc_fc(emi,fc,lex,lm,wip=20.0,fp=0.0,enter=0.0,exitp=0.0,emap=None,advpen=0.0,occpen=0.0,durmean=None,durstd=None,durpen=0.0,durmin=None,durmax=None,K=2,statecap=24,phcost=None,pdurscale=0.25,beamwidth=0.0):
  V=len(lm['unigram'])
  if emap is None:em=np.arange(lex['nstates'],dtype=np.int64);use=False
  else:em=emap.astype(np.int64);use=True
@@ -755,4 +800,12 @@ def decode_trie_multistart_contrast_phoneocc_fc(emi,fc,lex,lm,wip=20.0,fp=0.0,en
  if durmin is None:durmin=np.zeros(V,dtype=np.float32)
  if durmax is None:durmax=np.full(V,10000.0,dtype=np.float32)
  if phcost is None:phcost=np.zeros((lex['nstates'],49),dtype=np.float32)
- return trie_beam_multistart_phoneocc_contrast(emi.astype(np.float32),fc.astype(np.float32),lex['cls'].astype(np.int64),lex['pred'].astype(np.int64),lex['startflag'].astype(np.int64),lex['termstate'].astype(np.int64),lex['termwid'].astype(np.int64),wiparr,float(fp),float(enter),float(exitp),em.astype(np.int64),use,float(advpen),float(occpen),np.asarray(durmean,dtype=np.float32),np.asarray(durstd,dtype=np.float32),float(durpen),np.asarray(durmin,dtype=np.float32),np.asarray(durmax,dtype=np.float32),int(K),int(statecap),lex['depth'].astype(np.int64),np.asarray(phcost,dtype=np.float32),float(pdurscale))
+ pr=lex['pred'].astype(np.int64);nn=len(pr);valid=pr>=0
+ cnt=np.bincount(pr[valid],minlength=nn)
+ childptr=np.zeros(nn+1,dtype=np.int32);childptr[1:]=np.cumsum(cnt)
+ childflat=np.empty(int(cnt.sum()),dtype=np.int32);pos=childptr[:-1].copy()
+ for si in range(nn):
+  pi=int(pr[si])
+  if pi>=0:childflat[pos[pi]]=si;pos[pi]+=1
+ startlist=np.where(lex['startflag'].astype(np.int64)>0)[0].astype(np.int32)
+ return trie_beam_multistart_phoneocc_contrast(emi.astype(np.float32),fc.astype(np.float32),lex['cls'].astype(np.int64),pr,lex['startflag'].astype(np.int64),lex['termstate'].astype(np.int64),lex['termwid'].astype(np.int64),wiparr,float(fp),float(enter),float(exitp),em.astype(np.int64),use,float(advpen),float(occpen),np.asarray(durmean,dtype=np.float32),np.asarray(durstd,dtype=np.float32),float(durpen),np.asarray(durmin,dtype=np.float32),np.asarray(durmax,dtype=np.float32),int(K),int(statecap),lex['depth'].astype(np.int64),np.asarray(phcost,dtype=np.float32),float(pdurscale),float(beamwidth),childptr,childflat,startlist)

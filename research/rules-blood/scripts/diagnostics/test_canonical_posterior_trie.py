@@ -38,8 +38,25 @@ def build_canonical_trie(vocab,entries,per=2):
  arr=lambda x,d=np.int32:np.array(x,dtype=d)
  return {'noderanges':noderanges,'cls':arr(cls),'typ':arr(typ),'node':arr(node),'phase':arr(phase),'pred':arr(pred),'startflag':arr(startflag),'termwid':arr(termwid),'termstate':arr(termstate),'depth':arr([depthd[n] for n in node]),'nstates':len(cls),'nnodes':len(nodes),'center':center,'entries':len(vocab)}
 
+def merge_long_posterior(P,names):
+ # Length-marked consonants are trained as acoustic variants, but the explicit
+ # pronunciation lexicon generally uses the unmarked canonical phone. Treat the
+ # marked/unmarked variants as one deterministic lexical class by max-pooling
+ # their calibrated discriminative scores. This is an explicit evidence merge,
+ # not a neural layer.
+ keys=[];idx=[]
+ for n in names:
+  k=str(n).replace('ː','')
+  if k not in keys:keys.append(k)
+  idx.append(keys.index(k))
+ out=np.full((P.shape[0],len(keys)),-1e9,dtype=np.float32)
+ for j,k in enumerate(idx):out[:,k]=np.maximum(out[:,k],P[:,j])
+ return out,keys
+
 def posterior_trie_inputs(Z,lex,model,prior=1.5,phaseaware=False):
- P=posterior_scores(Z,model);names=list(model['names']);pi={p:i for i,p in enumerate(names)}
+ P=posterior_scores(Z,model);names=list(model['names'])
+ if os.environ.get('MERGELONG','0')!='0':P,names=merge_long_posterior(P,names)
+ pi={p:i for i,p in enumerate(names)}
  if phaseaware and any('#p' in n for n in names):
   # first state uses p0; final endpoint uses the maximum available canonical phase for that phone.
   by={}
@@ -187,7 +204,7 @@ def main():
    if st>=0:margin[t,w]=(pref[t+1]-pref[st])-localcost[t,w]-float(os.environ.get('WIP','5'))
   print('events',[(vocab[w],a,b) for w,a,b in events],'final',final)
  else:
-  fh,endnow,margin,start,margin2,start2,minend,minendwid,predwid,predend,endstart,events,final=decode_trie_multistart_contrast_phoneocc_fc(emi,fc,lex,lm,wip=float(os.environ.get('WIP','5')),fp=float(os.environ.get('FP','0')),enter=float(os.environ.get('ENTER','0')),exitp=float(os.environ.get('EXITP','0')),emap=emap,occpen=float(os.environ.get('OCC','0')),durmean=dm,durstd=ds,durpen=float(os.environ.get('DPEN','0')),durmin=dmin,durmax=dmax,K=int(os.environ.get('K','2')),statecap=int(os.environ.get('SCAP','24')),phcost=phcost,pdurscale=float(os.environ.get('PDUR','0.25')))
+  fh,endnow,margin,start,margin2,start2,minend,minendwid,predwid,predend,endstart,events,final=decode_trie_multistart_contrast_phoneocc_fc(emi,fc,lex,lm,wip=float(os.environ.get('WIP','5')),fp=float(os.environ.get('FP','0')),enter=float(os.environ.get('ENTER','0')),exitp=float(os.environ.get('EXITP','0')),emap=emap,occpen=float(os.environ.get('OCC','0')),durmean=dm,durstd=ds,durpen=float(os.environ.get('DPEN','0')),durmin=dmin,durmax=dmax,K=int(os.environ.get('K','2')),statecap=int(os.environ.get('SCAP','24')),phcost=phcost,pdurscale=float(os.environ.get('PDUR','0.25')),beamwidth=float(os.environ.get('BEAMW','0')))
  if margin2 is None:margin2=np.full_like(margin,-np.inf);start2=np.full_like(start,-1)
  print('events',[(vocab[w],a,b) for w,a,b in events],'final',final)
  print('decode',time.time()-t0)
