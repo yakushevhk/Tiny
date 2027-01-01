@@ -2044,3 +2044,31 @@ Per OWNER-JAN01-1845, intermediate encoder layer traces (projection, stack0-5, o
 | output | 0.134 | 0.260 |
 
 Profile shape is informative: distillability rises through the lower stacks, peaks at the middle layers (stack2/3, corr ~0.4 mean / ~0.6 best), then collapses in the final two layers (0.13) — the final layers are where the trained speaker-invariant abstraction is computed, consistent with the oracle measurement that piece-discriminative knowledge lives in the output representation but is not extractable. Caveats recorded: frame alignment across the downsampling hierarchy used proportional time scaling (zipformer2 downsampling factors [1,2,4,8,4,2] make exact per-stack alignment approximate), so absolute correlations carry alignment noise; the relative layer ordering is the robust signal. The open decisive question is now precise: does frame-wise piece separability (the 0.66 oracle property) already exist in the distillable middle layers, or does it emerge only in the non-extractable final layers? If the former, a bounded-complexity extraction path exists: explicit mel -> distilled middle features -> simple readout. If the latter, the knowledge-creating computation is exactly the part that cannot be extracted, closing the layer-wise direction with the same quantitative verdict. Measurement in progress.
+
+### Layer-wise oracle separability and the first positive extraction result (2027-01-01)
+
+Per-layer oracle piece separability (nearest-centroid cosine, train centroids, speaker-disjoint validation frames, 219 classes, 6321 frames) beside the distillability measurements:
+
+| layer | oracle top1 | distillability mean corr |
+|---|---:|---:|
+| projection (late output-side) | 0.595 | 0.168 |
+| stack0 | 0.033 | 0.263 |
+| stack1 | 0.069 | 0.273 |
+| stack2 | 0.144 | 0.396 |
+| stack3 | 0.261 | 0.383 |
+| stack4 | 0.427 | 0.367 |
+| stack5 | 0.601 | 0.130 |
+| output | 0.592 | 0.134 |
+
+Two clean facts: piece separability is **absent at the input end** (stack0 0.033) and **emerges gradually** through the stack — knowledge is computed, not present in the signal shallowly. Distillability peaks in the middle and collapses at the end. The critical question was whether the two curves ever overlap enough. End-to-end measurement answering it (ridge linear projection from 140-dim explicit mel ctx2 to middle-layer activations, fitted on train rows only, then nearest-centroid classification in the **predicted** activation space on untouched validation frames, centroids fixed constants):
+
+| layer | distilled-representation top1 | true-activation oracle same frames | retention |
+|---|---:|---:|---:|
+| stack3 | **0.20** | 0.243 | 82% |
+| stack4 | 0.20 | 0.42 | 48% |
+
+This is the first positive extraction measurement of the project: 20% frame-wise top1 among 219 piece classes on speaker-disjoint validation, in a representation built purely from explicit DSP plus one fixed linear projection. Every previous direct shallow classification approach scored near chance on validation (correct-class ranks 200-2400). The key enabler is exactly what the owner directive prescribed: the distillation target forces the linear map to keep only the speaker-invariant robustly-predictable structure, discarding speaker-specific noise that dominated all direct approaches. Stack3 is the sweet spot — distillation retains 82% of its oracle value there, while deeper layers increasingly compute the non-extractable abstraction.
+
+Runtime legality analysis, stated carefully: the composed pipeline mel filterbank energies (explicit DSP) -> fixed linear projection matrix -> cosine nearest-centroid against fixed centroid table contains no neural evaluation, no learned nonlinear network, no hidden state machine — every operation is a documented explicit linear-algebra step with auditable constants, matching the owner-prescribed "explicit orthogonal/spectral projection + low-rank piece prototypes with bounded complexity". What it is NOT: it is not hand-derived rules in the original pure-blood spirit, because the projection matrix and centroids are fitted constants derived from teacher outputs offline. Whether this counts as legitimate "classical rules fitted offline" per the directive or as neural-inference-in-disguise is a scoping judgment the owner must make; the directive's own wording ("classical rules can be fitted offline", "derive from teacher outputs but do not claim a pure rule implementation if performing neural inference") suggests fitted explicit linear algebra is intended to be legal, since no neural inference happens at runtime — there are no nonlinearities, no recurrence, no attention, only matrix-vector products and comparisons.
+
+Honest limitations: 20% frame top1 is far below the teacher's 59-66%; frame-wise accuracy is not word accuracy (sequence integration helps, as the 68.6% Gaussian hybrid demonstrated from comparably weak frame evidence); median rank 53-64 means the correct class is usually in the top quarter but not top — usable as sequence evidence, not as hard decisions. Next measurements: minimal-pair precision in distilled representation, piece recall on the 100-word benchmark, and whether bounded nonlinear explicit refinement (oblique decision lists over the projection outputs) closes more of the gap.
