@@ -31,7 +31,7 @@ def main():
  modelpath=sys.argv[1] if len(sys.argv)>1 else '/tmp/cont-phonephase-posterior-pca32-cw0.pkl'
  src=sys.argv[2] if len(sys.argv)>2 else '/tmp/fleurs-cw22-frames-ctx2-off14-sref.pkl'
  out=sys.argv[3] if len(sys.argv)>3 else modelpath.replace('.pkl','-logtemp.pkl')
- t=time.time();model=pickle.load(open(modelpath,'rb'));pool=load_labels(src,True);names=list(model['names']);ni={n:i for i,n in enumerate(names)}
+ t=time.time();model=pickle.load(open(modelpath,'rb'));pool=load_labels(src,os.environ.get('PHASE','1')!='0');names=list(model['names']);ni={n:i for i,n in enumerate(names)}
  xs=[];ys=[]
  per=int(os.environ.get('PERCLASS','350'))
  for n in names:

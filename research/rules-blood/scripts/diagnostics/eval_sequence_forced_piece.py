@@ -36,7 +36,11 @@ def evalseq(row,pm,phstats,words,a,b,per=3,qhi='q80'):
  return best
 
 def main():
- row=row_duration_scan_lib.build_row(7,['что'])
+ try:
+  row=row_duration_scan_lib.build_row(7,['что'])
+ except Exception:
+  import piece_frontend
+  Z,_,_=piece_frontend.build_Z('/tmp/tiny-fleurs-validation/ru-0020-1622.wav');row={'Z':Z}
  pm=pickle.load(open(os.environ.get('POST','/tmp/cont-piecephaseblank-posterior-pca64-cw0-off22exactdur-logtemp.pkl'),'rb'))
  phstats=pickle.load(open(os.environ.get('DURSTATS','/tmp/fleurs-piece-duration-stats-exactdur.pkl'),'rb'))['phones']
  competitors=[['сша','джордж','буш'],['государства'],['государства','государства'],['международного'],['азербайджан','буш'],['аш','она','азербайджан','буш'],['буш'],['приветствовал'],['развития'],['области'],['является'],['поэтому'],['это'],['заявление']]

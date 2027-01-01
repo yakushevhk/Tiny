@@ -18,7 +18,12 @@ def _ctxslice_arr(x,cwin,cw,base=15):
 def sliced_mix_cost(Z,path):
  q=pickle.load(open(path,'rb'));base=15;cw=(Z.shape[1]//base)//2;src=(q['means'].shape[-1]//base)//2
  means=q['means'].astype(np.float32);variances=q['variances'].astype(np.float32)
- if src!=cw:means=_ctxslice_arr(means,src,cw,base);variances=_ctxslice_arr(variances,src,cw,base)
+ if means.shape[-1]!=Z.shape[1]:
+  base2=means.shape[-1]//(2*src+1) if (2*src+1)>0 else base
+  if base2*(2*cw+1)!=Z.shape[1] or means.shape[-1]%(2*src+1)!=0:return np.zeros(len(Z),dtype=np.float32)
+  means=_ctxslice_arr(means,src,cw,base2);variances=_ctxslice_arr(variances,src,cw,base2)
+  if means.shape[-1]!=Z.shape[1]:return np.zeros(len(Z),dtype=np.float32)
+ elif src!=cw:means=_ctxslice_arr(means,src,cw,base);variances=_ctxslice_arr(variances,src,cw,base)
  vv=np.maximum(variances,1e-5);d=Z[:,None,:].astype(np.float32)-means[None,:,:]
  ll=q['log_weights'].astype(np.float32)[None,:]-0.5*(np.log(vv).sum(axis=1)[None,:]+np.sum(d*d*(1/vv)[None,:,:],axis=2))
  return (-np.max(ll,axis=1)).astype(np.float32)

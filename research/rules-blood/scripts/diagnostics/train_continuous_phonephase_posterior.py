@@ -50,6 +50,7 @@ for st in range(0,N,chunk):
   if b<=st or a>=en:continue
   aa=max(a,st)-st;bb=min(b,en)-st;c=int(y[st+aa]);xty[:,c]+=Qw[aa:bb].sum(0)
  if st%200000==0:print('cov',st,'sec',time.time()-t0,flush=True)
+np.savez_compressed(os.environ.get('COVOUT','/tmp/posterior-cov.npz'),xtx=xtx,xty=xty,names=np.array(names))
 xtx.flat[::qdim+1]+=alpha;coef=np.linalg.solve(xtx,xty)
 # calibration on up to 1000 deterministic frames per class
 ixs=[]

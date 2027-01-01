@@ -23,8 +23,9 @@ def speech_segment_robust(feat,rel=float(os.environ.get("TRIMREL","1e-9")),pad=6
  return feat[a:b],a,b
 
 def uv_detail_robust(x):
- from msc_features import frames_from_pcm,cmvn
+ from msc_features import frames_from_pcm,cmvn,frames_mel_from_pcm
  raw=frames_from_pcm(x);tr,a,b=speech_segment_robust(raw)
+ trmel=frames_mel_from_pcm(x)[a:b] if os.environ.get('MELFEAT','0')!='0' else None
  if os.environ.get('SPEECHNORM','0')!='0':
   # Speech-anchored normalization: cepstral/energy statistics are estimated on
   # high-energy frames only, so silence-heavy rows do not shift the reference.
@@ -32,6 +33,14 @@ def uv_detail_robust(x):
   # noise-floor variance dominate the quadratic feature expansion.
   e0=tr[:,13].astype(float);thr=np.quantile(e0,float(os.environ.get('SNORMQ','0.6')));amask=e0>=thr
   if amask.sum()<8:amask=np.ones(len(tr),dtype=bool)
+ if os.environ.get('MELFEAT','0')!='0':
+  # log-mel filterbank frontend: 26 band energies speech-anchored normalized.
+  mel0=trmel[:,:26].astype(float);mu=mel0[amask].mean(0);sd=mel0[amask].std(0)+1e-6
+  mel=(mel0-mu)/sd
+  zc=trmel[:,27].astype(float)
+  e=(e0-e0[amask].mean())/(e0[amask].std()+1e-6);e=np.maximum(e,float(os.environ.get('SNORMFLOOR','-3')))
+  zc=(zc-zc[amask].mean())/(zc[amask].std()+1e-6);zc=np.maximum(zc,-3.0)
+  return np.concatenate([mel,(0.5*e)[:,None],(0.5*zc)[:,None]],axis=1),a,b
   cep0=tr[:,:13].astype(float);mu=cep0[amask].mean(0);sd=cep0[amask].std(0)+1e-6
   base=(cep0-mu)/sd
   w=np.array([1.0]*5+[0.55]*8);cep=base*w
@@ -46,7 +55,8 @@ def uv_detail_robust(x):
  return np.concatenate([cep,(0.5*e)[:,None],(0.5*zc)[:,None]],axis=1),a,b
 
 def ctx6(base):
- pad=np.pad(base,((2,2),(0,0)),mode='edge');return np.stack([np.concatenate([pad[i+j] for j in range(5)]) for i in range(len(base))],axis=0).astype(np.float32)
+ cw=int(os.environ.get('CTXW','2'))
+ pad=np.pad(base,((cw,cw),(0,0)),mode='edge');return np.stack([np.concatenate([pad[i+j] for j in range(2*cw+1)]) for i in range(len(base))],axis=0).astype(np.float32)
 
 def refine_phase_bounds(pa,pb,pc,sf):
  if pc<=1 or pb-pa<pc+1:return np.linspace(pa,pb,pc+1)

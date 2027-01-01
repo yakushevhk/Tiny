@@ -51,7 +51,11 @@ def evalseq(row,pm,phstats,words,a,b,per=3,qhi='q80',blankmode='none'):
  return best
 
 def main():
- row=row_duration_scan_lib.build_row(7,['что'])
+ try:
+  row=row_duration_scan_lib.build_row(7,['что'])
+ except Exception:
+  import piece_frontend
+  Z,_,_=piece_frontend.build_Z('/tmp/tiny-fleurs-validation/ru-0020-1622.wav');row={'Z':Z}
  pm=pickle.load(open(os.environ.get('POST','/tmp/cont-piecephaseblank-posterior-pca64-cw05-snorm-nogap-fh1.pkl'),'rb'))
  phstats=pickle.load(open(os.environ.get('DURSTATS','/tmp/fleurs-piece-duration-stats-exactdur-notrim-gapsplit.pkl'),'rb'))['phones']
  # blank unit duration stats measured from teacher internal blanks

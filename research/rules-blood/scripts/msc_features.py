@@ -57,6 +57,20 @@ def frames_from_pcm(x):
     cep=le@DCT.T
     return np.concatenate([cep,np.log(ms)[:,None],zc[:,None]],axis=1).astype(np.float64)
 
+def frames_mel_from_pcm(x):
+    """26-dim log-mel energies + log energy + zero-crossing rate, same framing as frames_from_pcm."""
+    x=np.asarray(x,dtype=np.float64)
+    if len(x)<FRAME_LEN:return np.zeros((0,BANDS+2))
+    y=np.empty_like(x);y[0]=x[0];y[1:]=x[1:]-PREEMPH*x[:-1]
+    nfr=1+(len(x)-FRAME_LEN)//HOP
+    idx=np.arange(nfr)[:,None]*HOP+np.arange(FRAME_LEN)[None,:]
+    fy=y[idx];raw=x[idx]
+    zc=np.mean(raw[:,1:]*raw[:,:-1]<0.0,axis=1)
+    ms=np.mean(raw*raw,axis=1)+1e-15
+    spec=np.abs(np.fft.rfft(fy*HAM[None,:],FFT_LEN,axis=1))**2
+    le=np.log(np.maximum(spec@MEL.T,1e-12))
+    return np.concatenate([le,np.log(ms)[:,None],zc[:,None]],axis=1).astype(np.float64)
+
 def speech_segment(feat,rel=0.08,pad=3,min_frames=4):
     if len(feat)==0:return feat,0,0
     e=feat[:,CEP]
