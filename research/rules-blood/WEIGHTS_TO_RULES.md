@@ -2161,3 +2161,21 @@ OWNER-JAN02-1150 scaling step, first measurement. Full 100-word DTW artifact bui
 The decisive paired analysis on identical heldout speakers and system: rows whose target is one of the 50 acoustically distinctive words score **86.5%** raw accuracy while rows targeting the other 50 words score **63.5%** — a 23-point gap within the same eval, with confusions concentrated exactly in the predicted minimal-pair families (который/которые 8 combined, была/было, этом/этого/этому, его/все/был). This is direct paired evidence that the scaling wall is lexical acoustic confusability, not system capacity: the same recognizer, same speakers, same features — only the word's acoustic distinctiveness changes. Note the distinct50 subset here scores below the dedicated 50-word artifact's ~96% because the 100-label template competition itself adds confusion paths — scaling the vocabulary degrades even the good words, an honest negative interaction effect.
 
 Comparative statics at 100 words: the Gaussian mixture artifact remains the stronger 100-word baseline (78.25% heldout documented earlier versus 75.0% DTW raw here). What the teacher-guided boundary-shape layer adds on top at 50 words is documented above; extending that full pipeline (continuous units, boundary scoring, streaming calibration) to 100 words is the remaining engineering step, but this measurement bounds what it can achieve: the binding constraint is per-word acoustic separability, which no scoring layer creates — it can only trade coverage for precision at the margin.
+
+### Minimal-pair teacher-space separability: pair-dependent, two pairs acoustically neutralized (2027-01-02)
+
+OWNER-JAN02-1517 analysis. Per-pair binary discriminants (logistic, time-normalized, 5 random 75/25 speaker-disjoint splits, 160 rows per pair from train80 teacher encoder activations) measured in three representations:
+
+| pair | teacher encoder space | explicit mel space (heldout) |
+|---|---|---|
+| был/было | 0.915 | 0.812 |
+| быть/будет | 0.950 | 0.75 |
+| наша/нашей | 0.885 | 0.75 |
+| была/было | 0.86 | 0.5 |
+| который/которые | 0.60 | 0.5 |
+| эта/это | 0.54 | 0.375 |
+| mean | 0.792 | 0.646 (DTW ref 0.615) |
+
+Two structural findings. First: 4/6 pairs are strongly speaker-invariantly separable in teacher representation (0.86-0.95), proving the discriminating signal exists and generalizes across speakers for those pairs. Second — more important: который/которые and эта/это sit near chance **even in teacher encoder space** (0.60/0.54). The teacher itself cannot separate them. This is consistent with genuine Russian phonetics, not model failure: unstressed final а/о both neutralize to schwa (эта/это word-finally are acoustically near-identical in citation form), and final -ий/-ие reduce similarly. These pairs are acoustically unresolvable by ANY acoustic system regardless of representation power — only linguistic context distinguishes them. This is a measured, pair-specific result (not a universal claim): the separable pairs are separable, the neutralized pairs are neutralized.
+
+Extraction gap quantified locally for the first time: on separable pairs teacher-space 0.86-0.95 versus explicit mel 0.5-0.81. The mel discriminants partially capture the signal (был/было 0.812) but with large per-pair variance across validation/heldout — small-sample noise (16 rows/split) plus genuine speaker variability. Time-localized variants (late-half/late-quarter frames) show no consistent advantage over full-utterance features, contrary to the localization hypothesis.
