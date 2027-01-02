@@ -2179,3 +2179,19 @@ OWNER-JAN02-1517 analysis. Per-pair binary discriminants (logistic, time-normali
 Two structural findings. First: 4/6 pairs are strongly speaker-invariantly separable in teacher representation (0.86-0.95), proving the discriminating signal exists and generalizes across speakers for those pairs. Second — more important: который/которые and эта/это sit near chance **even in teacher encoder space** (0.60/0.54). The teacher itself cannot separate them. This is consistent with genuine Russian phonetics, not model failure: unstressed final а/о both neutralize to schwa (эта/это word-finally are acoustically near-identical in citation form), and final -ий/-ие reduce similarly. These pairs are acoustically unresolvable by ANY acoustic system regardless of representation power — only linguistic context distinguishes them. This is a measured, pair-specific result (not a universal claim): the separable pairs are separable, the neutralized pairs are neutralized.
 
 Extraction gap quantified locally for the first time: on separable pairs teacher-space 0.86-0.95 versus explicit mel 0.5-0.81. The mel discriminants partially capture the signal (был/было 0.812) but with large per-pair variance across validation/heldout — small-sample noise (16 rows/split) plus genuine speaker variability. Time-localized variants (late-half/late-quarter frames) show no consistent advantage over full-utterance features, contrary to the localization hypothesis.
+
+### Distilled-space minimal-pair discriminants: paired negative, extraction gap confirmed locally (2027-01-02)
+
+Controlled continuation of the minimal-pair analysis with the owner-authorized legal runtime path (explicit mel → fixed ridge projection → distilled teacher space, same frontend/projection constants as the positive frame-classification result). Identical protocol, paired against teacher-space and raw-mel baselines:
+
+| pair | teacher-space train-split | distilled train-split | distilled validation | distilled heldout |
+|---|---|---|---|---|
+| был/было | 0.915 | 0.775 | 0.688 | 0.812 |
+| быть/будет | 0.950 | 0.810 | 0.812 | 0.688 |
+| была/было | 0.86 | 0.625 | 0.812 | 0.688 |
+| наша/нашей | 0.885 | 0.645 | 0.688 | 0.625 |
+| который/которые | 0.60 | 0.560 | 0.438 | 0.438 |
+| эта/это | 0.54 | 0.485 | 0.500 | 0.438 |
+| mean | 0.792 | 0.65 | 0.656 | 0.615 |
+
+Reference: explicit raw mel heldout 0.646, DTW 0.615. The distilled projection does not improve minimal-pair discrimination anywhere — mean heldout 0.615 exactly at DTW level, below raw mel. This closes the local extraction question with the same signature as every previous measurement: the ridge projection retains piece-identity invariance (positive frame classification result) but destroys the fine spectro-temporal detail that instance discrimination needs, and the remaining teacher signal (the 0.65→0.792 gap) is precisely the part not linearly extractable. The two neutralized pairs stay at chance in every representation, as they must — the information is acoustically absent. Practical conclusion for the runtime: per-pair specialist discriminants cannot beat the DTW baseline through the distilled path; the mel-space specialists show pair-specific promise only on был/было-type cases (0.812) with high variance — insufficient evidence for integration without larger per-pair evaluation samples, which the current corpus cannot supply (8 validation + 8 heldout rows per pair-word).
