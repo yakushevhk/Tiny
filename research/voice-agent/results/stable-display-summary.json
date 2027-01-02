@@ -1,0 +1,47 @@
+{
+  "note": "screening transient display policy; stable means only presentation is filtered, not recognition certainty",
+  "rows": [
+    {
+      "mode": "open",
+      "wer": 0.16333333333333333,
+      "ttfp_onset_p50": 0.13431622982025146,
+      "ttfp_onset_p95": 0.25839407396316527,
+      "ttfsw_onset_p50": 0.2684917497634888,
+      "ttfsw_onset_p95": 0.4999837398529053,
+      "ttfa_p50": 0.19416628837585392,
+      "ttfa_p95": 0.3519191484451294,
+      "partials_mean": 20.2,
+      "partial_edit_mean": 3.2939154870420855,
+      "revision_per_audio_minute_mean": 644.6215728032995,
+      "overflow_rows": 0
+    },
+    {
+      "mode": "stable",
+      "wer": 0.16333333333333333,
+      "ttfp_onset_p50": 0.3195159292221069,
+      "ttfp_onset_p95": 0.5776987075805664,
+      "ttfsw_onset_p50": 0.33077810764312743,
+      "ttfsw_onset_p95": 0.5776987075805664,
+      "ttfa_p50": 0.21210573673248234,
+      "ttfa_p95": 0.26003833818435657,
+      "partials_mean": 11.5,
+      "partial_edit_mean": 2.757874902874903,
+      "revision_per_audio_minute_mean": 293.00785540999016,
+      "overflow_rows": 0
+    },
+    {
+      "mode": "hidetail",
+      "wer": 0.16333333333333333,
+      "ttfp_onset_p50": 0.3241854763031006,
+      "ttfp_onset_p95": 0.5776771187782288,
+      "ttfsw_onset_p50": 0.34144866943359375,
+      "ttfsw_onset_p95": 0.5776771187782288,
+      "ttfa_p50": 0.22929365158080994,
+      "ttfa_p95": 0.3080251206398009,
+      "partials_mean": 11.75,
+      "partial_edit_mean": 2.6353318903318903,
+      "revision_per_audio_minute_mean": 285.81261870520484,
+      "overflow_rows": 0
+    }
+  ]
+}

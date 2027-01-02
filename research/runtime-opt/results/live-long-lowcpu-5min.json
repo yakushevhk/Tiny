@@ -1,0 +1,198 @@
+{
+  "audio": "/tmp/tiny-forensic-5min.flac",
+  "low_cpu": true,
+  "simulated_input": true,
+  "not_microphone": true,
+  "wall_s": 306.0114679336548,
+  "done": {
+    "type": "done",
+    "request": 1,
+    "audio": 305.82742,
+    "elapsed": 305.9056,
+    "realtime_factor": 0.9997444,
+    "cancelled": false,
+    "_t": 1798624697.0480278
+  },
+  "audio_s": 305.82742,
+  "cpu_s": 122.25,
+  "cpu_percent_avg": 39.94948320907522,
+  "peak_rss_kib": 98624,
+  "end_rss_kib": 82832,
+  "peak_threads": 7,
+  "partial_events": 507,
+  "commit_events": 50,
+  "replace_events": 1,
+  "eou_events": 50,
+  "overflow_events": 0,
+  "stderr": "",
+  "samples": [
+    {
+      "rss_kib": 62520,
+      "threads": 4,
+      "ticks": 34,
+      "wall": 0.05095267295837402
+    },
+    {
+      "rss_kib": 91048,
+      "threads": 7,
+      "ticks": 391,
+      "wall": 11.133192777633667
+    },
+    {
+      "rss_kib": 91952,
+      "threads": 7,
+      "ticks": 750,
+      "wall": 22.210734605789185
+    },
+    {
+      "rss_kib": 89700,
+      "threads": 7,
+      "ticks": 1205,
+      "wall": 33.29368758201599
+    },
+    {
+      "rss_kib": 91212,
+      "threads": 7,
+      "ticks": 1610,
+      "wall": 44.371198892593384
+    },
+    {
+      "rss_kib": 95004,
+      "threads": 7,
+      "ticks": 2044,
+      "wall": 55.456040143966675
+    },
+    {
+      "rss_kib": 88544,
+      "threads": 7,
+      "ticks": 2440,
+      "wall": 66.53590893745422
+    },
+    {
+      "rss_kib": 90320,
+      "threads": 7,
+      "ticks": 2885,
+      "wall": 77.63390159606934
+    },
+    {
+      "rss_kib": 95324,
+      "threads": 7,
+      "ticks": 3269,
+      "wall": 88.7140212059021
+    },
+    {
+      "rss_kib": 90784,
+      "threads": 7,
+      "ticks": 3667,
+      "wall": 99.80372714996338
+    },
+    {
+      "rss_kib": 96092,
+      "threads": 7,
+      "ticks": 4108,
+      "wall": 110.900315284729
+    },
+    {
+      "rss_kib": 90548,
+      "threads": 7,
+      "ticks": 4622,
+      "wall": 122.00784683227539
+    },
+    {
+      "rss_kib": 95948,
+      "threads": 7,
+      "ticks": 5198,
+      "wall": 133.12859773635864
+    },
+    {
+      "rss_kib": 88288,
+      "threads": 7,
+      "ticks": 5818,
+      "wall": 144.26874542236328
+    },
+    {
+      "rss_kib": 93468,
+      "threads": 7,
+      "ticks": 6235,
+      "wall": 155.36848735809326
+    },
+    {
+      "rss_kib": 89956,
+      "threads": 7,
+      "ticks": 6634,
+      "wall": 166.46274590492249
+    },
+    {
+      "rss_kib": 92852,
+      "threads": 7,
+      "ticks": 7184,
+      "wall": 177.57575154304504
+    },
+    {
+      "rss_kib": 87976,
+      "threads": 7,
+      "ticks": 7615,
+      "wall": 188.6966781616211
+    },
+    {
+      "rss_kib": 95568,
+      "threads": 7,
+      "ticks": 8253,
+      "wall": 199.85323119163513
+    },
+    {
+      "rss_kib": 94960,
+      "threads": 7,
+      "ticks": 8793,
+      "wall": 210.98951363563538
+    },
+    {
+      "rss_kib": 93744,
+      "threads": 7,
+      "ticks": 9213,
+      "wall": 222.1024932861328
+    },
+    {
+      "rss_kib": 91368,
+      "threads": 7,
+      "ticks": 9627,
+      "wall": 233.2206108570099
+    },
+    {
+      "rss_kib": 88380,
+      "threads": 7,
+      "ticks": 10092,
+      "wall": 244.34306621551514
+    },
+    {
+      "rss_kib": 88896,
+      "threads": 7,
+      "ticks": 10423,
+      "wall": 255.45693135261536
+    },
+    {
+      "rss_kib": 95512,
+      "threads": 7,
+      "ticks": 10807,
+      "wall": 266.5812976360321
+    },
+    {
+      "rss_kib": 92588,
+      "threads": 7,
+      "ticks": 11206,
+      "wall": 277.6879777908325
+    },
+    {
+      "rss_kib": 90348,
+      "threads": 7,
+      "ticks": 11616,
+      "wall": 288.8137192726135
+    },
+    {
+      "rss_kib": 93296,
+      "threads": 7,
+      "ticks": 12029,
+      "wall": 299.9335227012634
+    }
+  ]
+}

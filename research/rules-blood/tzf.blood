@@ -1,0 +1,177 @@
+namespace tiny_rules
+
+pub struct TensorInfo {
+    pub name: str = ""
+    pub integer: bool = false
+    pub dims: Vec<u64> = []
+    pub bits: u64 = 0u64
+    pub group: u64 = 0u64
+    pub scale_type: u64 = 0u64
+    pub row_padded: u64 = 0u64
+    pub raw_offset: u64 = 0u64
+    pub raw_len: u64 = 0u64
+    pub scale_offset: u64 = 0u64
+    pub scale_len: u64 = 0u64
+}
+
+pub struct TzfInfo {
+    pub magic: str = ""
+    pub numeric_settings: u64 = 0u64
+    pub text_settings: u64 = 0u64
+    pub tensors: Vec<TensorInfo> = []
+    pub pieces: u64 = 0u64
+    pub end_offset: u64 = 0u64
+}
+
+fn reader_text(mut r: std.bytes.Reader) -> Option<str> {
+    let n = r.u16_le()?.to_u64()
+    let b = r.take(n)?
+    .Some(std.text.from_utf8_lossy(b))
+}
+
+fn align4(mut r: std.bytes.Reader) -> Option<()> {
+    let n = (4u64 - r.pos() % 4u64) % 4u64
+    r.skip(n)?
+    .Some(())
+}
+
+fn product(xs: Vec<u64>) -> u64 {
+    let out = 1u64
+    for x in xs { out *= x }
+    out
+}
+
+pub fn parse_tzf(data: [u8]) -> Option<TzfInfo> {
+    let r = std.bytes.Reader.new(data)
+    let magic_bytes = r.take(4u64)?
+    let magic = std.text.from_utf8_lossy(magic_bytes)
+    if !(magic == "TZF1" || magic == "TZF2" || magic == "TZF3" || magic == "TZF4" || magic == "TZF5" || magic == "TZF6" || magic == "TZF7") { return .None }
+    let numeric_count = r.u32_le()?.to_u64()
+    for _ in 0u64..numeric_count {
+        let _key = reader_text(mut r)?
+        let _value = r.u32_le()?
+    }
+    let text_count = if magic == "TZF1" || magic == "TZF2" { 0u64 } else { r.u32_le()?.to_u64() }
+    for _ in 0u64..text_count {
+        let _key = reader_text(mut r)?
+        let _value = reader_text(mut r)?
+    }
+    let tensor_count = r.u32_le()?.to_u64()
+    let tensors: Vec<TensorInfo> = []
+    for _ in 0u64..tensor_count {
+        let name = reader_text(mut r)?
+        let integer = if magic == "TZF1" { false } else { r.u8()? != 0u8 }
+        let nd = r.u8()?.to_u64()
+        let dims: Vec<u64> = []
+        for _ in 0u64..nd { dims.push(r.u32_le()?.to_u64()) }
+        let values = product(dims)
+        let info = TensorInfo { name: move name, integer, dims: move dims }
+        if integer {
+            info.bits = r.u8()?.to_u64()
+            info.group = r.u32_le()?.to_u64()
+            info.scale_type = r.u8()?.to_u64()
+            if info.group == 0u64 || !(info.bits == 4u64 || info.bits == 8u64) || values == 0u64 { return .None }
+            align4(mut r)?
+            let rows = info.dims[0u64]
+            let flat = values / rows
+            let groups = (flat + info.group - 1u64) / info.group
+            let row = groups * info.group
+            let total = rows * row
+            info.row_padded = row
+            info.raw_len = if info.bits == 8u64 { total } else { (total + 1u64) / 2u64 }
+            info.raw_offset = r.pos()
+            r.skip(info.raw_len)?
+            align4(mut r)?
+            let scale_count = total / info.group
+            info.scale_len = scale_count * if info.scale_type == 1u64 { 2u64 } else { 4u64 }
+            info.scale_offset = r.pos()
+            r.skip(info.scale_len)?
+        } else {
+            align4(mut r)?
+            info.raw_offset = r.pos()
+            info.raw_len = values * 4u64
+            r.skip(info.raw_len)?
+        }
+        tensors.push(move info)
+    }
+    let pieces = r.u32_le()?.to_u64()
+    for _ in 0u64..pieces {
+        let _piece = reader_text(mut r)?
+    }
+    .Some(TzfInfo { magic, numeric_settings: numeric_count, text_settings: text_count, tensors: move tensors, pieces, end_offset: r.pos() })
+}
+
+pub fn tensor_values(t: TensorInfo) -> u64 {
+    product(t.dims)
+}
+
+pub fn integer_tensor_count(info: TzfInfo) -> u64 {
+    let n = 0u64
+    for t in info.tensors { if t.integer { n += 1u64 } }
+    n
+}
+
+pub fn logical_value_count(info: TzfInfo) -> u64 {
+    let n = 0u64
+    for t in info.tensors { n += tensor_values(t) }
+    n
+}
+
+pub fn stored_byte_count(info: TzfInfo) -> u64 {
+    let n = 0u64
+    for t in info.tensors { n += t.raw_len + t.scale_len }
+    n
+}
+
+fn synthetic_tzf3() -> Vec<u8> {
+    let b: Vec<u8> = []
+    b.push_bytes(b"TZF3")
+    b.push_u32_le(0u32) // numeric settings
+    b.push_u32_le(0u32) // text settings
+    b.push_u32_le(1u32) // tensor count
+    b.push_u16_le(1u16)
+    b.push_byte(116u8) // name "t"
+    b.push_byte(1u8) // integer
+    b.push_byte(2u8) // nd
+    b.push_u32_le(1u32)
+    b.push_u32_le(4u32)
+    b.push_byte(8u8)
+    b.push_u32_le(4u32)
+    b.push_byte(0u8)
+    while b.len() % 4u64 != 0u64 { b.push_byte(0u8) }
+    b.push_byte(255u8)
+    b.push_byte(2u8)
+    b.push_byte(0u8)
+    b.push_byte(0u8)
+    while b.len() % 4u64 != 0u64 { b.push_byte(0u8) }
+    b.push_u32_le(1065353216u32) // f32 scale 1.0
+    b.push_u32_le(0u32) // piece count
+    move b
+}
+
+test "parses minimal synthetic tzf3 header" {
+    let got = parse_tzf(synthetic_tzf3())
+    assert got is .Some(_)
+    let .Some(x) = got else { return }
+    assert x.magic == "TZF3"
+    assert x.tensors.len() == 1u64
+    assert x.tensors[0u64].integer
+    assert tensor_values(x.tensors[0u64]) == 4u64
+}
+
+test "rejects non tzf bytes" {
+    assert parse_tzf(b"nope") is .None
+}
+
+test "rejects truncated tensor payload" {
+    let b = synthetic_tzf3()
+    let _ = b.pop()?
+    assert parse_tzf(b) is .None
+}
+
+test "counts explicit tensor inventory" {
+    let assert .Some(x) = parse_tzf(synthetic_tzf3())
+    assert integer_tensor_count(x) == 1u64
+    assert logical_value_count(x) == 4u64
+    assert stored_byte_count(x) == 8u64
+}

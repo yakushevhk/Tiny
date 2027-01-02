@@ -1,0 +1,167 @@
+{
+  "generated_by": "research/model-forensics/scripts/profile_runtime.py",
+  "bridge": "/home/ubuntu/repos/Tiny/bridge/target/release/tiny-bridge",
+  "models": "/home/ubuntu/repos/Tiny/models",
+  "static_model_file_bytes": 38257705,
+  "static_aux_file_bytes": 3013139,
+  "cold_cache_note": "cold rows use POSIX_FADV_DONTNEED on the three model files before spawn; this is a best-effort page-cache eviction, not a hardware cold boot",
+  "cold_loads": [
+    {
+      "ok": true,
+      "evict_requested": true,
+      "evict_posix_fadvise_ok": true,
+      "spawn_to_loaded_wall_s": 0.5639605522155762,
+      "load_request_to_loaded_wall_s": 0.5588779449462891,
+      "rss_after_loaded_kib": 59944,
+      "peak_rss_during_load_kib": 59560,
+      "threads_after_loaded": 2,
+      "stderr": ""
+    },
+    {
+      "ok": true,
+      "evict_requested": true,
+      "evict_posix_fadvise_ok": true,
+      "spawn_to_loaded_wall_s": 0.5392498970031738,
+      "load_request_to_loaded_wall_s": 0.5337986946105957,
+      "rss_after_loaded_kib": 59912,
+      "peak_rss_during_load_kib": 61492,
+      "threads_after_loaded": 2,
+      "stderr": ""
+    },
+    {
+      "ok": true,
+      "evict_requested": true,
+      "evict_posix_fadvise_ok": true,
+      "spawn_to_loaded_wall_s": 0.3680884838104248,
+      "load_request_to_loaded_wall_s": 0.3630063533782959,
+      "rss_after_loaded_kib": 59856,
+      "peak_rss_during_load_kib": 60000,
+      "threads_after_loaded": 2,
+      "stderr": ""
+    }
+  ],
+  "warm_loads": [
+    {
+      "ok": true,
+      "evict_requested": false,
+      "evict_posix_fadvise_ok": false,
+      "spawn_to_loaded_wall_s": 0.3485114574432373,
+      "load_request_to_loaded_wall_s": 0.34343814849853516,
+      "rss_after_loaded_kib": 59812,
+      "peak_rss_during_load_kib": 59856,
+      "threads_after_loaded": 2,
+      "stderr": ""
+    },
+    {
+      "ok": true,
+      "evict_requested": false,
+      "evict_posix_fadvise_ok": false,
+      "spawn_to_loaded_wall_s": 0.4007084369659424,
+      "load_request_to_loaded_wall_s": 0.3956460952758789,
+      "rss_after_loaded_kib": 59856,
+      "peak_rss_during_load_kib": 59856,
+      "threads_after_loaded": 2,
+      "stderr": ""
+    },
+    {
+      "ok": true,
+      "evict_requested": false,
+      "evict_posix_fadvise_ok": false,
+      "spawn_to_loaded_wall_s": 0.5508031845092773,
+      "load_request_to_loaded_wall_s": 0.5457432270050049,
+      "rss_after_loaded_kib": 59876,
+      "peak_rss_during_load_kib": 61584,
+      "threads_after_loaded": 2,
+      "stderr": ""
+    },
+    {
+      "ok": true,
+      "evict_requested": false,
+      "evict_posix_fadvise_ok": false,
+      "spawn_to_loaded_wall_s": 0.5076863765716553,
+      "load_request_to_loaded_wall_s": 0.5025680065155029,
+      "rss_after_loaded_kib": 59856,
+      "peak_rss_during_load_kib": 59856,
+      "threads_after_loaded": 2,
+      "stderr": ""
+    },
+    {
+      "ok": true,
+      "evict_requested": false,
+      "evict_posix_fadvise_ok": false,
+      "spawn_to_loaded_wall_s": 0.5756895542144775,
+      "load_request_to_loaded_wall_s": 0.5706095695495605,
+      "rss_after_loaded_kib": 59944,
+      "peak_rss_during_load_kib": 62100,
+      "threads_after_loaded": 2,
+      "stderr": ""
+    }
+  ],
+  "cold_load_summary": {
+    "n": 3,
+    "mean": 0.48522766431172687,
+    "p50": 0.5337986946105957,
+    "p95": 0.5563700199127197,
+    "min": 0.3630063533782959,
+    "max": 0.5588779449462891
+  },
+  "warm_load_summary": {
+    "n": 5,
+    "mean": 0.4716010093688965,
+    "p50": 0.5025680065155029,
+    "p95": 0.5656363010406494,
+    "min": 0.34343814849853516,
+    "max": 0.5706095695495605
+  },
+  "warm_rss_after_load_summary": {
+    "n": 5,
+    "mean": 59868.8,
+    "p50": 59856.0,
+    "p95": 59930.4,
+    "min": 59812,
+    "max": 59944
+  },
+  "file_inference_fixture": {
+    "ok": true,
+    "audio": "/home/ubuntu/repos/Tiny/fixtures/piper-ru-paragraphs.flac",
+    "beam": 4,
+    "wall_s": 1.1188747882843018,
+    "done_event": {
+      "type": "done",
+      "request": 91,
+      "audio": 30.582,
+      "elapsed": 1.1104614,
+      "realtime_factor": 27.539906,
+      "cancelled": false
+    },
+    "audio_seconds": 30.582,
+    "process_cpu_s_estimate": 2.31,
+    "process_cpu_percent_of_one_core_estimate": 206.45741813006495,
+    "peak_rss_kib": 84320,
+    "max_threads": 6,
+    "stderr_tail": ""
+  },
+  "perf_file_inference": {
+    "ok": true,
+    "audio": "/tmp/tiny-forensic-5min.flac",
+    "beam": 4,
+    "wall_s": 11.890338659286499,
+    "done_event": {
+      "type": "done",
+      "request": 91,
+      "audio": 305.82,
+      "elapsed": 11.876679,
+      "realtime_factor": 25.749622,
+      "cancelled": false
+    },
+    "audio_seconds": 305.82,
+    "process_cpu_s_estimate": null,
+    "process_cpu_percent_of_one_core_estimate": null,
+    "peak_rss_kib": null,
+    "max_threads": null,
+    "stderr_tail": "Couldn't record kernel reference relocation symbol\nSymbol resolution may be skewed if relocation was used (e.g. kexec).\nCheck /proc/kallsyms permission or run as root.\n",
+    "resource_note": "RSS/CPU/thread fields are null here because the sampled pid was perf(1); use file_inference_fixture for non-perf coarse resource evidence"
+  },
+  "perf_report_path": "/home/ubuntu/repos/Tiny/research/model-forensics/results/tiny-bridge-perf-report.txt",
+  "perf_note": "perf record temporarily set kernel.perf_event_paranoid=1 and restored the prior value; symbols are userspace Rust symbols because the release binary is not stripped"
+}

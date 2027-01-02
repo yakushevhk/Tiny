@@ -1,0 +1,117 @@
+namespace tiny_rules
+
+pub struct Pcm16 {
+    pub sample_rate: u64 = 0u64
+    pub samples: Vec<i64> = []
+}
+
+@derive(Copy)
+pub struct FrameFeatures {
+    pub start_sample: u64 = 0u64
+    pub mean_square: f64 = 0.0
+    pub zero_crossings: u64 = 0u64
+}
+
+fn slice_eq(data: [u8], at: u64, text: str) -> bool {
+    if at + text.len() > data.len() { return false }
+    for i in 0u64..text.len() {
+        if data[at + i] != text.byte(i) { return false }
+    }
+    true
+}
+
+pub fn parse_wav_pcm16(data: [u8]) -> Option<Pcm16> {
+    if data.len() < 44u64 { return .None }
+    if !slice_eq(data, 0u64, "RIFF") || !slice_eq(data, 8u64, "WAVE") { return .None }
+    let pos = 12u64
+    let audio_format = 0u64
+    let channels = 0u64
+    let rate = 0u64
+    let bits = 0u64
+    let samples: Vec<i64> = []
+    while pos + 8u64 <= data.len() {
+        let r = std.bytes.Reader.new(data[pos..])
+        let tag = r.take(4u64)?
+        let size = r.u32_le()?.to_u64()
+        let payload = pos + 8u64
+        if payload + size > data.len() { return .None }
+        if std.text.from_utf8_lossy(tag) == "fmt " {
+            let f = std.bytes.Reader.new(data[payload..payload + size])
+            audio_format = f.u16_le()?.to_u64()
+            channels = f.u16_le()?.to_u64()
+            rate = f.u32_le()?.to_u64()
+            let _byte_rate = f.u32_le()?
+            let _align = f.u16_le()?
+            bits = f.u16_le()?.to_u64()
+        }
+        if std.text.from_utf8_lossy(tag) == "data" {
+            if audio_format != 1u64 || channels != 1u64 || bits != 16u64 || rate == 0u64 { return .None }
+            let d = std.bytes.Reader.new(data[payload..payload + size])
+            while d.remaining() >= 2u64 {
+                let x = d.u16_le()?.to_u64()
+                samples.push(if x >= 32768u64 { x.to_i64() - 65536i64 } else { x.to_i64() })
+            }
+        }
+        pos = payload + size + size % 2u64
+    }
+    if samples.is_empty() || rate == 0u64 { return .None }
+    .Some(Pcm16 { sample_rate: rate, samples: move samples })
+}
+
+pub fn frame_features(samples: Vec<i64>, start: u64, len: u64) -> Option<FrameFeatures> {
+    if len == 0u64 || start + len > samples.len() { return .None }
+    let sum = 0.0
+    let zc = 0u64
+    let prev = samples[start]
+    for i in start..start + len {
+        let x = samples[i].to_f64() / 32768.0
+        sum += x * x
+        let cur = samples[i]
+        if i > start && ((cur >= 0i64 && prev < 0i64) || (cur < 0i64 && prev >= 0i64)) { zc += 1u64 }
+        prev = cur
+    }
+    .Some(FrameFeatures { start_sample: start, mean_square: sum / len.to_f64(), zero_crossings: zc })
+}
+
+pub fn voiced_by_energy(frame: FrameFeatures, threshold: f64) -> bool {
+    frame.mean_square >= threshold
+}
+
+fn wav_fixture() -> Vec<u8> {
+    let b: Vec<u8> = []
+    b.push_bytes(b"RIFF")
+    b.push_u32_le(46u32)
+    b.push_bytes(b"WAVE")
+    b.push_bytes(b"fmt ")
+    b.push_u32_le(16u32)
+    b.push_u16_le(1u16)
+    b.push_u16_le(1u16)
+    b.push_u32_le(16000u32)
+    b.push_u32_le(32000u32)
+    b.push_u16_le(2u16)
+    b.push_u16_le(16u16)
+    b.push_bytes(b"data")
+    b.push_u32_le(10u32)
+    for x in [0i16, 1000i16, -1000i16, 1000i16, -1000i16] { b.push_u16_le(x.to_u16()) }
+    move b
+}
+
+test "parses mono pcm16 wav" {
+    let assert .Some(w) = parse_wav_pcm16(wav_fixture())
+    assert w.sample_rate == 16000u64
+    assert w.samples.len() == 5u64
+    assert w.samples[1u64] == 1000i64
+    assert w.samples[2u64] == -1000i64
+}
+
+test "computes deterministic energy and zero crossings" {
+    let assert .Some(w) = parse_wav_pcm16(wav_fixture())
+    let assert .Some(f) = frame_features(w.samples, 0u64, 5u64)
+    assert f.zero_crossings == 3u64
+    assert f.mean_square > 0.0007 && f.mean_square < 0.0008
+    assert voiced_by_energy(f, 0.0001)
+}
+
+test "rejects non wav" {
+    assert parse_wav_pcm16(b"nope") is .None
+}

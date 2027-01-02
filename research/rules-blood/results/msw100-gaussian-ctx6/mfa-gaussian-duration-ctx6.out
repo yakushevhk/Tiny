@@ -1,0 +1,5 @@
+correcttrim ctx6var075 gaussian segmental ldw 0.0 dz 1.5 validation 0.79875 top5 0.94625 sec 16.45306921005249
+correcttrim ctx6var075 gaussian segmental ldw 0.0 dz 2.0 validation 0.80625 top5 0.95125 sec 15.627514839172363
+correcttrim ctx6var075 gaussian segmental ldw 0.0 dz 3.0 validation 0.805 top5 0.95375 sec 16.508166551589966
+correcttrim ctx6var075 gaussian segmental ldw 0.1 dz 2.0 validation 0.80625 top5 0.95125 sec 14.677728414535522
+correcttrim ctx6var075 gaussian segmental ldw 0.0 dz 99.0 validation 0.805 top5 0.95375 sec 12.80589747428894

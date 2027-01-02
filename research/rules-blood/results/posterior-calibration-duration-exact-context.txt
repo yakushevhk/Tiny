@@ -1,0 +1,200 @@
+Posterior calibration, TDT duration supervision, and exact-context diagnostics (2026-01-01)
+===========================================================================================
+
+Scope: offline research validation only. Runtime target remains explicit Pure Blood rules;
+no neural/ONNX/teacher fallback is used or proposed for runtime.
+
+1. TDT duration supervision correction
+--------------------------------------
+
+Teacher TDT events use `frame` as start and `duration` as the number of encoder output
+frames. The next forced event starts at `frame+duration`. Prior continuous extraction
+incorrectly treated most pieces as one encoder frame (`frame+1`). On a controlled sample
+the mean correction was 2.402 encoder frames per piece, approximately 9.61 DSP frames.
+
+Controlled duration-corrected frame artifacts were extracted with exact TDT durations and
+corrected -22 encoder/DSP offset:
+
+- continuous-allocation `/tmp/fleurs-cw22-frames-ctx2-off22-sref-durfix.pkl`:
+  34,356 context/phase classes, 926,805 frames;
+- exact-nonblank `/tmp/fleurs-cw22-frames-ctx2-off22-sref-exactdur.pkl`:
+  33,326 classes, 747,575 frames.
+
+Duration correction is not an automatic global improvement. Exact-nonblank loses some rare
+phase classes and continuous allocation can contaminate boundaries. However off22 continuous
+allocation reverses an important morphological overextension error: correct `сказал` margin
+became stronger than spanning `сказано` in controlled beam diagnostics. It is therefore the
+current best research supervision variant, but not yet final adopted runtime evidence.
+
+2. Center-energy index correction and calibration root cause
+------------------------------------------------------------
+
+The ctx2 feature layout has five 15-dimensional blocks. Column 30 is the first center
+cepstral coefficient, not energy; center energy is column 43. Correcting the rolling speech
+weight from column 30 to column 43 reduced its mean on row 0 from about 0.754 to 0.494.
+This is conceptually necessary, but it exposed a deeper calibration failure rather than
+improving accuracy directly.
+
+Prior sweep after the correction:
+
+- PRIOR=1.0: empty broad-lattice output;
+- PRIOR=2.0: some correct arcs but strong artificial overextension pressure;
+- PRIOR=3.0: worse fragment/spanning hallucinations.
+
+The blanket energy/prior reward was therefore acting as an uncalibrated coverage reward and
+must not be adopted. This motivated explicit probabilistic calibration plus residual
+normalization instead of further scalar energy tuning.
+
+3. Scalar log-softmax calibration of explicit ridge discriminants
+-----------------------------------------------------------------
+
+The explicit posterior coefficients are ridge-discriminant research artifacts, not neural
+runtime weights. Their raw standardized scores are not probabilities. A scalar temperature
+was fitted offline by minimizing multiclass cross-entropy, then applied as a deterministic
+log-softmax transform. This makes frame costs non-negative and makes filler/free-loop
+comparisons interpretable.
+
+Canonical PCA32 off14 posterior: alpha 0.7514, calibration NLL 5.0689 versus uniform 5.5683.
+Canonical PCA64 off22-duration posterior: alpha 0.9111, NLL 4.7452.
+Exact-context PCA32 posterior (4,627 classes): alpha 1.6194, NLL 6.9611 versus uniform
+about 8.4402.
+
+Top-1 frame accuracy remains low because canonical phone/phase labels are contextually
+multimodal and exact-context supervision is noisy. The posterior is therefore not a final
+frame classifier; it is a sequence-level explicit evidence model.
+
+4. PCA64 + phonotactic residual controlled result
+-------------------------------------------------
+
+Duration-corrected off22 PCA64 calibrated posterior with weighted phonotactic free-loop
+normalization improved controlled hard cases:
+
+```text
+row7 это       correct 7.0; сша 16.9; тесты 18.9; что 19.8
+row7 заявление correct 27.2; гелий 37.8; президент 42.0
+row0 назад     correct 17.8; глаза 21.5; тысячи 70.9
+row0 сказал    correct 15.2; сказок 17.1; сказано 32.9
+row0 что       correct 7.9; уже 14.6
+row0 солнца    false ан 9.3 still beats correct солнца 22.2
+```
+
+Residual exact-cover decoding on controlled rows at beta 0.5 produced correct adjacent
+arcs `сказал 287–316` and `что 323–338` on row 0, and correct `это 541–564` on row 7.
+False broad words remain; this is not an accuracy/OOV claim.
+
+A structural lattice bug was also fixed: extra rare words were previously appended only
+when VOCABTOP was enabled and, even then, terminal IDs could exceed LM array length.
+Rare words such as `приветствовал` were therefore physically absent or invalid in broad
+beam diagnostics. The corrected diagnostic lexicon extends sparse-LM backoff arrays
+deterministically. Row-7 width-50 exact-marginal beam now has 154,188 states and 20,195
+terminals instead of 154,155/20,192.
+
+5. Frame-level interword boundary classifier: controlled negative
+-----------------------------------------------------------------
+
+An explicit binary quadratic posterior trained on exact TDT interword blank/transition
+frames did not separate useful high-energy boundaries:
+
+- train positive accuracy 46.7%, negative accuracy 74.3%;
+- high-energy positive accuracy only about 21–24%;
+- low-energy non-boundary frames had about 68.7% false positives.
+
+This confirms that local frame energy/cepstra are insufficient. Boundary evidence must be
+sequence/phone-pair/context aware rather than a frame-level silence classifier.
+
+6. Exact-context posterior and boundary ablation
+------------------------------------------------
+
+A count-thresholded exact triphone/phase posterior was trained from duration-corrected
+off22 frames. Units with at least 50 frames remained exact (`left|center|right#phase`);
+rare contexts backed off to canonical `center#phase`. Result: 4,627 classes, including
+4,378 exact keys, coefficient matrix about 20.8 MiB.
+
+Naive citation-boundary exact units (`<w>`/`</w>`) are wrong for continuous speech and
+damage boundary words. Controlled edge-backoff ablation (exact internal contexts,
+canonical edge units) is much better:
+
+```text
+raw standardized exact-context scores, edge backoff:
+row7 это       correct -6.6; мне 4.7; сша 7.1; тесты 13.6
+row7 заявление correct 15.7; президент 22.2; гелий 38.8
+row0 назад     тысячи 0.2; глаза 5.3; correct 7.6
+row0 сказал    correct 2.2; сказок 2.3; сказано 8.5
+row0 что       correct -5.2; уже 5.1
+row0 солнца    false ан 0.2; correct 14.9
+```
+
+Calibrated exact-context costs are large because exact labels form a 4.6k-class inventory.
+Direct exact costs therefore cannot be compared to a canonical free loop without a
+granularity penalty. The controlled solution tested is context-normalized interpolation:
+use the max/marginal center phone/phase posterior as the acoustic baseline and add only a
+fraction of the exact-context posterior-ratio penalty. At beta 0.25 calibrated hard cases:
+```text
+row7 это       correct 122.2; что 136.7; мне 139.1; сша 139.8
+row7 заявление correct 316.5; президент 344.4; гелий 432.8
+row0 назад     correct 216.7; глаза 218.3; тысячи 234.6
+row0 сказал    correct 166.1; сказок 169.2; сказано 185.5
+row0 что       correct 98.4; уже 114.8
+row0 солнца    false ан 124.1; correct 136.0
+```
+
+Beta 0 is already strong because marginalizing exact-context posteriors reduces canonical
+context multimodality; beta 0.25 further improves long-word exact competition. Beta is a
+model interpolation hyperparameter, not an acceptance threshold. It requires broader
+validation before adoption.
+
+7. Beam-recall evidence
+-----------------------
+
+Width-100 calibrated canonical beam on row 7 still produced fragment tiling, but it exposed
+correct long-word recall that width 25 missed: `заявление` candidates exist around
+602–650/657, close to the weak reference 578–658, with negative margins around -15.8.
+Correct `это`/`эта` candidates exist around 545–556/565. This means failure is not only
+terminal scoring: correct long arcs need wider search and better acoustic normalization.
+
+Exact-marginal width-50 beam validation on row 7 used exact-context-trained posterior
+marginalized to center phone/phase units for a static trie. It confirmed strong correct
+acoustic recall for `президент` around 211–280 (best margin 38.3) and recall of correct
+`это`/`эта` around 545–569, although those correct short-word margins are slightly negative.
+`заявление` remains recallable around 602–651 but with much worse margin (-36.7) under the
+exact-marginal calibrated scale. Direct output is still fragment tiling/hallucination.
+
+The most important new negative/positive contrast is `приветствовал`: after fixing the
+lexicon extension bug the terminal exists, yet width-50 beam has zero valid arcs. Forced
+exact-context acoustic comparison on reference-like intervals strongly favors it:
+at 450–530 correct cost 451.4 versus `президент` 759.4, `сша` 792.7, `это` 795.6 at beta 0;
+at beta 0.25 correct cost 471.5 versus `президент` 667.2. Thus the missing arc is a search
+or boundary/candidate-generation failure, not absence of acoustic evidence. The exact
+context interpolation itself is currently validated only for forced/residual single-word
+arcs, not yet for a full context-expanded lexical trie.
+
+8. Performance/correctness implementation notes
+-----------------------------------------------
+
+Two research-prototype performance defects were fixed without changing scores:
+
+- forced single-word alignment no longer recomputes the full quadratic posterior for every
+  lattice arc; controlled outputs are exactly identical (`назад` and `что` raw costs and
+  occupancy counts matched exactly);
+- constrained free-loop dynamic programming now has an exact Numba implementation;
+  cumulative and incremental costs match the Python reference with max difference 0.0,
+  while warm row-length evaluation time falls from about 0.368 s to 0.0034 s.
+
+These are research infrastructure speedups only, not Pure Blood runtime performance claims.
+
+Controlled conclusions
+----------------------
+
+1. TDT `frame+duration` extraction is a real correction, but duration supervision remains
+   mixed and must be validated per variant.
+2. Center energy is column 43; however the corrected index exposes calibration failure
+   rather than solving decoding.
+3. Blanket energy/prior coverage reward is not adopted.
+4. Log-softmax calibration plus phonotactic residual normalization is a principled
+   improvement over raw discriminant accumulation.
+5. Exact-context supervision substantially improves hard word/morphology competition,
+   especially with edge backoff and context-normalized interpolation.
+6. Frame-level boundary classification is negative; cross-word sequence/phone-pair context
+   remains necessary.
+7. Fragment tiling (`э`, `ан`, `ци`, `у`) and long-word coverage/OOV rejection remain the
+   central unsolved problems.

@@ -1,0 +1,97 @@
+{
+  "summary": {
+    "items": 2609,
+    "rows": 1008,
+    "missing_rows": 0,
+    "split": "row-disjoint deterministic 80/20 inside MSC train; not final speaker-disjoint",
+    "note": "KMeans quantizes mean teacher encoder activation per aligned unit; explicit trees classify that discrete state from MFCC-only segment statistics. This evaluates bridge difficulty, not standalone ASR accuracy.",
+    "k16": {
+      "cluster_key_mutual_information_fraction_logk": 0.8572777307586517,
+      "majority_train_state_rate": 0.17405978784956605,
+      "best_tree": {
+        "depth": 4,
+        "validation_state_accuracy": 0.25794392523364484,
+        "train_state_accuracy": 0.3158148505303761
+      },
+      "feature_count": 52,
+      "example_rules": [
+        "|--- f13 <= 0.79",
+        "|   |--- f1 <= -0.41",
+        "|   |   |--- f29 <= -2.30",
+        "|   |   |   |--- f28 <= -2.26",
+        "|   |   |   |   |--- class: 0",
+        "|   |   |   |--- f28 >  -2.26",
+        "|   |   |   |   |--- class: 3",
+        "|   |   |--- f29 >  -2.30",
+        "|   |   |   |--- f14 <= 0.97",
+        "|   |   |   |   |--- class: 3",
+        "|   |   |   |--- f14 >  0.97",
+        "|   |   |   |   |--- class: 0",
+        "|   |--- f1 >  -0.41",
+        "|   |   |--- f0 <= 0.47",
+        "|   |   |   |--- f5 <= 0.18",
+        "|   |   |   |   |--- class: 4"
+      ]
+    },
+    "k32": {
+      "cluster_key_mutual_information_fraction_logk": 0.9192470408227381,
+      "majority_train_state_rate": 0.12680810028929604,
+      "best_tree": {
+        "depth": 8,
+        "validation_state_accuracy": 0.2336448598130841,
+        "train_state_accuracy": 0.38235294117647056
+      },
+      "feature_count": 52,
+      "example_rules": [
+        "|--- f13 <= 0.99",
+        "|   |--- f0 <= 0.43",
+        "|   |   |--- f40 <= 1.40",
+        "|   |   |   |--- f1 <= -0.70",
+        "|   |   |   |   |--- truncated branch of depth 5",
+        "|   |   |   |--- f1 >  -0.70",
+        "|   |   |   |   |--- truncated branch of depth 5",
+        "|   |   |--- f40 >  1.40",
+        "|   |   |   |--- f14 <= 0.60",
+        "|   |   |   |   |--- truncated branch of depth 5",
+        "|   |   |   |--- f14 >  0.60",
+        "|   |   |   |   |--- truncated branch of depth 5",
+        "|   |--- f0 >  0.43",
+        "|   |   |--- f3 <= -1.07",
+        "|   |   |   |--- f30 <= -1.41",
+        "|   |   |   |   |--- truncated branch of depth 3"
+      ]
+    },
+    "k64": {
+      "cluster_key_mutual_information_fraction_logk": 0.9478258503683271,
+      "majority_train_state_rate": 0.03085824493731919,
+      "best_tree": {
+        "depth": 8,
+        "validation_state_accuracy": 0.18504672897196262,
+        "train_state_accuracy": 0.3481195756991321
+      },
+      "feature_count": 52,
+      "example_rules": [
+        "|--- f1 <= -0.20",
+        "|   |--- f3 <= 0.17",
+        "|   |   |--- f13 <= 0.99",
+        "|   |   |   |--- f15 <= 1.05",
+        "|   |   |   |   |--- truncated branch of depth 5",
+        "|   |   |   |--- f15 >  1.05",
+        "|   |   |   |   |--- truncated branch of depth 5",
+        "|   |   |--- f13 >  0.99",
+        "|   |   |   |--- f26 <= -3.98",
+        "|   |   |   |   |--- truncated branch of depth 2",
+        "|   |   |   |--- f26 >  -3.98",
+        "|   |   |   |   |--- truncated branch of depth 5",
+        "|   |--- f3 >  0.17",
+        "|   |   |--- f41 <= 2.52",
+        "|   |   |   |--- f14 <= 0.98",
+        "|   |   |   |   |--- truncated branch of depth 5"
+      ]
+    }
+  },
+  "provenance": {
+    "trace_dir": "/tmp/tiny-teacher-curvesall/beam4/train",
+    "artifact_sha256": "7bacc074d84f065cf7f2c4ef5dcaec5501ce6f346548e13db57b837525c0d3ea"
+  }
+}

@@ -1,0 +1,8 @@
+# Install a matching PyTorch + torchaudio + k2 CUDA build separately.
+# Icefall and the custom tinyasr recipe/support sources are also required; see README.
+numpy
+safetensors
+sentencepiece
+soundfile
+lhotse
+tensorboard

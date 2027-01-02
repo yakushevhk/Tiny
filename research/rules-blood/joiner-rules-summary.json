@@ -1,0 +1,44 @@
+{
+  "model": "/home/ubuntu/repos/Tiny/models/en-ru-uk.tzf",
+  "model_sha256": "78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69",
+  "tensor": "joiner.output_linear.weight/bias",
+  "global_shape": [
+    3104,
+    512
+  ],
+  "dtype_after_extraction": "float32 decoded from int8 group512 rows plus f32 scales/bias",
+  "language": "ru",
+  "language_rows": 2080,
+  "id_ranges_used": [
+    [
+      0,
+      1055
+    ],
+    [
+      1056,
+      2079
+    ]
+  ],
+  "rule_form": "token a beats token b iff dot(weight[a]-weight[b], h) + bias[a]-bias[b] >= 0, where h=tanh(encoder_projection+decoder_projection)",
+  "argmax_rule_count_if_materialized_pairwise": 4324320,
+  "local_full_artifact": "/tmp/tinyasr-joiner-rules-local.npz",
+  "local_full_artifact_sha256": "3406608af4429fbffa1fc4d798e7940991f7dc47da6ad2673447ecb57e47f0eb",
+  "not_committed": "weight-derived matrices stay local and are not redistributed in the public repository",
+  "row_stats": {
+    "weight_min": -2.809762954711914,
+    "weight_max": 2.515436887741089,
+    "weight_mean_abs": 0.24831821024417877,
+    "bias_min": -0.43277671933174133,
+    "bias_max": 0.22509342432022095,
+    "row_l2_p50": 7.054781913757324,
+    "row_l2_p95": 9.156173706054688
+  },
+  "decoder_embedding": {
+    "tensor": "decoder embedding inventory only",
+    "shape": [
+      3104,
+      512
+    ]
+  },
+  "symbolic_runtime_warning": "these inequalities are exact for joiner argmax only after the neural encoder/decoder hidden vector exists; they are not by themselves a non-neural recognizer"
+}

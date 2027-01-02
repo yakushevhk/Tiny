@@ -1,0 +1,71 @@
+Warning:
+Kernel address maps (/proc/{kallsyms,modules}) were restricted.
+
+Check /proc/sys/kernel/kptr_restrict before running 'perf record'.
+
+As no suitable kallsyms nor vmlinux was found, kernel samples
+can't be resolved.
+
+Samples in kernel modules can't be resolved as well.
+
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 83K of event 'task-clock:ppp'
+# Event count (approx.): 20867750000
+#
+# Overhead  Command      Shared Object         Symbol                                                                                                                                                                                                                                                                                                                                     
+# ........  ...........  ....................  ...........................................................................................................................................................................................................................................................................................................................................
+#
+    21.61%  tinyasr      tiny-bridge           [.] _RNvNvNtNtCsfSCGvUfT3LW_7tinyasr7kernels3x867int_raw4d256
+    12.27%  tinyasr      tiny-bridge           [.] _RINvNtNtCsh0g7Hz38UNf_3std3sys9backtrace28___rust_begin_short_backtraceNCNvMs1_NtNtCsfSCGvUfT3LW_7tinyasr3par3impNtB1f_4Pool5starts_0uEB1j_
+    11.19%  tiny-bridge  tiny-bridge           [.] _RNvNvNtNtCsfSCGvUfT3LW_7tinyasr7kernels3x867int_raw4d256
+     5.79%  tinyasr      tiny-bridge           [.] _RNvNCNvMs4_NtCsfSCGvUfT3LW_7tinyasr7kernelsNtB9_6QuantF4gemm04avx2
+     4.48%  tiny-bridge  tiny-bridge           [.] _RNvNtNtCsfSCGvUfT3LW_7tinyasr7kernels3x868rows_avx
+     3.22%  tinyasr      tiny-bridge           [.] _RNvNtNtCsfSCGvUfT3LW_7tinyasr7kernels3x868rows_avx
+     2.94%  tinyasr      tiny-bridge           [.] _RINvNvNtCsfSCGvUfT3LW_7tinyasr7kernels6vector4avx2uNCINvB4_3mapNCNvNtB6_5model6swoosh0E0EB6_
+     2.63%  tiny-bridge  tiny-bridge           [.] _RNvNCNvMs4_NtCsfSCGvUfT3LW_7tinyasr7kernelsNtB9_6QuantF4gemm04avx2
+     2.57%  tiny-bridge  tiny-bridge           [.] _RINvNvNtCsfSCGvUfT3LW_7tinyasr7kernels6vector4avx2uNCNvMsi_NtB6_5modelNtBV_5Model13advance_batchs1_0EB6_
+     1.72%  tiny-bridge  tiny-bridge           [.] _RNvXNvMs1_NtNtCsfSCGvUfT3LW_7tinyasr3par3impNtB8_4Pool3runNtB2_6FinishNtNtNtCs8uuN1nrGffB_4core3ops4drop4Drop4drop
+     1.30%  tiny-bridge  tiny-bridge           [.] _RINvNvNtCsfSCGvUfT3LW_7tinyasr7kernels6vector4avx2uNCINvB4_3mapNCNvNtB6_5model6swoosh0E0EB6_
+     1.26%  tinyasr      tiny-bridge           [.] _RNvNtNtCsfSCGvUfT3LW_7tinyasr7kernels3x867act_avx
+     1.13%  tiny-bridge  tiny-bridge           [.] _RNvNtCs8rK8GnYfwJT_4sha26sha25611compress256
+     1.02%  tinyasr      [unknown]             [k] 0xffffffff98d56b3f
+     0.83%  tiny-bridge  libc.so.6             [.] 0x00000000001a0fca
+     0.82%  tinyasr      tiny-bridge           [.] _RINvNvNtCsfSCGvUfT3LW_7tinyasr7kernels6vector4avx2uNCINvNtB6_5model4tapsINtNtNtNtCs8uuN1nrGffB_4core4iter8adapters3map3MapINtNtB1d_7flatten7FlatMapINtNtNtB1h_3ops5range5RangejEIB19_B2l_NCNCNCNvMsb_BS_NtBS_5Embed8convnext0s_00ENCB31_s_0ENCB31_s0_0EE0EB6_
+     0.81%  tiny-bridge  tiny-bridge           [.] _RNvMs2_NtCsfSCGvUfT3LW_7tinyasr5modelNtB5_7Tensors12linear_named
+     0.77%  tiny-bridge  tiny-bridge           [.] _RNCNvMsi_NtCsfSCGvUfT3LW_7tinyasr5modelNtB7_5Model6search0B9_
+     0.75%  tiny-bridge  tiny-bridge           [.] _RNvNtNtCsfSCGvUfT3LW_7tinyasr7kernels3x867act_avx
+     0.63%  tinyasr      tiny-bridge           [.] _RNvXs6_NtCsfSCGvUfT3LW_7tinyasr7kernelsNtB5_6QuantFNtB5_6Panels5panel
+     0.60%  tiny-bridge  [unknown]             [k] 0xffffffff99e517e1
+     0.54%  tinyasr      tiny-bridge           [.] _RINvNvNtCsfSCGvUfT3LW_7tinyasr7kernels6vector4avx2uNCINvNtB6_5model4tapsINtNtNtNtCs8uuN1nrGffB_4core4iter8adapters3map3MapINtNtNtB1h_3ops5range5RangejENCNCNvMs8_BS_NtBS_4Conv6add_tos_0s_0EE0EB6_
+     0.53%  tinyasr      [vdso]                [.] 0x0000000000000c6a
+     0.46%  tinyasr      tiny-bridge           [.] _RNCNvMNtCsfSCGvUfT3LW_7tinyasr5fbankNtB4_5Fbank9frames_at0B6_
+     0.41%  tiny-bridge  tiny-bridge           [.] _RNCNvMsi_NtCsfSCGvUfT3LW_7tinyasr5modelNtB7_5Model8beam_tdt0B9_
+     0.41%  tinyasr      tiny-bridge           [.] _RINvNtNtCsfSCGvUfT3LW_7tinyasr7kernels3x868q8p_avx2Kj2_EB6_
+     0.38%  tiny-bridge  libc.so.6             [.] __libc_calloc
+     0.37%  tinyasr      tiny-bridge           [.] _RNvNtCsfSCGvUfT3LW_7tinyasr7kernels15softmax_inplace
+     0.36%  tinyasr      [unknown]             [k] 0xffffffff99e3ad05
+     0.35%  tinyasr      libc.so.6             [.] syscall
+     0.35%  tinyasr      libc.so.6             [.] 0x00000000001a0fca
+     0.34%  tiny-bridge  tiny-bridge           [.] _RINvNvNtCsfSCGvUfT3LW_7tinyasr7kernels6vector4avx2uNCNvMsd_NtB6_5modelNtBV_4Lstm4steps_0EB6_
+     0.33%  tiny-bridge  tiny-bridge           [.] _RNvNtCsfSCGvUfT3LW_7tinyasr7kernels11dec_conv_g4
+     0.32%  tinyasr      tiny-bridge           [.] _RNCINvNtNtCsfSCGvUfT3LW_7tinyasr3par3imp3mapuNCNvMs1_NtB8_7kernelsNtBP_5Quant8gemm_x860Es_0B8_
+     0.32%  tinyasr      tiny-bridge           [.] _RINvNvNtCsfSCGvUfT3LW_7tinyasr7kernels6vector4avx2uNCINvNtB6_5model4tapsINtNtNtNtCs8uuN1nrGffB_4core4iter8adapters3map3MapINtNtNtB1h_3ops5range5RangejENCNCNvMs8_BS_NtBS_4Conv6add_tos_00EE0EB6_
+     0.31%  tiny-bridge  libc.so.6             [.] 0x00000000001a0a4a
+     0.31%  tinyasr      tiny-bridge           [.] _RNCNvMs5_NtCsfSCGvUfT3LW_7tinyasr5modelNtB7_11AttnWeights5apply0B9_
+     0.28%  tiny-bridge  tiny-bridge           [.] _RINvNvNtCsfSCGvUfT3LW_7tinyasr7kernels6vector4avx2uNCINvNtB6_5model4tapsINtNtNtNtCs8uuN1nrGffB_4core4iter8adapters3map3MapINtNtB1d_7flatten7FlatMapINtNtNtB1h_3ops5range5RangejEIB19_B2l_NCNCNCNvMsb_BS_NtBS_5Embed8convnext0s_00ENCB31_s_0ENCB31_s0_0EE0EB6_
+     0.28%  tiny-bridge  tiny-bridge           [.] _RNvMNtCsfSCGvUfT3LW_7tinyasr7tinyparNtB2_7TinyPar13predict_probs
+     0.27%  tiny-bridge  tiny-bridge           [.] _RINvNvNtCsfSCGvUfT3LW_7tinyasr7kernels6vector4avx2uNCNvB4_11log_sum_exp0EB6_
+     0.26%  tiny-bridge  tiny-bridge           [.] _RNvXs6_NtCsfSCGvUfT3LW_7tinyasr7kernelsNtB5_6QuantFNtB5_6Panels5panel
+     0.25%  tiny-bridge  tiny-bridge           [.] _RINvNvNtCsfSCGvUfT3LW_7tinyasr7kernels6vector4avx2uNCINvNtB6_5model4tapsINtNtNtNtCs8uuN1nrGffB_4core4iter8adapters3map3MapINtNtNtB1h_3ops5range5RangejENCNCNvMs8_BS_NtBS_4Conv6add_tos_0s_0EE0EB6_
+     0.22%  tiny-bridge  libc.so.6             [.] malloc
+     0.22%  tinyasr      libc.so.6             [.] __libc_calloc
+     0.21%  tiny-bridge  tiny-bridge           [.] _RNvMs0_NtCsfSCGvUfT3LW_7tinyasr3vadNtB5_3Vad5chunk
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

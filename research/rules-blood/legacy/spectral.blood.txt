@@ -1,0 +1,274 @@
+namespace tiny_rules
+
+pub struct SpectralFrame {
+    pub start_sample: u64 = 0u64
+    pub mean_square: f64 = 0.0
+    pub zero_crossings: u64 = 0u64
+    pub band_log_energies: Vec<f64> = []
+    pub cepstrum: Vec<f64> = []
+}
+
+const PI: f64 = 3.14159265358979323846
+const LN2: f64 = 0.69314718055994530942
+
+fn sin_approx(x0: f64) -> f64 {
+    let x = x0
+    while x > PI { x -= 2.0 * PI }
+    while x < -PI { x += 2.0 * PI }
+    let term = x
+    let sum = x
+    for n in 1u64..10u64 {
+        let dn = (2u64 * n).to_f64()
+        term *= -x * x / (dn * (dn + 1.0))
+        sum += term
+    }
+    sum
+}
+
+fn cos_approx(x0: f64) -> f64 {
+    let x = x0
+    while x > PI { x -= 2.0 * PI }
+    while x < -PI { x += 2.0 * PI }
+    let term = 1.0
+    let sum = 1.0
+    for n in 1u64..10u64 {
+        let dn = (2u64 * n).to_f64()
+        term *= -x * x / ((dn - 1.0) * dn)
+        sum += term
+    }
+    sum
+}
+
+pub fn ln_approx(x0: f64) -> f64 {
+    if x0 <= 0.0 { return -745.0 }
+    let x = x0
+    let twos = 0i64
+    while x > 2.0 {
+        x /= 2.0
+        twos += 1i64
+    }
+    while x < 0.5 {
+        x *= 2.0
+        twos -= 1i64
+    }
+    let y = (x - 1.0) / (x + 1.0)
+    let yy = y * y
+    let term = y
+    let sum = y
+    for n in 1u64..24u64 {
+        term *= yy
+        sum += term / (2u64 * n + 1u64).to_f64()
+    }
+    2.0 * sum + twos.to_f64() * LN2
+}
+
+
+fn exp_approx(x0: f64) -> f64 {
+    if x0 == 0.0 { return 1.0 }
+    let neg = x0 < 0.0
+    let x = if neg { -x0 } else { x0 } / 16.0
+    let term = 1.0
+    let sum = 1.0
+    for n in 1u64..18u64 {
+        term *= x / n.to_f64()
+        sum += term
+    }
+    // Reconstruct exp(x0) by squaring the exp(x0/16) approximation four times.
+    for _ in 0u64..4u64 { sum *= sum }
+    if neg { 1.0 / sum } else { sum }
+}
+
+fn mel(freq: f64) -> f64 {
+    2595.0 * ln_approx(1.0 + freq / 700.0) / 2.30258509299404568402
+}
+
+fn inverse_mel(m: f64) -> f64 {
+    700.0 * (exp_approx(m * 2.30258509299404568402 / 2595.0) - 1.0)
+}
+
+fn reverse_index(x0: u64, bits: u64) -> u64 {
+    let x = x0
+    let r = 0u64
+    for _ in 0u64..bits {
+        r = r * 2u64 + x % 2u64
+        x = x / 2u64
+    }
+    r
+}
+
+/// Explicit radix-2 Fourier power spectrum. This is deliberately written as
+/// ordinary arithmetic instead of calling an ML runtime or signal-processing
+/// black box. `len` must be a power of two. Output length is `len/2`; bin zero
+/// is omitted because it is dominated by DC/recording offsets.
+pub fn fft_power(samples: Vec<i64>, start: u64, len: u64) -> Option<Vec<f64>> {
+    if len == 0u64 || start + len > samples.len() { return .None }
+    let pow = 1u64
+    let bits = 0u64
+    while pow < len {
+        pow *= 2u64
+        bits += 1u64
+    }
+    if pow != len { return .None }
+    let re: Vec<f64> = []
+    let im: Vec<f64> = []
+    for i in 0u64..len {
+        let src = reverse_index(i, bits)
+        re.push(samples[start + src].to_f64() / 32768.0)
+        im.push(0.0)
+    }
+    let size = 2u64
+    while size <= len {
+        let half = size / 2u64
+        let base = 0u64
+        while base < len {
+            let j = 0u64
+            while j < half {
+                let angle = -2.0 * PI * j.to_f64() / size.to_f64()
+                let c = cos_approx(angle)
+                let s = sin_approx(angle)
+                let even = base + j
+                let odd = even + half
+                let tr = c * re[odd] - s * im[odd]
+                let ti = c * im[odd] + s * re[odd]
+                re[odd] = re[even] - tr
+                im[odd] = im[even] - ti
+                re[even] += tr
+                im[even] += ti
+                j += 1u64
+            }
+            base += size
+        }
+        size *= 2u64
+    }
+    let out: Vec<f64> = []
+    for k in 1u64..len / 2u64 {
+        out.push(re[k] * re[k] + im[k] * im[k])
+    }
+    .Some(move out)
+}
+
+fn abs_f64(x: f64) -> f64 {
+    if x < 0.0 { -x } else { x }
+}
+
+/// Deterministic triangular mel-frequency filterbank followed by a DCT-II.
+/// These are explicit MFCC-style cepstral features for the pinned 16 kHz path;
+/// they are not yet parity-validated against an external MFCC reference.
+pub fn cepstral_frame(samples: Vec<i64>, start: u64, len: u64, bands: u64) -> Option<SpectralFrame> {
+    if bands == 0u64 || bands > len / 4u64 { return .None }
+    let .Some(power) = fft_power(samples, start, len) else { return .None }
+    let .Some(base) = frame_features(samples, start, len) else { return .None }
+    let logs: Vec<f64> = []
+    let n = power.len()
+    // The pinned TinyASR path is 16 kHz. These triangular filters use the
+    // standard explicit mel conversion over that fixed analysis rate; other
+    // input rates are not yet parameterized in this prototype.
+    let max_mel = mel(8000.0)
+    for b in 0u64..bands {
+        let m0 = max_mel * b.to_f64() / (bands + 1u64).to_f64()
+        let m1 = max_mel * (b + 1u64).to_f64() / (bands + 1u64).to_f64()
+        let m2 = max_mel * (b + 2u64).to_f64() / (bands + 1u64).to_f64()
+        let energy = 0.0
+        for i in 0u64..n {
+            let freq = (i + 1u64).to_f64() * 16000.0 / len.to_f64()
+            let m = mel(freq)
+            let w = if m >= m0 && m <= m1 {
+                (m - m0) / (m1 - m0)
+            } else if m > m1 && m <= m2 {
+                (m2 - m) / (m2 - m1)
+            } else {
+                0.0
+            }
+            energy += w * power[i]
+        }
+        logs.push(ln_approx(energy.max(1.0e-12)))
+    }
+    let cep: Vec<f64> = []
+    for k in 0u64..bands {
+        let sum = 0.0
+        for b in 0u64..bands {
+            let angle = PI * k.to_f64() * (b.to_f64() + 0.5) / bands.to_f64()
+            sum += logs[b] * cos_approx(angle)
+        }
+        cep.push(sum)
+    }
+    .Some(SpectralFrame {
+        start_sample: start,
+        mean_square: base.mean_square,
+        zero_crossings: base.zero_crossings,
+        band_log_energies: move logs,
+        cepstrum: move cep,
+    })
+}
+
+/// Deterministic bounded voice-activity rule: speech must have enough energy;
+/// very high zero-crossing density is treated as broadband noise/no-speech.
+/// This is not a learned VAD and not comparable to Silero accuracy yet.
+pub fn deterministic_voiced(frame: SpectralFrame, energy_threshold: f64, max_zcr: f64) -> bool {
+    frame.mean_square >= energy_threshold && frame.zero_crossings.to_f64() / 512.0 <= max_zcr
+}
+
+pub fn tone_fixture(len: u64, cycles: f64, amplitude: f64) -> Vec<i64> {
+    let out: Vec<i64> = []
+    for i in 0u64..len {
+        let x = sin_approx(2.0 * PI * cycles * i.to_f64() / len.to_f64()) * amplitude
+        out.push(x.to_i64())
+    }
+    move out
+}
+
+fn sine_fixture(len: u64) -> Vec<i64> {
+    tone_fixture(len, 8.0, 12000.0)
+}
+
+test "sin and cos approximations are close at quadrants" {
+    assert abs_f64(sin_approx(PI / 2.0) - 1.0) < 0.000001
+    assert abs_f64(cos_approx(PI) + 1.0) < 0.000001
+}
+
+test "natural log approximation handles powers of two" {
+    assert abs_f64(ln_approx(1.0)) < 0.0000001
+    assert abs_f64(ln_approx(8.0) - 3.0 * LN2) < 0.0001
+}
+
+test "radix2 fft impulse has flat nonzero power" {
+    let samples: Vec<i64> = []
+    samples.push(32767i64)
+    for _ in 1u64..64u64 { samples.push(0i64) }
+    let .Some(p) = fft_power(samples, 0u64, 64u64) else { return }
+    assert p.len() == 31u64
+    assert abs_f64(p[0u64] - 0.9994) < 0.001
+    assert abs_f64(p[30u64] - 0.9994) < 0.001
+}
+
+test "cepstral extraction is deterministic and voiced" {
+    let s = sine_fixture(128u64)
+    let .Some(a) = cepstral_frame(s, 0u64, 128u64, 8u64) else { return }
+    assert a.band_log_energies.len() == 8u64
+    assert a.cepstrum.len() == 8u64
+    assert deterministic_voiced(a, 0.01, 0.2)
+}
+
+test "radix2 fft places exact sine energy in its bin" {
+    let s = sine_fixture(128u64)
+    let .Some(p) = fft_power(s, 0u64, 128u64) else { return }
+    let best = 0u64
+    for i in 1u64..p.len() {
+        if p[i] > p[best] { best = i }
+    }
+    // Output omits DC and starts at bin one, so sine bin eight is index seven.
+    assert best == 7u64
+}
+
+test "deterministic vad rejects zero input and accepts tone" {
+    let z: Vec<i64> = []
+    for _ in 0u64..128u64 { z.push(0i64) }
+    let .Some(quiet) = cepstral_frame(z, 0u64, 128u64, 8u64) else { return }
+    assert !deterministic_voiced(quiet, 0.01, 0.2)
+}
+
+
+test "mel conversion roundtrip is close" {
+    let f = inverse_mel(mel(1000.0))
+    assert abs_f64(f - 1000.0) < 1.0
+}

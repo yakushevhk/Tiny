@@ -1,0 +1,14 @@
+{
+  "host": {
+    "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+    "machine": "x86_64",
+    "python": "3.10.12",
+    "logical_cpus": 8
+  },
+  "tools": {
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+    "blood": "blood 0.0.26 (#9278c48e, store vintage #33f2e756)",
+    "ffmpeg": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers"
+  }
+}

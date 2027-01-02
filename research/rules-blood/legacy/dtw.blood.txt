@@ -1,0 +1,151 @@
+namespace tiny_rules
+
+pub struct FeatureVec {
+    pub mean_square: f64 = 0.0
+    pub zero_crossings: f64 = 0.0
+    pub cepstrum: Vec<f64> = []
+}
+
+pub struct Template {
+    pub label: str = ""
+    pub frames: Vec<FeatureVec> = []
+}
+
+fn feature_cost(a: FeatureVec, b: FeatureVec) -> f64 {
+    let de = a.mean_square - b.mean_square
+    let dz = (a.zero_crossings - b.zero_crossings) / 20.0
+    let ce = 0.0
+    let n = if a.cepstrum.len() < b.cepstrum.len() { a.cepstrum.len() } else { b.cepstrum.len() }
+    for i in 0u64..n {
+        let d = (a.cepstrum[i] - b.cepstrum[i]) / 20.0
+        ce += d * d
+    }
+    de * de + dz * dz + ce
+}
+
+pub fn dtw_distance(a: Vec<FeatureVec>, b: Vec<FeatureVec>) -> f64 {
+    if a.is_empty() || b.is_empty() { return 1.0e100 }
+    let width = b.len() + 1u64
+    let prev: Vec<f64> = []
+    let cur: Vec<f64> = []
+    for _ in 0u64..width { prev.push(1.0e100); cur.push(1.0e100) }
+    prev[0u64] = 0.0
+    for i in 1u64..=a.len() {
+        cur[0u64] = 1.0e100
+        for j in 1u64..=b.len() {
+            let cost = feature_cost(a[i - 1u64], b[j - 1u64])
+            let best = prev[j].min(prev[j - 1u64]).min(cur[j - 1u64])
+            cur[j] = cost + best
+        }
+        for j in 0u64..width { prev[j] = cur[j] }
+    }
+    prev[b.len()] / (a.len() + b.len()).to_f64()
+}
+
+pub fn best_template(input: Vec<FeatureVec>, templates: Vec<Template>) -> Option<str> {
+    let best_label: Option<str> = .None
+    let best = 1.0e100
+    for t in templates {
+        let d = dtw_distance(input, t.frames)
+        if d < best {
+            best = d
+            best_label = .Some(t.label.clone())
+        }
+    }
+    best_label
+}
+
+fn fv(e: f64, z: f64) -> FeatureVec {
+    FeatureVec { mean_square: e, zero_crossings: z }
+}
+
+test "dtw exact template is closest" {
+    let input: Vec<FeatureVec> = []
+    input.push(fv(0.001, 2.0))
+    input.push(fv(0.002, 3.0))
+    let quiet = Template { label: "quiet", frames: [fv(0.0001, 0.0), fv(0.0001, 0.0)] }
+    let tone = Template { label: "tone", frames: [fv(0.001, 2.0), fv(0.002, 3.0)] }
+    let templates: Vec<Template> = []
+    templates.push(move quiet)
+    templates.push(move tone)
+    assert best_template(input, templates) == .Some("tone")
+}
+
+test "dtw rejects empty input with infinite distance" {
+    assert dtw_distance([], [fv(0.0, 0.0)]) == 1.0e100
+}
+
+test "dtw exact cepstrum is closest" {
+    let a0 = FeatureVec { mean_square: 0.01, zero_crossings: 4.0, cepstrum: [1.0, 2.0, 3.0] }
+    let a1 = FeatureVec { mean_square: 0.02, zero_crossings: 4.0, cepstrum: [1.1, 2.1, 3.1] }
+    let b0 = FeatureVec { mean_square: 0.01, zero_crossings: 4.0, cepstrum: [1.0, 2.0, 3.0] }
+    let b1 = FeatureVec { mean_square: 0.02, zero_crossings: 4.0, cepstrum: [1.1, 2.1, 3.1] }
+    let c0 = FeatureVec { mean_square: 0.01, zero_crossings: 4.0, cepstrum: [9.0, 8.0, 7.0] }
+    let c1 = FeatureVec { mean_square: 0.02, zero_crossings: 4.0, cepstrum: [9.1, 8.1, 7.1] }
+    let input: Vec<FeatureVec> = []
+    input.push(move a0)
+    input.push(move a1)
+    let yes = Template { label: "yes", frames: [move b0, move b1] }
+    let no = Template { label: "no", frames: [move c0, move c1] }
+    let templates: Vec<Template> = []
+    templates.push(move yes)
+    templates.push(move no)
+    assert best_template(input, templates) == .Some("yes")
+}
+
+pub struct TemplateMatch {
+    pub label: str = ""
+    pub distance: f64 = 0.0
+    pub margin: f64 = 0.0
+    pub accepted: bool = false
+}
+
+/// Explicit nearest-template decision with rejection. `margin` is the distance
+/// gap to the runner-up template. This is an interpretable finite lexicon rule,
+/// not a confidence estimate and not a neural decoder.
+pub fn best_template_scored(input: Vec<FeatureVec>, templates: Vec<Template>, max_distance: f64, min_margin: f64) -> Option<TemplateMatch> {
+    let best_label: Option<str> = .None
+    let best = 1.0e100
+    let second = 1.0e100
+    for t in templates {
+        let d = dtw_distance(input, t.frames)
+        if d < best {
+            second = best
+            best = d
+            best_label = .Some(t.label.clone())
+        } else if d < second {
+            second = d
+        }
+    }
+    let .Some(label) = best_label else { return .None }
+    let margin = second - best
+    .Some(TemplateMatch {
+        label: move label,
+        distance: best,
+        margin,
+        accepted: best <= max_distance && margin >= min_margin,
+    })
+}
+
+test "template rejection accepts exact and rejects distant input" {
+    let near0 = Template { label: "zero", frames: [fv(0.001, 2.0), fv(0.001, 2.0)] }
+    let near1 = Template { label: "one", frames: [fv(0.01, 6.0), fv(0.01, 6.0)] }
+    let exact_input: Vec<FeatureVec> = []
+    exact_input.push(fv(0.001, 2.0))
+    exact_input.push(fv(0.001, 2.0))
+    let t0: Vec<Template> = []
+    t0.push(near0.clone())
+    t0.push(near1.clone())
+    let .Some(hit) = best_template_scored(exact_input, t0, 0.01, 0.000001) else { return }
+    assert hit.accepted
+    assert hit.label == "zero"
+
+    let far_input: Vec<FeatureVec> = []
+    far_input.push(fv(0.5, 20.0))
+    far_input.push(fv(0.5, 20.0))
+    let t1: Vec<Template> = []
+    t1.push(move near0)
+    t1.push(move near1)
+    let .Some(miss) = best_template_scored(far_input, t1, 0.01, 0.000001) else { return }
+    assert !miss.accepted
+}

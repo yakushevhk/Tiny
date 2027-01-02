@@ -1,0 +1,31 @@
+{
+  "baseline": {
+    "path": "/tmp/tiny-bridge-baseline-5e0de74",
+    "sha256": "5488edecec3e296488281f0719d619901a58fd9d07b4a0d683d068f7fd7c744a",
+    "size": 5149824,
+    "build": "git archive 5e0de740169a3b9e406cac856b7dbbb9cefec9cb; cargo build --release --manifest-path bridge/Cargo.toml"
+  },
+  "candidate": {
+    "path": "bridge/target/release/tiny-bridge at time of explicit adaptive-beam3 measurement",
+    "sha256": "66e4fe81193b5c2d227bc4cb7b3c23b1384687e70ef18b44ed417332f65e1729",
+    "build": "dirty working tree before adaptive defaults were baked; measurement passed onset80/refresh80/backoff640/warmup800/final_beam3 explicitly"
+  },
+  "model": {
+    "path": "models/en-ru-uk.tzf",
+    "sha256": "78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69"
+  },
+  "vad": {
+    "path": "models/silero_vad.onnx",
+    "sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31"
+  },
+  "tinypar": {
+    "path": "models/tinypar.tpar",
+    "sha256": "0a1d94dd4580a67ba3a38946ff66681e2640bf02e411604410a12b6103896ac9"
+  },
+  "current_binary_after_default_baking": {
+    "path": "bridge/target/release/tiny-bridge",
+    "sha256": "1eef08de78a2bf37767eb7261c99315c4c351ceef89becf80fa1cec0e0db1f6e",
+    "build": "same adaptive settings now baked for zero-valued low_cpu knobs; adds test-only inject_chunk_ms validation; final source SHA reported after commit"
+  },
+  "milestone_source_commit": "ed14a80 (subject: Expose realtime controls in runtime harnesses); this provenance-metadata note is amended in the immediately following commit, so exact HEAD is reported in the PR/final report rather than self-referentially here"
+}

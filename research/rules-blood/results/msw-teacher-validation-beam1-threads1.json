@@ -1,0 +1,3620 @@
+{
+  "summary": {
+    "type": "teacher-msw-sequential-file-benchmark",
+    "split": "validation",
+    "rows": 400,
+    "beam": 1,
+    "threads": 1,
+    "audio_seconds": 400.0,
+    "wall_seconds_after_load": 26.884923998004524,
+    "cpu_seconds_after_load": 26.669999999999998,
+    "cpu_per_audio_second": 0.066675,
+    "model_load_cpu_seconds": 0.44,
+    "model_load_wall_seconds": 0.4450380799971754,
+    "peak_rss_kib": 67072,
+    "contains_true_rate": 0.5525,
+    "note": "sequential accelerated file-mode teacher execution; not paced live streaming; research-only neural teacher"
+  },
+  "rows": [
+    {
+      "id": "msw-ru-1990485520801184",
+      "true": "также",
+      "teacher_text": "Так же был",
+      "audio": 1.0,
+      "elapsed": 0.03830958,
+      "realtime_factor": 26.10313,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-d12a128c100a27f0",
+      "true": "также",
+      "teacher_text": "Также попробуйте",
+      "audio": 1.0,
+      "elapsed": 0.10110486,
+      "realtime_factor": 9.890721,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-a145015c40a7e28d",
+      "true": "также",
+      "teacher_text": "Также нет",
+      "audio": 1.0,
+      "elapsed": 0.027836977,
+      "realtime_factor": 35.923443,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-402e6ddc4fa1a1d4",
+      "true": "также",
+      "teacher_text": "Также есть",
+      "audio": 1.0,
+      "elapsed": 0.0963676,
+      "realtime_factor": 10.376932,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-923c5e86e2d3defa",
+      "true": "также",
+      "teacher_text": "Я также пойду",
+      "audio": 1.0,
+      "elapsed": 0.08911672,
+      "realtime_factor": 11.221238,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-f12ee430ef33c8ea",
+      "true": "также",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.023753652,
+      "realtime_factor": 42.09879,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-6c6b133ab1456df5",
+      "true": "также",
+      "teacher_text": "Также опасно",
+      "audio": 1.0,
+      "elapsed": 0.026037328,
+      "realtime_factor": 38.4064,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-0d43cfc4d1e61d0c",
+      "true": "также",
+      "teacher_text": "Также он",
+      "audio": 1.0,
+      "elapsed": 0.024154129,
+      "realtime_factor": 41.40079,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-20fb5fb06d9eda6c",
+      "true": "слово",
+      "teacher_text": "Слово «полит»",
+      "audio": 1.0,
+      "elapsed": 0.08682547,
+      "realtime_factor": 11.517358,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-1a53267ba989b1ad",
+      "true": "слово",
+      "teacher_text": "Слово и не будет",
+      "audio": 1.0,
+      "elapsed": 0.062422343,
+      "realtime_factor": 16.019905,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-8946a8b9e18f80f3",
+      "true": "слово",
+      "teacher_text": "Слово кредит",
+      "audio": 1.0,
+      "elapsed": 0.08915746,
+      "realtime_factor": 11.216111,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-b9b8af477e60c78c",
+      "true": "слово",
+      "teacher_text": "Слово и не слышал",
+      "audio": 1.0,
+      "elapsed": 0.07547469,
+      "realtime_factor": 13.2494755,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-b627b75e952e056f",
+      "true": "слово",
+      "teacher_text": "Слово и не будет",
+      "audio": 1.0,
+      "elapsed": 0.0995214,
+      "realtime_factor": 10.04809,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-f465d3ada5c11e10",
+      "true": "слово",
+      "teacher_text": "Слово и не было",
+      "audio": 1.0,
+      "elapsed": 0.1648697,
+      "realtime_factor": 6.065396,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-4375eb9318aef410",
+      "true": "слово",
+      "teacher_text": "Слово «поль»",
+      "audio": 1.0,
+      "elapsed": 0.16870649,
+      "realtime_factor": 5.927454,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-dad52e4eaf65ee85",
+      "true": "слово",
+      "teacher_text": "Слово победит",
+      "audio": 1.0,
+      "elapsed": 0.11090101,
+      "realtime_factor": 9.01705,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-81d28c4d84bbb220",
+      "true": "должны",
+      "teacher_text": "Мы должны поговорить",
+      "audio": 1.0,
+      "elapsed": 0.1153118,
+      "realtime_factor": 8.672139,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-1bd90fd317595545",
+      "true": "должны",
+      "teacher_text": "Должны победить",
+      "audio": 1.0,
+      "elapsed": 0.18827255,
+      "realtime_factor": 5.3114486,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-c86f528bc712e658",
+      "true": "должны",
+      "teacher_text": "Должны",
+      "audio": 1.0,
+      "elapsed": 0.049421012,
+      "realtime_factor": 20.234308,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-1159b317d3250b59",
+      "true": "должны",
+      "teacher_text": "Должны попробуйте",
+      "audio": 1.0,
+      "elapsed": 0.16271855,
+      "realtime_factor": 6.145581,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-203ba708f0fcc957",
+      "true": "должны",
+      "teacher_text": "Должны были",
+      "audio": 1.0,
+      "elapsed": 0.05518441,
+      "realtime_factor": 18.12106,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-8ff572e1e722cbe6",
+      "true": "должны",
+      "teacher_text": "Вы должны пойти",
+      "audio": 1.0,
+      "elapsed": 0.21221597,
+      "realtime_factor": 4.7121806,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-27c10e35683014a1",
+      "true": "должны",
+      "teacher_text": "Должны спать в «Подоле»",
+      "audio": 1.0,
+      "elapsed": 0.18508011,
+      "realtime_factor": 5.4030657,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-6e59a1b83d33acb1",
+      "true": "должны",
+      "teacher_text": "Должны покупать",
+      "audio": 1.0,
+      "elapsed": 0.14256267,
+      "realtime_factor": 7.0144587,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-05a78d47ec213cef",
+      "true": "является",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.11287431,
+      "realtime_factor": 8.859412,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-7282e1af715b8533",
+      "true": "является",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.1229137,
+      "realtime_factor": 8.135789,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-1e3738e24f3d5fa4",
+      "true": "является",
+      "teacher_text": "Является полез",
+      "audio": 1.0,
+      "elapsed": 0.12480358,
+      "realtime_factor": 8.01259,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-f4bf110f7c4c1be6",
+      "true": "является",
+      "teacher_text": "Он является главным",
+      "audio": 1.0,
+      "elapsed": 0.16953805,
+      "realtime_factor": 5.8983808,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-b832ea2781d5e6e4",
+      "true": "является",
+      "teacher_text": "Он является единицей",
+      "audio": 1.0,
+      "elapsed": 0.1744872,
+      "realtime_factor": 5.731079,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-b64563aa9968df83",
+      "true": "является",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.20132503,
+      "realtime_factor": 4.9670925,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-2460adcba0f37161",
+      "true": "является",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.06584819,
+      "realtime_factor": 15.186447,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-0c2adc34a720b3c0",
+      "true": "является",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.18282278,
+      "realtime_factor": 5.469778,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-8a7ce998cfa343d7",
+      "true": "этого",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.06802052,
+      "realtime_factor": 14.701446,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-8d0faf5feab5cfb3",
+      "true": "этого",
+      "teacher_text": "Этого кредита",
+      "audio": 1.0,
+      "elapsed": 0.19349037,
+      "realtime_factor": 5.1682158,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-9ee7db8a370da3e8",
+      "true": "этого",
+      "teacher_text": "Этого порядка",
+      "audio": 1.0,
+      "elapsed": 0.16380166,
+      "realtime_factor": 6.104944,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-9e2bc6ccddbe3e79",
+      "true": "этого",
+      "teacher_text": "Этого вы не можете",
+      "audio": 1.0,
+      "elapsed": 0.17664392,
+      "realtime_factor": 5.661106,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-cd41c1793d0b917a",
+      "true": "этого",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.0650734,
+      "realtime_factor": 15.367262,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-efd491439e87cbb1",
+      "true": "этого",
+      "teacher_text": "Этого там",
+      "audio": 1.0,
+      "elapsed": 0.18540156,
+      "realtime_factor": 5.3936977,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-c741de1a7870cff4",
+      "true": "этого",
+      "teacher_text": "Этого",
+      "audio": 1.0,
+      "elapsed": 0.049095776,
+      "realtime_factor": 20.368351,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-d7067f918c804c6b",
+      "true": "этого",
+      "teacher_text": "Давай опять",
+      "audio": 1.0,
+      "elapsed": 0.13962053,
+      "realtime_factor": 7.1622705,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-92d0a7c57d63bb5d",
+      "true": "безопасности",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.12587775,
+      "realtime_factor": 7.9442153,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-95c49862a7d0a9b6",
+      "true": "безопасности",
+      "teacher_text": "Безопасности",
+      "audio": 1.0,
+      "elapsed": 0.14951457,
+      "realtime_factor": 6.6883116,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-4cab34da5163104a",
+      "true": "безопасности",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.08412276,
+      "realtime_factor": 11.887389,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-a96b561881bc90a2",
+      "true": "безопасности",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.10380835,
+      "realtime_factor": 9.633137,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-35631f8b39d8d7c2",
+      "true": "безопасности",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.077531025,
+      "realtime_factor": 12.898063,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-701392cd78104414",
+      "true": "безопасности",
+      "teacher_text": "Безопасности портала",
+      "audio": 1.0,
+      "elapsed": 0.14466587,
+      "realtime_factor": 6.912481,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-9fbf4bce71691cb4",
+      "true": "безопасности",
+      "teacher_text": "Безопасности",
+      "audio": 1.0,
+      "elapsed": 0.15691376,
+      "realtime_factor": 6.3729277,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-c16b9d48110ac7f1",
+      "true": "безопасности",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.0661599,
+      "realtime_factor": 15.114897,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-ffe0f3fa97a963a5",
+      "true": "будет",
+      "teacher_text": "Будет 100%",
+      "audio": 1.0,
+      "elapsed": 0.22017984,
+      "realtime_factor": 4.541742,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-4cafa9e886231790",
+      "true": "будет",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.041111276,
+      "realtime_factor": 24.324226,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-9b1b848c8975f7f4",
+      "true": "будет",
+      "teacher_text": "Будет",
+      "audio": 1.0,
+      "elapsed": 0.076758295,
+      "realtime_factor": 13.027908,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-44ac14851e2043f4",
+      "true": "будет",
+      "teacher_text": "Будет у тебя",
+      "audio": 1.0,
+      "elapsed": 0.04522983,
+      "realtime_factor": 22.109303,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-671c18a95782c143",
+      "true": "будет",
+      "teacher_text": "Будет отправить",
+      "audio": 1.0,
+      "elapsed": 0.15776932,
+      "realtime_factor": 6.338368,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-bff6f2f993f3682b",
+      "true": "будет",
+      "teacher_text": "Будет",
+      "audio": 1.0,
+      "elapsed": 0.05990492,
+      "realtime_factor": 16.69312,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-39ff685123a305f9",
+      "true": "будет",
+      "teacher_text": "Будет надпись",
+      "audio": 1.0,
+      "elapsed": 0.04600624,
+      "realtime_factor": 21.736181,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-9f2e592401b5af43",
+      "true": "будет",
+      "teacher_text": "Будет",
+      "audio": 1.0,
+      "elapsed": 0.105113946,
+      "realtime_factor": 9.513486,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-aa16e0f9ea86f0b6",
+      "true": "имеет",
+      "teacher_text": "Не спрашивай",
+      "audio": 1.0,
+      "elapsed": 0.10697467,
+      "realtime_factor": 9.348007,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-d635b5507d555d98",
+      "true": "имеет",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.034885727,
+      "realtime_factor": 28.665018,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-925825cb5d2364d7",
+      "true": "имеет",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.025367312,
+      "realtime_factor": 39.42081,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-46c9075cd644987d",
+      "true": "имеет",
+      "teacher_text": "Имеет",
+      "audio": 1.0,
+      "elapsed": 0.090605326,
+      "realtime_factor": 11.036879,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-0c7a93a9d1d11eaa",
+      "true": "имеет",
+      "teacher_text": "Имеет у вас",
+      "audio": 1.0,
+      "elapsed": 0.07420827,
+      "realtime_factor": 13.475588,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-741010a82fff4d64",
+      "true": "имеет",
+      "teacher_text": "Прими это",
+      "audio": 1.0,
+      "elapsed": 0.038819596,
+      "realtime_factor": 25.760185,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-cb0e0a654d3bd9fb",
+      "true": "имеет",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.028056232,
+      "realtime_factor": 35.642704,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-5c79806ab3ec1a51",
+      "true": "имеет",
+      "teacher_text": "Имеет поговорить",
+      "audio": 1.0,
+      "elapsed": 0.09781777,
+      "realtime_factor": 10.223091,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-35f7ddaeffae6a88",
+      "true": "сейчас",
+      "teacher_text": "Сейчас мы с вами",
+      "audio": 1.0,
+      "elapsed": 0.09499816,
+      "realtime_factor": 10.52652,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-1da338bcf0f9ddcc",
+      "true": "сейчас",
+      "teacher_text": "Сейчас",
+      "audio": 1.0,
+      "elapsed": 0.0875886,
+      "realtime_factor": 11.41701,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-c83476f6216ee737",
+      "true": "сейчас",
+      "teacher_text": "Сейчас пойду",
+      "audio": 1.0,
+      "elapsed": 0.10289489,
+      "realtime_factor": 9.718656,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-471e216dac2b2b87",
+      "true": "сейчас",
+      "teacher_text": "Сейчас я вам",
+      "audio": 1.0,
+      "elapsed": 0.08360902,
+      "realtime_factor": 11.960432,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-b01f9732799a987c",
+      "true": "сейчас",
+      "teacher_text": "Сейчас пойду",
+      "audio": 1.0,
+      "elapsed": 0.09267966,
+      "realtime_factor": 10.789854,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-a1facc7db2a09ad3",
+      "true": "сейчас",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.03814008,
+      "realtime_factor": 26.219137,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-a1d87bc78343f034",
+      "true": "сейчас",
+      "teacher_text": "Сейчас это всё",
+      "audio": 1.0,
+      "elapsed": 0.09174268,
+      "realtime_factor": 10.900052,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-9bd0d0164843ec3c",
+      "true": "сейчас",
+      "teacher_text": "Сейчас будет",
+      "audio": 1.0,
+      "elapsed": 0.085343726,
+      "realtime_factor": 11.717323,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-a3488ae4ad3d8e71",
+      "true": "наций",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.040518638,
+      "realtime_factor": 24.68,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-5646739379c2d700",
+      "true": "наций",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.040147785,
+      "realtime_factor": 24.907974,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-52a1fdaea00308d9",
+      "true": "наций",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.04119351,
+      "realtime_factor": 24.275667,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-e6f500939d75a4a5",
+      "true": "наций",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.026950069,
+      "realtime_factor": 37.105656,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-c698cbd9b42c997f",
+      "true": "наций",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.025179584,
+      "realtime_factor": 39.714714,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-bfa29230aa60ab69",
+      "true": "наций",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.032550327,
+      "realtime_factor": 30.721657,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-f11e3e88ee9882e1",
+      "true": "наций",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.0223479,
+      "realtime_factor": 44.746937,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-3c89230049788f2f",
+      "true": "наций",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.03712835,
+      "realtime_factor": 26.933596,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-5de291be0d2643ac",
+      "true": "конференции",
+      "teacher_text": "Конференция",
+      "audio": 1.0,
+      "elapsed": 0.06332655,
+      "realtime_factor": 15.791164,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-b32084c1f3d15e9f",
+      "true": "конференции",
+      "teacher_text": "Конференции",
+      "audio": 1.0,
+      "elapsed": 0.06599422,
+      "realtime_factor": 15.1528425,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-759dc7632f749c00",
+      "true": "конференции",
+      "teacher_text": "Конференции",
+      "audio": 1.0,
+      "elapsed": 0.068094335,
+      "realtime_factor": 14.68551,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-30db8ea37c36200a",
+      "true": "конференции",
+      "teacher_text": "Конференция",
+      "audio": 1.0,
+      "elapsed": 0.063216254,
+      "realtime_factor": 15.818716,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-af816f2a88cc14a7",
+      "true": "конференции",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.039992504,
+      "realtime_factor": 25.004686,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-ee4ce83e948881e7",
+      "true": "конференции",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.047507875,
+      "realtime_factor": 21.049143,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-a36f654cfbb4898c",
+      "true": "конференции",
+      "teacher_text": "Конференцию",
+      "audio": 1.0,
+      "elapsed": 0.06701507,
+      "realtime_factor": 14.922017,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-466d7c87e3340d45",
+      "true": "конференции",
+      "teacher_text": "Конференции пошли",
+      "audio": 1.0,
+      "elapsed": 0.072623216,
+      "realtime_factor": 13.769702,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-c962266a52ea00ed",
+      "true": "объединенных",
+      "teacher_text": "Объединённых направлений",
+      "audio": 1.0,
+      "elapsed": 0.074687965,
+      "realtime_factor": 13.389038,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-95b71da3e86a526d",
+      "true": "объединенных",
+      "teacher_text": "Объединённых микрофон",
+      "audio": 1.0,
+      "elapsed": 0.030250972,
+      "realtime_factor": 33.05679,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-72373bf5e20d5ba3",
+      "true": "объединенных",
+      "teacher_text": "Объединённых новых",
+      "audio": 1.0,
+      "elapsed": 0.062507465,
+      "realtime_factor": 15.998089,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-2b09670b06cb47fd",
+      "true": "объединенных",
+      "teacher_text": "Объединённых направок",
+      "audio": 1.0,
+      "elapsed": 0.061450392,
+      "realtime_factor": 16.273289,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-0e60264004263ad1",
+      "true": "объединенных",
+      "teacher_text": "Объединённых направлений",
+      "audio": 1.0,
+      "elapsed": 0.06785646,
+      "realtime_factor": 14.73699,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-d33d81e9eff2ff9e",
+      "true": "объединенных",
+      "teacher_text": "Объединённых метров",
+      "audio": 1.0,
+      "elapsed": 0.07184846,
+      "realtime_factor": 13.918183,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-9054efcc00858b86",
+      "true": "объединенных",
+      "teacher_text": "Объединённых направлений",
+      "audio": 1.0,
+      "elapsed": 0.06474235,
+      "realtime_factor": 15.445841,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-402bc7e4e3ff809b",
+      "true": "объединенных",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.045072053,
+      "realtime_factor": 22.186697,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-f0c8f8fb69e995da",
+      "true": "чтобы",
+      "teacher_text": "Чтобы ты не знаешь",
+      "audio": 1.0,
+      "elapsed": 0.085001305,
+      "realtime_factor": 11.764525,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-f684612d7a978408",
+      "true": "чтобы",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.021061989,
+      "realtime_factor": 47.478897,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-c9420f6a1b3f46c2",
+      "true": "чтобы",
+      "teacher_text": "Чтобы тебе",
+      "audio": 1.0,
+      "elapsed": 0.07867642,
+      "realtime_factor": 12.710289,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-c12e2d6a5ff7fafc",
+      "true": "чтобы",
+      "teacher_text": "Что будет",
+      "audio": 1.0,
+      "elapsed": 0.072552264,
+      "realtime_factor": 13.783168,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-fe71eb3ee08f9e34",
+      "true": "чтобы",
+      "teacher_text": "Чтобы",
+      "audio": 1.0,
+      "elapsed": 0.08841699,
+      "realtime_factor": 11.310043,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-f9176aeae9053e33",
+      "true": "чтобы",
+      "teacher_text": "Чтобы",
+      "audio": 1.0,
+      "elapsed": 0.118464135,
+      "realtime_factor": 8.441374,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-dc9b7a8be22554f2",
+      "true": "чтобы",
+      "teacher_text": "Чтобы всё",
+      "audio": 1.0,
+      "elapsed": 0.08770351,
+      "realtime_factor": 11.402052,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-f53d6cd5b59c40fa",
+      "true": "чтобы",
+      "teacher_text": "Чтобы отвечать",
+      "audio": 1.0,
+      "elapsed": 0.089242235,
+      "realtime_factor": 11.205457,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-31acfe86ffae57f5",
+      "true": "организации",
+      "teacher_text": "Организация",
+      "audio": 1.0,
+      "elapsed": 0.07003599,
+      "realtime_factor": 14.278374,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-0d01c8754c130b85",
+      "true": "организации",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.038607143,
+      "realtime_factor": 25.901943,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-34e22103a0e1d4e3",
+      "true": "организации",
+      "teacher_text": "Организация производства",
+      "audio": 1.0,
+      "elapsed": 0.07572483,
+      "realtime_factor": 13.205708,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-9d7b8ed252211b03",
+      "true": "организации",
+      "teacher_text": "Организация перестанет",
+      "audio": 1.0,
+      "elapsed": 0.06860573,
+      "realtime_factor": 14.576042,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-968f6b17fe31f007",
+      "true": "организации",
+      "teacher_text": "Организация обещания",
+      "audio": 1.0,
+      "elapsed": 0.0732491,
+      "realtime_factor": 13.652044,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-139be4545675d795",
+      "true": "организации",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.038021315,
+      "realtime_factor": 26.301037,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-32fc37f112808ce4",
+      "true": "организации",
+      "teacher_text": "Организация пенсионная",
+      "audio": 1.0,
+      "elapsed": 0.07556182,
+      "realtime_factor": 13.234197,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-f00c964e3c42a5c2",
+      "true": "организации",
+      "teacher_text": "Организация бесплатная",
+      "audio": 1.0,
+      "elapsed": 0.06783839,
+      "realtime_factor": 14.740915,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-739474e137329cc1",
+      "true": "поэтому",
+      "teacher_text": "Поэтому я не могу",
+      "audio": 1.0,
+      "elapsed": 0.0876098,
+      "realtime_factor": 11.414248,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-d866da7d7b8344ce",
+      "true": "поэтому",
+      "teacher_text": "Поэтому",
+      "audio": 1.0,
+      "elapsed": 0.0845012,
+      "realtime_factor": 11.834151,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-c650b6fe94d36bbf",
+      "true": "поэтому",
+      "teacher_text": "Поэтому",
+      "audio": 1.0,
+      "elapsed": 0.09025352,
+      "realtime_factor": 11.079901,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-55ae19c996eb50e3",
+      "true": "поэтому",
+      "teacher_text": "Поэтому я не могу",
+      "audio": 1.0,
+      "elapsed": 0.10125528,
+      "realtime_factor": 9.876028,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-d1dc0e6e0ca58d02",
+      "true": "поэтому",
+      "teacher_text": "Поэтому",
+      "audio": 1.0,
+      "elapsed": 0.10033986,
+      "realtime_factor": 9.966129,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-29ebd2988af99634",
+      "true": "поэтому",
+      "teacher_text": "Поэтому",
+      "audio": 1.0,
+      "elapsed": 0.083505385,
+      "realtime_factor": 11.975276,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-7f7a57495dc84c6d",
+      "true": "поэтому",
+      "teacher_text": "Поэтому",
+      "audio": 1.0,
+      "elapsed": 0.14228551,
+      "realtime_factor": 7.0281224,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-84dab585b27a8dfb",
+      "true": "поэтому",
+      "teacher_text": "Поэтому",
+      "audio": 1.0,
+      "elapsed": 0.0628446,
+      "realtime_factor": 15.912267,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-f1095478e2f82448",
+      "true": "сегодня",
+      "teacher_text": "Сегодня 70%",
+      "audio": 1.0,
+      "elapsed": 0.065695025,
+      "realtime_factor": 15.221853,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-6a725c863039555a",
+      "true": "сегодня",
+      "teacher_text": "Сегодня я буду",
+      "audio": 1.0,
+      "elapsed": 0.02611952,
+      "realtime_factor": 38.28554,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-fa6aab86dd2a7195",
+      "true": "сегодня",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.076821886,
+      "realtime_factor": 13.017124,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-19aaee5e4c4715b5",
+      "true": "сегодня",
+      "teacher_text": "Сегодня заберёмся",
+      "audio": 1.0,
+      "elapsed": 0.08850329,
+      "realtime_factor": 11.299014,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-bc53908715034c2a",
+      "true": "сегодня",
+      "teacher_text": "Сегодня",
+      "audio": 1.0,
+      "elapsed": 0.044207186,
+      "realtime_factor": 22.620756,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-1cf5c0a55bdb9a87",
+      "true": "сегодня",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.046924267,
+      "realtime_factor": 21.310934,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-447170a155ea6c60",
+      "true": "сегодня",
+      "teacher_text": "Сегодня 70%",
+      "audio": 1.0,
+      "elapsed": 0.06727372,
+      "realtime_factor": 14.864645,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-ec3f4a7c5c629cf0",
+      "true": "сегодня",
+      "teacher_text": "Сегодня остановился",
+      "audio": 1.0,
+      "elapsed": 0.06661779,
+      "realtime_factor": 15.011006,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-6bc2495bd86f2fa5",
+      "true": "однако",
+      "teacher_text": "Однако мысль",
+      "audio": 1.0,
+      "elapsed": 0.09126665,
+      "realtime_factor": 10.956905,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-eb2545cfa03bd7d3",
+      "true": "однако",
+      "teacher_text": "Однако не смог",
+      "audio": 1.0,
+      "elapsed": 0.08816135,
+      "realtime_factor": 11.342839,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-7afcad3bfbebe7b6",
+      "true": "однако",
+      "teacher_text": "Однако не будет",
+      "audio": 1.0,
+      "elapsed": 0.09295773,
+      "realtime_factor": 10.757578,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-ce3a04ac9902ffbb",
+      "true": "однако",
+      "teacher_text": "Однако",
+      "audio": 1.0,
+      "elapsed": 0.08264816,
+      "realtime_factor": 12.0994835,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-5a9b4708d5b40a82",
+      "true": "однако",
+      "teacher_text": "Однако",
+      "audio": 1.0,
+      "elapsed": 0.09663006,
+      "realtime_factor": 10.348746,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-36f48e7f25294a24",
+      "true": "однако",
+      "teacher_text": "Однако продолжим",
+      "audio": 1.0,
+      "elapsed": 0.11036663,
+      "realtime_factor": 9.06071,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-d94684ddd6cc6729",
+      "true": "однако",
+      "teacher_text": "Однако речь не забыл",
+      "audio": 1.0,
+      "elapsed": 0.08795076,
+      "realtime_factor": 11.369999,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-0c68c016629660dc",
+      "true": "однако",
+      "teacher_text": "Однако тебе не смогут",
+      "audio": 1.0,
+      "elapsed": 0.090911984,
+      "realtime_factor": 10.99965,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-8220e0c03e57d968",
+      "true": "хотел",
+      "teacher_text": "Я хотел бы",
+      "audio": 1.0,
+      "elapsed": 0.046260472,
+      "realtime_factor": 21.616728,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-045af0d831863fed",
+      "true": "хотел",
+      "teacher_text": "Хотел бы",
+      "audio": 1.0,
+      "elapsed": 0.098139584,
+      "realtime_factor": 10.1895685,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-5bb5a1ac0824056d",
+      "true": "хотел",
+      "teacher_text": "Я хотел бы",
+      "audio": 1.0,
+      "elapsed": 0.029509744,
+      "realtime_factor": 33.88711,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-20635fd59d1f0427",
+      "true": "хотел",
+      "teacher_text": "Хотел бы узнать",
+      "audio": 1.0,
+      "elapsed": 0.10155819,
+      "realtime_factor": 9.846571,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-d9d6b50d9846217f",
+      "true": "хотел",
+      "teacher_text": "Я не хотел бы",
+      "audio": 1.0,
+      "elapsed": 0.025280232,
+      "realtime_factor": 39.5566,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-198c3e2ff6ce4f6b",
+      "true": "хотел",
+      "teacher_text": "Ты хотел бы",
+      "audio": 1.0,
+      "elapsed": 0.047557224,
+      "realtime_factor": 21.0273,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-eed0d53fcce5d604",
+      "true": "хотел",
+      "teacher_text": "Я хотел бы",
+      "audio": 1.0,
+      "elapsed": 0.024358235,
+      "realtime_factor": 41.05388,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-7a493492f9d1e1b6",
+      "true": "хотел",
+      "teacher_text": "Я хотел бы",
+      "audio": 1.0,
+      "elapsed": 0.024839627,
+      "realtime_factor": 40.258255,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-03cfe441dda7a907",
+      "true": "очень",
+      "teacher_text": "Очень стремится",
+      "audio": 1.0,
+      "elapsed": 0.05356006,
+      "realtime_factor": 18.67063,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-719f1110082aeb86",
+      "true": "очень",
+      "teacher_text": "Очень дорого",
+      "audio": 1.0,
+      "elapsed": 0.115863726,
+      "realtime_factor": 8.630829,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-1303b8095422cc69",
+      "true": "очень",
+      "teacher_text": "Очень часто",
+      "audio": 1.0,
+      "elapsed": 0.026608072,
+      "realtime_factor": 37.58258,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-efa6a42f8e72568c",
+      "true": "очень",
+      "teacher_text": "Очень",
+      "audio": 1.0,
+      "elapsed": 0.09498221,
+      "realtime_factor": 10.528288,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-cde52b47c6af6366",
+      "true": "очень",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.02332634,
+      "realtime_factor": 42.86999,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-c379ce7ad942b61e",
+      "true": "очень",
+      "teacher_text": "Очень не так",
+      "audio": 1.0,
+      "elapsed": 0.027222784,
+      "realtime_factor": 36.733936,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-81334f5132b92caf",
+      "true": "очень",
+      "teacher_text": "Очень тяжело",
+      "audio": 1.0,
+      "elapsed": 0.08847665,
+      "realtime_factor": 11.302417,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-32a2afa7b6b3584e",
+      "true": "очень",
+      "teacher_text": "Я очень жду",
+      "audio": 1.0,
+      "elapsed": 0.02554818,
+      "realtime_factor": 39.14173,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-4a36b307e61eac84",
+      "true": "необходимо",
+      "teacher_text": "Необходимо раздать",
+      "audio": 1.0,
+      "elapsed": 0.07345588,
+      "realtime_factor": 13.613614,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-e210b3fe20f118a5",
+      "true": "необходимо",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.038339593,
+      "realtime_factor": 26.082697,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-cf7ff9b33507f99f",
+      "true": "необходимо",
+      "teacher_text": "Необходимо решить",
+      "audio": 1.0,
+      "elapsed": 0.07202102,
+      "realtime_factor": 13.884835,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-05e6d70038c26102",
+      "true": "необходимо",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.07835989,
+      "realtime_factor": 12.761631,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-4d5eed42b85fa386",
+      "true": "необходимо",
+      "teacher_text": "Необходимо назначить",
+      "audio": 1.0,
+      "elapsed": 0.0685017,
+      "realtime_factor": 14.598177,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-48ffae1da9209862",
+      "true": "необходимо",
+      "teacher_text": "Необходимо",
+      "audio": 1.0,
+      "elapsed": 0.08535375,
+      "realtime_factor": 11.715947,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-51a603cca33f4803",
+      "true": "необходимо",
+      "teacher_text": "Необходимо",
+      "audio": 1.0,
+      "elapsed": 0.06350299,
+      "realtime_factor": 15.74729,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-95fd8ff38f403c2a",
+      "true": "необходимо",
+      "teacher_text": "Необходимо удачи",
+      "audio": 1.0,
+      "elapsed": 0.11554721,
+      "realtime_factor": 8.654471,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-bed10fcc04d20c6f",
+      "true": "может",
+      "teacher_text": "Может давай давай",
+      "audio": 1.0,
+      "elapsed": 0.08865419,
+      "realtime_factor": 11.279782,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-f99a96d4e4b06d55",
+      "true": "может",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.06495113,
+      "realtime_factor": 15.396192,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-cd032b3ecbfdd0bb",
+      "true": "может",
+      "teacher_text": "Может быть",
+      "audio": 1.0,
+      "elapsed": 0.026548356,
+      "realtime_factor": 37.667114,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-27ac6a7138bd7193",
+      "true": "может",
+      "teacher_text": "Может",
+      "audio": 1.0,
+      "elapsed": 0.024504207,
+      "realtime_factor": 40.80932,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-54c2cf115f1a4dbf",
+      "true": "может",
+      "teacher_text": "Может рекомендующего",
+      "audio": 1.0,
+      "elapsed": 0.06320103,
+      "realtime_factor": 15.822526,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-94759f9eb7e656c3",
+      "true": "может",
+      "teacher_text": "Может",
+      "audio": 1.0,
+      "elapsed": 0.03673412,
+      "realtime_factor": 27.222649,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-a5d2eafd0620a3c0",
+      "true": "может",
+      "teacher_text": "Может быть",
+      "audio": 1.0,
+      "elapsed": 0.04328929,
+      "realtime_factor": 23.100403,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-12cc535ff2b0acc7",
+      "true": "может",
+      "teacher_text": "Может быть",
+      "audio": 1.0,
+      "elapsed": 0.08929084,
+      "realtime_factor": 11.199357,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-e0f02e85b5b53f41",
+      "true": "усилия",
+      "teacher_text": "Усилия команда",
+      "audio": 1.0,
+      "elapsed": 0.026972543,
+      "realtime_factor": 37.074738,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-c18ebe4912e7a98a",
+      "true": "усилия",
+      "teacher_text": "Усилия пошли",
+      "audio": 1.0,
+      "elapsed": 0.026037471,
+      "realtime_factor": 38.40619,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-b563f30e4eea419b",
+      "true": "усилия",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.037126508,
+      "realtime_factor": 26.934933,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-df536b8dc40ffe07",
+      "true": "усилия",
+      "teacher_text": "Усилия перестанет",
+      "audio": 1.0,
+      "elapsed": 0.09144383,
+      "realtime_factor": 10.935675,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-8025396da8a28d76",
+      "true": "усилия",
+      "teacher_text": "Усилия ко мне",
+      "audio": 1.0,
+      "elapsed": 0.06307348,
+      "realtime_factor": 15.854525,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-66c23ce62834acb0",
+      "true": "усилия",
+      "teacher_text": "Усилия",
+      "audio": 1.0,
+      "elapsed": 0.06547314,
+      "realtime_factor": 15.273439,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-e2e132ca13e6cd9c",
+      "true": "усилия",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.023304049,
+      "realtime_factor": 42.911,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-410194b2f6891013",
+      "true": "усилия",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.03366948,
+      "realtime_factor": 29.700489,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-55c11926cbe71ff6",
+      "true": "время",
+      "teacher_text": "Примерно",
+      "audio": 1.0,
+      "elapsed": 0.022644864,
+      "realtime_factor": 44.160122,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-6e5c05123da7d926",
+      "true": "время",
+      "teacher_text": "Время будет",
+      "audio": 1.0,
+      "elapsed": 0.05295555,
+      "realtime_factor": 18.883762,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-18eca839b3c49dfd",
+      "true": "время",
+      "teacher_text": "Время",
+      "audio": 1.0,
+      "elapsed": 0.09101439,
+      "realtime_factor": 10.987273,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-23318f619d525e00",
+      "true": "время",
+      "teacher_text": "Время дома",
+      "audio": 1.0,
+      "elapsed": 0.024422856,
+      "realtime_factor": 40.94525,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-7632513ef084a636",
+      "true": "время",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.052252293,
+      "realtime_factor": 19.137917,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-623f94d93af61825",
+      "true": "время",
+      "teacher_text": "Время примерно в голове",
+      "audio": 1.0,
+      "elapsed": 0.06612965,
+      "realtime_factor": 15.121811,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-0766079b24b47661",
+      "true": "время",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.02231376,
+      "realtime_factor": 44.815395,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-dcd9de5ac32ef88d",
+      "true": "время",
+      "teacher_text": "Время",
+      "audio": 1.0,
+      "elapsed": 0.025575254,
+      "realtime_factor": 39.100296,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-99046a8262d1f471",
+      "true": "совета",
+      "teacher_text": "Советовал",
+      "audio": 1.0,
+      "elapsed": 0.02435656,
+      "realtime_factor": 41.056698,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-85619b54490577a1",
+      "true": "совета",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.046479143,
+      "realtime_factor": 21.515026,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-a5f3816b16e2558b",
+      "true": "совета",
+      "teacher_text": "Совет обычно",
+      "audio": 1.0,
+      "elapsed": 0.08849863,
+      "realtime_factor": 11.29961,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-0dbb8c3e5816e52b",
+      "true": "совета",
+      "teacher_text": "Советый",
+      "audio": 1.0,
+      "elapsed": 0.054457597,
+      "realtime_factor": 18.362911,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-50d29c0d5e4fe401",
+      "true": "совета",
+      "teacher_text": "Совет 10",
+      "audio": 1.0,
+      "elapsed": 0.03175492,
+      "realtime_factor": 31.491184,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-ea9a570807269bc4",
+      "true": "совета",
+      "teacher_text": "Советую позиции",
+      "audio": 1.0,
+      "elapsed": 0.088289395,
+      "realtime_factor": 11.326388,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-d1c9c0de30086637",
+      "true": "совета",
+      "teacher_text": "Совет обязательно",
+      "audio": 1.0,
+      "elapsed": 0.14006756,
+      "realtime_factor": 7.139412,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-0ab8f068ff899fb4",
+      "true": "совета",
+      "teacher_text": "Ответа вышел",
+      "audio": 1.0,
+      "elapsed": 0.072325125,
+      "realtime_factor": 13.826454,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-ae915a3d825824b4",
+      "true": "которые",
+      "teacher_text": "Который",
+      "audio": 1.0,
+      "elapsed": 0.029754868,
+      "realtime_factor": 33.607944,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-ca806718b9e3a3f4",
+      "true": "которые",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.06141308,
+      "realtime_factor": 16.283176,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-82510addd614456d",
+      "true": "которые",
+      "teacher_text": "Который был",
+      "audio": 1.0,
+      "elapsed": 0.02816355,
+      "realtime_factor": 35.506886,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-2e5690d69536148b",
+      "true": "которые",
+      "teacher_text": "Который",
+      "audio": 1.0,
+      "elapsed": 0.101924434,
+      "realtime_factor": 9.81119,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-7339399b5826b270",
+      "true": "которые",
+      "teacher_text": "Который нет",
+      "audio": 1.0,
+      "elapsed": 0.028721282,
+      "realtime_factor": 34.817387,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-acc17a81f908327b",
+      "true": "которые",
+      "teacher_text": "Которые я",
+      "audio": 1.0,
+      "elapsed": 0.025195235,
+      "realtime_factor": 39.690044,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-c07b0ab9bf150198",
+      "true": "которые",
+      "teacher_text": "Который дом 25",
+      "audio": 1.0,
+      "elapsed": 0.0898822,
+      "realtime_factor": 11.125673,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-c97af33f473b25d5",
+      "true": "которые",
+      "teacher_text": "Который пришёл",
+      "audio": 1.0,
+      "elapsed": 0.024893695,
+      "realtime_factor": 40.170815,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-f1c88a27d81e3c9a",
+      "true": "теперь",
+      "teacher_text": "Теперь встречи",
+      "audio": 1.0,
+      "elapsed": 0.032392617,
+      "realtime_factor": 30.871231,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-f04d02e1d1de7c8e",
+      "true": "теперь",
+      "teacher_text": "Теперь я буду",
+      "audio": 1.0,
+      "elapsed": 0.08265865,
+      "realtime_factor": 12.097948,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-3927f48dd83c972d",
+      "true": "теперь",
+      "teacher_text": "Теперь",
+      "audio": 1.0,
+      "elapsed": 0.083742015,
+      "realtime_factor": 11.941437,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-b4739f2c01212aa8",
+      "true": "теперь",
+      "teacher_text": "Теперь я",
+      "audio": 1.0,
+      "elapsed": 0.026869169,
+      "realtime_factor": 37.217377,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-b4031733a4a2892e",
+      "true": "теперь",
+      "teacher_text": "Теперь ставимся в 2000",
+      "audio": 1.0,
+      "elapsed": 0.08543924,
+      "realtime_factor": 11.704224,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-c6128b87b16d1e05",
+      "true": "теперь",
+      "teacher_text": "Теперь спрашивай",
+      "audio": 1.0,
+      "elapsed": 0.028036056,
+      "realtime_factor": 35.668354,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-e3e0cd5c6eb925f1",
+      "true": "теперь",
+      "teacher_text": "Теперь пойду",
+      "audio": 1.0,
+      "elapsed": 0.10719148,
+      "realtime_factor": 9.3291,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-424ed8f0cc4b530a",
+      "true": "теперь",
+      "teacher_text": "Теперь шесть",
+      "audio": 1.0,
+      "elapsed": 0.025327925,
+      "realtime_factor": 39.482113,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-d71affbdea1c87e6",
+      "true": "только",
+      "teacher_text": "Только не было",
+      "audio": 1.0,
+      "elapsed": 0.111053295,
+      "realtime_factor": 9.004685,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-b6c4e80fa5884abe",
+      "true": "только",
+      "teacher_text": "Только что",
+      "audio": 1.0,
+      "elapsed": 0.027263716,
+      "realtime_factor": 36.678787,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-a5f988f5666b1002",
+      "true": "только",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.046306167,
+      "realtime_factor": 21.595396,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-f53cd1c7ac0bc2fd",
+      "true": "только",
+      "teacher_text": "Только что",
+      "audio": 1.0,
+      "elapsed": 0.023424758,
+      "realtime_factor": 42.689877,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-491382ac03405aaa",
+      "true": "только",
+      "teacher_text": "Только забыл",
+      "audio": 1.0,
+      "elapsed": 0.084343694,
+      "realtime_factor": 11.856251,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-aa8a66d0fa71a83c",
+      "true": "только",
+      "teacher_text": "Только не было",
+      "audio": 1.0,
+      "elapsed": 0.06604063,
+      "realtime_factor": 15.142194,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-4eb0aa6e07901981",
+      "true": "только",
+      "teacher_text": "Только что",
+      "audio": 1.0,
+      "elapsed": 0.025707528,
+      "realtime_factor": 38.899113,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-7273fddaab2ed78a",
+      "true": "только",
+      "teacher_text": "Только надо",
+      "audio": 1.0,
+      "elapsed": 0.023258997,
+      "realtime_factor": 42.994114,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-b2bb7ca6923775fb",
+      "true": "более",
+      "teacher_text": "Более проснулся",
+      "audio": 1.0,
+      "elapsed": 0.029343154,
+      "realtime_factor": 34.0795,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-9933e6b1e8f611b9",
+      "true": "более",
+      "teacher_text": "Более чем",
+      "audio": 1.0,
+      "elapsed": 0.08533228,
+      "realtime_factor": 11.718894,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-8514b47ad75260a3",
+      "true": "более",
+      "teacher_text": "Более гречено",
+      "audio": 1.0,
+      "elapsed": 0.027971052,
+      "realtime_factor": 35.751247,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-e54bd38d4e15eea9",
+      "true": "более",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.026110794,
+      "realtime_factor": 38.298336,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-bc7cc448fedaef8e",
+      "true": "более",
+      "teacher_text": "Более спрашиваю",
+      "audio": 1.0,
+      "elapsed": 0.02535524,
+      "realtime_factor": 39.43958,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-89450edbf8e12789",
+      "true": "более",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.027354248,
+      "realtime_factor": 36.557392,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-284d8fcf2ef744da",
+      "true": "более",
+      "teacher_text": "Более рынка",
+      "audio": 1.0,
+      "elapsed": 0.044779856,
+      "realtime_factor": 22.33147,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-463fb4514587176e",
+      "true": "более",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.020981183,
+      "realtime_factor": 47.661755,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-96f7cd8303804aa0",
+      "true": "резолюции",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.038235568,
+      "realtime_factor": 26.15366,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-eea68166a81265bb",
+      "true": "резолюции",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.0406058,
+      "realtime_factor": 24.627026,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-48bef2e43f2fdada",
+      "true": "резолюции",
+      "teacher_text": "Резолюции",
+      "audio": 1.0,
+      "elapsed": 0.06795668,
+      "realtime_factor": 14.715257,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-364b489d7aaf92dd",
+      "true": "резолюции",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.038836185,
+      "realtime_factor": 25.749182,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-7457d812dfeefc12",
+      "true": "резолюции",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.044229273,
+      "realtime_factor": 22.60946,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-b64f23655de4a57e",
+      "true": "резолюции",
+      "teacher_text": "Резолюции",
+      "audio": 1.0,
+      "elapsed": 0.06656081,
+      "realtime_factor": 15.023855,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-8f604a95d94f38ae",
+      "true": "резолюции",
+      "teacher_text": "Резолюции",
+      "audio": 1.0,
+      "elapsed": 0.06921739,
+      "realtime_factor": 14.447236,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-6b22ba40e4ca4475",
+      "true": "резолюции",
+      "teacher_text": "Резолюции",
+      "audio": 1.0,
+      "elapsed": 0.069023415,
+      "realtime_factor": 14.487837,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-8cc1bd9c9902f215",
+      "true": "разоружению",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.039491154,
+      "realtime_factor": 25.322126,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-eed19c848344dce8",
+      "true": "разоружению",
+      "teacher_text": "Разружению не сможете",
+      "audio": 1.0,
+      "elapsed": 0.09288583,
+      "realtime_factor": 10.765904,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-1880da535557a430",
+      "true": "разоружению",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.06981885,
+      "realtime_factor": 14.322781,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-a2219278c1c96205",
+      "true": "разоружению",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.041199096,
+      "realtime_factor": 24.272377,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-0202887999d249dc",
+      "true": "разоружению",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.03915579,
+      "realtime_factor": 25.539007,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-16db44c9887710c3",
+      "true": "разоружению",
+      "teacher_text": "К разоружению",
+      "audio": 1.0,
+      "elapsed": 0.04084707,
+      "realtime_factor": 24.48156,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-fc786e317f9aa4b7",
+      "true": "разоружению",
+      "teacher_text": "Возражение",
+      "audio": 1.0,
+      "elapsed": 0.06755657,
+      "realtime_factor": 14.80241,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-779a1cd9ece9a9ac",
+      "true": "разоружению",
+      "teacher_text": "Разоружение у нас",
+      "audio": 1.0,
+      "elapsed": 0.06608885,
+      "realtime_factor": 15.1311455,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-651818faf5a34c59",
+      "true": "представитель",
+      "teacher_text": "Распорядители",
+      "audio": 1.0,
+      "elapsed": 0.06383408,
+      "realtime_factor": 15.665613,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-868faa149fc12b14",
+      "true": "представитель",
+      "teacher_text": "Представитель",
+      "audio": 1.0,
+      "elapsed": 0.063512646,
+      "realtime_factor": 15.744896,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-bec37b0bdecfef38",
+      "true": "представитель",
+      "teacher_text": "Представитель мой",
+      "audio": 1.0,
+      "elapsed": 0.12046634,
+      "realtime_factor": 8.301074,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-11e8789bf2ec21f7",
+      "true": "представитель",
+      "teacher_text": "Представитель Сергей",
+      "audio": 1.0,
+      "elapsed": 0.06453687,
+      "realtime_factor": 15.495019,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-c25a87ff0f86a26e",
+      "true": "представитель",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.044141464,
+      "realtime_factor": 22.654436,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-a6660d74f5f055d8",
+      "true": "представитель",
+      "teacher_text": "Представители",
+      "audio": 1.0,
+      "elapsed": 0.075732686,
+      "realtime_factor": 13.204338,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-61a8149c96a83a7d",
+      "true": "представитель",
+      "teacher_text": "Представитель здоровья",
+      "audio": 1.0,
+      "elapsed": 0.06596658,
+      "realtime_factor": 15.159192,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-f5ea8c8b2bf53ef8",
+      "true": "представитель",
+      "teacher_text": "Представитель",
+      "audio": 1.0,
+      "elapsed": 0.07117797,
+      "realtime_factor": 14.049292,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-77bf6fc635a84862",
+      "true": "государств",
+      "teacher_text": "Государство",
+      "audio": 1.0,
+      "elapsed": 0.16085075,
+      "realtime_factor": 6.2169433,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-4e1f15f853dfa8eb",
+      "true": "государств",
+      "teacher_text": "Государств",
+      "audio": 1.0,
+      "elapsed": 0.06782619,
+      "realtime_factor": 14.743567,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-7c3330029aceb7ae",
+      "true": "государств",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.025093831,
+      "realtime_factor": 39.850433,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-adb6e4f323b07e48",
+      "true": "государств",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.036001127,
+      "realtime_factor": 27.776909,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-69998b99a8010816",
+      "true": "государств",
+      "teacher_text": "Государство",
+      "audio": 1.0,
+      "elapsed": 0.0629964,
+      "realtime_factor": 15.873922,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-28348ef7f3f8f3f8",
+      "true": "государств",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.03782471,
+      "realtime_factor": 26.437744,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-0a60032623c19b6f",
+      "true": "государств",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.03862139,
+      "realtime_factor": 25.89239,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-6047029036210bff",
+      "true": "государств",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.047078565,
+      "realtime_factor": 21.241089,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-0616281740e7c886",
+      "true": "международного",
+      "teacher_text": "Международного состава",
+      "audio": 1.0,
+      "elapsed": 0.07017803,
+      "realtime_factor": 14.249474,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-85343a742f369124",
+      "true": "международного",
+      "teacher_text": "Международный управление",
+      "audio": 1.0,
+      "elapsed": 0.11878674,
+      "realtime_factor": 8.418448,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-378933509fc5cabb",
+      "true": "международного",
+      "teacher_text": "Международного составила",
+      "audio": 1.0,
+      "elapsed": 0.066118926,
+      "realtime_factor": 15.124263,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-53a35a0fad2d2e4e",
+      "true": "международного",
+      "teacher_text": "Международного составила",
+      "audio": 1.0,
+      "elapsed": 0.075399384,
+      "realtime_factor": 13.262708,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-abe824607ab8efc5",
+      "true": "международного",
+      "teacher_text": "Международного завода",
+      "audio": 1.0,
+      "elapsed": 0.06789494,
+      "realtime_factor": 14.728638,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-a377d6d7489b81fa",
+      "true": "международного",
+      "teacher_text": "Международного сообщества",
+      "audio": 1.0,
+      "elapsed": 0.065961614,
+      "realtime_factor": 15.160333,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-3f133ffd2068e287",
+      "true": "международного",
+      "teacher_text": "Международного сообщества",
+      "audio": 1.0,
+      "elapsed": 0.072499394,
+      "realtime_factor": 13.793219,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-dbb40fe42f3a3525",
+      "true": "международного",
+      "teacher_text": "Международного центра",
+      "audio": 1.0,
+      "elapsed": 0.06997085,
+      "realtime_factor": 14.291665,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-5cd1ec5291902d66",
+      "true": "страны",
+      "teacher_text": "Странно светло",
+      "audio": 1.0,
+      "elapsed": 0.08926722,
+      "realtime_factor": 11.202321,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-56869877957569a1",
+      "true": "страны",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.05284321,
+      "realtime_factor": 18.923908,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-3cc886184a5b14e3",
+      "true": "страны",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.038024187,
+      "realtime_factor": 26.29905,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-825d66dd52924cb0",
+      "true": "страны",
+      "teacher_text": "Страны",
+      "audio": 1.0,
+      "elapsed": 0.06985846,
+      "realtime_factor": 14.314658,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-24741392339a883e",
+      "true": "страны",
+      "teacher_text": "Стороны",
+      "audio": 1.0,
+      "elapsed": 0.027067685,
+      "realtime_factor": 36.944424,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-5fb954318e425741",
+      "true": "страны",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.07465749,
+      "realtime_factor": 13.394503,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-22ee93dbaa8c6b21",
+      "true": "страны",
+      "teacher_text": "Страны",
+      "audio": 1.0,
+      "elapsed": 0.06901287,
+      "realtime_factor": 14.49005,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-4ed74335394ead11",
+      "true": "страны",
+      "teacher_text": "Страны",
+      "audio": 1.0,
+      "elapsed": 0.028775753,
+      "realtime_factor": 34.75148,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-fca90399ea793ea7",
+      "true": "между",
+      "teacher_text": "Между тем",
+      "audio": 1.0,
+      "elapsed": 0.07719058,
+      "realtime_factor": 12.954949,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-db4b36add381ed62",
+      "true": "между",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.024332931,
+      "realtime_factor": 41.09657,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-71eea279538c98c0",
+      "true": "между",
+      "teacher_text": "Между тем",
+      "audio": 1.0,
+      "elapsed": 0.026167316,
+      "realtime_factor": 38.21561,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-7205451ae2c04cc2",
+      "true": "между",
+      "teacher_text": "Между спрашиваем",
+      "audio": 1.0,
+      "elapsed": 0.02667306,
+      "realtime_factor": 37.491013,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-9d4c8235105e8720",
+      "true": "между",
+      "teacher_text": "Между прочим",
+      "audio": 1.0,
+      "elapsed": 0.0844491,
+      "realtime_factor": 11.841453,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-f07a9517138da57f",
+      "true": "между",
+      "teacher_text": "Между тем",
+      "audio": 1.0,
+      "elapsed": 0.023293871,
+      "realtime_factor": 42.92975,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-7559244a247e18a8",
+      "true": "между",
+      "teacher_text": "Между цвет",
+      "audio": 1.0,
+      "elapsed": 0.027435355,
+      "realtime_factor": 36.449318,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-324fea58c0278e96",
+      "true": "между",
+      "teacher_text": "Между тем",
+      "audio": 1.0,
+      "elapsed": 0.028884834,
+      "realtime_factor": 34.620243,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-0bd606e0fcd10978",
+      "true": "развития",
+      "teacher_text": "Развитие есть",
+      "audio": 1.0,
+      "elapsed": 0.0883662,
+      "realtime_factor": 11.316544,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-0f253e5bf80587bd",
+      "true": "развития",
+      "teacher_text": "Развитие",
+      "audio": 1.0,
+      "elapsed": 0.07669901,
+      "realtime_factor": 13.037978,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-fcacb2407d69f8dd",
+      "true": "развития",
+      "teacher_text": "Развитие",
+      "audio": 1.0,
+      "elapsed": 0.070840456,
+      "realtime_factor": 14.116228,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-b689fe349127973a",
+      "true": "развития",
+      "teacher_text": "Развитие",
+      "audio": 1.0,
+      "elapsed": 0.07373943,
+      "realtime_factor": 13.561265,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-77ef0d920c279184",
+      "true": "развития",
+      "teacher_text": "Развитие трудности",
+      "audio": 1.0,
+      "elapsed": 0.09369324,
+      "realtime_factor": 10.673128,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-f31b583fcf082d87",
+      "true": "развития",
+      "teacher_text": "Развитие",
+      "audio": 1.0,
+      "elapsed": 0.024764078,
+      "realtime_factor": 40.381073,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-595bc5312919e5c3",
+      "true": "развития",
+      "teacher_text": "Развития",
+      "audio": 1.0,
+      "elapsed": 0.025635457,
+      "realtime_factor": 39.008472,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-38537fd3416589d9",
+      "true": "развития",
+      "teacher_text": "Возьмите ответ",
+      "audio": 1.0,
+      "elapsed": 0.026900643,
+      "realtime_factor": 37.173832,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-58496b11a62cfc00",
+      "true": "проблемы",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.038305774,
+      "realtime_factor": 26.105724,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-9f05faa6af03fcc3",
+      "true": "проблемы",
+      "teacher_text": "Проблема",
+      "audio": 1.0,
+      "elapsed": 0.06476961,
+      "realtime_factor": 15.43934,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-699caaacbacef150",
+      "true": "проблемы",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.04192075,
+      "realtime_factor": 23.854534,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-49ebfdf064ee140c",
+      "true": "проблемы",
+      "teacher_text": "Проблема",
+      "audio": 1.0,
+      "elapsed": 0.02834793,
+      "realtime_factor": 35.275944,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-b552e66bf0a8906c",
+      "true": "проблемы",
+      "teacher_text": "Проблемы нет",
+      "audio": 1.0,
+      "elapsed": 0.028656568,
+      "realtime_factor": 34.896015,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-3ec734633eed05ca",
+      "true": "проблемы",
+      "teacher_text": "Проблема наша",
+      "audio": 1.0,
+      "elapsed": 0.08706791,
+      "realtime_factor": 11.485288,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-a2f069c4ec43ac7f",
+      "true": "проблемы",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.06073245,
+      "realtime_factor": 16.465662,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-7464ccc5f28b6e15",
+      "true": "проблемы",
+      "teacher_text": "Проблема такая",
+      "audio": 1.0,
+      "elapsed": 0.09284532,
+      "realtime_factor": 10.770602,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-385936525fe90645",
+      "true": "следует",
+      "teacher_text": "Следует отправить",
+      "audio": 1.0,
+      "elapsed": 0.06849968,
+      "realtime_factor": 14.598609,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-d188571ee883e45f",
+      "true": "следует",
+      "teacher_text": "Следует",
+      "audio": 1.0,
+      "elapsed": 0.10214086,
+      "realtime_factor": 9.790401,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-5342462d594af36a",
+      "true": "следует",
+      "teacher_text": "Следует тренировать",
+      "audio": 1.0,
+      "elapsed": 0.075663574,
+      "realtime_factor": 13.216399,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-2726cf2587b8030a",
+      "true": "следует",
+      "teacher_text": "Следую за 100%",
+      "audio": 1.0,
+      "elapsed": 0.101274475,
+      "realtime_factor": 9.874156,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-70cfc4ec4c797675",
+      "true": "следует",
+      "teacher_text": "Следует итогов",
+      "audio": 1.0,
+      "elapsed": 0.06475319,
+      "realtime_factor": 15.443254,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-65ec263e547de3d1",
+      "true": "следует",
+      "teacher_text": "Следует",
+      "audio": 1.0,
+      "elapsed": 0.0713575,
+      "realtime_factor": 14.013943,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-f6bd22745cd0282f",
+      "true": "следует",
+      "teacher_text": "Следует уйти",
+      "audio": 1.0,
+      "elapsed": 0.028254565,
+      "realtime_factor": 35.39251,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-0558eb238da306af",
+      "true": "следует",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.022969626,
+      "realtime_factor": 43.535755,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-1190ca8af3bd013b",
+      "true": "связи",
+      "teacher_text": "Связи",
+      "audio": 1.0,
+      "elapsed": 0.02653918,
+      "realtime_factor": 37.680138,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-11d27855793216e6",
+      "true": "связи",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.039011475,
+      "realtime_factor": 25.633484,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-4cf64eaee1e77c64",
+      "true": "связи",
+      "teacher_text": "В связи с этим",
+      "audio": 1.0,
+      "elapsed": 0.09033056,
+      "realtime_factor": 11.07045,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-dfb6f66f1380cfaf",
+      "true": "связи",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.057841145,
+      "realtime_factor": 17.28873,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-3eebb4480d0f36e7",
+      "true": "связи",
+      "teacher_text": "На связи",
+      "audio": 1.0,
+      "elapsed": 0.027515007,
+      "realtime_factor": 36.343803,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-d922942c66383874",
+      "true": "связи",
+      "teacher_text": "Связи",
+      "audio": 1.0,
+      "elapsed": 0.06750508,
+      "realtime_factor": 14.813701,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-17c0e618f777f4f5",
+      "true": "связи",
+      "teacher_text": "В связи с этим",
+      "audio": 1.0,
+      "elapsed": 0.06495198,
+      "realtime_factor": 15.395989,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-35f145b3ec9138e4",
+      "true": "связи",
+      "teacher_text": "В связи я прошу тебя",
+      "audio": 1.0,
+      "elapsed": 0.061975528,
+      "realtime_factor": 16.1354,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-a0e141479dbe8673",
+      "true": "области",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.022960816,
+      "realtime_factor": 43.55246,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-8486177fdb0a6560",
+      "true": "области",
+      "teacher_text": "В области",
+      "audio": 1.0,
+      "elapsed": 0.042074647,
+      "realtime_factor": 23.767282,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-c7dfe027aaa68269",
+      "true": "области",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.022024944,
+      "realtime_factor": 45.403065,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-ffb3f1dfaeb9744d",
+      "true": "области",
+      "teacher_text": "Области",
+      "audio": 1.0,
+      "elapsed": 0.0246871,
+      "realtime_factor": 40.506985,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-507c94bf343f177b",
+      "true": "области",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.045053992,
+      "realtime_factor": 22.195591,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-7ce409cf60c2891b",
+      "true": "области",
+      "teacher_text": "Области",
+      "audio": 1.0,
+      "elapsed": 0.025918534,
+      "realtime_factor": 38.582428,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-bb040ae0ad1061b4",
+      "true": "области",
+      "teacher_text": "В области раньше",
+      "audio": 1.0,
+      "elapsed": 0.026330028,
+      "realtime_factor": 37.97945,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-2b1cfdda6417e99f",
+      "true": "области",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.044944532,
+      "realtime_factor": 22.249647,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-7e37c534a1681cc6",
+      "true": "поддержку",
+      "teacher_text": "Поддержку",
+      "audio": 1.0,
+      "elapsed": 0.027452083,
+      "realtime_factor": 36.42711,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-c35ae1690b551196",
+      "true": "поддержку",
+      "teacher_text": "Поддержку",
+      "audio": 1.0,
+      "elapsed": 0.06319958,
+      "realtime_factor": 15.82289,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-5b078ef81cdba10d",
+      "true": "поддержку",
+      "teacher_text": "Поддержку 100%",
+      "audio": 1.0,
+      "elapsed": 0.06982153,
+      "realtime_factor": 14.32223,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-b6571075e83fdc40",
+      "true": "поддержку",
+      "teacher_text": "Поддержку идут",
+      "audio": 1.0,
+      "elapsed": 0.063392326,
+      "realtime_factor": 15.77478,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-1b846250591716b5",
+      "true": "поддержку",
+      "teacher_text": "Поддержку",
+      "audio": 1.0,
+      "elapsed": 0.06850771,
+      "realtime_factor": 14.596897,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-ef29265e65edf290",
+      "true": "поддержку",
+      "teacher_text": "Поддержку Министерства",
+      "audio": 1.0,
+      "elapsed": 0.066580825,
+      "realtime_factor": 15.01934,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-c713708204b5765b",
+      "true": "поддержку",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.062320285,
+      "realtime_factor": 16.04614,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-a08c6d00d912ea3d",
+      "true": "поддержку",
+      "teacher_text": "Поддержка",
+      "audio": 1.0,
+      "elapsed": 0.027645024,
+      "realtime_factor": 36.172874,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-665edfeb40bf3ed4",
+      "true": "больше",
+      "teacher_text": "Больше",
+      "audio": 1.0,
+      "elapsed": 0.024602143,
+      "realtime_factor": 40.646866,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-b3b0e3b3df10fae2",
+      "true": "больше",
+      "teacher_text": "Больше я",
+      "audio": 1.0,
+      "elapsed": 0.025212241,
+      "realtime_factor": 39.663273,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-720eb92a3f21021b",
+      "true": "больше",
+      "teacher_text": "Большой игры",
+      "audio": 1.0,
+      "elapsed": 0.03930388,
+      "realtime_factor": 25.442781,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-e78cf9fcaec36b81",
+      "true": "больше",
+      "teacher_text": "Больше так",
+      "audio": 1.0,
+      "elapsed": 0.025492696,
+      "realtime_factor": 39.22692,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-51ec9330d1831477",
+      "true": "больше",
+      "teacher_text": "Больше спасибо",
+      "audio": 1.0,
+      "elapsed": 0.026125155,
+      "realtime_factor": 38.277283,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-d7a9b57222d4b572",
+      "true": "больше",
+      "teacher_text": "Больше в чем",
+      "audio": 1.0,
+      "elapsed": 0.023595767,
+      "realtime_factor": 42.38048,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-5cef994836144e97",
+      "true": "больше",
+      "teacher_text": "Больше нет",
+      "audio": 1.0,
+      "elapsed": 0.023147833,
+      "realtime_factor": 43.20059,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-1938c13c063fe98b",
+      "true": "больше",
+      "teacher_text": "Больше",
+      "audio": 1.0,
+      "elapsed": 0.025155192,
+      "realtime_factor": 39.753223,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-905a29419e392b6f",
+      "true": "вопрос",
+      "teacher_text": "Вопрос к ней встреч",
+      "audio": 1.0,
+      "elapsed": 0.11850419,
+      "realtime_factor": 8.43852,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-a081678b7b82edd4",
+      "true": "вопрос",
+      "teacher_text": "Вопрос к нам",
+      "audio": 1.0,
+      "elapsed": 0.08815394,
+      "realtime_factor": 11.343792,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-30d603e042b7e2ea",
+      "true": "вопрос",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.041826524,
+      "realtime_factor": 23.908274,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-f4ad3b4d058acd70",
+      "true": "вопрос",
+      "teacher_text": "Вопрос",
+      "audio": 1.0,
+      "elapsed": 0.10527832,
+      "realtime_factor": 9.4986315,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-6be7a039be21ab74",
+      "true": "вопрос",
+      "teacher_text": "Вопрос",
+      "audio": 1.0,
+      "elapsed": 0.07625231,
+      "realtime_factor": 13.114357,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-4068bf2d40c5296f",
+      "true": "вопрос",
+      "teacher_text": "Вот",
+      "audio": 1.0,
+      "elapsed": 0.16352578,
+      "realtime_factor": 6.115244,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-7f8fcb41ba777623",
+      "true": "вопрос",
+      "teacher_text": "Вопрос к этому",
+      "audio": 1.0,
+      "elapsed": 0.06769676,
+      "realtime_factor": 14.771756,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-35ddd455c62d8b6e",
+      "true": "вопрос",
+      "teacher_text": "Вопрос к этому",
+      "audio": 1.0,
+      "elapsed": 0.027902247,
+      "realtime_factor": 35.83941,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-4151f12dbb85340b",
+      "true": "который",
+      "teacher_text": "Который будет",
+      "audio": 1.0,
+      "elapsed": 0.03808462,
+      "realtime_factor": 26.257318,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-34182b273d4652d2",
+      "true": "который",
+      "teacher_text": "Который отправил",
+      "audio": 1.0,
+      "elapsed": 0.027786912,
+      "realtime_factor": 35.988167,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-770b42034b5df6f6",
+      "true": "который",
+      "teacher_text": "Который книг",
+      "audio": 1.0,
+      "elapsed": 0.029417347,
+      "realtime_factor": 33.99355,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-c642702ce44140f7",
+      "true": "который",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.0239575,
+      "realtime_factor": 41.74058,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-d5aea1ce4f37aa62",
+      "true": "который",
+      "teacher_text": "Который дом",
+      "audio": 1.0,
+      "elapsed": 0.063374765,
+      "realtime_factor": 15.779151,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-eba3b360ff43713d",
+      "true": "который",
+      "teacher_text": "Который шевеличий",
+      "audio": 1.0,
+      "elapsed": 0.09170766,
+      "realtime_factor": 10.904214,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-f3b879d58ab92b37",
+      "true": "который",
+      "teacher_text": "Который был",
+      "audio": 1.0,
+      "elapsed": 0.072901905,
+      "realtime_factor": 13.717063,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-bba102f8ed02e850",
+      "true": "который",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.02293618,
+      "realtime_factor": 43.59924,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-4a35aefa5b69842b",
+      "true": "права",
+      "teacher_text": "Прова и побежала",
+      "audio": 1.0,
+      "elapsed": 0.10488595,
+      "realtime_factor": 9.534165,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-96d05d3cc40eba6c",
+      "true": "права",
+      "teacher_text": "Провалит",
+      "audio": 1.0,
+      "elapsed": 0.025763763,
+      "realtime_factor": 38.814205,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-c07637b3a3aa555b",
+      "true": "права",
+      "teacher_text": "Право пойду",
+      "audio": 1.0,
+      "elapsed": 0.03031149,
+      "realtime_factor": 32.99079,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-8bce05dd4dff19a7",
+      "true": "права",
+      "teacher_text": "Права у нас",
+      "audio": 1.0,
+      "elapsed": 0.09504118,
+      "realtime_factor": 10.521755,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-c9d2c3752d417060",
+      "true": "права",
+      "teacher_text": "Право денег",
+      "audio": 1.0,
+      "elapsed": 0.025391279,
+      "realtime_factor": 39.383602,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-ad48a475a98e4fdd",
+      "true": "права",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.023259252,
+      "realtime_factor": 42.993645,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-5646b8ec57dbe062",
+      "true": "права",
+      "teacher_text": "Справа на спину",
+      "audio": 1.0,
+      "elapsed": 0.12697758,
+      "realtime_factor": 7.8754063,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-2cb944c72a5e8692",
+      "true": "права",
+      "teacher_text": "Справа в пляж",
+      "audio": 1.0,
+      "elapsed": 0.02754216,
+      "realtime_factor": 36.307972,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-c266cc4ff67f192a",
+      "true": "переговоров",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.03998285,
+      "realtime_factor": 25.010723,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-4bde51d03495f5d9",
+      "true": "переговоров",
+      "teacher_text": "Переговоров",
+      "audio": 1.0,
+      "elapsed": 0.08493121,
+      "realtime_factor": 11.774235,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-289125cce9e6dc03",
+      "true": "переговоров",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.049715333,
+      "realtime_factor": 20.11452,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-0e012dbb24bc0a48",
+      "true": "переговоров",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.04433012,
+      "realtime_factor": 22.558025,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-c337b3482d8e40a8",
+      "true": "переговоров",
+      "teacher_text": "Переговоров",
+      "audio": 1.0,
+      "elapsed": 0.069982134,
+      "realtime_factor": 14.289361,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-331745818204953b",
+      "true": "переговоров",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.044257425,
+      "realtime_factor": 22.59508,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-cb984e3677af4fdc",
+      "true": "переговоров",
+      "teacher_text": "Переговоров по 2000",
+      "audio": 1.0,
+      "elapsed": 0.08179616,
+      "realtime_factor": 12.2255125,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-9aaf7a81c9cb7ff6",
+      "true": "переговоров",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.041730404,
+      "realtime_factor": 23.963343,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-5f0080e3b17e8277",
+      "true": "решения",
+      "teacher_text": "Решение",
+      "audio": 1.0,
+      "elapsed": 0.028868964,
+      "realtime_factor": 34.639275,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-793769f547d29521",
+      "true": "решения",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.02518422,
+      "realtime_factor": 39.707405,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-5b7c4471a8ef7ea1",
+      "true": "решения",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.04000232,
+      "realtime_factor": 24.99855,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-700a0456726d97de",
+      "true": "решения",
+      "teacher_text": "Решение полезно",
+      "audio": 1.0,
+      "elapsed": 0.13234626,
+      "realtime_factor": 7.5559373,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-1614157c401bbc63",
+      "true": "решения",
+      "teacher_text": "Решение",
+      "audio": 1.0,
+      "elapsed": 0.07259744,
+      "realtime_factor": 13.774591,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-a2c81849aff049db",
+      "true": "решения",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.07083715,
+      "realtime_factor": 14.116887,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-9418c9fa046f4094",
+      "true": "решения",
+      "teacher_text": "Решение по",
+      "audio": 1.0,
+      "elapsed": 0.07705923,
+      "realtime_factor": 12.977031,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-c0d9a70e8367b30f",
+      "true": "решения",
+      "teacher_text": "Решение",
+      "audio": 1.0,
+      "elapsed": 0.02897194,
+      "realtime_factor": 34.516155,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-73a360bab97d770f",
+      "true": "сделать",
+      "teacher_text": "Сделали",
+      "audio": 1.0,
+      "elapsed": 0.031977005,
+      "realtime_factor": 31.272472,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-ce2cb365ca58de3e",
+      "true": "сделать",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.033938903,
+      "realtime_factor": 29.464712,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-612a7aca1c6e28ff",
+      "true": "сделать",
+      "teacher_text": "Сделайте попробовать",
+      "audio": 1.0,
+      "elapsed": 0.10056309,
+      "realtime_factor": 9.944007,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-d986da3d7c402433",
+      "true": "сделать",
+      "teacher_text": "Сделайте всё",
+      "audio": 1.0,
+      "elapsed": 0.027283844,
+      "realtime_factor": 36.651726,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-c2bf925e0c16b813",
+      "true": "сделать",
+      "teacher_text": "Сделай точки зрения",
+      "audio": 1.0,
+      "elapsed": 0.12084603,
+      "realtime_factor": 8.274992,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-184b07d047739158",
+      "true": "сделать",
+      "teacher_text": "Сделать больше",
+      "audio": 1.0,
+      "elapsed": 0.062010627,
+      "realtime_factor": 16.126268,
+      "contains_true": true
+    },
+    {
+      "id": "msw-ru-d2ee991742551c64",
+      "true": "сделать",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.024454072,
+      "realtime_factor": 40.892986,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-da70a4f5c079939b",
+      "true": "сделать",
+      "teacher_text": "Сделал специально",
+      "audio": 1.0,
+      "elapsed": 0.10051617,
+      "realtime_factor": 9.948648,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-7c406a2c9c7e9f84",
+      "true": "образом",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.06483858,
+      "realtime_factor": 15.422916,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-f4be283fb1fa1e6e",
+      "true": "образом",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.03680115,
+      "realtime_factor": 27.173065,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-63ded718793616d9",
+      "true": "образом",
+      "teacher_text": "Обрусом",
+      "audio": 1.0,
+      "elapsed": 0.029226458,
+      "realtime_factor": 34.215572,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-463966e8ef7e6b63",
+      "true": "образом",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.023213286,
+      "realtime_factor": 43.078777,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-1f133286e75ad6d8",
+      "true": "образом",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.07442603,
+      "realtime_factor": 13.436159,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-d2762b6170791c8e",
+      "true": "образом",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.026349775,
+      "realtime_factor": 37.95099,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-5e0fc1e4234d7c41",
+      "true": "образом",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.07078404,
+      "realtime_factor": 14.127479,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-fd8e648317877726",
+      "true": "образом",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.025398366,
+      "realtime_factor": 39.372612,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-20adc8b625ab7fba",
+      "true": "генеральной",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.024307108,
+      "realtime_factor": 41.140232,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-fd747960e5763f7f",
+      "true": "генеральной",
+      "teacher_text": "Геникальная стандартная",
+      "audio": 1.0,
+      "elapsed": 0.06807957,
+      "realtime_factor": 14.688695,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-a533aba654705362",
+      "true": "генеральной",
+      "teacher_text": "Генеральная",
+      "audio": 1.0,
+      "elapsed": 0.0876863,
+      "realtime_factor": 11.40429,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-3caf5e0c8784a1eb",
+      "true": "генеральной",
+      "teacher_text": "",
+      "audio": 1.0,
+      "elapsed": 0.024338547,
+      "realtime_factor": 41.087086,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-c944ecf3145d0c32",
+      "true": "генеральной",
+      "teacher_text": "Генеральный",
+      "audio": 1.0,
+      "elapsed": 0.06218503,
+      "realtime_factor": 16.081041,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-55566117e7e1f893",
+      "true": "генеральной",
+      "teacher_text": "Генераллец я не знаю",
+      "audio": 1.0,
+      "elapsed": 0.069410495,
+      "realtime_factor": 14.407043,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-89aea2ed29d12849",
+      "true": "генеральной",
+      "teacher_text": "Генеральный армию",
+      "audio": 1.0,
+      "elapsed": 0.029163612,
+      "realtime_factor": 34.289307,
+      "contains_true": false
+    },
+    {
+      "id": "msw-ru-95747f952bbcf837",
+      "true": "генеральной",
+      "teacher_text": "Генеральной",
+      "audio": 1.0,
+      "elapsed": 0.156323,
+      "realtime_factor": 6.3970113,
+      "contains_true": true
+    }
+  ]
+}

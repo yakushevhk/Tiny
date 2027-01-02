@@ -1,0 +1,80 @@
+{
+  "manifest": "/tmp/tiny-longbench/manifest.jsonl",
+  "hardware": {
+    "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "logical_cpus": 8
+  },
+  "normalization": "lowercase, ё→е, punctuation stripped for primary WER/CER; punctuation-aware secondary keeps punctuation characters; exact digit metric compares raw digit substrings",
+  "model_sha256": "78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69",
+  "rows": 1,
+  "valid": 1,
+  "errors": 0,
+  "overall": {
+    "n": 1,
+    "wer": 617.6666666666666,
+    "cer": 589.6666666666666,
+    "wer_punct": 617.6666666666666,
+    "digit_accuracy": 0.0,
+    "first_missing": 0,
+    "last_missing": 0,
+    "empty_hyp": 0,
+    "duplicate_pairs": 0,
+    "timestamp_bad": 0,
+    "rtf_p50": 53.278866,
+    "rtf_p95": 53.278866,
+    "elapsed_p50": 33.88936,
+    "elapsed_p95": 33.88936
+  },
+  "by_lang": {
+    "ru": {
+      "n": 1,
+      "wer": 617.6666666666666,
+      "cer": 589.6666666666666,
+      "wer_punct": 617.6666666666666,
+      "digit_accuracy": 0.0,
+      "first_missing": 0,
+      "last_missing": 0,
+      "empty_hyp": 0,
+      "duplicate_pairs": 0,
+      "timestamp_bad": 0,
+      "rtf_p50": 53.278866,
+      "rtf_p95": 53.278866,
+      "elapsed_p50": 33.88936,
+      "elapsed_p95": 33.88936
+    }
+  },
+  "by_bucket": {
+    "ru|longform|opus32k-repeat": {
+      "n": 1,
+      "wer": 617.6666666666666,
+      "cer": 589.6666666666666,
+      "wer_punct": 617.6666666666666,
+      "digit_accuracy": 0.0,
+      "first_missing": 0,
+      "last_missing": 0,
+      "empty_hyp": 0,
+      "duplicate_pairs": 0,
+      "timestamp_bad": 0,
+      "rtf_p50": 53.278866,
+      "rtf_p95": 53.278866,
+      "elapsed_p50": 33.88936,
+      "elapsed_p95": 33.88936
+    }
+  },
+  "process": {
+    "start": {
+      "rss_kib": 2820,
+      "threads": 1
+    },
+    "end": {
+      "rss_kib": 82488,
+      "threads": 4
+    },
+    "rss_delta_kib": 79668,
+    "rss_peak_kib": 95296,
+    "threads_peak": 6
+  },
+  "stderr": ""
+}

@@ -1,0 +1,253 @@
+{
+  "pass": true,
+  "passed": 28,
+  "total": 28,
+  "checks": {
+    "silence": {
+      "pass": true,
+      "words": 0,
+      "done": true
+    },
+    "white_noise": {
+      "pass": true,
+      "words": 0,
+      "done": true
+    },
+    "garbage_wav": {
+      "pass": true,
+      "terminal": {
+        "type": "error",
+        "request": 10,
+        "message": "cannot recognize audio container /tmp/tiny-stress-final-gate/garbage.wav: unsupported feature: core (probe): no suitable format reader found"
+      }
+    },
+    "unknown_extension": {
+      "pass": true,
+      "terminal": {
+        "type": "error",
+        "request": 11,
+        "message": "unsupported or unknown audio format extension '.bin' for /tmp/tiny-stress-final-gate/audio.bin"
+      }
+    },
+    "truncated_wav": {
+      "pass": true,
+      "terminal": {
+        "type": "error",
+        "request": 12,
+        "message": "demux failed for /tmp/tiny-stress-final-gate/truncated.wav: unexpected end of file"
+      }
+    },
+    "corrupt_model_hash_rejected": {
+      "pass": true,
+      "terminal": {
+        "type": "error",
+        "request": 0,
+        "message": "sha256 mismatch for models/en-ru-uk.tzf: got 78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69, expected 0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    "cancel_queue": {
+      "pass": true,
+      "cancelled": true,
+      "survivor_done": true
+    },
+    "hotword_no_hallucination": {
+      "pass": true,
+      "text": "Ася Морозова сказал, что Nokia работает лучше после обновления."
+    },
+    "token_logp_opt_in": {
+      "pass": true,
+      "requested_words": 62,
+      "default_words": 62,
+      "sample": -1.5347376,
+      "calibrated": false
+    },
+    "virtual_null_capture": {
+      "pass": true,
+      "simulated_input": false,
+      "virtual_device": true,
+      "not_microphone": true,
+      "commits": 0,
+      "level_events": 10,
+      "overflow_seen": true,
+      "done": true
+    },
+    "injected_pause_resume": {
+      "pass": true,
+      "simulated_input": true,
+      "not_microphone": true,
+      "max_input_at": 4.0525,
+      "recognized_audio": 2.360499,
+      "ratio": 0.5824797038864897,
+      "level_events": 10
+    },
+    "injected_live_replace": {
+      "pass": true,
+      "simulated_input": true,
+      "not_microphone": true,
+      "commit_words": 62,
+      "replace_words": 63,
+      "newline_words": 1,
+      "replace_events": 1
+    },
+    "lowcpu_cancel": {
+      "pass": true,
+      "simulated_input": true,
+      "not_microphone": true,
+      "cancelled": true
+    },
+    "mock_permission_denied": {
+      "pass": true,
+      "mock": true,
+      "not_microphone": true,
+      "error": {
+        "type": "error",
+        "request": 60,
+        "message": "mock microphone permission denied"
+      },
+      "started": false
+    },
+    "mock_no_device": {
+      "pass": true,
+      "mock": true,
+      "not_microphone": true,
+      "error": {
+        "type": "error",
+        "request": 61,
+        "message": "mock no input audio device"
+      },
+      "started": false
+    },
+    "mock_hot_unplug": {
+      "pass": true,
+      "mock": true,
+      "not_microphone": true,
+      "simulated_input": true,
+      "errors": [
+        {
+          "type": "error",
+          "request": 62,
+          "message": "mock hot-unplug: capture device removed"
+        }
+      ],
+      "done": {
+        "type": "done",
+        "request": 62,
+        "audio": 1.5324992,
+        "elapsed": 1.6679202,
+        "realtime_factor": 0.91880846,
+        "cancelled": false
+      }
+    },
+    "mock_capture_dropout": {
+      "pass": true,
+      "mock": true,
+      "not_microphone": true,
+      "simulated_input": true,
+      "max_input_gap": 1.2240000000000002,
+      "level_events": 10,
+      "errors": [],
+      "done": {
+        "type": "done",
+        "request": 63,
+        "audio": 1.4024994,
+        "elapsed": 2.6486485,
+        "realtime_factor": 0.52951515,
+        "cancelled": false
+      }
+    },
+    "vad_silence_autostop": {
+      "pass": true,
+      "simulated_input": true,
+      "not_microphone": true,
+      "audio": 3.1680007,
+      "stop_reason": "silence",
+      "overflow": 0
+    },
+    "vad_silence_resume_not_truncated": {
+      "pass": true,
+      "simulated_input": true,
+      "not_microphone": true,
+      "audio": 5.0530043,
+      "stop_reason": null,
+      "overflow": 0
+    },
+    "invalid_silence_rejected": {
+      "pass": true,
+      "error": {
+        "type": "error",
+        "request": 65,
+        "message": "silence_stop_ms must be 0 (disabled) or 500..=10000, got 100"
+      },
+      "started": false
+    },
+    "invalid_vad_thresholds_rejected": {
+      "pass": true,
+      "error": {
+        "type": "error",
+        "request": 66,
+        "message": "invalid live vad thresholds: on=0.2, off=0.8"
+      },
+      "started": false
+    },
+    "invalid_redecode_refresh_rejected": {
+      "pass": true,
+      "error": {
+        "type": "error",
+        "request": 67,
+        "message": "redecode_refresh_ms must be 0 (upstream default) or 80..=640, got 40"
+      },
+      "started": false
+    },
+    "invalid_final_beam_rejected": {
+      "pass": true,
+      "error": {
+        "type": "error",
+        "request": 68,
+        "message": "final_beam must be 0 (upstream default) or 1..=16, got 17"
+      },
+      "started": false
+    },
+    "invalid_live_beam_rejected": {
+      "pass": true,
+      "error": {
+        "type": "error",
+        "request": 69,
+        "message": "live_beam must be 0 (upstream default) or 1..=16, got 17"
+      },
+      "started": false
+    },
+    "invalid_redecode_backoff_rejected": {
+      "pass": true,
+      "error": {
+        "type": "error",
+        "request": 70,
+        "message": "redecode_backoff_ms must be 0 (disabled) or 80..=640, got 40"
+      },
+      "started": false
+    },
+    "invalid_redecode_warmup_rejected": {
+      "pass": true,
+      "error": {
+        "type": "error",
+        "request": 71,
+        "message": "redecode_warmup_ms must be 0 (library default) or 200..=2000, got 100"
+      },
+      "started": false
+    },
+    "invalid_inject_chunk_rejected": {
+      "pass": true,
+      "error": {
+        "type": "error",
+        "request": 72,
+        "message": "inject_chunk_ms must be 0 (100 ms default) or 20..=640, got 10"
+      },
+      "started": false
+    },
+    "repeat_sessions": {
+      "pass": true,
+      "completed": 6,
+      "requested": 6
+    }
+  },
+  "stderr": ""
+}

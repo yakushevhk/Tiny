@@ -1,0 +1,95 @@
+{
+  "binary_sha256": "123adc531ba80241d7e4a91fdc24a0cd1881d581def5df45cfa5c7bf48afddcf",
+  "pcm_recognize": {
+    "type": "final",
+    "label": "backward",
+    "text": "назад",
+    "accepted": true,
+    "rejected": false,
+    "distance": 5.155850806627447,
+    "margin": 2.1668258410020425,
+    "frames": 39
+  },
+  "chunk_tests": {
+    "10": {
+      "events": 12,
+      "last_two": [
+        {
+          "type": "stable",
+          "at": 0.82,
+          "label": "backward",
+          "text": "назад",
+          "accepted": true,
+          "distance": 5.155850806627447,
+          "margin": 2.1668258410020425
+        },
+        {
+          "type": "final",
+          "at": 0.96,
+          "label": "backward",
+          "text": "назад",
+          "accepted": true,
+          "distance": 5.155850806627447,
+          "margin": 2.1668258410020425
+        }
+      ]
+    },
+    "20": {
+      "events": 12,
+      "last_two": [
+        {
+          "type": "stable",
+          "at": 0.82,
+          "label": "backward",
+          "text": "назад",
+          "accepted": true,
+          "distance": 5.155850806627447,
+          "margin": 2.1668258410020425
+        },
+        {
+          "type": "final",
+          "at": 0.96,
+          "label": "backward",
+          "text": "назад",
+          "accepted": true,
+          "distance": 5.155850806627447,
+          "margin": 2.1668258410020425
+        }
+      ]
+    },
+    "40": {
+      "events": 13,
+      "last_two": [
+        {
+          "type": "stable",
+          "at": 0.84,
+          "label": "backward",
+          "text": "назад",
+          "accepted": true,
+          "distance": 5.155850806627447,
+          "margin": 2.1668258410020425
+        },
+        {
+          "type": "final",
+          "at": 0.96,
+          "label": "backward",
+          "text": "назад",
+          "accepted": true,
+          "distance": 5.155850806627447,
+          "margin": 2.1668258410020425
+        }
+      ]
+    }
+  },
+  "deps": {
+    "type": "deps",
+    "ml_runtime": false,
+    "llm": false,
+    "onnx": false,
+    "rust_asr": false,
+    "python_asr": false,
+    "network": false,
+    "teacher_runtime": false,
+    "requires_model_files": false
+  }
+}

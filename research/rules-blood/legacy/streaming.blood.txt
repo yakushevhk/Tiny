@@ -1,0 +1,96 @@
+namespace tiny_rules
+
+pub struct StreamingRecognition {
+    pub partial_labels: Vec<str> = []
+    pub committed_label: Option<str> = .None
+    pub final_label: Option<str> = .None
+    pub rejected_segments: u64 = 0u64
+    pub last_distance: f64 = 0.0
+    pub last_margin: f64 = 0.0
+    pub last_label: str = ""
+}
+
+/// Deterministic streaming simulation over frame hops. Partial labels are
+/// emitted only when the current open segment already matches a template within
+/// explicit rejection bounds. Commit happens after bounded unvoiced frames;
+/// final flushes an unclosed segment at input end. This is an explicit finite
+/// state machine, not an ML endpointing model.
+pub fn simulate_stream(samples: Vec<i64>, templates: Vec<Template>, cfg: RecognizerConfig, energy_threshold: f64, max_zcr: f64, min_silence_frames: u64) -> StreamingRecognition {
+    let out = StreamingRecognition {}
+    let open = false
+    let segment_start = 0u64
+    let last_voiced_end = 0u64
+    let silence_count = 0u64
+    let start = 0u64
+    while start + cfg.frame_len <= samples.len() {
+        let .Some(sf) = cepstral_frame(samples, start, cfg.frame_len, cfg.bands) else { break }
+        let voiced = deterministic_voiced(sf, energy_threshold, max_zcr)
+        if voiced {
+            if !open {
+                open = true
+                segment_start = start
+            }
+            silence_count = 0u64
+            last_voiced_end = start + cfg.frame_len
+            if last_voiced_end > segment_start {
+                let prefix = samples.slice(segment_start, last_voiced_end)
+                if recognize_isolated(prefix, templates.clone(), cfg) is .Some(p) {
+                    out.last_distance = p.distance
+                    out.last_margin = p.margin
+                    out.last_label = p.label.clone()
+                    if p.accepted { out.partial_labels.push(p.label.clone()) }
+                }
+            }
+        } else if open {
+            silence_count += 1u64
+            if silence_count >= min_silence_frames {
+                let segment = samples.slice(segment_start, last_voiced_end)
+                if recognize_isolated(segment, templates.clone(), cfg) is .Some(m) {
+                    out.last_distance = m.distance
+                    out.last_margin = m.margin
+                    out.last_label = m.label.clone()
+                    if m.accepted {
+                        out.committed_label = .Some(m.label.clone())
+                    } else {
+                        out.rejected_segments += 1u64
+                    }
+                } else {
+                    out.rejected_segments += 1u64
+                }
+                open = false
+                silence_count = 0u64
+            }
+        }
+        start += cfg.hop
+    }
+    if open && last_voiced_end > segment_start {
+        let segment = samples.slice(segment_start, last_voiced_end)
+        if recognize_isolated(segment, templates, cfg) is .Some(m) {
+            out.last_distance = m.distance
+            out.last_margin = m.margin
+            out.last_label = m.label.clone()
+            if m.accepted {
+                out.final_label = .Some(m.label.clone())
+            } else {
+                out.rejected_segments += 1u64
+            }
+        } else {
+            out.rejected_segments += 1u64
+        }
+    }
+    move out
+}
+
+test "stream simulation commits exact tone after bounded silence" {
+    let train = tone_fixture(256u64, 8.0, 12000.0)
+    let train_frames = feature_sequence(train, 128u64, 64u64, 8u64)
+    let templates: Vec<Template> = []
+    templates.push(Template { label: "tone8", frames: train_frames })
+    let input: Vec<i64> = []
+    for _ in 0u64..128u64 { input.push(0i64) }
+    for x in tone_fixture(256u64, 8.0, 12000.0) { input.push(x) }
+    for _ in 0u64..256u64 { input.push(0i64) }
+    let r = simulate_stream(input, templates, RecognizerConfig {}, 0.05, 0.2, 2u64)
+    assert r.committed_label == .Some("tone8") || r.final_label == .Some("tone8")
+    assert r.rejected_segments == 0u64
+}

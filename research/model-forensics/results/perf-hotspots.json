@@ -1,0 +1,359 @@
+{
+  "generated_by": "research/model-forensics/scripts/analyze_perf_report.py",
+  "input": "/home/ubuntu/repos/Tiny/research/model-forensics/results/tiny-bridge-perf-report-demangled.txt",
+  "method_note": "flat perf report percentages are disjoint leaf-symbol samples; buckets group symbols heuristically and total less than 100 because rows below perf --percent-limit 0.2 and unparsable lines are omitted",
+  "buckets": [
+    {
+      "bucket": "integer GEMM/dequant kernels",
+      "percent_sum": 53.36,
+      "rows": 13
+    },
+    {
+      "bucket": "thread pool synchronization/spin/wait",
+      "percent_sum": 19.16,
+      "rows": 13
+    },
+    {
+      "bucket": "encoder/frontend nonlinearities and convolution taps",
+      "percent_sum": 9.7,
+      "rows": 10
+    },
+    {
+      "bucket": "decoder/joiner/TDT search",
+      "percent_sum": 2.12,
+      "rows": 5
+    },
+    {
+      "bucket": "checksum/model load",
+      "percent_sum": 1.13,
+      "rows": 1
+    },
+    {
+      "bucket": "feature extraction/VAD",
+      "percent_sum": 0.67,
+      "rows": 2
+    },
+    {
+      "bucket": "tinypar paragraphing",
+      "percent_sum": 0.28,
+      "rows": 1
+    }
+  ],
+  "rows": [
+    {
+      "percent": 21.61,
+      "command": "tinyasr",
+      "shared_object": "tiny-bridge",
+      "symbol": "tinyasr::kernels::x86::int_raw::d256",
+      "bucket": "integer GEMM/dequant kernels"
+    },
+    {
+      "percent": 12.27,
+      "command": "tinyasr",
+      "shared_object": "tiny-bridge",
+      "symbol": "std::sys::backtrace::__rust_begin_short_backtrace::<<tinyasr::par::imp::Pool>::start::{closure#1}, ()>",
+      "bucket": "thread pool synchronization/spin/wait"
+    },
+    {
+      "percent": 11.19,
+      "command": "tiny-bridge",
+      "shared_object": "tiny-bridge",
+      "symbol": "tinyasr::kernels::x86::int_raw::d256",
+      "bucket": "integer GEMM/dequant kernels"
+    },
+    {
+      "percent": 5.79,
+      "command": "tinyasr",
+      "shared_object": "tiny-bridge",
+      "symbol": "<tinyasr::kernels::QuantF>::gemm::{closure#0}::avx2",
+      "bucket": "integer GEMM/dequant kernels"
+    },
+    {
+      "percent": 4.48,
+      "command": "tiny-bridge",
+      "shared_object": "tiny-bridge",
+      "symbol": "tinyasr::kernels::x86::rows_avx",
+      "bucket": "integer GEMM/dequant kernels"
+    },
+    {
+      "percent": 3.22,
+      "command": "tinyasr",
+      "shared_object": "tiny-bridge",
+      "symbol": "tinyasr::kernels::x86::rows_avx",
+      "bucket": "integer GEMM/dequant kernels"
+    },
+    {
+      "percent": 2.94,
+      "command": "tinyasr",
+      "shared_object": "tiny-bridge",
+      "symbol": "tinyasr::kernels::vector::avx2::<(), tinyasr::kernels::map<tinyasr::model::swoosh::{closure#0}>::{closure#0}>",
+      "bucket": "encoder/frontend nonlinearities and convolution taps"
+    },
+    {
+      "percent": 2.63,
+      "command": "tiny-bridge",
+      "shared_object": "tiny-bridge",
+      "symbol": "<tinyasr::kernels::QuantF>::gemm::{closure#0}::avx2",
+      "bucket": "integer GEMM/dequant kernels"
+    },
+    {
+      "percent": 2.57,
+      "command": "tiny-bridge",
+      "shared_object": "tiny-bridge",
+      "symbol": "tinyasr::kernels::vector::avx2::<(), <tinyasr::model::Model>::advance_batch::{closure#3}>",
+      "bucket": "encoder/frontend nonlinearities and convolution taps"
+    },
+    {
+      "percent": 1.72,
+      "command": "tiny-bridge",
+      "shared_object": "tiny-bridge",
+      "symbol": "<<tinyasr::par::imp::Pool>::run::Finish as core::ops::drop::Drop>::drop",
+      "bucket": "thread pool synchronization/spin/wait"
+    },
+    {
+      "percent": 1.3,
+      "command": "tiny-bridge",
+      "shared_object": "tiny-bridge",
+      "symbol": "tinyasr::kernels::vector::avx2::<(), tinyasr::kernels::map<tinyasr::model::swoosh::{closure#0}>::{closure#0}>",
+      "bucket": "encoder/frontend nonlinearities and convolution taps"
+    },
+    {
+      "percent": 1.26,
+      "command": "tinyasr",
+      "shared_object": "tiny-bridge",
+      "symbol": "tinyasr::kernels::x86::act_avx",
+      "bucket": "integer GEMM/dequant kernels"
+    },
+    {
+      "percent": 1.13,
+      "command": "tiny-bridge",
+      "shared_object": "tiny-bridge",
+      "symbol": "sha2::sha256::compress256",
+      "bucket": "checksum/model load"
+    },
+    {
+      "percent": 1.02,
+      "command": "tinyasr",
+      "shared_object": "[unknown]",
+      "symbol": "0xffffffff98d56b3f",
+      "bucket": "thread pool synchronization/spin/wait"
+    },
+    {
+      "percent": 0.83,
+      "command": "tiny-bridge",
+      "shared_object": "libc.so.6",
+      "symbol": "0x00000000001a0fca",
+      "bucket": "thread pool synchronization/spin/wait"
+    },
+    {
+      "percent": 0.82,
+      "command": "tinyasr",
+      "shared_object": "tiny-bridge",
+      "symbol": "tinyasr::kernels::vector::avx2::<(), tinyasr::model::taps<core::iter::adapters::map::Map<core::iter::adapters::flatten::FlatMap<core::ops::range::Range<usize>, core::iter::adapters::map::Map<core::ops::range::Range<usize>, <tinyasr::model::Embed>::convnext::{closure#0}::{closure#1}::{closure#0}>, <tinyasr::model::Embed>::convnext::{closure#0}::{closure#1}>, <tinyasr::model::Embed>::convnext::{closure#0}::{closure#2}>>::{closure#0}>",
+      "bucket": "encoder/frontend nonlinearities and convolution taps"
+    },
+    {
+      "percent": 0.81,
+      "command": "tiny-bridge",
+      "shared_object": "tiny-bridge",
+      "symbol": "<tinyasr::model::Tensors>::linear_named",
+      "bucket": "integer GEMM/dequant kernels"
+    },
+    {
+      "percent": 0.77,
+      "command": "tiny-bridge",
+      "shared_object": "tiny-bridge",
+      "symbol": "<tinyasr::model::Model>::search::{closure#0}",
+      "bucket": "decoder/joiner/TDT search"
+    },
+    {
+      "percent": 0.75,
+      "command": "tiny-bridge",
+      "shared_object": "tiny-bridge",
+      "symbol": "tinyasr::kernels::x86::act_avx",
+      "bucket": "integer GEMM/dequant kernels"
+    },
+    {
+      "percent": 0.63,
+      "command": "tinyasr",
+      "shared_object": "tiny-bridge",
+      "symbol": "<tinyasr::kernels::QuantF as tinyasr::kernels::Panels>::panel",
+      "bucket": "integer GEMM/dequant kernels"
+    },
+    {
+      "percent": 0.6,
+      "command": "tiny-bridge",
+      "shared_object": "[unknown]",
+      "symbol": "0xffffffff99e517e1",
+      "bucket": "thread pool synchronization/spin/wait"
+    },
+    {
+      "percent": 0.54,
+      "command": "tinyasr",
+      "shared_object": "tiny-bridge",
+      "symbol": "tinyasr::kernels::vector::avx2::<(), tinyasr::model::taps<core::iter::adapters::map::Map<core::ops::range::Range<usize>, <tinyasr::model::Conv>::add_to::{closure#1}::{closure#1}>>::{closure#0}>",
+      "bucket": "encoder/frontend nonlinearities and convolution taps"
+    },
+    {
+      "percent": 0.53,
+      "command": "tinyasr",
+      "shared_object": "[vdso]",
+      "symbol": "0x0000000000000c6a",
+      "bucket": "thread pool synchronization/spin/wait"
+    },
+    {
+      "percent": 0.46,
+      "command": "tinyasr",
+      "shared_object": "tiny-bridge",
+      "symbol": "<tinyasr::fbank::Fbank>::frames_at::{closure#0}",
+      "bucket": "feature extraction/VAD"
+    },
+    {
+      "percent": 0.41,
+      "command": "tiny-bridge",
+      "shared_object": "tiny-bridge",
+      "symbol": "<tinyasr::model::Model>::beam_tdt::{closure#0}",
+      "bucket": "decoder/joiner/TDT search"
+    },
+    {
+      "percent": 0.41,
+      "command": "tinyasr",
+      "shared_object": "tiny-bridge",
+      "symbol": "tinyasr::kernels::x86::q8p_avx2::<2>",
+      "bucket": "integer GEMM/dequant kernels"
+    },
+    {
+      "percent": 0.38,
+      "command": "tiny-bridge",
+      "shared_object": "libc.so.6",
+      "symbol": "__libc_calloc",
+      "bucket": "thread pool synchronization/spin/wait"
+    },
+    {
+      "percent": 0.37,
+      "command": "tinyasr",
+      "shared_object": "tiny-bridge",
+      "symbol": "tinyasr::kernels::softmax_inplace",
+      "bucket": "encoder/frontend nonlinearities and convolution taps"
+    },
+    {
+      "percent": 0.36,
+      "command": "tinyasr",
+      "shared_object": "[unknown]",
+      "symbol": "0xffffffff99e3ad05",
+      "bucket": "thread pool synchronization/spin/wait"
+    },
+    {
+      "percent": 0.35,
+      "command": "tinyasr",
+      "shared_object": "libc.so.6",
+      "symbol": "syscall",
+      "bucket": "thread pool synchronization/spin/wait"
+    },
+    {
+      "percent": 0.35,
+      "command": "tinyasr",
+      "shared_object": "libc.so.6",
+      "symbol": "0x00000000001a0fca",
+      "bucket": "thread pool synchronization/spin/wait"
+    },
+    {
+      "percent": 0.34,
+      "command": "tiny-bridge",
+      "shared_object": "tiny-bridge",
+      "symbol": "tinyasr::kernels::vector::avx2::<(), <tinyasr::model::Lstm>::step::{closure#1}>",
+      "bucket": "decoder/joiner/TDT search"
+    },
+    {
+      "percent": 0.33,
+      "command": "tiny-bridge",
+      "shared_object": "tiny-bridge",
+      "symbol": "tinyasr::kernels::dec_conv_g4",
+      "bucket": "decoder/joiner/TDT search"
+    },
+    {
+      "percent": 0.32,
+      "command": "tinyasr",
+      "shared_object": "tiny-bridge",
+      "symbol": "tinyasr::par::imp::map::<(), <tinyasr::kernels::Quant>::gemm_x86::{closure#0}>::{closure#1}",
+      "bucket": "integer GEMM/dequant kernels"
+    },
+    {
+      "percent": 0.32,
+      "command": "tinyasr",
+      "shared_object": "tiny-bridge",
+      "symbol": "tinyasr::kernels::vector::avx2::<(), tinyasr::model::taps<core::iter::adapters::map::Map<core::ops::range::Range<usize>, <tinyasr::model::Conv>::add_to::{closure#1}::{closure#0}>>::{closure#0}>",
+      "bucket": "encoder/frontend nonlinearities and convolution taps"
+    },
+    {
+      "percent": 0.31,
+      "command": "tiny-bridge",
+      "shared_object": "libc.so.6",
+      "symbol": "0x00000000001a0a4a",
+      "bucket": "thread pool synchronization/spin/wait"
+    },
+    {
+      "percent": 0.31,
+      "command": "tinyasr",
+      "shared_object": "tiny-bridge",
+      "symbol": "<tinyasr::model::AttnWeights>::apply::{closure#0}",
+      "bucket": "encoder/frontend nonlinearities and convolution taps"
+    },
+    {
+      "percent": 0.28,
+      "command": "tiny-bridge",
+      "shared_object": "tiny-bridge",
+      "symbol": "tinyasr::kernels::vector::avx2::<(), tinyasr::model::taps<core::iter::adapters::map::Map<core::iter::adapters::flatten::FlatMap<core::ops::range::Range<usize>, core::iter::adapters::map::Map<core::ops::range::Range<usize>, <tinyasr::model::Embed>::convnext::{closure#0}::{closure#1}::{closure#0}>, <tinyasr::model::Embed>::convnext::{closure#0}::{closure#1}>, <tinyasr::model::Embed>::convnext::{closure#0}::{closure#2}>>::{closure#0}>",
+      "bucket": "encoder/frontend nonlinearities and convolution taps"
+    },
+    {
+      "percent": 0.28,
+      "command": "tiny-bridge",
+      "shared_object": "tiny-bridge",
+      "symbol": "<tinyasr::tinypar::TinyPar>::predict_probs",
+      "bucket": "tinypar paragraphing"
+    },
+    {
+      "percent": 0.27,
+      "command": "tiny-bridge",
+      "shared_object": "tiny-bridge",
+      "symbol": "tinyasr::kernels::vector::avx2::<(), tinyasr::kernels::log_sum_exp::{closure#0}>",
+      "bucket": "decoder/joiner/TDT search"
+    },
+    {
+      "percent": 0.26,
+      "command": "tiny-bridge",
+      "shared_object": "tiny-bridge",
+      "symbol": "<tinyasr::kernels::QuantF as tinyasr::kernels::Panels>::panel",
+      "bucket": "integer GEMM/dequant kernels"
+    },
+    {
+      "percent": 0.25,
+      "command": "tiny-bridge",
+      "shared_object": "tiny-bridge",
+      "symbol": "tinyasr::kernels::vector::avx2::<(), tinyasr::model::taps<core::iter::adapters::map::Map<core::ops::range::Range<usize>, <tinyasr::model::Conv>::add_to::{closure#1}::{closure#1}>>::{closure#0}>",
+      "bucket": "encoder/frontend nonlinearities and convolution taps"
+    },
+    {
+      "percent": 0.22,
+      "command": "tiny-bridge",
+      "shared_object": "libc.so.6",
+      "symbol": "malloc",
+      "bucket": "thread pool synchronization/spin/wait"
+    },
+    {
+      "percent": 0.22,
+      "command": "tinyasr",
+      "shared_object": "libc.so.6",
+      "symbol": "__libc_calloc",
+      "bucket": "thread pool synchronization/spin/wait"
+    },
+    {
+      "percent": 0.21,
+      "command": "tiny-bridge",
+      "shared_object": "tiny-bridge",
+      "symbol": "<tinyasr::vad::Vad>::chunk",
+      "bucket": "feature extraction/VAD"
+    }
+  ]
+}

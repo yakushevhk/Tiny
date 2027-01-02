@@ -1,0 +1,170 @@
+{
+  "artifact": "/home/ubuntu/repos/Tiny/research/rules-blood/artifacts/rules-msw-distinct50-train80-context-hybrid.json",
+  "artifact_sha256": "b9d0bdcf9770be0527e55484ae90b8591db4109a8a7452bce6a4f7332c962101",
+  "artifact_bytes": 1244444,
+  "selection_note": "Context/duration constants selected on validation only. MSW heldout was then evaluated; because gates did not all pass, results are reported as a Pareto/negative result rather than tuned further on heldout.",
+  "msw_validation_streaming": {
+    "rows": 400,
+    "missing": 0,
+    "first_any_coverage": 0.4725,
+    "first_correct_coverage": 0.4225,
+    "stable_correct_coverage": 0.8525,
+    "final_correct_coverage": 0.8575,
+    "unknown_rate": 0.12,
+    "first_stable_wrong_count": 14,
+    "first_stable_wrong_rate": 0.035,
+    "first_stable_correct_count": 341,
+    "first_stable_correct_coverage": 0.8525,
+    "first_stable_accuracy": 0.9605633802816902,
+    "revision_mean": 0.8975,
+    "wrong_partial_mean": 1.3775,
+    "latency": {
+      "onset_to_first_any": {
+        "n": 189,
+        "mean": 0.42814814814814817,
+        "p50": 0.36999999999999994,
+        "p95": 0.68,
+        "max": 0.81
+      },
+      "onset_to_first_correct": {
+        "n": 169,
+        "mean": 0.4502958579881657,
+        "p50": 0.41,
+        "p95": 0.68,
+        "max": 0.81
+      },
+      "word_end_to_stable_correct": {
+        "n": 341,
+        "mean": 0.1069941348973607,
+        "p50": 0.07500000000000007,
+        "p95": 0.255,
+        "max": 0.5049999999999999
+      },
+      "word_end_to_final": {
+        "n": 355,
+        "mean": 0.14660563380281688,
+        "p50": 0.11499999999999999,
+        "p95": 0.295,
+        "max": 0.5449999999999999
+      },
+      "eof_to_final": {
+        "n": 355,
+        "mean": -0.1571830985915493,
+        "p50": -0.18000000000000005,
+        "p95": -0.020000000000000018,
+        "max": 0.0
+      }
+    },
+    "note": "Event timestamps are deterministic input-timeline positions from injected offline WAV. They exclude wall-clock processing jitter; CPU/audio evidence is reported separately.",
+    "final_acceptance": {
+      "rows": 400,
+      "accepted_rows": 355,
+      "correct_all": 0.8575,
+      "wrong_all": 0.03,
+      "coverage": 0.8875,
+      "false_accept_of_accepted": 0.03380281690140845,
+      "correct": 343,
+      "wrong": 12
+    }
+  },
+  "msw_heldout_streaming": {
+    "rows": 400,
+    "missing": 0,
+    "first_any_coverage": 0.47,
+    "first_correct_coverage": 0.4075,
+    "stable_correct_coverage": 0.8225,
+    "final_correct_coverage": 0.8275,
+    "unknown_rate": 0.125,
+    "first_stable_wrong_count": 21,
+    "first_stable_wrong_rate": 0.0525,
+    "first_stable_correct_count": 329,
+    "first_stable_correct_coverage": 0.8225,
+    "first_stable_accuracy": 0.94,
+    "revision_mean": 0.9475,
+    "wrong_partial_mean": 1.3525,
+    "latency": {
+      "onset_to_first_any": {
+        "n": 188,
+        "mean": 0.4277659574468085,
+        "p50": 0.37,
+        "p95": 0.68,
+        "max": 0.8200000000000001
+      },
+      "onset_to_first_correct": {
+        "n": 163,
+        "mean": 0.4514110429447853,
+        "p50": 0.38999999999999996,
+        "p95": 0.6890000000000001,
+        "max": 0.8200000000000001
+      },
+      "word_end_to_stable_correct": {
+        "n": 329,
+        "mean": 0.1006838905775076,
+        "p50": 0.07500000000000007,
+        "p95": 0.22100000000000025,
+        "max": 0.3949999999999999
+      },
+      "word_end_to_final": {
+        "n": 350,
+        "mean": 0.14111428571428572,
+        "p50": 0.11499999999999999,
+        "p95": 0.2705000000000001,
+        "max": 0.43499999999999994
+      },
+      "eof_to_final": {
+        "n": 350,
+        "mean": -0.16217142857142858,
+        "p50": -0.18000000000000005,
+        "p95": -0.00899999999999978,
+        "max": 0.0
+      }
+    },
+    "note": "Event timestamps are deterministic input-timeline positions from injected offline WAV. They exclude wall-clock processing jitter; CPU/audio evidence is reported separately.",
+    "final_acceptance": {
+      "rows": 400,
+      "accepted_rows": 350,
+      "correct_all": 0.8275,
+      "wrong_all": 0.0475,
+      "coverage": 0.875,
+      "false_accept_of_accepted": 0.054285714285714284,
+      "correct": 331,
+      "wrong": 19
+    }
+  },
+  "fleurs_continuous_validation_oov": {
+    "rows": 88,
+    "partial_accepted_rows": 51,
+    "partial_accepted_row_rate": 0.5795454545454546,
+    "partial_accepted_events": 129,
+    "stable_accepted_rows": 37,
+    "stable_accepted_row_rate": 0.42045454545454547,
+    "stable_accepted_events": 70,
+    "final_accepted_rows": 31,
+    "final_accepted_row_rate": 0.3522727272727273,
+    "final_accepted_events": 46
+  },
+  "fleurs_continuous_heldout_oov_previous_context_v1": {
+    "rows": 69,
+    "partial_accepted_rows": 45,
+    "partial_accepted_row_rate": 0.6521739130434783,
+    "partial_accepted_events": 115,
+    "stable_accepted_rows": 43,
+    "stable_accepted_row_rate": 0.6231884057971014,
+    "stable_accepted_events": 73,
+    "final_accepted_rows": 33,
+    "final_accepted_row_rate": 0.4782608695652174,
+    "final_accepted_events": 44
+  },
+  "key_findings": [
+    "Validation final correct/all 85.75%, final wrong/all 3.0%, stable correct coverage 85.25%, first-stable accuracy 96.06%; heldout drops to final correct/all 82.75%, wrong/all 4.75%, stable correct coverage 82.25%, first-stable accuracy 94.0%.",
+    "Heldout stable word-end p95 is 221ms, passing the 250ms latency target, but accuracy/coverage gates do not pass.",
+    "Continuous FLEURS OOV remains a hard failure: even after context+duration rejection, 42.05% validation rows have at least one accepted stable event and 35.23% have an accepted final event.",
+    "Post-hoc future-speech analysis shows requiring 500ms following silence would reduce continuous validation rows to 4.55%, but that delays stable output far beyond the 250ms target; at 300ms delay the rate is still 9.09%. This is a measured latency/OOV boundary, not a solved gate.",
+    "Teacher/speech agreement and teacher margins do not currently separate continuous hallucinations without losing isolated correct coverage: continuous false segments often have high teacher confidence because teacher-guided templates share similar MFCC/DTW failure modes."
+  ],
+  "runtime_evidence": {
+    "user_cpu_seconds_validation400": "26-ish per 400 accelerated injected clips in the evidence binary; exact time files retained in /tmp during experiment",
+    "rss_kb_validation": 14208
+  },
+  "negative_boundary": "No continuous-OOV pass is claimed. The artifact is useful for isolated-command accuracy/rejection research but is not yet a safe wake/command recognizer in running speech."
+}

@@ -1,0 +1,5 @@
+4fe953991412ea56d8d4af5e00f6aaff6bcc2cee308ce4aec94eef90b658ffc4  artifacts/rules-msw-distinct50-train80-boundary-shape.json
+9fb4a8710830592385cae12859b82a3dbe73cffbee0e1ac34bcea4e0941196f9  results/msw-distinct50-boundary-shape-validation-stream.jsonl
+332e7e4a23ef47225fc0cdb811b403c5762c9792e22122f45991eb2acdc823a1  results/msw-distinct50-boundary-shape-heldout-stream.jsonl
+df5ab8c2c0790e3a8daf38df1878b2c217f7b407655775bc9e09b9003e083c0c  results/fleurs-continuous-validation-boundary-shape-stream.jsonl
+f7a64982a79e0ae33021f1dcbf8151f34f689d9bb2dbe1ab26e74a504ccce9df  results/fleurs-continuous-heldout-boundary-shape-stream.jsonl

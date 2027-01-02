@@ -1,0 +1,13 @@
+{
+  "wer_mean_delta_pp": -0.20634920634920628,
+  "wer_delta_ci95_pp": [
+    -0.7084027084027082,
+    0.27039627039627046
+  ],
+  "wer_noninferior_0_5pp_upper_ci": true,
+  "no_overflow_rows": true,
+  "candidate_ttfp_onset_target": true,
+  "candidate_strict_stable_word_onset_target": false,
+  "candidate_final_after_input_target": true,
+  "cpu_at_least_20pct_lower": false
+}

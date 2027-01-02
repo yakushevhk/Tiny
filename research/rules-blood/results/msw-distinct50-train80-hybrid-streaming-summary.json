@@ -1,0 +1,111 @@
+{
+  "experiment": "frozen hybrid streaming endpoint milestone",
+  "artifact_sha256": "ca4a0a896016f5583c8b7827b0ec6e258a408391aea798c54ec4d95363eb7ec4",
+  "binary_sha256": "1b9118915bb838b1b81016099ebcb46a3716d6fa19acd1f4cb858607b87a116b",
+  "design": [
+    "50ms causal pre-roll and up to 50ms post-voice context before relative-energy frontend trim",
+    "stable output only at provisional endpoint after three 20ms silent chunks; partial recognition no longer commits stable",
+    "partial recognition interval 160ms",
+    "broadband noise guard mean zcr>0.45 plus existing constant spectrum/ZCR-spread guards",
+    "explicit duration rejection input/template ratio<=1.7"
+  ],
+  "batch_validation": {
+    "rows": 400,
+    "raw_accuracy": 0.92,
+    "coverage": 0.935,
+    "accepted_correct_all": 0.8925,
+    "false_accept_rate_of_accepted": 0.045454545454545456
+  },
+  "batch_heldout": {
+    "rows": 400,
+    "raw_accuracy": 0.9025,
+    "coverage": 0.91,
+    "accepted_correct_all": 0.86,
+    "false_accept_rate_of_accepted": 0.054945054945054944
+  },
+  "stream_validation": {
+    "rows": 400,
+    "events": 1640,
+    "partial_events": 865,
+    "final_raw_label_accuracy": 0.9075,
+    "final_coverage": 0.9125,
+    "final_accepted_correct_all": 0.8725,
+    "final_false_accept_rate_of_accepted": 0.043835616438356165,
+    "stable_coverage": 0.92,
+    "stable_correct_all": 0.8675,
+    "stable_accuracy": 0.9429347826086957,
+    "stable_end_latency_p50_seconds": 0.06,
+    "stable_end_latency_p95_seconds": 0.06
+  },
+  "stream_validation_cpu": {
+    "cpu_seconds": 24.66,
+    "wall_seconds": 24.71,
+    "peak_rss_kib": 14208
+  },
+  "notes": [
+    "Validation stream latency computed against fixed-energy last voiced chunk: p50/p95 60ms; 9/368 stable events occur before the final last-voiced estimate because intra-word energy dips can trigger a provisional endpoint.",
+    "Continuous Russian OOV remains a failure even after duration rejection; do not claim the <5% rows target.",
+    "Heldout streaming was evaluated once after the streaming design freeze; no heldout-selected streaming parameter is claimed."
+  ],
+  "stream_heldout": {
+    "rows": 400,
+    "events": 1624,
+    "partial_events": 854,
+    "final_raw_label_accuracy": 0.89,
+    "final_coverage": 0.915,
+    "final_accepted_correct_all": 0.865,
+    "final_false_accept_rate_of_accepted": 0.0546448087431694,
+    "stable_coverage": 0.92,
+    "stable_correct_all": 0.8575,
+    "stable_accuracy": 0.9320652173913043,
+    "stable_end_latency_p50_seconds": 0.06,
+    "stable_end_latency_p95_seconds": 0.06
+  },
+  "stream_heldout_cpu": {
+    "cpu_seconds": 27.87,
+    "wall_seconds": 27.91,
+    "peak_rss_kib": 14208
+  },
+  "negative_controls": {
+    "result_sha256": "570d39a1dff23d782e8541967faad3c3a6423085a7e94212bed8bc440ff5662e",
+    "by_kind": {
+      "oov-continuous-russian": {
+        "rows": 50,
+        "accepted_final_rows": 36,
+        "accepted_stable_rows": 41,
+        "accepted_any_rows": 50,
+        "accepted_final_events": 116,
+        "accepted_stable_events": 169,
+        "accepted_partial_events": 372
+      },
+      "silence": {
+        "rows": 4,
+        "accepted_final_rows": 0,
+        "accepted_stable_rows": 0,
+        "accepted_any_rows": 0,
+        "accepted_final_events": 0,
+        "accepted_stable_events": 0,
+        "accepted_partial_events": 0
+      },
+      "tone": {
+        "rows": 10,
+        "accepted_final_rows": 0,
+        "accepted_stable_rows": 0,
+        "accepted_any_rows": 0,
+        "accepted_final_events": 0,
+        "accepted_stable_events": 0,
+        "accepted_partial_events": 0
+      },
+      "white-noise": {
+        "rows": 36,
+        "accepted_final_rows": 0,
+        "accepted_stable_rows": 0,
+        "accepted_any_rows": 0,
+        "accepted_final_events": 0,
+        "accepted_stable_events": 0,
+        "accepted_partial_events": 0
+      }
+    },
+    "interpretation": "silence/tone/white-noise have zero accepted partial/stable/final events; continuous Russian OOV remains severe: 36/50 rows with accepted final fragment and 41/50 with accepted stable fragment despite duration rejection"
+  }
+}

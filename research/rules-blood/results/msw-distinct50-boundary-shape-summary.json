@@ -1,0 +1,162 @@
+{
+  "acceptance": {
+    "features": 20,
+    "final_threshold": 0.0,
+    "stable_endpoint_silence_chunks": 2,
+    "stable_threshold": 0.5
+  },
+  "artifact": {
+    "bytes": 1290496,
+    "path": "artifacts/rules-msw-distinct50-train80-boundary-shape.json",
+    "sha256": "4fe953991412ea56d8d4af5e00f6aaff6bcc2cee308ce4aec94eef90b658ffc4"
+  },
+  "heldout": {
+    "continuous": {
+      "any_accepted": {
+        "events": 4,
+        "row_rate": 0.028985507246376812,
+        "rows": 2
+      },
+      "final": {
+        "events": 2,
+        "row_rate": 0.028985507246376812,
+        "rows": 2
+      },
+      "stable": {
+        "events": 2,
+        "row_rate": 0.028985507246376812,
+        "rows": 2
+      },
+      "union_stable_final": {
+        "events": 4,
+        "row_rate": 0.028985507246376812,
+        "rows": 2
+      }
+    },
+    "cpu_seconds": {
+      "continuous": 63.38,
+      "isolated": 8.98
+    },
+    "final_p95_seconds": 0.2749999999999999,
+    "isolated": {
+      "final_correct_coverage": 0.8625,
+      "first_stable_accuracy": 0.96045197740113,
+      "first_stable_wrong_rate": 0.035,
+      "stable_correct_coverage": 0.85,
+      "unknown_rate": 0.0975
+    },
+    "peak_rss_kib": {
+      "continuous": 11648,
+      "isolated": 14720
+    },
+    "stable_p95_seconds": 0.17500000000000004
+  },
+  "limits": [
+    "closed 50-word command domain; continuous evaluation is OOV rejection only, not continuous transcription",
+    "latency uses deterministic input timeline energy boundaries, not wall-clock jitter",
+    "30-minute paced soak for this exact artifact was still running when this summary was generated"
+  ],
+  "linux_binary": {
+    "bytes": 534696,
+    "note": "local measured binary, not vendored",
+    "sha256": "f5fbfddef30a7a2505748dec20fa72317840831345ac832e358ee101c09d5723"
+  },
+  "negative_controls": {
+    "by_kind": {
+      "oov-continuous-russian": {
+        "accepted_any_rows": 0,
+        "accepted_final_events": 0,
+        "accepted_final_rows": 0,
+        "accepted_partial_events": 0,
+        "accepted_stable_events": 0,
+        "accepted_stable_rows": 0,
+        "rows": 50
+      },
+      "silence": {
+        "accepted_any_rows": 0,
+        "accepted_final_events": 0,
+        "accepted_final_rows": 0,
+        "accepted_partial_events": 0,
+        "accepted_stable_events": 0,
+        "accepted_stable_rows": 0,
+        "rows": 4
+      },
+      "tone": {
+        "accepted_any_rows": 0,
+        "accepted_final_events": 0,
+        "accepted_final_rows": 0,
+        "accepted_partial_events": 0,
+        "accepted_stable_events": 0,
+        "accepted_stable_rows": 0,
+        "rows": 10
+      },
+      "white-noise": {
+        "accepted_any_rows": 0,
+        "accepted_final_events": 0,
+        "accepted_final_rows": 0,
+        "accepted_partial_events": 0,
+        "accepted_stable_events": 0,
+        "accepted_stable_rows": 0,
+        "rows": 36
+      }
+    },
+    "rows": 100
+  },
+  "raw_hashes": {
+    "artifacts/rules-msw-distinct50-train80-boundary-shape.json": "4fe953991412ea56d8d4af5e00f6aaff6bcc2cee308ce4aec94eef90b658ffc4",
+    "results/fleurs-continuous-heldout-boundary-shape-stream.jsonl": "f7a64982a79e0ae33021f1dcbf8151f34f689d9bb2dbe1ab26e74a504ccce9df",
+    "results/fleurs-continuous-validation-boundary-shape-stream.jsonl": "df5ab8c2c0790e3a8daf38df1878b2c217f7b407655775bc9e09b9003e083c0c",
+    "results/msw-distinct50-boundary-shape-heldout-stream.jsonl": "332e7e4a23ef47225fc0cdb811b403c5762c9792e22122f45991eb2acdc823a1",
+    "results/msw-distinct50-boundary-shape-validation-stream.jsonl": "9fb4a8710830592385cae12859b82a3dbe73cffbee0e1ac34bcea4e0941196f9"
+  },
+  "training_fit": {
+    "continuous_false_rate": 0.01507537688442211,
+    "continuous_false_rows": 3,
+    "iso_correct_rate": 0.882661996497373,
+    "iso_correct_rows": 3528,
+    "iso_wrong_rate": 0.029271953965474107,
+    "iso_wrong_rows": 117,
+    "threshold": 0.0
+  },
+  "validation": {
+    "continuous": {
+      "any_accepted": {
+        "events": 0,
+        "row_rate": 0.0,
+        "rows": 0
+      },
+      "final": {
+        "events": 0,
+        "row_rate": 0.0,
+        "rows": 0
+      },
+      "stable": {
+        "events": 0,
+        "row_rate": 0.0,
+        "rows": 0
+      },
+      "union_stable_final": {
+        "events": 0,
+        "row_rate": 0.0,
+        "rows": 0
+      }
+    },
+    "cpu_seconds": {
+      "continuous": 76.35,
+      "isolated": 8.28
+    },
+    "final_p95_seconds": 0.28500000000000003,
+    "isolated": {
+      "final_correct_coverage": 0.865,
+      "first_stable_accuracy": 0.9472222222222222,
+      "first_stable_wrong_rate": 0.0475,
+      "stable_correct_coverage": 0.8525,
+      "unknown_rate": 0.0925
+    },
+    "peak_rss_kib": {
+      "continuous": 11904,
+      "isolated": 14720
+    },
+    "stable_p95_seconds": 0.22499999999999998
+  }
+}

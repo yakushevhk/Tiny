@@ -1,0 +1,15 @@
+{
+  "hardware": {
+    "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "logical_cpus": 8
+  },
+  "status": "prefix diagnostic before UI polling fix; stopped after 12.35 minutes, not the final 30 minute soak",
+  "duration_wall": 741.1011655330658,
+  "cpu_percent_p50": 286.58189181241613,
+  "cpu_percent_p95": 361.82814577547066,
+  "peak_rss_kib": 297644,
+  "end_rss_kib": 288308,
+  "peak_threads": 53,
+  "finding": "UI process consumed roughly 240% CPU by itself in top snapshots because bridge stdout polling forced continuous redraw at 20 Hz even when terminal/idle; final implementation uses adaptive active polling and stops terminal polling"
+}

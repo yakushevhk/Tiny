@@ -1,0 +1,152 @@
+{
+  "pass": true,
+  "passed": 16,
+  "total": 16,
+  "checks": {
+    "silence": {
+      "pass": true,
+      "words": 0,
+      "done": true
+    },
+    "white_noise": {
+      "pass": true,
+      "words": 0,
+      "done": true
+    },
+    "garbage_wav": {
+      "pass": true,
+      "terminal": {
+        "type": "error",
+        "request": 10,
+        "message": "cannot recognize audio container /tmp/tiny-stress-gate/garbage.wav: unsupported feature: core (probe): no suitable format reader found"
+      }
+    },
+    "unknown_extension": {
+      "pass": true,
+      "terminal": {
+        "type": "error",
+        "request": 11,
+        "message": "unsupported or unknown audio format extension '.bin' for /tmp/tiny-stress-gate/audio.bin"
+      }
+    },
+    "truncated_wav": {
+      "pass": true,
+      "terminal": {
+        "type": "error",
+        "request": 12,
+        "message": "demux failed for /tmp/tiny-stress-gate/truncated.wav: unexpected end of file"
+      }
+    },
+    "corrupt_model_hash_rejected": {
+      "pass": true,
+      "terminal": {
+        "type": "error",
+        "request": 0,
+        "message": "sha256 mismatch for models/en-ru-uk.tzf: got 78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69, expected 0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    "cancel_queue": {
+      "pass": true,
+      "cancelled": true,
+      "survivor_done": true
+    },
+    "hotword_no_hallucination": {
+      "pass": true,
+      "text": "Ася Морозова сказал, что Nokia работает лучше после обновления."
+    },
+    "virtual_null_capture": {
+      "pass": true,
+      "simulated_input": false,
+      "virtual_device": true,
+      "not_microphone": true,
+      "commits": 0,
+      "level_events": 10,
+      "overflow_seen": true,
+      "done": true
+    },
+    "injected_pause_resume": {
+      "pass": true,
+      "simulated_input": true,
+      "not_microphone": true,
+      "max_input_at": 4.0525,
+      "recognized_audio": 2.360499,
+      "ratio": 0.5824797038864897,
+      "level_events": 10
+    },
+    "injected_live_replace": {
+      "pass": true,
+      "simulated_input": true,
+      "not_microphone": true,
+      "commit_words": 62,
+      "replace_words": 63,
+      "newline_words": 1,
+      "replace_events": 1
+    },
+    "mock_permission_denied": {
+      "pass": true,
+      "mock": true,
+      "not_microphone": true,
+      "error": {
+        "type": "error",
+        "request": 60,
+        "message": "mock microphone permission denied"
+      },
+      "started": false
+    },
+    "mock_no_device": {
+      "pass": true,
+      "mock": true,
+      "not_microphone": true,
+      "error": {
+        "type": "error",
+        "request": 61,
+        "message": "mock no input audio device"
+      },
+      "started": false
+    },
+    "mock_hot_unplug": {
+      "pass": true,
+      "mock": true,
+      "not_microphone": true,
+      "simulated_input": true,
+      "errors": [
+        {
+          "type": "error",
+          "request": 62,
+          "message": "mock hot-unplug: capture device removed"
+        }
+      ],
+      "done": {
+        "type": "done",
+        "request": 62,
+        "audio": 1.5924991,
+        "elapsed": 1.7550222,
+        "realtime_factor": 0.9073955,
+        "cancelled": false
+      }
+    },
+    "mock_capture_dropout": {
+      "pass": true,
+      "mock": true,
+      "not_microphone": true,
+      "simulated_input": true,
+      "max_input_gap": 1.2240000000000002,
+      "level_events": 9,
+      "errors": [],
+      "done": {
+        "type": "done",
+        "request": 63,
+        "audio": 1.4024994,
+        "elapsed": 2.627012,
+        "realtime_factor": 0.5338763,
+        "cancelled": false
+      }
+    },
+    "repeat_sessions": {
+      "pass": true,
+      "completed": 6,
+      "requested": 6
+    }
+  },
+  "stderr": ""
+}

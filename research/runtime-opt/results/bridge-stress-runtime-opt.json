@@ -1,0 +1,165 @@
+{
+  "pass": true,
+  "passed": 18,
+  "total": 18,
+  "checks": {
+    "silence": {
+      "pass": true,
+      "words": 0,
+      "done": true
+    },
+    "white_noise": {
+      "pass": true,
+      "words": 0,
+      "done": true
+    },
+    "garbage_wav": {
+      "pass": true,
+      "terminal": {
+        "type": "error",
+        "request": 10,
+        "message": "cannot recognize audio container /tmp/tiny-stress-runtime-opt/garbage.wav: unsupported feature: core (probe): no suitable format reader found"
+      }
+    },
+    "unknown_extension": {
+      "pass": true,
+      "terminal": {
+        "type": "error",
+        "request": 11,
+        "message": "unsupported or unknown audio format extension '.bin' for /tmp/tiny-stress-runtime-opt/audio.bin"
+      }
+    },
+    "truncated_wav": {
+      "pass": true,
+      "terminal": {
+        "type": "error",
+        "request": 12,
+        "message": "demux failed for /tmp/tiny-stress-runtime-opt/truncated.wav: unexpected end of file"
+      }
+    },
+    "corrupt_model_hash_rejected": {
+      "pass": true,
+      "terminal": {
+        "type": "error",
+        "request": 0,
+        "message": "sha256 mismatch for models/en-ru-uk.tzf: got 78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69, expected 0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    "cancel_queue": {
+      "pass": true,
+      "cancelled": true,
+      "survivor_done": true
+    },
+    "hotword_no_hallucination": {
+      "pass": true,
+      "text": "Ася Морозова сказал, что Nokia работает лучше после обновления."
+    },
+    "token_logp_opt_in": {
+      "pass": true,
+      "requested_words": 62,
+      "default_words": 62,
+      "sample": -1.5347376,
+      "calibrated": false
+    },
+    "virtual_null_capture": {
+      "pass": true,
+      "simulated_input": false,
+      "virtual_device": true,
+      "not_microphone": true,
+      "commits": 0,
+      "level_events": 10,
+      "overflow_seen": true,
+      "done": true
+    },
+    "injected_pause_resume": {
+      "pass": true,
+      "simulated_input": true,
+      "not_microphone": true,
+      "max_input_at": 3.6965,
+      "recognized_audio": 2.0604985,
+      "ratio": 0.5574187745164345,
+      "level_events": 9
+    },
+    "injected_live_replace": {
+      "pass": true,
+      "simulated_input": true,
+      "not_microphone": true,
+      "commit_words": 62,
+      "replace_words": 63,
+      "newline_words": 1,
+      "replace_events": 1
+    },
+    "lowcpu_cancel": {
+      "pass": true,
+      "simulated_input": true,
+      "not_microphone": true,
+      "cancelled": true
+    },
+    "mock_permission_denied": {
+      "pass": true,
+      "mock": true,
+      "not_microphone": true,
+      "error": {
+        "type": "error",
+        "request": 60,
+        "message": "mock microphone permission denied"
+      },
+      "started": false
+    },
+    "mock_no_device": {
+      "pass": true,
+      "mock": true,
+      "not_microphone": true,
+      "error": {
+        "type": "error",
+        "request": 61,
+        "message": "mock no input audio device"
+      },
+      "started": false
+    },
+    "mock_hot_unplug": {
+      "pass": true,
+      "mock": true,
+      "not_microphone": true,
+      "simulated_input": true,
+      "errors": [
+        {
+          "type": "error",
+          "request": 62,
+          "message": "mock hot-unplug: capture device removed"
+        }
+      ],
+      "done": {
+        "type": "done",
+        "request": 62,
+        "audio": 1.5324992,
+        "elapsed": 1.6980907,
+        "realtime_factor": 0.9024837,
+        "cancelled": false
+      }
+    },
+    "mock_capture_dropout": {
+      "pass": true,
+      "mock": true,
+      "not_microphone": true,
+      "simulated_input": true,
+      "max_input_gap": 1.124,
+      "level_events": 11,
+      "errors": [],
+      "done": {
+        "type": "done",
+        "request": 63,
+        "audio": 1.4024994,
+        "elapsed": 2.632048,
+        "realtime_factor": 0.53285486,
+        "cancelled": false
+      }
+    },
+    "repeat_sessions": {
+      "pass": true,
+      "completed": 6,
+      "requested": 6
+    }
+  },
+  "stderr": ""
+}

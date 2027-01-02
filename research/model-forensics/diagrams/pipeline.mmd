@@ -1,0 +1,51 @@
+flowchart LR
+  subgraph Input["Authorized local input"]
+    MIC["cpal microphone\nbridge/src/live.rs:393-489"]
+    FILE["audio file\nbridge/src/decode.rs:27-180"]
+    INJ["inject/injectrt fixture\nclearly labelled non-mic"]
+  end
+
+  subgraph Wrapper["Tiny Rust sidecar wrapper"]
+    DECODE["container decode\nSymphonia / controlled ffmpeg fallback"]
+    MONO["mono downmix\nbridge/src/resample.rs:104-131"]
+    RESAMPLE["sinc resample to 16 kHz\nsinc_len=128 f_cutoff=0.92"]
+    QUEUE["bounded queue + backpressure\ndrop counter, cancellation, flush"]
+  end
+
+  subgraph TinyASR["pinned upstream tinyasr runtime"]
+    FRAME["40 ms frames\nsession.rs:23-45,171-187"]
+    VAD["Silero VAD 32 ms chunks\nsession.rs:540-551\nsilero_vad.onnx"]
+    FBANK["Kaldi log-mel\n25 ms window / 10 ms hop\n80 bins / FFT512\nfbank.rs:1-130"]
+    FRONTEND["conv + ConvNeXt frontend\n50 Hz -> 25 Hz\nmodel.rs:1845-1863"]
+    LANG["+ language vector\nru = lang_embed row 1"]
+    ENCSTREAM["streaming Zipformer\n320 ms step for cfg chunk=16\n16 x 50Hz input rows -> 8 x 25Hz outputs\n128-row left context, KV + conv tails"]
+    ENCFULL["full-context Zipformer\nsecond pass / file mode"]
+    DECGREEDY["greedy TDT first pass"]
+    BEAM["TDT beam search\ndefault beam=4"]
+    EOU["end-of-turn head\nsession.rs:552-602"]
+    POST["timestamp + punctuation\nquote/capitalization postprocess\ntext.rs:167-315"]
+    TPAR["tinypar paragraph model\noptional replace formatting"]
+  end
+
+  subgraph Output["local-only output"]
+    EVENTS["JSON-lines events\npartial/commit/replace/progress/done"]
+    UI["native Blood UI\napp.blood + transcript.blood"]
+    EXPORT["TXT / SRT / WebVTT / JSON\nlocal explicit export"]
+  end
+
+  MIC --> QUEUE
+  INJ --> QUEUE
+  FILE --> DECODE --> MONO
+  QUEUE --> MONO
+  MONO --> RESAMPLE --> FRAME
+  FRAME --> VAD
+  FRAME --> FBANK --> FRONTEND --> LANG
+  LANG --> ENCSTREAM --> DECGREEDY
+  LANG --> ENCFULL --> BEAM
+  VAD --> EOU
+  ENCFULL --> EOU
+  DECGREEDY --> POST
+  BEAM --> POST
+  EOU --> POST
+  POST --> TPAR --> EVENTS --> UI --> EXPORT
+  POST --> EVENTS

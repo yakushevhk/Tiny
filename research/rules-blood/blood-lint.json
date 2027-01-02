@@ -1,0 +1,3 @@
+{
+  "allow": ["unwired_export", "swappable_str_params", "bool_param_flag"]
+}

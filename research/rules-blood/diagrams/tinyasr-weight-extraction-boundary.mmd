@@ -1,0 +1,16 @@
+flowchart TD
+  A[TZF3 model artifact en-ru-uk.tzf] --> B[805 tensor inventory]
+  B --> C[frontend/acoustic kernels]
+  B --> D[encoder Zipformer2 latent temporal weights]
+  B --> E[decoder embedding/history/LSTM correction]
+  B --> F[joiner output affine rows]
+  F --> G[exact pairwise margins over tanh hidden]
+  G --> H[unit-box interval audit: 0/5000 sampled RU pairs universally decisive]
+  H --> I[not standalone non-neural ASR rules]
+  D --> J[neural hidden states required]
+  E --> J
+  J --> K[AOT dense lowering would remain neural inference, rejected]
+  L[licensed MSC Russian train speech] --> M[explicit MFCC/delta DTW prototypes]
+  M --> N[Pure Blood finite-lexicon runtime]
+  A -.offline mathematical audit only.-> G
+  A -.not invoked/embedded at runtime.-> N

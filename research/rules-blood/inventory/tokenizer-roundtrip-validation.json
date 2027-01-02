@@ -1,0 +1,708 @@
+{
+  "artifact": "tinyasr-tokenizer-roundtrip-validation-v1",
+  "corpus_coverage": {
+    "fleurs_ru_validation_references": {
+      "coverage": 1.0,
+      "encodable_words": 1813,
+      "mean_pieces_encoded": 3.5675675675675675,
+      "single_piece_words": 133,
+      "uncovered": [],
+      "unique_words": 1813
+    },
+    "msc_35_command_texts": {
+      "coverage": 1.0,
+      "encodable_words": 36,
+      "mean_pieces_encoded": 2.5,
+      "single_piece_words": 6,
+      "uncovered": [],
+      "unique_words": 36
+    }
+  },
+  "fixture_count": 41,
+  "fixture_encodable": 41,
+  "fixture_roundtrip_exact": 41,
+  "fixtures": [
+    {
+      "encodable": true,
+      "ids": [
+        1085,
+        1170,
+        2016
+      ],
+      "phrase": "назад",
+      "pieces": [
+        "▁на",
+        "за",
+        "д"
+      ],
+      "roundtrip": "назад",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1068,
+        1299,
+        1644
+      ],
+      "phrase": "вперед",
+      "pieces": [
+        "▁в",
+        "пе",
+        "ред"
+      ],
+      "roundtrip": "вперед",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1085,
+        1402,
+        1103
+      ],
+      "phrase": "направо",
+      "pieces": [
+        "▁на",
+        "пра",
+        "во"
+      ],
+      "roundtrip": "направо",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1085,
+        1121,
+        1103
+      ],
+      "phrase": "налево",
+      "pieces": [
+        "▁на",
+        "ле",
+        "во"
+      ],
+      "roundtrip": "налево",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1068,
+        1256,
+        2028
+      ],
+      "phrase": "вверх",
+      "pieces": [
+        "▁в",
+        "вер",
+        "х"
+      ],
+      "roundtrip": "вверх",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1068,
+        1092,
+        2025
+      ],
+      "phrase": "вниз",
+      "pieces": [
+        "▁в",
+        "ни",
+        "з"
+      ],
+      "roundtrip": "вниз",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1078,
+        1123
+      ],
+      "phrase": "иди",
+      "pieces": [
+        "▁и",
+        "ди"
+      ],
+      "roundtrip": "иди",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1318,
+        1272
+      ],
+      "phrase": "стой",
+      "pieces": [
+        "▁ст",
+        "ой"
+      ],
+      "roundtrip": "стой",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1194,
+        1095
+      ],
+      "phrase": "ноль",
+      "pieces": [
+        "▁но",
+        "ль"
+      ],
+      "roundtrip": "ноль",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1637
+      ],
+      "phrase": "один",
+      "pieces": [
+        "▁один"
+      ],
+      "roundtrip": "один",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1826
+      ],
+      "phrase": "два",
+      "pieces": [
+        "▁два"
+      ],
+      "roundtrip": "два",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1959
+      ],
+      "phrase": "три",
+      "pieces": [
+        "▁три"
+      ],
+      "roundtrip": "три",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1333,
+        1260,
+        1091
+      ],
+      "phrase": "четыре",
+      "pieces": [
+        "▁че",
+        "ты",
+        "ре"
+      ],
+      "roundtrip": "четыре",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1067,
+        1543
+      ],
+      "phrase": "пять",
+      "pieces": [
+        "▁п",
+        "ять"
+      ],
+      "roundtrip": "пять",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        3,
+        1207,
+        1141
+      ],
+      "phrase": "шесть",
+      "pieces": [
+        "▁",
+        "ше",
+        "сть"
+      ],
+      "roundtrip": "шесть",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        3,
+        1910,
+        2019
+      ],
+      "phrase": "семь",
+      "pieces": [
+        "▁",
+        "сем",
+        "ь"
+      ],
+      "roundtrip": "семь",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1158,
+        1910,
+        2019
+      ],
+      "phrase": "восемь",
+      "pieces": [
+        "▁во",
+        "сем",
+        "ь"
+      ],
+      "roundtrip": "восемь",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1225,
+        1473,
+        1089
+      ],
+      "phrase": "девять",
+      "pieces": [
+        "▁де",
+        "вя",
+        "ть"
+      ],
+      "roundtrip": "девять",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1225,
+        1107,
+        1089
+      ],
+      "phrase": "десять",
+      "pieces": [
+        "▁де",
+        "ся",
+        "ть"
+      ],
+      "roundtrip": "десять",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1167
+      ],
+      "phrase": "да",
+      "pieces": [
+        "▁да"
+      ],
+      "roundtrip": "да",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1419
+      ],
+      "phrase": "нет",
+      "pieces": [
+        "▁нет"
+      ],
+      "roundtrip": "нет",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1781
+      ],
+      "phrase": "хорошо",
+      "pieces": [
+        "▁хорошо"
+      ],
+      "roundtrip": "хорошо",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1825,
+        1148
+      ],
+      "phrase": "плохо",
+      "pieces": [
+        "▁пло",
+        "хо"
+      ],
+      "roundtrip": "плохо",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1570
+      ],
+      "phrase": "время",
+      "pieces": [
+        "▁время"
+      ],
+      "roundtrip": "время",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1157,
+        1334
+      ],
+      "phrase": "привет",
+      "pieces": [
+        "▁при",
+        "вет"
+      ],
+      "roundtrip": "привет",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        3,
+        2032,
+        1184,
+        2014
+      ],
+      "phrase": "ёжик",
+      "pieces": [
+        "▁",
+        "ё",
+        "жи",
+        "к"
+      ],
+      "roundtrip": "ёжик",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        3,
+        1855,
+        1110
+      ],
+      "phrase": "елка",
+      "pieces": [
+        "▁",
+        "ел",
+        "ка"
+      ],
+      "roundtrip": "елка",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        3,
+        1587,
+        1110
+      ],
+      "phrase": "ёлка",
+      "pieces": [
+        "▁",
+        "ёл",
+        "ка"
+      ],
+      "roundtrip": "ёлка",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1164,
+        2024,
+        1574
+      ],
+      "phrase": "агент",
+      "pieces": [
+        "▁а",
+        "г",
+        "ент"
+      ],
+      "roundtrip": "агент",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1491,
+        2018,
+        1972,
+        1723
+      ],
+      "phrase": "компьютер",
+      "pieces": [
+        "▁ком",
+        "п",
+        "ью",
+        "тер"
+      ],
+      "roundtrip": "компьютер",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1130,
+        1360,
+        1517,
+        1930,
+        1204,
+        1152
+      ],
+      "phrase": "распознавание речи",
+      "pieces": [
+        "▁ра",
+        "спо",
+        "зна",
+        "вание",
+        "▁ре",
+        "чи"
+      ],
+      "roundtrip": "распознавание речи",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1161,
+        1402,
+        2012,
+        2019,
+        1154,
+        1465,
+        1348,
+        1164,
+        2024,
+        1077,
+        1230
+      ],
+      "phrase": "отправь сообщение агенту",
+      "pieces": [
+        "▁от",
+        "пра",
+        "в",
+        "ь",
+        "▁со",
+        "обще",
+        "ние",
+        "▁а",
+        "г",
+        "ен",
+        "ту"
+      ],
+      "roundtrip": "отправь сообщение агенту",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        263,
+        1014,
+        45
+      ],
+      "phrase": "devin",
+      "pieces": [
+        "▁de",
+        "v",
+        "in"
+      ],
+      "roundtrip": "devin",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        71,
+        142,
+        655
+      ],
+      "phrase": "github",
+      "pieces": [
+        "▁g",
+        "ith",
+        "ub"
+      ],
+      "roundtrip": "github",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        3,
+        305,
+        998
+      ],
+      "phrase": "api",
+      "pieces": [
+        "▁",
+        "ap",
+        "i"
+      ],
+      "roundtrip": "api",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        61,
+        1011,
+        1004
+      ],
+      "phrase": "cpu",
+      "pieces": [
+        "▁c",
+        "p",
+        "u"
+      ],
+      "roundtrip": "cpu",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        42,
+        45,
+        1005,
+        87,
+        1001
+      ],
+      "phrase": "tinyasr",
+      "pieces": [
+        "▁t",
+        "in",
+        "y",
+        "as",
+        "r"
+      ],
+      "roundtrip": "tinyasr",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        3,
+        1036,
+        1041,
+        1046
+      ],
+      "phrase": "123",
+      "pieces": [
+        "▁",
+        "1",
+        "2",
+        "3"
+      ],
+      "roundtrip": "123",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        3,
+        1048,
+        1041,
+        3,
+        1049,
+        1031,
+        1031
+      ],
+      "phrase": "42 900",
+      "pieces": [
+        "▁",
+        "4",
+        "2",
+        "▁",
+        "9",
+        "0",
+        "0"
+      ],
+      "roundtrip": "42 900",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1157,
+        1334,
+        1324,
+        2011
+      ],
+      "phrase": "привет мир",
+      "pieces": [
+        "▁при",
+        "вет",
+        "▁ми",
+        "р"
+      ],
+      "roundtrip": "привет мир",
+      "roundtrip_exact": true
+    },
+    {
+      "encodable": true,
+      "ids": [
+        1369,
+        1134,
+        1239,
+        1435,
+        1818
+      ],
+      "phrase": "сейчас записывай",
+      "pieces": [
+        "▁сейчас",
+        "▁за",
+        "пи",
+        "сы",
+        "вай"
+      ],
+      "roundtrip": "сейчас записывай",
+      "roundtrip_exact": true
+    }
+  ],
+  "inventory_sha256": "c3589b2ddf32bd98e956062d758f2c3345b4400de1a708b41779576c19c0a481",
+  "notes": [
+    "Roundtrip here means exact orthographic reconstruction after concatenating subword pieces and replacing U+2581 with spaces; it is not speech recognition.",
+    "Raw sentence punctuation/case handling is application-level; coverage is measured on alphanumeric word tokens lowercased.",
+    "No training frequencies are stored in TZF; low-id tie-break is the upstream frequency proxy comment, not a measured frequency table."
+  ],
+  "python_vs_upstream_mismatches": [],
+  "russian_allowed": {
+    "count": 2045,
+    "language_filter": "shared+English/first block+Russian block, excluding blank/EOU/specials and Ukrainian-owned letters",
+    "max": 2079,
+    "min": 3
+  },
+  "upstream_harness": {
+    "context_sha256": "49cfa7e70529a0d2c4eda93e3cd3f617fa58a6155a0a8637b425a4de582261a7",
+    "patch": "doc comments //! -> //; BpeEncoder/new/encode_word/encode_phrase visibility only",
+    "patched_sha256": "2dc8fe5c684afdcf6fa25262cbf6e1945d45706b852039d1d6b1591fa74c63c9",
+    "tmp": "/tmp/tiny-tokenizer-upstream-arris3mp"
+  },
+  "upstream_source": "vendor/tinyasr/src/context.rs exact DP minimum pieces then lowest id sum; isolated compile-only visibility patch"
+}

@@ -1,0 +1,1252 @@
+{
+  "root_pid": 184028,
+  "hardware": {
+    "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "logical_cpus": 8
+  },
+  "samples": [
+    {
+      "wall": 0.01109170913696289,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 44124,
+      "threads": 5,
+      "jiffies": 25,
+      "processes": 2,
+      "cpu_percent": 0
+    },
+    {
+      "wall": 0.5241193771362305,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 77576,
+      "threads": 7,
+      "jiffies": 38,
+      "processes": 2,
+      "cpu_percent": 25.33976393651065
+    },
+    {
+      "wall": 1.0368623733520508,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 85096,
+      "threads": 10,
+      "jiffies": 49,
+      "processes": 2,
+      "cpu_percent": 21.453242815958337
+    },
+    {
+      "wall": 1.5504834651947021,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 87712,
+      "threads": 10,
+      "jiffies": 64,
+      "processes": 2,
+      "cpu_percent": 29.204408148790108
+    },
+    {
+      "wall": 2.0622756481170654,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 91964,
+      "threads": 10,
+      "jiffies": 78,
+      "processes": 2,
+      "cpu_percent": 27.354853136011542
+    },
+    {
+      "wall": 2.5777363777160645,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 87244,
+      "threads": 10,
+      "jiffies": 82,
+      "processes": 2,
+      "cpu_percent": 7.760047992621644
+    },
+    {
+      "wall": 3.089695692062378,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 88908,
+      "threads": 10,
+      "jiffies": 95,
+      "processes": 2,
+      "cpu_percent": 25.3926428052175
+    },
+    {
+      "wall": 3.6007180213928223,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 89820,
+      "threads": 10,
+      "jiffies": 116,
+      "processes": 2,
+      "cpu_percent": 41.09409470915837
+    },
+    {
+      "wall": 4.114169359207153,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 90372,
+      "threads": 10,
+      "jiffies": 137,
+      "processes": 2,
+      "cpu_percent": 40.89968893526148
+    },
+    {
+      "wall": 4.627861261367798,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 95536,
+      "threads": 10,
+      "jiffies": 148,
+      "processes": 2,
+      "cpu_percent": 21.41361379015864
+    },
+    {
+      "wall": 5.139303922653198,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 91512,
+      "threads": 10,
+      "jiffies": 164,
+      "processes": 2,
+      "cpu_percent": 31.284054325439854
+    },
+    {
+      "wall": 5.650902509689331,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 91656,
+      "threads": 10,
+      "jiffies": 185,
+      "processes": 2,
+      "cpu_percent": 41.04780687855345
+    },
+    {
+      "wall": 6.162727355957031,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 91976,
+      "threads": 10,
+      "jiffies": 215,
+      "processes": 2,
+      "cpu_percent": 58.613801613509544
+    },
+    {
+      "wall": 6.677720546722412,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 93304,
+      "threads": 10,
+      "jiffies": 244,
+      "processes": 2,
+      "cpu_percent": 56.31142415087142
+    },
+    {
+      "wall": 7.192598581314087,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 102880,
+      "threads": 10,
+      "jiffies": 272,
+      "processes": 2,
+      "cpu_percent": 54.381811067557905
+    },
+    {
+      "wall": 7.704416990280151,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 93012,
+      "threads": 10,
+      "jiffies": 342,
+      "processes": 2,
+      "cpu_percent": 136.76725724150586
+    },
+    {
+      "wall": 8.216819763183594,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 93964,
+      "threads": 10,
+      "jiffies": 349,
+      "processes": 2,
+      "cpu_percent": 13.661128257241275
+    },
+    {
+      "wall": 8.73472285270691,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 93964,
+      "threads": 10,
+      "jiffies": 359,
+      "processes": 2,
+      "cpu_percent": 19.308631677026927
+    },
+    {
+      "wall": 9.252327680587769,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 95436,
+      "threads": 10,
+      "jiffies": 378,
+      "processes": 2,
+      "cpu_percent": 36.70754014754545
+    },
+    {
+      "wall": 9.785943746566772,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 98356,
+      "threads": 10,
+      "jiffies": 407,
+      "processes": 2,
+      "cpu_percent": 54.3461897962065
+    },
+    {
+      "wall": 10.303911685943604,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 99588,
+      "threads": 10,
+      "jiffies": 432,
+      "processes": 2,
+      "cpu_percent": 48.26553556592245
+    },
+    {
+      "wall": 10.820948362350464,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 99792,
+      "threads": 10,
+      "jiffies": 442,
+      "processes": 2,
+      "cpu_percent": 19.340987702255223
+    },
+    {
+      "wall": 11.333185195922852,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 99812,
+      "threads": 10,
+      "jiffies": 467,
+      "processes": 2,
+      "cpu_percent": 48.805549233247554
+    },
+    {
+      "wall": 11.850215911865234,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 93224,
+      "threads": 10,
+      "jiffies": 488,
+      "processes": 2,
+      "cpu_percent": 40.6165424073958
+    },
+    {
+      "wall": 12.361730098724365,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 93424,
+      "threads": 10,
+      "jiffies": 514,
+      "processes": 2,
+      "cpu_percent": 50.82947974453796
+    },
+    {
+      "wall": 12.873526811599731,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 97384,
+      "threads": 9,
+      "jiffies": 541,
+      "processes": 2,
+      "cpu_percent": 52.75532124524429
+    },
+    {
+      "wall": 13.389387369155884,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 92668,
+      "threads": 10,
+      "jiffies": 574,
+      "processes": 2,
+      "cpu_percent": 63.97077566142067
+    },
+    {
+      "wall": 13.90123987197876,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 94056,
+      "threads": 10,
+      "jiffies": 585,
+      "processes": 2,
+      "cpu_percent": 21.490566011370067
+    },
+    {
+      "wall": 14.414732217788696,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 95532,
+      "threads": 10,
+      "jiffies": 599,
+      "processes": 2,
+      "cpu_percent": 27.264281764351644
+    },
+    {
+      "wall": 14.92870044708252,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 97996,
+      "threads": 10,
+      "jiffies": 613,
+      "processes": 2,
+      "cpu_percent": 27.239037749931693
+    },
+    {
+      "wall": 15.440256834030151,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 97996,
+      "threads": 10,
+      "jiffies": 625,
+      "processes": 2,
+      "cpu_percent": 23.457824603856313
+    },
+    {
+      "wall": 15.953942775726318,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 98940,
+      "threads": 10,
+      "jiffies": 642,
+      "processes": 2,
+      "cpu_percent": 33.09415076431097
+    },
+    {
+      "wall": 16.46757984161377,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 100956,
+      "threads": 10,
+      "jiffies": 664,
+      "processes": 2,
+      "cpu_percent": 42.83179984682155
+    },
+    {
+      "wall": 16.98210048675537,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 93972,
+      "threads": 10,
+      "jiffies": 687,
+      "processes": 2,
+      "cpu_percent": 44.70180199216332
+    },
+    {
+      "wall": 17.494491815567017,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 91520,
+      "threads": 10,
+      "jiffies": 741,
+      "processes": 2,
+      "cpu_percent": 105.38820031408132
+    },
+    {
+      "wall": 18.006525993347168,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 93960,
+      "threads": 10,
+      "jiffies": 748,
+      "processes": 2,
+      "cpu_percent": 13.670962415726754
+    },
+    {
+      "wall": 18.52912187576294,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 95700,
+      "threads": 10,
+      "jiffies": 760,
+      "processes": 2,
+      "cpu_percent": 22.962293435088593
+    },
+    {
+      "wall": 19.04095220565796,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 97304,
+      "threads": 10,
+      "jiffies": 775,
+      "processes": 2,
+      "cpu_percent": 29.306586819652946
+    },
+    {
+      "wall": 19.552555799484253,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 99264,
+      "threads": 10,
+      "jiffies": 791,
+      "processes": 2,
+      "cpu_percent": 31.27421345955697
+    },
+    {
+      "wall": 20.066397428512573,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 100712,
+      "threads": 10,
+      "jiffies": 809,
+      "processes": 2,
+      "cpu_percent": 35.03024858853531
+    },
+    {
+      "wall": 20.578595399856567,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 100724,
+      "threads": 10,
+      "jiffies": 814,
+      "processes": 2,
+      "cpu_percent": 9.761850455752745
+    },
+    {
+      "wall": 21.090760231018066,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 96744,
+      "threads": 10,
+      "jiffies": 857,
+      "processes": 2,
+      "cpu_percent": 83.9573461193804
+    },
+    {
+      "wall": 21.60175395011902,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 96744,
+      "threads": 10,
+      "jiffies": 865,
+      "processes": 2,
+      "cpu_percent": 15.655769730546368
+    },
+    {
+      "wall": 22.123380422592163,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 97944,
+      "threads": 10,
+      "jiffies": 881,
+      "processes": 2,
+      "cpu_percent": 30.673289881436656
+    },
+    {
+      "wall": 22.635103702545166,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 97944,
+      "threads": 10,
+      "jiffies": 889,
+      "processes": 2,
+      "cpu_percent": 15.63344939228625
+    },
+    {
+      "wall": 23.14709758758545,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 100524,
+      "threads": 10,
+      "jiffies": 902,
+      "processes": 2,
+      "cpu_percent": 25.390928250983258
+    },
+    {
+      "wall": 23.658811807632446,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 101636,
+      "threads": 10,
+      "jiffies": 919,
+      "processes": 2,
+      "cpu_percent": 33.22166813820159
+    },
+    {
+      "wall": 24.17410373687744,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 102076,
+      "threads": 10,
+      "jiffies": 944,
+      "processes": 2,
+      "cpu_percent": 48.51618777850831
+    },
+    {
+      "wall": 24.686071395874023,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 102528,
+      "threads": 10,
+      "jiffies": 957,
+      "processes": 2,
+      "cpu_percent": 25.392228926098614
+    },
+    {
+      "wall": 25.197612285614014,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 95212,
+      "threads": 10,
+      "jiffies": 974,
+      "processes": 2,
+      "cpu_percent": 33.2329249547204
+    },
+    {
+      "wall": 25.71035861968994,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 95332,
+      "threads": 10,
+      "jiffies": 996,
+      "processes": 2,
+      "cpu_percent": 42.906206320613556
+    },
+    {
+      "wall": 26.22243070602417,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 95556,
+      "threads": 10,
+      "jiffies": 1024,
+      "processes": 2,
+      "cpu_percent": 54.6798014327312
+    },
+    {
+      "wall": 26.73374342918396,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 101292,
+      "threads": 9,
+      "jiffies": 1064,
+      "processes": 2,
+      "cpu_percent": 78.2300110836468
+    },
+    {
+      "wall": 27.245821475982666,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 98772,
+      "threads": 10,
+      "jiffies": 1112,
+      "processes": 2,
+      "cpu_percent": 93.7357113824261
+    },
+    {
+      "wall": 27.75717806816101,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 98776,
+      "threads": 10,
+      "jiffies": 1123,
+      "processes": 2,
+      "cpu_percent": 21.51140743710908
+    },
+    {
+      "wall": 28.268805980682373,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 98784,
+      "threads": 10,
+      "jiffies": 1134,
+      "processes": 2,
+      "cpu_percent": 21.499999767000027
+    },
+    {
+      "wall": 28.781503438949585,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 98784,
+      "threads": 10,
+      "jiffies": 1140,
+      "processes": 2,
+      "cpu_percent": 11.702808163470298
+    },
+    {
+      "wall": 29.294288158416748,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 99900,
+      "threads": 10,
+      "jiffies": 1159,
+      "processes": 2,
+      "cpu_percent": 37.052586160802505
+    },
+    {
+      "wall": 29.818195343017578,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 102040,
+      "threads": 10,
+      "jiffies": 1177,
+      "processes": 2,
+      "cpu_percent": 34.357230687176724
+    },
+    {
+      "wall": 30.3309268951416,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 95404,
+      "threads": 10,
+      "jiffies": 1198,
+      "processes": 2,
+      "cpu_percent": 40.95710496653882
+    },
+    {
+      "wall": 30.842474699020386,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 103776,
+      "threads": 10,
+      "jiffies": 1222,
+      "processes": 2,
+      "cpu_percent": 46.91643638780436
+    },
+    {
+      "wall": 31.35456395149231,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 95420,
+      "threads": 10,
+      "jiffies": 1231,
+      "processes": 2,
+      "cpu_percent": 17.57506129362369
+    },
+    {
+      "wall": 31.86873435974121,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 95540,
+      "threads": 10,
+      "jiffies": 1255,
+      "processes": 2,
+      "cpu_percent": 46.67713196824427
+    },
+    {
+      "wall": 32.38093137741089,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 95708,
+      "threads": 10,
+      "jiffies": 1277,
+      "processes": 2,
+      "cpu_percent": 42.95222197913709
+    },
+    {
+      "wall": 32.89256548881531,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 95216,
+      "threads": 10,
+      "jiffies": 1330,
+      "processes": 2,
+      "cpu_percent": 103.5896528761867
+    },
+    {
+      "wall": 33.41341543197632,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 96608,
+      "threads": 10,
+      "jiffies": 1336,
+      "processes": 2,
+      "cpu_percent": 11.519632628903283
+    },
+    {
+      "wall": 33.92501759529114,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 96612,
+      "threads": 10,
+      "jiffies": 1345,
+      "processes": 2,
+      "cpu_percent": 17.591794259989793
+    },
+    {
+      "wall": 34.43790340423584,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 97880,
+      "threads": 10,
+      "jiffies": 1357,
+      "processes": 2,
+      "cpu_percent": 23.397020917172238
+    },
+    {
+      "wall": 34.95149064064026,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 100300,
+      "threads": 10,
+      "jiffies": 1373,
+      "processes": 2,
+      "cpu_percent": 31.153422176171386
+    },
+    {
+      "wall": 35.46326804161072,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 102324,
+      "threads": 10,
+      "jiffies": 1389,
+      "processes": 2,
+      "cpu_percent": 31.263592275977732
+    },
+    {
+      "wall": 35.974122762680054,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 102324,
+      "threads": 10,
+      "jiffies": 1395,
+      "processes": 2,
+      "cpu_percent": 11.745022121828736
+    },
+    {
+      "wall": 36.48592662811279,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 95448,
+      "threads": 10,
+      "jiffies": 1452,
+      "processes": 2,
+      "cpu_percent": 111.3707884011495
+    },
+    {
+      "wall": 36.99801301956177,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 95580,
+      "threads": 10,
+      "jiffies": 1455,
+      "processes": 2,
+      "cpu_percent": 5.858386495121158
+    },
+    {
+      "wall": 37.511882066726685,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 96628,
+      "threads": 10,
+      "jiffies": 1466,
+      "processes": 2,
+      "cpu_percent": 21.406231919763304
+    },
+    {
+      "wall": 38.024152517318726,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 98120,
+      "threads": 10,
+      "jiffies": 1478,
+      "processes": 2,
+      "cpu_percent": 23.425126290480673
+    },
+    {
+      "wall": 38.53579068183899,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 101308,
+      "threads": 10,
+      "jiffies": 1494,
+      "processes": 2,
+      "cpu_percent": 31.27210030354628
+    },
+    {
+      "wall": 39.04781174659729,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 102392,
+      "threads": 10,
+      "jiffies": 1507,
+      "processes": 2,
+      "cpu_percent": 25.389580419189674
+    },
+    {
+      "wall": 39.55862522125244,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 102396,
+      "threads": 10,
+      "jiffies": 1513,
+      "processes": 2,
+      "cpu_percent": 11.745970491578325
+    },
+    {
+      "wall": 40.07073664665222,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 96148,
+      "threads": 10,
+      "jiffies": 1530,
+      "processes": 2,
+      "cpu_percent": 33.19590065136496
+    },
+    {
+      "wall": 40.58333611488342,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 96056,
+      "threads": 10,
+      "jiffies": 1551,
+      "processes": 2,
+      "cpu_percent": 40.967658574566116
+    },
+    {
+      "wall": 41.09483313560486,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 96080,
+      "threads": 10,
+      "jiffies": 1572,
+      "processes": 2,
+      "cpu_percent": 41.055957609256005
+    },
+    {
+      "wall": 41.607298374176025,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 107912,
+      "threads": 9,
+      "jiffies": 1605,
+      "processes": 2,
+      "cpu_percent": 64.39461160723631
+    },
+    {
+      "wall": 42.119171380996704,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 92664,
+      "threads": 10,
+      "jiffies": 1623,
+      "processes": 2,
+      "cpu_percent": 35.1649720929821
+    },
+    {
+      "wall": 42.631062746047974,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 96880,
+      "threads": 10,
+      "jiffies": 1633,
+      "processes": 2,
+      "cpu_percent": 19.53539497388949
+    },
+    {
+      "wall": 43.14229345321655,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 98380,
+      "threads": 10,
+      "jiffies": 1646,
+      "processes": 2,
+      "cpu_percent": 25.428832458049573
+    },
+    {
+      "wall": 43.65407061576843,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 101536,
+      "threads": 10,
+      "jiffies": 1660,
+      "processes": 2,
+      "cpu_percent": 27.355655985491133
+    },
+    {
+      "wall": 44.16550612449646,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 101540,
+      "threads": 10,
+      "jiffies": 1666,
+      "processes": 2,
+      "cpu_percent": 11.731684440375252
+    },
+    {
+      "wall": 44.6755530834198,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 102672,
+      "threads": 10,
+      "jiffies": 1681,
+      "processes": 2,
+      "cpu_percent": 29.40905682814688
+    },
+    {
+      "wall": 45.19746994972229,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 96496,
+      "threads": 10,
+      "jiffies": 1701,
+      "processes": 2,
+      "cpu_percent": 38.32027913121415
+    },
+    {
+      "wall": 45.70945858955383,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 96332,
+      "threads": 10,
+      "jiffies": 1728,
+      "processes": 2,
+      "cpu_percent": 52.73554508725755
+    },
+    {
+      "wall": 46.2212347984314,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 105576,
+      "threads": 10,
+      "jiffies": 1749,
+      "processes": 2,
+      "cpu_percent": 41.033560442478496
+    },
+    {
+      "wall": 46.73310327529907,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 96028,
+      "threads": 10,
+      "jiffies": 1803,
+      "processes": 2,
+      "cpu_percent": 105.49584989184568
+    },
+    {
+      "wall": 47.24463725090027,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 96956,
+      "threads": 10,
+      "jiffies": 1813,
+      "processes": 2,
+      "cpu_percent": 19.549043615816895
+    },
+    {
+      "wall": 47.755951166152954,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 96964,
+      "threads": 10,
+      "jiffies": 1819,
+      "processes": 2,
+      "cpu_percent": 11.734474304371059
+    },
+    {
+      "wall": 48.26761221885681,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 98452,
+      "threads": 10,
+      "jiffies": 1830,
+      "processes": 2,
+      "cpu_percent": 21.498607216380513
+    },
+    {
+      "wall": 48.779698848724365,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 101872,
+      "threads": 10,
+      "jiffies": 1845,
+      "processes": 2,
+      "cpu_percent": 29.291918837794313
+    },
+    {
+      "wall": 49.29107332229614,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 96364,
+      "threads": 10,
+      "jiffies": 1862,
+      "processes": 2,
+      "cpu_percent": 33.24373991775687
+    },
+    {
+      "wall": 49.80214500427246,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 96256,
+      "threads": 10,
+      "jiffies": 1877,
+      "processes": 2,
+      "cpu_percent": 29.35009026912796
+    },
+    {
+      "wall": 50.31505823135376,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 96424,
+      "threads": 10,
+      "jiffies": 1882,
+      "processes": 2,
+      "cpu_percent": 9.748237588748086
+    },
+    {
+      "wall": 50.8267867565155,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 96380,
+      "threads": 10,
+      "jiffies": 1905,
+      "processes": 2,
+      "cpu_percent": 44.945706305370294
+    },
+    {
+      "wall": 51.33870458602905,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 96416,
+      "threads": 10,
+      "jiffies": 1927,
+      "processes": 2,
+      "cpu_percent": 42.97564712857435
+    },
+    {
+      "wall": 51.85272717475891,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 96656,
+      "threads": 10,
+      "jiffies": 1955,
+      "processes": 2,
+      "cpu_percent": 54.47231427939296
+    },
+    {
+      "wall": 52.375608921051025,
+      "pids": [
+        184028,
+        184029
+      ],
+      "rss_kib": 15444,
+      "threads": 8,
+      "jiffies": 2014,
+      "processes": 2,
+      "cpu_percent": 112.83622046167
+    }
+  ],
+  "peak_rss_kib": 107912,
+  "end_rss_kib": 15444,
+  "peak_threads": 10,
+  "cpu_percent_p50": 31.27421345955697,
+  "cpu_percent_p95": 93.7357113824261,
+  "duration_wall": 52.375608921051025
+}

@@ -1,0 +1,806 @@
+order,name,module,submodule,kind,dims,values,group,scale_type,stored_bytes,float32_equivalent_bytes,storage_ratio_vs_f32,raw_offset,raw_bytes,scale_offset,scale_bytes
+0,encoder_embed.conv.0.bias,encoder_embed,other,f32,[8],8,0,f32,32,32,1.0,1476,32,0,0
+1,encoder_embed.conv.0.weight,encoder_embed,other,int8,"[8, 1, 3, 3]",72,9,f32,104,288,0.3611111111111111,1564,72,1636,32
+2,encoder_embed.conv.4.bias,encoder_embed,other,f32,[32],32,0,f32,128,128,1.0,1704,128,0,0
+3,encoder_embed.conv.4.weight,encoder_embed,other,int8,"[32, 8, 3, 3]",2304,72,f32,2432,9216,0.2638888888888889,1888,2304,4192,128
+4,encoder_embed.conv.7.bias,encoder_embed,other,f32,[128],128,0,f32,512,512,1.0,4356,512,0,0
+5,encoder_embed.conv.7.weight,encoder_embed,other,int8,"[128, 32, 3, 3]",36864,288,f32,37376,147456,0.2534722222222222,4924,36864,41788,512
+6,encoder_embed.convnext.depthwise_conv.bias,encoder_embed,depthwise_conv,f32,[128],128,0,f32,512,512,1.0,42352,512,0,0
+7,encoder_embed.convnext.depthwise_conv.weight,encoder_embed,depthwise_conv,int8,"[128, 1, 7, 7]",6272,49,f32,6784,25088,0.27040816326530615,42936,6272,49208,512
+8,encoder_embed.convnext.pointwise_conv1.bias,encoder_embed,other,f32,[384],384,0,f32,1536,1536,1.0,49772,1536,0,0
+9,encoder_embed.convnext.pointwise_conv1.weight,encoder_embed,other,int8,"[384, 128, 1, 1]",49152,128,f32,50688,196608,0.2578125,51380,49152,100532,1536
+10,encoder_embed.convnext.pointwise_conv2.bias,encoder_embed,other,f32,[128],128,0,f32,512,512,1.0,102120,512,0,0
+11,encoder_embed.convnext.pointwise_conv2.weight,encoder_embed,other,int8,"[128, 384, 1, 1]",49152,384,f32,49664,196608,0.2526041666666667,102704,49152,151856,512
+12,encoder_embed.out.bias,encoder_embed,other,f32,[192],192,0,f32,768,768,1.0,152400,768,0,0
+13,encoder_embed.out.weight,encoder_embed,other,int8,"[192, 2432]",466944,2432,f32,467712,1867776,0.2504111842105263,153212,466944,620156,768
+14,encoder_embed.out_norm.log_scale,encoder_embed,norm,f32,[],1,0,f32,4,4,1.0,620960,4,0,0
+15,encoder_embed.out_norm.bias,encoder_embed,other,f32,[192],192,0,f32,768,768,1.0,621000,768,0,0
+16,encoder.encoders.0.layers.0.bypass_scale,encoder_stack_0,bypass,f32,[192],192,0,f32,768,768,1.0,621816,768,0,0
+17,encoder.encoders.0.layers.0.bypass.bypass_scale,encoder_stack_0,bypass,f32,[192],192,0,f32,768,768,1.0,622640,768,0,0
+18,encoder.encoders.0.layers.0.bypass_mid.bypass_scale,encoder_stack_0,bypass,f32,[192],192,0,f32,768,768,1.0,623468,768,0,0
+19,encoder.encoders.0.layers.0.self_attn_weights.in_proj.bias,encoder_stack_0,self_attn_weights,f32,[272],272,0,f32,1088,1088,1.0,624304,1088,0,0
+20,encoder.encoders.0.layers.0.self_attn_weights.in_proj.weight,encoder_stack_0,self_attn_weights,int4,"[272, 192]",52224,64,f16,27744,208896,0.1328125,625472,26112,651584,1632
+21,encoder.encoders.0.layers.0.self_attn_weights.linear_pos.weight,encoder_stack_0,self_attn_weights,int4,"[16, 48]",768,64,f16,544,3072,0.17708333333333334,653300,512,653812,32
+22,encoder.encoders.0.layers.0.self_attn1.in_proj.bias,encoder_stack_0,self_attention,f32,[48],48,0,f32,192,192,1.0,653904,192,0,0
+23,encoder.encoders.0.layers.0.self_attn1.in_proj.weight,encoder_stack_0,self_attention,int4,"[48, 192]",9216,64,f16,4896,36864,0.1328125,654168,4608,658776,288
+24,encoder.encoders.0.layers.0.self_attn1.out_proj.bias,encoder_stack_0,self_attention,f32,[192],192,0,f32,768,768,1.0,659124,768,0,0
+25,encoder.encoders.0.layers.0.self_attn1.out_proj.weight,encoder_stack_0,self_attention,int4,"[192, 48]",9216,64,f16,6528,36864,0.17708333333333334,659964,6144,666108,384
+26,encoder.encoders.0.layers.0.self_attn2.in_proj.bias,encoder_stack_0,self_attention,f32,[48],48,0,f32,192,192,1.0,666552,192,0,0
+27,encoder.encoders.0.layers.0.self_attn2.in_proj.weight,encoder_stack_0,self_attention,int4,"[48, 192]",9216,64,f16,4896,36864,0.1328125,666816,4608,671424,288
+28,encoder.encoders.0.layers.0.self_attn2.out_proj.bias,encoder_stack_0,self_attention,f32,[192],192,0,f32,768,768,1.0,671772,768,0,0
+29,encoder.encoders.0.layers.0.self_attn2.out_proj.weight,encoder_stack_0,self_attention,int4,"[192, 48]",9216,64,f16,6528,36864,0.17708333333333334,672612,6144,678756,384
+30,encoder.encoders.0.layers.0.feed_forward1.in_proj.bias,encoder_stack_0,feed_forward,f32,[384],384,0,f32,1536,1536,1.0,679204,1536,0,0
+31,encoder.encoders.0.layers.0.feed_forward1.in_proj.weight,encoder_stack_0,feed_forward,int4,"[384, 192]",73728,64,f16,39168,294912,0.1328125,680816,36864,717680,2304
+32,encoder.encoders.0.layers.0.feed_forward1.out_proj.bias,encoder_stack_0,feed_forward,f32,[192],192,0,f32,768,768,1.0,720048,768,0,0
+33,encoder.encoders.0.layers.0.feed_forward1.out_proj.weight,encoder_stack_0,feed_forward,int4,"[192, 384]",73728,64,f16,39168,294912,0.1328125,720892,36864,757756,2304
+34,encoder.encoders.0.layers.0.feed_forward2.in_proj.bias,encoder_stack_0,feed_forward,f32,[512],512,0,f32,2048,2048,1.0,760124,2048,0,0
+35,encoder.encoders.0.layers.0.feed_forward2.in_proj.weight,encoder_stack_0,feed_forward,int4,"[512, 192]",98304,64,f16,52224,393216,0.1328125,762248,49152,811400,3072
+36,encoder.encoders.0.layers.0.feed_forward2.out_proj.bias,encoder_stack_0,feed_forward,f32,[192],192,0,f32,768,768,1.0,814536,768,0,0
+37,encoder.encoders.0.layers.0.feed_forward2.out_proj.weight,encoder_stack_0,feed_forward,int4,"[192, 512]",98304,64,f16,52224,393216,0.1328125,815380,49152,864532,3072
+38,encoder.encoders.0.layers.0.feed_forward3.in_proj.bias,encoder_stack_0,feed_forward,f32,[640],640,0,f32,2560,2560,1.0,867668,2560,0,0
+39,encoder.encoders.0.layers.0.feed_forward3.in_proj.weight,encoder_stack_0,feed_forward,int4,"[640, 192]",122880,64,f16,65280,491520,0.1328125,870304,61440,931744,3840
+40,encoder.encoders.0.layers.0.feed_forward3.out_proj.bias,encoder_stack_0,feed_forward,f32,[192],192,0,f32,768,768,1.0,935648,768,0,0
+41,encoder.encoders.0.layers.0.feed_forward3.out_proj.weight,encoder_stack_0,feed_forward,int4,"[192, 640]",122880,64,f16,65280,491520,0.1328125,936492,61440,997932,3840
+42,encoder.encoders.0.layers.0.nonlin_attention.in_proj.bias,encoder_stack_0,nonlin_attention,f32,[432],432,0,f32,1728,1728,1.0,1001840,1728,0,0
+43,encoder.encoders.0.layers.0.nonlin_attention.in_proj.weight,encoder_stack_0,nonlin_attention,int4,"[432, 192]",82944,64,f16,44064,331776,0.1328125,1003648,41472,1045120,2592
+44,encoder.encoders.0.layers.0.nonlin_attention.out_proj.bias,encoder_stack_0,nonlin_attention,f32,[192],192,0,f32,768,768,1.0,1047780,768,0,0
+45,encoder.encoders.0.layers.0.nonlin_attention.out_proj.weight,encoder_stack_0,nonlin_attention,int4,"[192, 144]",27648,64,f16,19584,110592,0.17708333333333334,1048628,18432,1067060,1152
+46,encoder.encoders.0.layers.0.conv_module1.in_proj.bias,encoder_stack_0,conv_module,f32,[384],384,0,f32,1536,1536,1.0,1068276,1536,0,0
+47,encoder.encoders.0.layers.0.conv_module1.in_proj.weight,encoder_stack_0,conv_module,int4,"[384, 192]",73728,64,f16,39168,294912,0.1328125,1069888,36864,1106752,2304
+48,encoder.encoders.0.layers.0.conv_module1.depthwise_conv.chunkwise_conv_scale,encoder_stack_0,conv_module,int4,"[2, 192, 31]",11904,64,f16,6324,47616,0.1328125,1109156,5952,1115108,372
+49,encoder.encoders.0.layers.0.conv_module1.depthwise_conv.causal_conv.bias,encoder_stack_0,conv_module,f32,[192],192,0,f32,768,768,1.0,1115560,768,0,0
+50,encoder.encoders.0.layers.0.conv_module1.depthwise_conv.causal_conv.weight,encoder_stack_0,conv_module,int4,"[192, 1, 16]",3072,64,f16,6528,12288,0.53125,1116424,6144,1122568,384
+51,encoder.encoders.0.layers.0.conv_module1.depthwise_conv.chunkwise_conv.bias,encoder_stack_0,conv_module,f32,[192],192,0,f32,768,768,1.0,1123036,768,0,0
+52,encoder.encoders.0.layers.0.conv_module1.depthwise_conv.chunkwise_conv.weight,encoder_stack_0,conv_module,int4,"[192, 1, 31]",5952,64,f16,6528,23808,0.27419354838709675,1123904,6144,1130048,384
+53,encoder.encoders.0.layers.0.conv_module1.out_proj.bias,encoder_stack_0,conv_module,f32,[192],192,0,f32,768,768,1.0,1130496,768,0,0
+54,encoder.encoders.0.layers.0.conv_module1.out_proj.weight,encoder_stack_0,conv_module,int4,"[192, 192]",36864,64,f16,19584,147456,0.1328125,1131340,18432,1149772,1152
+55,encoder.encoders.0.layers.0.conv_module2.in_proj.bias,encoder_stack_0,conv_module,f32,[384],384,0,f32,1536,1536,1.0,1150988,1536,0,0
+56,encoder.encoders.0.layers.0.conv_module2.in_proj.weight,encoder_stack_0,conv_module,int4,"[384, 192]",73728,64,f16,39168,294912,0.1328125,1152600,36864,1189464,2304
+57,encoder.encoders.0.layers.0.conv_module2.depthwise_conv.chunkwise_conv_scale,encoder_stack_0,conv_module,int4,"[2, 192, 31]",11904,64,f16,6324,47616,0.1328125,1191868,5952,1197820,372
+58,encoder.encoders.0.layers.0.conv_module2.depthwise_conv.causal_conv.bias,encoder_stack_0,conv_module,f32,[192],192,0,f32,768,768,1.0,1198272,768,0,0
+59,encoder.encoders.0.layers.0.conv_module2.depthwise_conv.causal_conv.weight,encoder_stack_0,conv_module,int4,"[192, 1, 16]",3072,64,f16,6528,12288,0.53125,1199136,6144,1205280,384
+60,encoder.encoders.0.layers.0.conv_module2.depthwise_conv.chunkwise_conv.bias,encoder_stack_0,conv_module,f32,[192],192,0,f32,768,768,1.0,1205748,768,0,0
+61,encoder.encoders.0.layers.0.conv_module2.depthwise_conv.chunkwise_conv.weight,encoder_stack_0,conv_module,int4,"[192, 1, 31]",5952,64,f16,6528,23808,0.27419354838709675,1206616,6144,1212760,384
+62,encoder.encoders.0.layers.0.conv_module2.out_proj.bias,encoder_stack_0,conv_module,f32,[192],192,0,f32,768,768,1.0,1213208,768,0,0
+63,encoder.encoders.0.layers.0.conv_module2.out_proj.weight,encoder_stack_0,conv_module,int4,"[192, 192]",36864,64,f16,19584,147456,0.1328125,1214052,18432,1232484,1152
+64,encoder.encoders.0.layers.0.norm.log_scale,encoder_stack_0,norm,f32,[],1,0,f32,4,4,1.0,1233684,4,0,0
+65,encoder.encoders.0.layers.0.norm.bias,encoder_stack_0,norm,f32,[192],192,0,f32,768,768,1.0,1233736,768,0,0
+66,encoder.encoders.0.layers.1.bypass_scale,encoder_stack_0,bypass,f32,[192],192,0,f32,768,768,1.0,1234552,768,0,0
+67,encoder.encoders.0.layers.1.bypass.bypass_scale,encoder_stack_0,bypass,f32,[192],192,0,f32,768,768,1.0,1235376,768,0,0
+68,encoder.encoders.0.layers.1.bypass_mid.bypass_scale,encoder_stack_0,bypass,f32,[192],192,0,f32,768,768,1.0,1236204,768,0,0
+69,encoder.encoders.0.layers.1.self_attn_weights.in_proj.bias,encoder_stack_0,self_attn_weights,f32,[272],272,0,f32,1088,1088,1.0,1237040,1088,0,0
+70,encoder.encoders.0.layers.1.self_attn_weights.in_proj.weight,encoder_stack_0,self_attn_weights,int4,"[272, 192]",52224,64,f16,27744,208896,0.1328125,1238208,26112,1264320,1632
+71,encoder.encoders.0.layers.1.self_attn_weights.linear_pos.weight,encoder_stack_0,self_attn_weights,int4,"[16, 48]",768,64,f16,544,3072,0.17708333333333334,1266036,512,1266548,32
+72,encoder.encoders.0.layers.1.self_attn1.in_proj.bias,encoder_stack_0,self_attention,f32,[48],48,0,f32,192,192,1.0,1266640,192,0,0
+73,encoder.encoders.0.layers.1.self_attn1.in_proj.weight,encoder_stack_0,self_attention,int4,"[48, 192]",9216,64,f16,4896,36864,0.1328125,1266904,4608,1271512,288
+74,encoder.encoders.0.layers.1.self_attn1.out_proj.bias,encoder_stack_0,self_attention,f32,[192],192,0,f32,768,768,1.0,1271860,768,0,0
+75,encoder.encoders.0.layers.1.self_attn1.out_proj.weight,encoder_stack_0,self_attention,int4,"[192, 48]",9216,64,f16,6528,36864,0.17708333333333334,1272700,6144,1278844,384
+76,encoder.encoders.0.layers.1.self_attn2.in_proj.bias,encoder_stack_0,self_attention,f32,[48],48,0,f32,192,192,1.0,1279288,192,0,0
+77,encoder.encoders.0.layers.1.self_attn2.in_proj.weight,encoder_stack_0,self_attention,int4,"[48, 192]",9216,64,f16,4896,36864,0.1328125,1279552,4608,1284160,288
+78,encoder.encoders.0.layers.1.self_attn2.out_proj.bias,encoder_stack_0,self_attention,f32,[192],192,0,f32,768,768,1.0,1284508,768,0,0
+79,encoder.encoders.0.layers.1.self_attn2.out_proj.weight,encoder_stack_0,self_attention,int4,"[192, 48]",9216,64,f16,6528,36864,0.17708333333333334,1285348,6144,1291492,384
+80,encoder.encoders.0.layers.1.feed_forward1.in_proj.bias,encoder_stack_0,feed_forward,f32,[384],384,0,f32,1536,1536,1.0,1291940,1536,0,0
+81,encoder.encoders.0.layers.1.feed_forward1.in_proj.weight,encoder_stack_0,feed_forward,int4,"[384, 192]",73728,64,f16,39168,294912,0.1328125,1293552,36864,1330416,2304
+82,encoder.encoders.0.layers.1.feed_forward1.out_proj.bias,encoder_stack_0,feed_forward,f32,[192],192,0,f32,768,768,1.0,1332784,768,0,0
+83,encoder.encoders.0.layers.1.feed_forward1.out_proj.weight,encoder_stack_0,feed_forward,int4,"[192, 384]",73728,64,f16,39168,294912,0.1328125,1333628,36864,1370492,2304
+84,encoder.encoders.0.layers.1.feed_forward2.in_proj.bias,encoder_stack_0,feed_forward,f32,[512],512,0,f32,2048,2048,1.0,1372860,2048,0,0
+85,encoder.encoders.0.layers.1.feed_forward2.in_proj.weight,encoder_stack_0,feed_forward,int4,"[512, 192]",98304,64,f16,52224,393216,0.1328125,1374984,49152,1424136,3072
+86,encoder.encoders.0.layers.1.feed_forward2.out_proj.bias,encoder_stack_0,feed_forward,f32,[192],192,0,f32,768,768,1.0,1427272,768,0,0
+87,encoder.encoders.0.layers.1.feed_forward2.out_proj.weight,encoder_stack_0,feed_forward,int4,"[192, 512]",98304,64,f16,52224,393216,0.1328125,1428116,49152,1477268,3072
+88,encoder.encoders.0.layers.1.feed_forward3.in_proj.bias,encoder_stack_0,feed_forward,f32,[640],640,0,f32,2560,2560,1.0,1480404,2560,0,0
+89,encoder.encoders.0.layers.1.feed_forward3.in_proj.weight,encoder_stack_0,feed_forward,int4,"[640, 192]",122880,64,f16,65280,491520,0.1328125,1483040,61440,1544480,3840
+90,encoder.encoders.0.layers.1.feed_forward3.out_proj.bias,encoder_stack_0,feed_forward,f32,[192],192,0,f32,768,768,1.0,1548384,768,0,0
+91,encoder.encoders.0.layers.1.feed_forward3.out_proj.weight,encoder_stack_0,feed_forward,int4,"[192, 640]",122880,64,f16,65280,491520,0.1328125,1549228,61440,1610668,3840
+92,encoder.encoders.0.layers.1.nonlin_attention.in_proj.bias,encoder_stack_0,nonlin_attention,f32,[432],432,0,f32,1728,1728,1.0,1614576,1728,0,0
+93,encoder.encoders.0.layers.1.nonlin_attention.in_proj.weight,encoder_stack_0,nonlin_attention,int4,"[432, 192]",82944,64,f16,44064,331776,0.1328125,1616384,41472,1657856,2592
+94,encoder.encoders.0.layers.1.nonlin_attention.out_proj.bias,encoder_stack_0,nonlin_attention,f32,[192],192,0,f32,768,768,1.0,1660516,768,0,0
+95,encoder.encoders.0.layers.1.nonlin_attention.out_proj.weight,encoder_stack_0,nonlin_attention,int4,"[192, 144]",27648,64,f16,19584,110592,0.17708333333333334,1661364,18432,1679796,1152
+96,encoder.encoders.0.layers.1.conv_module1.in_proj.bias,encoder_stack_0,conv_module,f32,[384],384,0,f32,1536,1536,1.0,1681012,1536,0,0
+97,encoder.encoders.0.layers.1.conv_module1.in_proj.weight,encoder_stack_0,conv_module,int4,"[384, 192]",73728,64,f16,39168,294912,0.1328125,1682624,36864,1719488,2304
+98,encoder.encoders.0.layers.1.conv_module1.depthwise_conv.chunkwise_conv_scale,encoder_stack_0,conv_module,int4,"[2, 192, 31]",11904,64,f16,6324,47616,0.1328125,1721892,5952,1727844,372
+99,encoder.encoders.0.layers.1.conv_module1.depthwise_conv.causal_conv.bias,encoder_stack_0,conv_module,f32,[192],192,0,f32,768,768,1.0,1728296,768,0,0
+100,encoder.encoders.0.layers.1.conv_module1.depthwise_conv.causal_conv.weight,encoder_stack_0,conv_module,int4,"[192, 1, 16]",3072,64,f16,6528,12288,0.53125,1729160,6144,1735304,384
+101,encoder.encoders.0.layers.1.conv_module1.depthwise_conv.chunkwise_conv.bias,encoder_stack_0,conv_module,f32,[192],192,0,f32,768,768,1.0,1735772,768,0,0
+102,encoder.encoders.0.layers.1.conv_module1.depthwise_conv.chunkwise_conv.weight,encoder_stack_0,conv_module,int4,"[192, 1, 31]",5952,64,f16,6528,23808,0.27419354838709675,1736640,6144,1742784,384
+103,encoder.encoders.0.layers.1.conv_module1.out_proj.bias,encoder_stack_0,conv_module,f32,[192],192,0,f32,768,768,1.0,1743232,768,0,0
+104,encoder.encoders.0.layers.1.conv_module1.out_proj.weight,encoder_stack_0,conv_module,int4,"[192, 192]",36864,64,f16,19584,147456,0.1328125,1744076,18432,1762508,1152
+105,encoder.encoders.0.layers.1.conv_module2.in_proj.bias,encoder_stack_0,conv_module,f32,[384],384,0,f32,1536,1536,1.0,1763724,1536,0,0
+106,encoder.encoders.0.layers.1.conv_module2.in_proj.weight,encoder_stack_0,conv_module,int4,"[384, 192]",73728,64,f16,39168,294912,0.1328125,1765336,36864,1802200,2304
+107,encoder.encoders.0.layers.1.conv_module2.depthwise_conv.chunkwise_conv_scale,encoder_stack_0,conv_module,int4,"[2, 192, 31]",11904,64,f16,6324,47616,0.1328125,1804604,5952,1810556,372
+108,encoder.encoders.0.layers.1.conv_module2.depthwise_conv.causal_conv.bias,encoder_stack_0,conv_module,f32,[192],192,0,f32,768,768,1.0,1811008,768,0,0
+109,encoder.encoders.0.layers.1.conv_module2.depthwise_conv.causal_conv.weight,encoder_stack_0,conv_module,int4,"[192, 1, 16]",3072,64,f16,6528,12288,0.53125,1811872,6144,1818016,384
+110,encoder.encoders.0.layers.1.conv_module2.depthwise_conv.chunkwise_conv.bias,encoder_stack_0,conv_module,f32,[192],192,0,f32,768,768,1.0,1818484,768,0,0
+111,encoder.encoders.0.layers.1.conv_module2.depthwise_conv.chunkwise_conv.weight,encoder_stack_0,conv_module,int4,"[192, 1, 31]",5952,64,f16,6528,23808,0.27419354838709675,1819352,6144,1825496,384
+112,encoder.encoders.0.layers.1.conv_module2.out_proj.bias,encoder_stack_0,conv_module,f32,[192],192,0,f32,768,768,1.0,1825944,768,0,0
+113,encoder.encoders.0.layers.1.conv_module2.out_proj.weight,encoder_stack_0,conv_module,int4,"[192, 192]",36864,64,f16,19584,147456,0.1328125,1826788,18432,1845220,1152
+114,encoder.encoders.0.layers.1.norm.log_scale,encoder_stack_0,norm,f32,[],1,0,f32,4,4,1.0,1846420,4,0,0
+115,encoder.encoders.0.layers.1.norm.bias,encoder_stack_0,norm,f32,[192],192,0,f32,768,768,1.0,1846472,768,0,0
+116,encoder.encoders.1.downsample.bias,encoder_stack_1,other,f32,[2],2,0,f32,8,8,1.0,1847284,8,0,0
+117,encoder.encoders.1.encoder.layers.0.bypass_scale,encoder_stack_1,bypass,f32,[256],256,0,f32,1024,1024,1.0,1847348,1024,0,0
+118,encoder.encoders.1.encoder.layers.0.bypass.bypass_scale,encoder_stack_1,bypass,f32,[256],256,0,f32,1024,1024,1.0,1848436,1024,0,0
+119,encoder.encoders.1.encoder.layers.0.bypass_mid.bypass_scale,encoder_stack_1,bypass,f32,[256],256,0,f32,1024,1024,1.0,1849528,1024,0,0
+120,encoder.encoders.1.encoder.layers.0.self_attn_weights.in_proj.bias,encoder_stack_1,self_attn_weights,f32,[272],272,0,f32,1088,1088,1.0,1850628,1088,0,0
+121,encoder.encoders.1.encoder.layers.0.self_attn_weights.in_proj.weight,encoder_stack_1,self_attn_weights,int4,"[272, 256]",69632,64,f16,36992,278528,0.1328125,1851804,34816,1886620,2176
+122,encoder.encoders.1.encoder.layers.0.self_attn_weights.linear_pos.weight,encoder_stack_1,self_attn_weights,int4,"[16, 48]",768,64,f16,544,3072,0.17708333333333334,1888888,512,1889400,32
+123,encoder.encoders.1.encoder.layers.0.self_attn1.in_proj.bias,encoder_stack_1,self_attention,f32,[48],48,0,f32,192,192,1.0,1889500,192,0,0
+124,encoder.encoders.1.encoder.layers.0.self_attn1.in_proj.weight,encoder_stack_1,self_attention,int4,"[48, 256]",12288,64,f16,6528,49152,0.1328125,1889772,6144,1895916,384
+125,encoder.encoders.1.encoder.layers.0.self_attn1.out_proj.bias,encoder_stack_1,self_attention,f32,[256],256,0,f32,1024,1024,1.0,1896368,1024,0,0
+126,encoder.encoders.1.encoder.layers.0.self_attn1.out_proj.weight,encoder_stack_1,self_attention,int4,"[256, 48]",12288,64,f16,8704,49152,0.17708333333333334,1897472,8192,1905664,512
+127,encoder.encoders.1.encoder.layers.0.self_attn2.in_proj.bias,encoder_stack_1,self_attention,f32,[48],48,0,f32,192,192,1.0,1906244,192,0,0
+128,encoder.encoders.1.encoder.layers.0.self_attn2.in_proj.weight,encoder_stack_1,self_attention,int4,"[48, 256]",12288,64,f16,6528,49152,0.1328125,1906516,6144,1912660,384
+129,encoder.encoders.1.encoder.layers.0.self_attn2.out_proj.bias,encoder_stack_1,self_attention,f32,[256],256,0,f32,1024,1024,1.0,1913112,1024,0,0
+130,encoder.encoders.1.encoder.layers.0.self_attn2.out_proj.weight,encoder_stack_1,self_attention,int4,"[256, 48]",12288,64,f16,8704,49152,0.17708333333333334,1914216,8192,1922408,512
+131,encoder.encoders.1.encoder.layers.0.feed_forward1.in_proj.bias,encoder_stack_1,feed_forward,f32,[576],576,0,f32,2304,2304,1.0,1922992,2304,0,0
+132,encoder.encoders.1.encoder.layers.0.feed_forward1.in_proj.weight,encoder_stack_1,feed_forward,int4,"[576, 256]",147456,64,f16,78336,589824,0.1328125,1925380,73728,1999108,4608
+133,encoder.encoders.1.encoder.layers.0.feed_forward1.out_proj.bias,encoder_stack_1,feed_forward,f32,[256],256,0,f32,1024,1024,1.0,2003788,1024,0,0
+134,encoder.encoders.1.encoder.layers.0.feed_forward1.out_proj.weight,encoder_stack_1,feed_forward,int4,"[256, 576]",147456,64,f16,78336,589824,0.1328125,2004896,73728,2078624,4608
+135,encoder.encoders.1.encoder.layers.0.feed_forward2.in_proj.bias,encoder_stack_1,feed_forward,f32,[768],768,0,f32,3072,3072,1.0,2083304,3072,0,0
+136,encoder.encoders.1.encoder.layers.0.feed_forward2.in_proj.weight,encoder_stack_1,feed_forward,int4,"[768, 256]",196608,64,f16,104448,786432,0.1328125,2086460,98304,2184764,6144
+137,encoder.encoders.1.encoder.layers.0.feed_forward2.out_proj.bias,encoder_stack_1,feed_forward,f32,[256],256,0,f32,1024,1024,1.0,2190980,1024,0,0
+138,encoder.encoders.1.encoder.layers.0.feed_forward2.out_proj.weight,encoder_stack_1,feed_forward,int4,"[256, 768]",196608,64,f16,104448,786432,0.1328125,2192088,98304,2290392,6144
+139,encoder.encoders.1.encoder.layers.0.feed_forward3.in_proj.bias,encoder_stack_1,feed_forward,f32,[960],960,0,f32,3840,3840,1.0,2296608,3840,0,0
+140,encoder.encoders.1.encoder.layers.0.feed_forward3.in_proj.weight,encoder_stack_1,feed_forward,int4,"[960, 256]",245760,64,f16,130560,983040,0.1328125,2300532,122880,2423412,7680
+141,encoder.encoders.1.encoder.layers.0.feed_forward3.out_proj.bias,encoder_stack_1,feed_forward,f32,[256],256,0,f32,1024,1024,1.0,2431164,1024,0,0
+142,encoder.encoders.1.encoder.layers.0.feed_forward3.out_proj.weight,encoder_stack_1,feed_forward,int4,"[256, 960]",245760,64,f16,130560,983040,0.1328125,2432272,122880,2555152,7680
+143,encoder.encoders.1.encoder.layers.0.nonlin_attention.in_proj.bias,encoder_stack_1,nonlin_attention,f32,[576],576,0,f32,2304,2304,1.0,2562908,2304,0,0
+144,encoder.encoders.1.encoder.layers.0.nonlin_attention.in_proj.weight,encoder_stack_1,nonlin_attention,int4,"[576, 256]",147456,64,f16,78336,589824,0.1328125,2565300,73728,2639028,4608
+145,encoder.encoders.1.encoder.layers.0.nonlin_attention.out_proj.bias,encoder_stack_1,nonlin_attention,f32,[256],256,0,f32,1024,1024,1.0,2643712,1024,0,0
+146,encoder.encoders.1.encoder.layers.0.nonlin_attention.out_proj.weight,encoder_stack_1,nonlin_attention,int4,"[256, 192]",49152,64,f16,26112,196608,0.1328125,2644824,24576,2669400,1536
+147,encoder.encoders.1.encoder.layers.0.conv_module1.in_proj.bias,encoder_stack_1,conv_module,f32,[512],512,0,f32,2048,2048,1.0,2671008,2048,0,0
+148,encoder.encoders.1.encoder.layers.0.conv_module1.in_proj.weight,encoder_stack_1,conv_module,int4,"[512, 256]",131072,64,f16,69632,524288,0.1328125,2673140,65536,2738676,4096
+149,encoder.encoders.1.encoder.layers.0.conv_module1.depthwise_conv.chunkwise_conv_scale,encoder_stack_1,conv_module,int4,"[2, 256, 31]",15872,64,f16,8432,63488,0.1328125,2742880,7936,2750816,496
+150,encoder.encoders.1.encoder.layers.0.conv_module1.depthwise_conv.causal_conv.bias,encoder_stack_1,conv_module,f32,[256],256,0,f32,1024,1024,1.0,2751400,1024,0,0
+151,encoder.encoders.1.encoder.layers.0.conv_module1.depthwise_conv.causal_conv.weight,encoder_stack_1,conv_module,int4,"[256, 1, 16]",4096,64,f16,8704,16384,0.53125,2752528,8192,2760720,512
+152,encoder.encoders.1.encoder.layers.0.conv_module1.depthwise_conv.chunkwise_conv.bias,encoder_stack_1,conv_module,f32,[256],256,0,f32,1024,1024,1.0,2761324,1024,0,0
+153,encoder.encoders.1.encoder.layers.0.conv_module1.depthwise_conv.chunkwise_conv.weight,encoder_stack_1,conv_module,int4,"[256, 1, 31]",7936,64,f16,8704,31744,0.27419354838709675,2762456,8192,2770648,512
+154,encoder.encoders.1.encoder.layers.0.conv_module1.out_proj.bias,encoder_stack_1,conv_module,f32,[256],256,0,f32,1024,1024,1.0,2771232,1024,0,0
+155,encoder.encoders.1.encoder.layers.0.conv_module1.out_proj.weight,encoder_stack_1,conv_module,int4,"[256, 256]",65536,64,f16,34816,262144,0.1328125,2772340,32768,2805108,2048
+156,encoder.encoders.1.encoder.layers.0.conv_module2.in_proj.bias,encoder_stack_1,conv_module,f32,[512],512,0,f32,2048,2048,1.0,2807228,2048,0,0
+157,encoder.encoders.1.encoder.layers.0.conv_module2.in_proj.weight,encoder_stack_1,conv_module,int4,"[512, 256]",131072,64,f16,69632,524288,0.1328125,2809360,65536,2874896,4096
+158,encoder.encoders.1.encoder.layers.0.conv_module2.depthwise_conv.chunkwise_conv_scale,encoder_stack_1,conv_module,int4,"[2, 256, 31]",15872,64,f16,8432,63488,0.1328125,2879100,7936,2887036,496
+159,encoder.encoders.1.encoder.layers.0.conv_module2.depthwise_conv.causal_conv.bias,encoder_stack_1,conv_module,f32,[256],256,0,f32,1024,1024,1.0,2887620,1024,0,0
+160,encoder.encoders.1.encoder.layers.0.conv_module2.depthwise_conv.causal_conv.weight,encoder_stack_1,conv_module,int4,"[256, 1, 16]",4096,64,f16,8704,16384,0.53125,2888748,8192,2896940,512
+161,encoder.encoders.1.encoder.layers.0.conv_module2.depthwise_conv.chunkwise_conv.bias,encoder_stack_1,conv_module,f32,[256],256,0,f32,1024,1024,1.0,2897544,1024,0,0
+162,encoder.encoders.1.encoder.layers.0.conv_module2.depthwise_conv.chunkwise_conv.weight,encoder_stack_1,conv_module,int4,"[256, 1, 31]",7936,64,f16,8704,31744,0.27419354838709675,2898676,8192,2906868,512
+163,encoder.encoders.1.encoder.layers.0.conv_module2.out_proj.bias,encoder_stack_1,conv_module,f32,[256],256,0,f32,1024,1024,1.0,2907452,1024,0,0
+164,encoder.encoders.1.encoder.layers.0.conv_module2.out_proj.weight,encoder_stack_1,conv_module,int4,"[256, 256]",65536,64,f16,34816,262144,0.1328125,2908560,32768,2941328,2048
+165,encoder.encoders.1.encoder.layers.0.norm.log_scale,encoder_stack_1,norm,f32,[],1,0,f32,4,4,1.0,2943432,4,0,0
+166,encoder.encoders.1.encoder.layers.0.norm.bias,encoder_stack_1,norm,f32,[256],256,0,f32,1024,1024,1.0,2943492,1024,0,0
+167,encoder.encoders.1.encoder.layers.1.bypass_scale,encoder_stack_1,bypass,f32,[256],256,0,f32,1024,1024,1.0,2944572,1024,0,0
+168,encoder.encoders.1.encoder.layers.1.bypass.bypass_scale,encoder_stack_1,bypass,f32,[256],256,0,f32,1024,1024,1.0,2945660,1024,0,0
+169,encoder.encoders.1.encoder.layers.1.bypass_mid.bypass_scale,encoder_stack_1,bypass,f32,[256],256,0,f32,1024,1024,1.0,2946752,1024,0,0
+170,encoder.encoders.1.encoder.layers.1.self_attn_weights.in_proj.bias,encoder_stack_1,self_attn_weights,f32,[272],272,0,f32,1088,1088,1.0,2947852,1088,0,0
+171,encoder.encoders.1.encoder.layers.1.self_attn_weights.in_proj.weight,encoder_stack_1,self_attn_weights,int4,"[272, 256]",69632,64,f16,36992,278528,0.1328125,2949028,34816,2983844,2176
+172,encoder.encoders.1.encoder.layers.1.self_attn_weights.linear_pos.weight,encoder_stack_1,self_attn_weights,int4,"[16, 48]",768,64,f16,544,3072,0.17708333333333334,2986112,512,2986624,32
+173,encoder.encoders.1.encoder.layers.1.self_attn1.in_proj.bias,encoder_stack_1,self_attention,f32,[48],48,0,f32,192,192,1.0,2986724,192,0,0
+174,encoder.encoders.1.encoder.layers.1.self_attn1.in_proj.weight,encoder_stack_1,self_attention,int4,"[48, 256]",12288,64,f16,6528,49152,0.1328125,2986996,6144,2993140,384
+175,encoder.encoders.1.encoder.layers.1.self_attn1.out_proj.bias,encoder_stack_1,self_attention,f32,[256],256,0,f32,1024,1024,1.0,2993592,1024,0,0
+176,encoder.encoders.1.encoder.layers.1.self_attn1.out_proj.weight,encoder_stack_1,self_attention,int4,"[256, 48]",12288,64,f16,8704,49152,0.17708333333333334,2994696,8192,3002888,512
+177,encoder.encoders.1.encoder.layers.1.self_attn2.in_proj.bias,encoder_stack_1,self_attention,f32,[48],48,0,f32,192,192,1.0,3003468,192,0,0
+178,encoder.encoders.1.encoder.layers.1.self_attn2.in_proj.weight,encoder_stack_1,self_attention,int4,"[48, 256]",12288,64,f16,6528,49152,0.1328125,3003740,6144,3009884,384
+179,encoder.encoders.1.encoder.layers.1.self_attn2.out_proj.bias,encoder_stack_1,self_attention,f32,[256],256,0,f32,1024,1024,1.0,3010336,1024,0,0
+180,encoder.encoders.1.encoder.layers.1.self_attn2.out_proj.weight,encoder_stack_1,self_attention,int4,"[256, 48]",12288,64,f16,8704,49152,0.17708333333333334,3011440,8192,3019632,512
+181,encoder.encoders.1.encoder.layers.1.feed_forward1.in_proj.bias,encoder_stack_1,feed_forward,f32,[576],576,0,f32,2304,2304,1.0,3020216,2304,0,0
+182,encoder.encoders.1.encoder.layers.1.feed_forward1.in_proj.weight,encoder_stack_1,feed_forward,int4,"[576, 256]",147456,64,f16,78336,589824,0.1328125,3022604,73728,3096332,4608
+183,encoder.encoders.1.encoder.layers.1.feed_forward1.out_proj.bias,encoder_stack_1,feed_forward,f32,[256],256,0,f32,1024,1024,1.0,3101012,1024,0,0
+184,encoder.encoders.1.encoder.layers.1.feed_forward1.out_proj.weight,encoder_stack_1,feed_forward,int4,"[256, 576]",147456,64,f16,78336,589824,0.1328125,3102120,73728,3175848,4608
+185,encoder.encoders.1.encoder.layers.1.feed_forward2.in_proj.bias,encoder_stack_1,feed_forward,f32,[768],768,0,f32,3072,3072,1.0,3180528,3072,0,0
+186,encoder.encoders.1.encoder.layers.1.feed_forward2.in_proj.weight,encoder_stack_1,feed_forward,int4,"[768, 256]",196608,64,f16,104448,786432,0.1328125,3183684,98304,3281988,6144
+187,encoder.encoders.1.encoder.layers.1.feed_forward2.out_proj.bias,encoder_stack_1,feed_forward,f32,[256],256,0,f32,1024,1024,1.0,3288204,1024,0,0
+188,encoder.encoders.1.encoder.layers.1.feed_forward2.out_proj.weight,encoder_stack_1,feed_forward,int4,"[256, 768]",196608,64,f16,104448,786432,0.1328125,3289312,98304,3387616,6144
+189,encoder.encoders.1.encoder.layers.1.feed_forward3.in_proj.bias,encoder_stack_1,feed_forward,f32,[960],960,0,f32,3840,3840,1.0,3393832,3840,0,0
+190,encoder.encoders.1.encoder.layers.1.feed_forward3.in_proj.weight,encoder_stack_1,feed_forward,int4,"[960, 256]",245760,64,f16,130560,983040,0.1328125,3397756,122880,3520636,7680
+191,encoder.encoders.1.encoder.layers.1.feed_forward3.out_proj.bias,encoder_stack_1,feed_forward,f32,[256],256,0,f32,1024,1024,1.0,3528388,1024,0,0
+192,encoder.encoders.1.encoder.layers.1.feed_forward3.out_proj.weight,encoder_stack_1,feed_forward,int4,"[256, 960]",245760,64,f16,130560,983040,0.1328125,3529496,122880,3652376,7680
+193,encoder.encoders.1.encoder.layers.1.nonlin_attention.in_proj.bias,encoder_stack_1,nonlin_attention,f32,[576],576,0,f32,2304,2304,1.0,3660132,2304,0,0
+194,encoder.encoders.1.encoder.layers.1.nonlin_attention.in_proj.weight,encoder_stack_1,nonlin_attention,int4,"[576, 256]",147456,64,f16,78336,589824,0.1328125,3662524,73728,3736252,4608
+195,encoder.encoders.1.encoder.layers.1.nonlin_attention.out_proj.bias,encoder_stack_1,nonlin_attention,f32,[256],256,0,f32,1024,1024,1.0,3740936,1024,0,0
+196,encoder.encoders.1.encoder.layers.1.nonlin_attention.out_proj.weight,encoder_stack_1,nonlin_attention,int4,"[256, 192]",49152,64,f16,26112,196608,0.1328125,3742048,24576,3766624,1536
+197,encoder.encoders.1.encoder.layers.1.conv_module1.in_proj.bias,encoder_stack_1,conv_module,f32,[512],512,0,f32,2048,2048,1.0,3768232,2048,0,0
+198,encoder.encoders.1.encoder.layers.1.conv_module1.in_proj.weight,encoder_stack_1,conv_module,int4,"[512, 256]",131072,64,f16,69632,524288,0.1328125,3770364,65536,3835900,4096
+199,encoder.encoders.1.encoder.layers.1.conv_module1.depthwise_conv.chunkwise_conv_scale,encoder_stack_1,conv_module,int4,"[2, 256, 31]",15872,64,f16,8432,63488,0.1328125,3840104,7936,3848040,496
+200,encoder.encoders.1.encoder.layers.1.conv_module1.depthwise_conv.causal_conv.bias,encoder_stack_1,conv_module,f32,[256],256,0,f32,1024,1024,1.0,3848624,1024,0,0
+201,encoder.encoders.1.encoder.layers.1.conv_module1.depthwise_conv.causal_conv.weight,encoder_stack_1,conv_module,int4,"[256, 1, 16]",4096,64,f16,8704,16384,0.53125,3849752,8192,3857944,512
+202,encoder.encoders.1.encoder.layers.1.conv_module1.depthwise_conv.chunkwise_conv.bias,encoder_stack_1,conv_module,f32,[256],256,0,f32,1024,1024,1.0,3858548,1024,0,0
+203,encoder.encoders.1.encoder.layers.1.conv_module1.depthwise_conv.chunkwise_conv.weight,encoder_stack_1,conv_module,int4,"[256, 1, 31]",7936,64,f16,8704,31744,0.27419354838709675,3859680,8192,3867872,512
+204,encoder.encoders.1.encoder.layers.1.conv_module1.out_proj.bias,encoder_stack_1,conv_module,f32,[256],256,0,f32,1024,1024,1.0,3868456,1024,0,0
+205,encoder.encoders.1.encoder.layers.1.conv_module1.out_proj.weight,encoder_stack_1,conv_module,int4,"[256, 256]",65536,64,f16,34816,262144,0.1328125,3869564,32768,3902332,2048
+206,encoder.encoders.1.encoder.layers.1.conv_module2.in_proj.bias,encoder_stack_1,conv_module,f32,[512],512,0,f32,2048,2048,1.0,3904452,2048,0,0
+207,encoder.encoders.1.encoder.layers.1.conv_module2.in_proj.weight,encoder_stack_1,conv_module,int4,"[512, 256]",131072,64,f16,69632,524288,0.1328125,3906584,65536,3972120,4096
+208,encoder.encoders.1.encoder.layers.1.conv_module2.depthwise_conv.chunkwise_conv_scale,encoder_stack_1,conv_module,int4,"[2, 256, 31]",15872,64,f16,8432,63488,0.1328125,3976324,7936,3984260,496
+209,encoder.encoders.1.encoder.layers.1.conv_module2.depthwise_conv.causal_conv.bias,encoder_stack_1,conv_module,f32,[256],256,0,f32,1024,1024,1.0,3984844,1024,0,0
+210,encoder.encoders.1.encoder.layers.1.conv_module2.depthwise_conv.causal_conv.weight,encoder_stack_1,conv_module,int4,"[256, 1, 16]",4096,64,f16,8704,16384,0.53125,3985972,8192,3994164,512
+211,encoder.encoders.1.encoder.layers.1.conv_module2.depthwise_conv.chunkwise_conv.bias,encoder_stack_1,conv_module,f32,[256],256,0,f32,1024,1024,1.0,3994768,1024,0,0
+212,encoder.encoders.1.encoder.layers.1.conv_module2.depthwise_conv.chunkwise_conv.weight,encoder_stack_1,conv_module,int4,"[256, 1, 31]",7936,64,f16,8704,31744,0.27419354838709675,3995900,8192,4004092,512
+213,encoder.encoders.1.encoder.layers.1.conv_module2.out_proj.bias,encoder_stack_1,conv_module,f32,[256],256,0,f32,1024,1024,1.0,4004676,1024,0,0
+214,encoder.encoders.1.encoder.layers.1.conv_module2.out_proj.weight,encoder_stack_1,conv_module,int4,"[256, 256]",65536,64,f16,34816,262144,0.1328125,4005784,32768,4038552,2048
+215,encoder.encoders.1.encoder.layers.1.norm.log_scale,encoder_stack_1,norm,f32,[],1,0,f32,4,4,1.0,4040656,4,0,0
+216,encoder.encoders.1.encoder.layers.1.norm.bias,encoder_stack_1,norm,f32,[256],256,0,f32,1024,1024,1.0,4040716,1024,0,0
+217,encoder.encoders.1.out_combiner.bypass_scale,encoder_stack_1,bypass,f32,[256],256,0,f32,1024,1024,1.0,4041792,1024,0,0
+218,encoder.encoders.2.downsample.bias,encoder_stack_2,other,f32,[4],4,0,f32,16,16,1.0,4042860,16,0,0
+219,encoder.encoders.2.encoder.layers.0.bypass_scale,encoder_stack_2,bypass,f32,[384],384,0,f32,1536,1536,1.0,4042932,1536,0,0
+220,encoder.encoders.2.encoder.layers.0.bypass.bypass_scale,encoder_stack_2,bypass,f32,[384],384,0,f32,1536,1536,1.0,4044532,1536,0,0
+221,encoder.encoders.2.encoder.layers.0.bypass_mid.bypass_scale,encoder_stack_2,bypass,f32,[384],384,0,f32,1536,1536,1.0,4046136,1536,0,0
+222,encoder.encoders.2.encoder.layers.0.self_attn_weights.in_proj.bias,encoder_stack_2,self_attn_weights,f32,[272],272,0,f32,1088,1088,1.0,4047748,1088,0,0
+223,encoder.encoders.2.encoder.layers.0.self_attn_weights.in_proj.weight,encoder_stack_2,self_attn_weights,int4,"[272, 384]",104448,64,f16,55488,417792,0.1328125,4048924,52224,4101148,3264
+224,encoder.encoders.2.encoder.layers.0.self_attn_weights.linear_pos.weight,encoder_stack_2,self_attn_weights,int4,"[16, 48]",768,64,f16,544,3072,0.17708333333333334,4104504,512,4105016,32
+225,encoder.encoders.2.encoder.layers.0.self_attn1.in_proj.bias,encoder_stack_2,self_attention,f32,[48],48,0,f32,192,192,1.0,4105116,192,0,0
+226,encoder.encoders.2.encoder.layers.0.self_attn1.in_proj.weight,encoder_stack_2,self_attention,int4,"[48, 384]",18432,64,f16,9792,73728,0.1328125,4105388,9216,4114604,576
+227,encoder.encoders.2.encoder.layers.0.self_attn1.out_proj.bias,encoder_stack_2,self_attention,f32,[384],384,0,f32,1536,1536,1.0,4115248,1536,0,0
+228,encoder.encoders.2.encoder.layers.0.self_attn1.out_proj.weight,encoder_stack_2,self_attention,int4,"[384, 48]",18432,64,f16,13056,73728,0.17708333333333334,4116864,12288,4129152,768
+229,encoder.encoders.2.encoder.layers.0.self_attn2.in_proj.bias,encoder_stack_2,self_attention,f32,[48],48,0,f32,192,192,1.0,4129988,192,0,0
+230,encoder.encoders.2.encoder.layers.0.self_attn2.in_proj.weight,encoder_stack_2,self_attention,int4,"[48, 384]",18432,64,f16,9792,73728,0.1328125,4130260,9216,4139476,576
+231,encoder.encoders.2.encoder.layers.0.self_attn2.out_proj.bias,encoder_stack_2,self_attention,f32,[384],384,0,f32,1536,1536,1.0,4140120,1536,0,0
+232,encoder.encoders.2.encoder.layers.0.self_attn2.out_proj.weight,encoder_stack_2,self_attention,int4,"[384, 48]",18432,64,f16,13056,73728,0.17708333333333334,4141736,12288,4154024,768
+233,encoder.encoders.2.encoder.layers.0.feed_forward1.in_proj.bias,encoder_stack_2,feed_forward,f32,[768],768,0,f32,3072,3072,1.0,4154864,3072,0,0
+234,encoder.encoders.2.encoder.layers.0.feed_forward1.in_proj.weight,encoder_stack_2,feed_forward,int4,"[768, 384]",294912,64,f16,156672,1179648,0.1328125,4158020,147456,4305476,9216
+235,encoder.encoders.2.encoder.layers.0.feed_forward1.out_proj.bias,encoder_stack_2,feed_forward,f32,[384],384,0,f32,1536,1536,1.0,4314764,1536,0,0
+236,encoder.encoders.2.encoder.layers.0.feed_forward1.out_proj.weight,encoder_stack_2,feed_forward,int4,"[384, 768]",294912,64,f16,156672,1179648,0.1328125,4316384,147456,4463840,9216
+237,encoder.encoders.2.encoder.layers.0.feed_forward2.in_proj.bias,encoder_stack_2,feed_forward,f32,[1024],1024,0,f32,4096,4096,1.0,4473128,4096,0,0
+238,encoder.encoders.2.encoder.layers.0.feed_forward2.in_proj.weight,encoder_stack_2,feed_forward,int4,"[1024, 384]",393216,64,f16,208896,1572864,0.1328125,4477308,196608,4673916,12288
+239,encoder.encoders.2.encoder.layers.0.feed_forward2.out_proj.bias,encoder_stack_2,feed_forward,f32,[384],384,0,f32,1536,1536,1.0,4686276,1536,0,0
+240,encoder.encoders.2.encoder.layers.0.feed_forward2.out_proj.weight,encoder_stack_2,feed_forward,int4,"[384, 1024]",393216,64,f16,208896,1572864,0.1328125,4687896,196608,4884504,12288
+241,encoder.encoders.2.encoder.layers.0.feed_forward3.in_proj.bias,encoder_stack_2,feed_forward,f32,[1280],1280,0,f32,5120,5120,1.0,4896864,5120,0,0
+242,encoder.encoders.2.encoder.layers.0.feed_forward3.in_proj.weight,encoder_stack_2,feed_forward,int4,"[1280, 384]",491520,64,f16,261120,1966080,0.1328125,4902068,245760,5147828,15360
+243,encoder.encoders.2.encoder.layers.0.feed_forward3.out_proj.bias,encoder_stack_2,feed_forward,f32,[384],384,0,f32,1536,1536,1.0,5163260,1536,0,0
+244,encoder.encoders.2.encoder.layers.0.feed_forward3.out_proj.weight,encoder_stack_2,feed_forward,int4,"[384, 1280]",491520,64,f16,261120,1966080,0.1328125,5164880,245760,5410640,15360
+245,encoder.encoders.2.encoder.layers.0.nonlin_attention.in_proj.bias,encoder_stack_2,nonlin_attention,f32,[864],864,0,f32,3456,3456,1.0,5426076,3456,0,0
+246,encoder.encoders.2.encoder.layers.0.nonlin_attention.in_proj.weight,encoder_stack_2,nonlin_attention,int4,"[864, 384]",331776,64,f16,176256,1327104,0.1328125,5429620,165888,5595508,10368
+247,encoder.encoders.2.encoder.layers.0.nonlin_attention.out_proj.bias,encoder_stack_2,nonlin_attention,f32,[384],384,0,f32,1536,1536,1.0,5605952,1536,0,0
+248,encoder.encoders.2.encoder.layers.0.nonlin_attention.out_proj.weight,encoder_stack_2,nonlin_attention,int4,"[384, 288]",110592,64,f16,65280,442368,0.14756944444444445,5607576,61440,5669016,3840
+249,encoder.encoders.2.encoder.layers.0.conv_module1.in_proj.bias,encoder_stack_2,conv_module,f32,[768],768,0,f32,3072,3072,1.0,5672928,3072,0,0
+250,encoder.encoders.2.encoder.layers.0.conv_module1.in_proj.weight,encoder_stack_2,conv_module,int4,"[768, 384]",294912,64,f16,156672,1179648,0.1328125,5676084,147456,5823540,9216
+251,encoder.encoders.2.encoder.layers.0.conv_module1.depthwise_conv.chunkwise_conv_scale,encoder_stack_2,conv_module,int4,"[2, 384, 15]",11520,64,f16,6120,46080,0.1328125,5832864,5760,5838624,360
+252,encoder.encoders.2.encoder.layers.0.conv_module1.depthwise_conv.causal_conv.bias,encoder_stack_2,conv_module,f32,[384],384,0,f32,1536,1536,1.0,5839072,1536,0,0
+253,encoder.encoders.2.encoder.layers.0.conv_module1.depthwise_conv.causal_conv.weight,encoder_stack_2,conv_module,int4,"[384, 1, 8]",3072,64,f16,13056,12288,1.0625,5840712,12288,5853000,768
+254,encoder.encoders.2.encoder.layers.0.conv_module1.depthwise_conv.chunkwise_conv.bias,encoder_stack_2,conv_module,f32,[384],384,0,f32,1536,1536,1.0,5853860,1536,0,0
+255,encoder.encoders.2.encoder.layers.0.conv_module1.depthwise_conv.chunkwise_conv.weight,encoder_stack_2,conv_module,int4,"[384, 1, 15]",5760,64,f16,13056,23040,0.5666666666666667,5855504,12288,5867792,768
+256,encoder.encoders.2.encoder.layers.0.conv_module1.out_proj.bias,encoder_stack_2,conv_module,f32,[384],384,0,f32,1536,1536,1.0,5868632,1536,0,0
+257,encoder.encoders.2.encoder.layers.0.conv_module1.out_proj.weight,encoder_stack_2,conv_module,int4,"[384, 384]",147456,64,f16,78336,589824,0.1328125,5870252,73728,5943980,4608
+258,encoder.encoders.2.encoder.layers.0.conv_module2.in_proj.bias,encoder_stack_2,conv_module,f32,[768],768,0,f32,3072,3072,1.0,5948660,3072,0,0
+259,encoder.encoders.2.encoder.layers.0.conv_module2.in_proj.weight,encoder_stack_2,conv_module,int4,"[768, 384]",294912,64,f16,156672,1179648,0.1328125,5951816,147456,6099272,9216
+260,encoder.encoders.2.encoder.layers.0.conv_module2.depthwise_conv.chunkwise_conv_scale,encoder_stack_2,conv_module,int4,"[2, 384, 15]",11520,64,f16,6120,46080,0.1328125,6108596,5760,6114356,360
+261,encoder.encoders.2.encoder.layers.0.conv_module2.depthwise_conv.causal_conv.bias,encoder_stack_2,conv_module,f32,[384],384,0,f32,1536,1536,1.0,6114804,1536,0,0
+262,encoder.encoders.2.encoder.layers.0.conv_module2.depthwise_conv.causal_conv.weight,encoder_stack_2,conv_module,int4,"[384, 1, 8]",3072,64,f16,13056,12288,1.0625,6116444,12288,6128732,768
+263,encoder.encoders.2.encoder.layers.0.conv_module2.depthwise_conv.chunkwise_conv.bias,encoder_stack_2,conv_module,f32,[384],384,0,f32,1536,1536,1.0,6129592,1536,0,0
+264,encoder.encoders.2.encoder.layers.0.conv_module2.depthwise_conv.chunkwise_conv.weight,encoder_stack_2,conv_module,int4,"[384, 1, 15]",5760,64,f16,13056,23040,0.5666666666666667,6131236,12288,6143524,768
+265,encoder.encoders.2.encoder.layers.0.conv_module2.out_proj.bias,encoder_stack_2,conv_module,f32,[384],384,0,f32,1536,1536,1.0,6144364,1536,0,0
+266,encoder.encoders.2.encoder.layers.0.conv_module2.out_proj.weight,encoder_stack_2,conv_module,int4,"[384, 384]",147456,64,f16,78336,589824,0.1328125,6145984,73728,6219712,4608
+267,encoder.encoders.2.encoder.layers.0.norm.log_scale,encoder_stack_2,norm,f32,[],1,0,f32,4,4,1.0,6224376,4,0,0
+268,encoder.encoders.2.encoder.layers.0.norm.bias,encoder_stack_2,norm,f32,[384],384,0,f32,1536,1536,1.0,6224436,1536,0,0
+269,encoder.encoders.2.encoder.layers.1.bypass_scale,encoder_stack_2,bypass,f32,[384],384,0,f32,1536,1536,1.0,6226028,1536,0,0
+270,encoder.encoders.2.encoder.layers.1.bypass.bypass_scale,encoder_stack_2,bypass,f32,[384],384,0,f32,1536,1536,1.0,6227628,1536,0,0
+271,encoder.encoders.2.encoder.layers.1.bypass_mid.bypass_scale,encoder_stack_2,bypass,f32,[384],384,0,f32,1536,1536,1.0,6229232,1536,0,0
+272,encoder.encoders.2.encoder.layers.1.self_attn_weights.in_proj.bias,encoder_stack_2,self_attn_weights,f32,[272],272,0,f32,1088,1088,1.0,6230844,1088,0,0
+273,encoder.encoders.2.encoder.layers.1.self_attn_weights.in_proj.weight,encoder_stack_2,self_attn_weights,int4,"[272, 384]",104448,64,f16,55488,417792,0.1328125,6232020,52224,6284244,3264
+274,encoder.encoders.2.encoder.layers.1.self_attn_weights.linear_pos.weight,encoder_stack_2,self_attn_weights,int4,"[16, 48]",768,64,f16,544,3072,0.17708333333333334,6287600,512,6288112,32
+275,encoder.encoders.2.encoder.layers.1.self_attn1.in_proj.bias,encoder_stack_2,self_attention,f32,[48],48,0,f32,192,192,1.0,6288212,192,0,0
+276,encoder.encoders.2.encoder.layers.1.self_attn1.in_proj.weight,encoder_stack_2,self_attention,int4,"[48, 384]",18432,64,f16,9792,73728,0.1328125,6288484,9216,6297700,576
+277,encoder.encoders.2.encoder.layers.1.self_attn1.out_proj.bias,encoder_stack_2,self_attention,f32,[384],384,0,f32,1536,1536,1.0,6298344,1536,0,0
+278,encoder.encoders.2.encoder.layers.1.self_attn1.out_proj.weight,encoder_stack_2,self_attention,int4,"[384, 48]",18432,64,f16,13056,73728,0.17708333333333334,6299960,12288,6312248,768
+279,encoder.encoders.2.encoder.layers.1.self_attn2.in_proj.bias,encoder_stack_2,self_attention,f32,[48],48,0,f32,192,192,1.0,6313084,192,0,0
+280,encoder.encoders.2.encoder.layers.1.self_attn2.in_proj.weight,encoder_stack_2,self_attention,int4,"[48, 384]",18432,64,f16,9792,73728,0.1328125,6313356,9216,6322572,576
+281,encoder.encoders.2.encoder.layers.1.self_attn2.out_proj.bias,encoder_stack_2,self_attention,f32,[384],384,0,f32,1536,1536,1.0,6323216,1536,0,0
+282,encoder.encoders.2.encoder.layers.1.self_attn2.out_proj.weight,encoder_stack_2,self_attention,int4,"[384, 48]",18432,64,f16,13056,73728,0.17708333333333334,6324832,12288,6337120,768
+283,encoder.encoders.2.encoder.layers.1.feed_forward1.in_proj.bias,encoder_stack_2,feed_forward,f32,[768],768,0,f32,3072,3072,1.0,6337960,3072,0,0
+284,encoder.encoders.2.encoder.layers.1.feed_forward1.in_proj.weight,encoder_stack_2,feed_forward,int4,"[768, 384]",294912,64,f16,156672,1179648,0.1328125,6341116,147456,6488572,9216
+285,encoder.encoders.2.encoder.layers.1.feed_forward1.out_proj.bias,encoder_stack_2,feed_forward,f32,[384],384,0,f32,1536,1536,1.0,6497860,1536,0,0
+286,encoder.encoders.2.encoder.layers.1.feed_forward1.out_proj.weight,encoder_stack_2,feed_forward,int4,"[384, 768]",294912,64,f16,156672,1179648,0.1328125,6499480,147456,6646936,9216
+287,encoder.encoders.2.encoder.layers.1.feed_forward2.in_proj.bias,encoder_stack_2,feed_forward,f32,[1024],1024,0,f32,4096,4096,1.0,6656224,4096,0,0
+288,encoder.encoders.2.encoder.layers.1.feed_forward2.in_proj.weight,encoder_stack_2,feed_forward,int4,"[1024, 384]",393216,64,f16,208896,1572864,0.1328125,6660404,196608,6857012,12288
+289,encoder.encoders.2.encoder.layers.1.feed_forward2.out_proj.bias,encoder_stack_2,feed_forward,f32,[384],384,0,f32,1536,1536,1.0,6869372,1536,0,0
+290,encoder.encoders.2.encoder.layers.1.feed_forward2.out_proj.weight,encoder_stack_2,feed_forward,int4,"[384, 1024]",393216,64,f16,208896,1572864,0.1328125,6870992,196608,7067600,12288
+291,encoder.encoders.2.encoder.layers.1.feed_forward3.in_proj.bias,encoder_stack_2,feed_forward,f32,[1280],1280,0,f32,5120,5120,1.0,7079960,5120,0,0
+292,encoder.encoders.2.encoder.layers.1.feed_forward3.in_proj.weight,encoder_stack_2,feed_forward,int4,"[1280, 384]",491520,64,f16,261120,1966080,0.1328125,7085164,245760,7330924,15360
+293,encoder.encoders.2.encoder.layers.1.feed_forward3.out_proj.bias,encoder_stack_2,feed_forward,f32,[384],384,0,f32,1536,1536,1.0,7346356,1536,0,0
+294,encoder.encoders.2.encoder.layers.1.feed_forward3.out_proj.weight,encoder_stack_2,feed_forward,int4,"[384, 1280]",491520,64,f16,261120,1966080,0.1328125,7347976,245760,7593736,15360
+295,encoder.encoders.2.encoder.layers.1.nonlin_attention.in_proj.bias,encoder_stack_2,nonlin_attention,f32,[864],864,0,f32,3456,3456,1.0,7609172,3456,0,0
+296,encoder.encoders.2.encoder.layers.1.nonlin_attention.in_proj.weight,encoder_stack_2,nonlin_attention,int4,"[864, 384]",331776,64,f16,176256,1327104,0.1328125,7612716,165888,7778604,10368
+297,encoder.encoders.2.encoder.layers.1.nonlin_attention.out_proj.bias,encoder_stack_2,nonlin_attention,f32,[384],384,0,f32,1536,1536,1.0,7789048,1536,0,0
+298,encoder.encoders.2.encoder.layers.1.nonlin_attention.out_proj.weight,encoder_stack_2,nonlin_attention,int4,"[384, 288]",110592,64,f16,65280,442368,0.14756944444444445,7790672,61440,7852112,3840
+299,encoder.encoders.2.encoder.layers.1.conv_module1.in_proj.bias,encoder_stack_2,conv_module,f32,[768],768,0,f32,3072,3072,1.0,7856024,3072,0,0
+300,encoder.encoders.2.encoder.layers.1.conv_module1.in_proj.weight,encoder_stack_2,conv_module,int4,"[768, 384]",294912,64,f16,156672,1179648,0.1328125,7859180,147456,8006636,9216
+301,encoder.encoders.2.encoder.layers.1.conv_module1.depthwise_conv.chunkwise_conv_scale,encoder_stack_2,conv_module,int4,"[2, 384, 15]",11520,64,f16,6120,46080,0.1328125,8015960,5760,8021720,360
+302,encoder.encoders.2.encoder.layers.1.conv_module1.depthwise_conv.causal_conv.bias,encoder_stack_2,conv_module,f32,[384],384,0,f32,1536,1536,1.0,8022168,1536,0,0
+303,encoder.encoders.2.encoder.layers.1.conv_module1.depthwise_conv.causal_conv.weight,encoder_stack_2,conv_module,int4,"[384, 1, 8]",3072,64,f16,13056,12288,1.0625,8023808,12288,8036096,768
+304,encoder.encoders.2.encoder.layers.1.conv_module1.depthwise_conv.chunkwise_conv.bias,encoder_stack_2,conv_module,f32,[384],384,0,f32,1536,1536,1.0,8036956,1536,0,0
+305,encoder.encoders.2.encoder.layers.1.conv_module1.depthwise_conv.chunkwise_conv.weight,encoder_stack_2,conv_module,int4,"[384, 1, 15]",5760,64,f16,13056,23040,0.5666666666666667,8038600,12288,8050888,768
+306,encoder.encoders.2.encoder.layers.1.conv_module1.out_proj.bias,encoder_stack_2,conv_module,f32,[384],384,0,f32,1536,1536,1.0,8051728,1536,0,0
+307,encoder.encoders.2.encoder.layers.1.conv_module1.out_proj.weight,encoder_stack_2,conv_module,int4,"[384, 384]",147456,64,f16,78336,589824,0.1328125,8053348,73728,8127076,4608
+308,encoder.encoders.2.encoder.layers.1.conv_module2.in_proj.bias,encoder_stack_2,conv_module,f32,[768],768,0,f32,3072,3072,1.0,8131756,3072,0,0
+309,encoder.encoders.2.encoder.layers.1.conv_module2.in_proj.weight,encoder_stack_2,conv_module,int4,"[768, 384]",294912,64,f16,156672,1179648,0.1328125,8134912,147456,8282368,9216
+310,encoder.encoders.2.encoder.layers.1.conv_module2.depthwise_conv.chunkwise_conv_scale,encoder_stack_2,conv_module,int4,"[2, 384, 15]",11520,64,f16,6120,46080,0.1328125,8291692,5760,8297452,360
+311,encoder.encoders.2.encoder.layers.1.conv_module2.depthwise_conv.causal_conv.bias,encoder_stack_2,conv_module,f32,[384],384,0,f32,1536,1536,1.0,8297900,1536,0,0
+312,encoder.encoders.2.encoder.layers.1.conv_module2.depthwise_conv.causal_conv.weight,encoder_stack_2,conv_module,int4,"[384, 1, 8]",3072,64,f16,13056,12288,1.0625,8299540,12288,8311828,768
+313,encoder.encoders.2.encoder.layers.1.conv_module2.depthwise_conv.chunkwise_conv.bias,encoder_stack_2,conv_module,f32,[384],384,0,f32,1536,1536,1.0,8312688,1536,0,0
+314,encoder.encoders.2.encoder.layers.1.conv_module2.depthwise_conv.chunkwise_conv.weight,encoder_stack_2,conv_module,int4,"[384, 1, 15]",5760,64,f16,13056,23040,0.5666666666666667,8314332,12288,8326620,768
+315,encoder.encoders.2.encoder.layers.1.conv_module2.out_proj.bias,encoder_stack_2,conv_module,f32,[384],384,0,f32,1536,1536,1.0,8327460,1536,0,0
+316,encoder.encoders.2.encoder.layers.1.conv_module2.out_proj.weight,encoder_stack_2,conv_module,int4,"[384, 384]",147456,64,f16,78336,589824,0.1328125,8329080,73728,8402808,4608
+317,encoder.encoders.2.encoder.layers.1.norm.log_scale,encoder_stack_2,norm,f32,[],1,0,f32,4,4,1.0,8407472,4,0,0
+318,encoder.encoders.2.encoder.layers.1.norm.bias,encoder_stack_2,norm,f32,[384],384,0,f32,1536,1536,1.0,8407532,1536,0,0
+319,encoder.encoders.2.encoder.layers.2.bypass_scale,encoder_stack_2,bypass,f32,[384],384,0,f32,1536,1536,1.0,8409124,1536,0,0
+320,encoder.encoders.2.encoder.layers.2.bypass.bypass_scale,encoder_stack_2,bypass,f32,[384],384,0,f32,1536,1536,1.0,8410724,1536,0,0
+321,encoder.encoders.2.encoder.layers.2.bypass_mid.bypass_scale,encoder_stack_2,bypass,f32,[384],384,0,f32,1536,1536,1.0,8412328,1536,0,0
+322,encoder.encoders.2.encoder.layers.2.self_attn_weights.in_proj.bias,encoder_stack_2,self_attn_weights,f32,[272],272,0,f32,1088,1088,1.0,8413940,1088,0,0
+323,encoder.encoders.2.encoder.layers.2.self_attn_weights.in_proj.weight,encoder_stack_2,self_attn_weights,int4,"[272, 384]",104448,64,f16,55488,417792,0.1328125,8415116,52224,8467340,3264
+324,encoder.encoders.2.encoder.layers.2.self_attn_weights.linear_pos.weight,encoder_stack_2,self_attn_weights,int4,"[16, 48]",768,64,f16,544,3072,0.17708333333333334,8470696,512,8471208,32
+325,encoder.encoders.2.encoder.layers.2.self_attn1.in_proj.bias,encoder_stack_2,self_attention,f32,[48],48,0,f32,192,192,1.0,8471308,192,0,0
+326,encoder.encoders.2.encoder.layers.2.self_attn1.in_proj.weight,encoder_stack_2,self_attention,int4,"[48, 384]",18432,64,f16,9792,73728,0.1328125,8471580,9216,8480796,576
+327,encoder.encoders.2.encoder.layers.2.self_attn1.out_proj.bias,encoder_stack_2,self_attention,f32,[384],384,0,f32,1536,1536,1.0,8481440,1536,0,0
+328,encoder.encoders.2.encoder.layers.2.self_attn1.out_proj.weight,encoder_stack_2,self_attention,int4,"[384, 48]",18432,64,f16,13056,73728,0.17708333333333334,8483056,12288,8495344,768
+329,encoder.encoders.2.encoder.layers.2.self_attn2.in_proj.bias,encoder_stack_2,self_attention,f32,[48],48,0,f32,192,192,1.0,8496180,192,0,0
+330,encoder.encoders.2.encoder.layers.2.self_attn2.in_proj.weight,encoder_stack_2,self_attention,int4,"[48, 384]",18432,64,f16,9792,73728,0.1328125,8496452,9216,8505668,576
+331,encoder.encoders.2.encoder.layers.2.self_attn2.out_proj.bias,encoder_stack_2,self_attention,f32,[384],384,0,f32,1536,1536,1.0,8506312,1536,0,0
+332,encoder.encoders.2.encoder.layers.2.self_attn2.out_proj.weight,encoder_stack_2,self_attention,int4,"[384, 48]",18432,64,f16,13056,73728,0.17708333333333334,8507928,12288,8520216,768
+333,encoder.encoders.2.encoder.layers.2.feed_forward1.in_proj.bias,encoder_stack_2,feed_forward,f32,[768],768,0,f32,3072,3072,1.0,8521056,3072,0,0
+334,encoder.encoders.2.encoder.layers.2.feed_forward1.in_proj.weight,encoder_stack_2,feed_forward,int4,"[768, 384]",294912,64,f16,156672,1179648,0.1328125,8524212,147456,8671668,9216
+335,encoder.encoders.2.encoder.layers.2.feed_forward1.out_proj.bias,encoder_stack_2,feed_forward,f32,[384],384,0,f32,1536,1536,1.0,8680956,1536,0,0
+336,encoder.encoders.2.encoder.layers.2.feed_forward1.out_proj.weight,encoder_stack_2,feed_forward,int4,"[384, 768]",294912,64,f16,156672,1179648,0.1328125,8682576,147456,8830032,9216
+337,encoder.encoders.2.encoder.layers.2.feed_forward2.in_proj.bias,encoder_stack_2,feed_forward,f32,[1024],1024,0,f32,4096,4096,1.0,8839320,4096,0,0
+338,encoder.encoders.2.encoder.layers.2.feed_forward2.in_proj.weight,encoder_stack_2,feed_forward,int4,"[1024, 384]",393216,64,f16,208896,1572864,0.1328125,8843500,196608,9040108,12288
+339,encoder.encoders.2.encoder.layers.2.feed_forward2.out_proj.bias,encoder_stack_2,feed_forward,f32,[384],384,0,f32,1536,1536,1.0,9052468,1536,0,0
+340,encoder.encoders.2.encoder.layers.2.feed_forward2.out_proj.weight,encoder_stack_2,feed_forward,int4,"[384, 1024]",393216,64,f16,208896,1572864,0.1328125,9054088,196608,9250696,12288
+341,encoder.encoders.2.encoder.layers.2.feed_forward3.in_proj.bias,encoder_stack_2,feed_forward,f32,[1280],1280,0,f32,5120,5120,1.0,9263056,5120,0,0
+342,encoder.encoders.2.encoder.layers.2.feed_forward3.in_proj.weight,encoder_stack_2,feed_forward,int4,"[1280, 384]",491520,64,f16,261120,1966080,0.1328125,9268260,245760,9514020,15360
+343,encoder.encoders.2.encoder.layers.2.feed_forward3.out_proj.bias,encoder_stack_2,feed_forward,f32,[384],384,0,f32,1536,1536,1.0,9529452,1536,0,0
+344,encoder.encoders.2.encoder.layers.2.feed_forward3.out_proj.weight,encoder_stack_2,feed_forward,int4,"[384, 1280]",491520,64,f16,261120,1966080,0.1328125,9531072,245760,9776832,15360
+345,encoder.encoders.2.encoder.layers.2.nonlin_attention.in_proj.bias,encoder_stack_2,nonlin_attention,f32,[864],864,0,f32,3456,3456,1.0,9792268,3456,0,0
+346,encoder.encoders.2.encoder.layers.2.nonlin_attention.in_proj.weight,encoder_stack_2,nonlin_attention,int4,"[864, 384]",331776,64,f16,176256,1327104,0.1328125,9795812,165888,9961700,10368
+347,encoder.encoders.2.encoder.layers.2.nonlin_attention.out_proj.bias,encoder_stack_2,nonlin_attention,f32,[384],384,0,f32,1536,1536,1.0,9972144,1536,0,0
+348,encoder.encoders.2.encoder.layers.2.nonlin_attention.out_proj.weight,encoder_stack_2,nonlin_attention,int4,"[384, 288]",110592,64,f16,65280,442368,0.14756944444444445,9973768,61440,10035208,3840
+349,encoder.encoders.2.encoder.layers.2.conv_module1.in_proj.bias,encoder_stack_2,conv_module,f32,[768],768,0,f32,3072,3072,1.0,10039120,3072,0,0
+350,encoder.encoders.2.encoder.layers.2.conv_module1.in_proj.weight,encoder_stack_2,conv_module,int4,"[768, 384]",294912,64,f16,156672,1179648,0.1328125,10042276,147456,10189732,9216
+351,encoder.encoders.2.encoder.layers.2.conv_module1.depthwise_conv.chunkwise_conv_scale,encoder_stack_2,conv_module,int4,"[2, 384, 15]",11520,64,f16,6120,46080,0.1328125,10199056,5760,10204816,360
+352,encoder.encoders.2.encoder.layers.2.conv_module1.depthwise_conv.causal_conv.bias,encoder_stack_2,conv_module,f32,[384],384,0,f32,1536,1536,1.0,10205264,1536,0,0
+353,encoder.encoders.2.encoder.layers.2.conv_module1.depthwise_conv.causal_conv.weight,encoder_stack_2,conv_module,int4,"[384, 1, 8]",3072,64,f16,13056,12288,1.0625,10206904,12288,10219192,768
+354,encoder.encoders.2.encoder.layers.2.conv_module1.depthwise_conv.chunkwise_conv.bias,encoder_stack_2,conv_module,f32,[384],384,0,f32,1536,1536,1.0,10220052,1536,0,0
+355,encoder.encoders.2.encoder.layers.2.conv_module1.depthwise_conv.chunkwise_conv.weight,encoder_stack_2,conv_module,int4,"[384, 1, 15]",5760,64,f16,13056,23040,0.5666666666666667,10221696,12288,10233984,768
+356,encoder.encoders.2.encoder.layers.2.conv_module1.out_proj.bias,encoder_stack_2,conv_module,f32,[384],384,0,f32,1536,1536,1.0,10234824,1536,0,0
+357,encoder.encoders.2.encoder.layers.2.conv_module1.out_proj.weight,encoder_stack_2,conv_module,int4,"[384, 384]",147456,64,f16,78336,589824,0.1328125,10236444,73728,10310172,4608
+358,encoder.encoders.2.encoder.layers.2.conv_module2.in_proj.bias,encoder_stack_2,conv_module,f32,[768],768,0,f32,3072,3072,1.0,10314852,3072,0,0
+359,encoder.encoders.2.encoder.layers.2.conv_module2.in_proj.weight,encoder_stack_2,conv_module,int4,"[768, 384]",294912,64,f16,156672,1179648,0.1328125,10318008,147456,10465464,9216
+360,encoder.encoders.2.encoder.layers.2.conv_module2.depthwise_conv.chunkwise_conv_scale,encoder_stack_2,conv_module,int4,"[2, 384, 15]",11520,64,f16,6120,46080,0.1328125,10474788,5760,10480548,360
+361,encoder.encoders.2.encoder.layers.2.conv_module2.depthwise_conv.causal_conv.bias,encoder_stack_2,conv_module,f32,[384],384,0,f32,1536,1536,1.0,10480996,1536,0,0
+362,encoder.encoders.2.encoder.layers.2.conv_module2.depthwise_conv.causal_conv.weight,encoder_stack_2,conv_module,int4,"[384, 1, 8]",3072,64,f16,13056,12288,1.0625,10482636,12288,10494924,768
+363,encoder.encoders.2.encoder.layers.2.conv_module2.depthwise_conv.chunkwise_conv.bias,encoder_stack_2,conv_module,f32,[384],384,0,f32,1536,1536,1.0,10495784,1536,0,0
+364,encoder.encoders.2.encoder.layers.2.conv_module2.depthwise_conv.chunkwise_conv.weight,encoder_stack_2,conv_module,int4,"[384, 1, 15]",5760,64,f16,13056,23040,0.5666666666666667,10497428,12288,10509716,768
+365,encoder.encoders.2.encoder.layers.2.conv_module2.out_proj.bias,encoder_stack_2,conv_module,f32,[384],384,0,f32,1536,1536,1.0,10510556,1536,0,0
+366,encoder.encoders.2.encoder.layers.2.conv_module2.out_proj.weight,encoder_stack_2,conv_module,int4,"[384, 384]",147456,64,f16,78336,589824,0.1328125,10512176,73728,10585904,4608
+367,encoder.encoders.2.encoder.layers.2.norm.log_scale,encoder_stack_2,norm,f32,[],1,0,f32,4,4,1.0,10590568,4,0,0
+368,encoder.encoders.2.encoder.layers.2.norm.bias,encoder_stack_2,norm,f32,[384],384,0,f32,1536,1536,1.0,10590628,1536,0,0
+369,encoder.encoders.2.out_combiner.bypass_scale,encoder_stack_2,bypass,f32,[384],384,0,f32,1536,1536,1.0,10592216,1536,0,0
+370,encoder.encoders.3.downsample.bias,encoder_stack_3,other,f32,[8],8,0,f32,32,32,1.0,10593796,32,0,0
+371,encoder.encoders.3.encoder.layers.0.bypass_scale,encoder_stack_3,bypass,f32,[512],512,0,f32,2048,2048,1.0,10593884,2048,0,0
+372,encoder.encoders.3.encoder.layers.0.bypass.bypass_scale,encoder_stack_3,bypass,f32,[512],512,0,f32,2048,2048,1.0,10595996,2048,0,0
+373,encoder.encoders.3.encoder.layers.0.bypass_mid.bypass_scale,encoder_stack_3,bypass,f32,[512],512,0,f32,2048,2048,1.0,10598112,2048,0,0
+374,encoder.encoders.3.encoder.layers.0.self_attn_weights.in_proj.bias,encoder_stack_3,self_attn_weights,f32,[544],544,0,f32,2176,2176,1.0,10600236,2176,0,0
+375,encoder.encoders.3.encoder.layers.0.self_attn_weights.in_proj.weight,encoder_stack_3,self_attn_weights,int4,"[544, 512]",278528,64,f16,147968,1114112,0.1328125,10602500,139264,10741764,8704
+376,encoder.encoders.3.encoder.layers.0.self_attn_weights.linear_pos.weight,encoder_stack_3,self_attn_weights,int4,"[32, 48]",1536,64,f16,1088,6144,0.17708333333333334,10750560,1024,10751584,64
+377,encoder.encoders.3.encoder.layers.0.self_attn1.in_proj.bias,encoder_stack_3,self_attention,f32,[96],96,0,f32,384,384,1.0,10751716,384,0,0
+378,encoder.encoders.3.encoder.layers.0.self_attn1.in_proj.weight,encoder_stack_3,self_attention,int4,"[96, 512]",49152,64,f16,26112,196608,0.1328125,10752180,24576,10776756,1536
+379,encoder.encoders.3.encoder.layers.0.self_attn1.out_proj.bias,encoder_stack_3,self_attention,f32,[512],512,0,f32,2048,2048,1.0,10778360,2048,0,0
+380,encoder.encoders.3.encoder.layers.0.self_attn1.out_proj.weight,encoder_stack_3,self_attention,int4,"[512, 96]",49152,64,f16,34816,196608,0.17708333333333334,10780488,32768,10813256,2048
+381,encoder.encoders.3.encoder.layers.0.self_attn2.in_proj.bias,encoder_stack_3,self_attention,f32,[96],96,0,f32,384,384,1.0,10815372,384,0,0
+382,encoder.encoders.3.encoder.layers.0.self_attn2.in_proj.weight,encoder_stack_3,self_attention,int4,"[96, 512]",49152,64,f16,26112,196608,0.1328125,10815836,24576,10840412,1536
+383,encoder.encoders.3.encoder.layers.0.self_attn2.out_proj.bias,encoder_stack_3,self_attention,f32,[512],512,0,f32,2048,2048,1.0,10842016,2048,0,0
+384,encoder.encoders.3.encoder.layers.0.self_attn2.out_proj.weight,encoder_stack_3,self_attention,int4,"[512, 96]",49152,64,f16,34816,196608,0.17708333333333334,10844144,32768,10876912,2048
+385,encoder.encoders.3.encoder.layers.0.feed_forward1.in_proj.bias,encoder_stack_3,feed_forward,f32,[1152],1152,0,f32,4608,4608,1.0,10879032,4608,0,0
+386,encoder.encoders.3.encoder.layers.0.feed_forward1.in_proj.weight,encoder_stack_3,feed_forward,int4,"[1152, 512]",589824,64,f16,313344,2359296,0.1328125,10883724,294912,11178636,18432
+387,encoder.encoders.3.encoder.layers.0.feed_forward1.out_proj.bias,encoder_stack_3,feed_forward,f32,[512],512,0,f32,2048,2048,1.0,11197140,2048,0,0
+388,encoder.encoders.3.encoder.layers.0.feed_forward1.out_proj.weight,encoder_stack_3,feed_forward,int4,"[512, 1152]",589824,64,f16,313344,2359296,0.1328125,11199272,294912,11494184,18432
+389,encoder.encoders.3.encoder.layers.0.feed_forward2.in_proj.bias,encoder_stack_3,feed_forward,f32,[1536],1536,0,f32,6144,6144,1.0,11512688,6144,0,0
+390,encoder.encoders.3.encoder.layers.0.feed_forward2.in_proj.weight,encoder_stack_3,feed_forward,int4,"[1536, 512]",786432,64,f16,417792,3145728,0.1328125,11518916,393216,11912132,24576
+391,encoder.encoders.3.encoder.layers.0.feed_forward2.out_proj.bias,encoder_stack_3,feed_forward,f32,[512],512,0,f32,2048,2048,1.0,11936780,2048,0,0
+392,encoder.encoders.3.encoder.layers.0.feed_forward2.out_proj.weight,encoder_stack_3,feed_forward,int4,"[512, 1536]",786432,64,f16,417792,3145728,0.1328125,11938912,393216,12332128,24576
+393,encoder.encoders.3.encoder.layers.0.feed_forward3.in_proj.bias,encoder_stack_3,feed_forward,f32,[1920],1920,0,f32,7680,7680,1.0,12356776,7680,0,0
+394,encoder.encoders.3.encoder.layers.0.feed_forward3.in_proj.weight,encoder_stack_3,feed_forward,int4,"[1920, 512]",983040,64,f16,522240,3932160,0.1328125,12364540,491520,12856060,30720
+395,encoder.encoders.3.encoder.layers.0.feed_forward3.out_proj.bias,encoder_stack_3,feed_forward,f32,[512],512,0,f32,2048,2048,1.0,12886852,2048,0,0
+396,encoder.encoders.3.encoder.layers.0.feed_forward3.out_proj.weight,encoder_stack_3,feed_forward,int4,"[512, 1920]",983040,64,f16,522240,3932160,0.1328125,12888984,491520,13380504,30720
+397,encoder.encoders.3.encoder.layers.0.nonlin_attention.in_proj.bias,encoder_stack_3,nonlin_attention,f32,[1152],1152,0,f32,4608,4608,1.0,13411300,4608,0,0
+398,encoder.encoders.3.encoder.layers.0.nonlin_attention.in_proj.weight,encoder_stack_3,nonlin_attention,int4,"[1152, 512]",589824,64,f16,313344,2359296,0.1328125,13415996,294912,13710908,18432
+399,encoder.encoders.3.encoder.layers.0.nonlin_attention.out_proj.bias,encoder_stack_3,nonlin_attention,f32,[512],512,0,f32,2048,2048,1.0,13729416,2048,0,0
+400,encoder.encoders.3.encoder.layers.0.nonlin_attention.out_proj.weight,encoder_stack_3,nonlin_attention,int4,"[512, 384]",196608,64,f16,104448,786432,0.1328125,13731552,98304,13829856,6144
+401,encoder.encoders.3.encoder.layers.0.conv_module1.in_proj.bias,encoder_stack_3,conv_module,f32,[1024],1024,0,f32,4096,4096,1.0,13836072,4096,0,0
+402,encoder.encoders.3.encoder.layers.0.conv_module1.in_proj.weight,encoder_stack_3,conv_module,int4,"[1024, 512]",524288,64,f16,278528,2097152,0.1328125,13840252,262144,14102396,16384
+403,encoder.encoders.3.encoder.layers.0.conv_module1.depthwise_conv.chunkwise_conv_scale,encoder_stack_3,conv_module,int4,"[2, 512, 15]",15360,64,f16,8160,61440,0.1328125,14118888,7680,14126568,480
+404,encoder.encoders.3.encoder.layers.0.conv_module1.depthwise_conv.causal_conv.bias,encoder_stack_3,conv_module,f32,[512],512,0,f32,2048,2048,1.0,14127136,2048,0,0
+405,encoder.encoders.3.encoder.layers.0.conv_module1.depthwise_conv.causal_conv.weight,encoder_stack_3,conv_module,int4,"[512, 1, 8]",4096,64,f16,17408,16384,1.0625,14129288,16384,14145672,1024
+406,encoder.encoders.3.encoder.layers.0.conv_module1.depthwise_conv.chunkwise_conv.bias,encoder_stack_3,conv_module,f32,[512],512,0,f32,2048,2048,1.0,14146788,2048,0,0
+407,encoder.encoders.3.encoder.layers.0.conv_module1.depthwise_conv.chunkwise_conv.weight,encoder_stack_3,conv_module,int4,"[512, 1, 15]",7680,64,f16,17408,30720,0.5666666666666667,14148944,16384,14165328,1024
+408,encoder.encoders.3.encoder.layers.0.conv_module1.out_proj.bias,encoder_stack_3,conv_module,f32,[512],512,0,f32,2048,2048,1.0,14166424,2048,0,0
+409,encoder.encoders.3.encoder.layers.0.conv_module1.out_proj.weight,encoder_stack_3,conv_module,int4,"[512, 512]",262144,64,f16,139264,1048576,0.1328125,14168556,131072,14299628,8192
+410,encoder.encoders.3.encoder.layers.0.conv_module2.in_proj.bias,encoder_stack_3,conv_module,f32,[1024],1024,0,f32,4096,4096,1.0,14307892,4096,0,0
+411,encoder.encoders.3.encoder.layers.0.conv_module2.in_proj.weight,encoder_stack_3,conv_module,int4,"[1024, 512]",524288,64,f16,278528,2097152,0.1328125,14312072,262144,14574216,16384
+412,encoder.encoders.3.encoder.layers.0.conv_module2.depthwise_conv.chunkwise_conv_scale,encoder_stack_3,conv_module,int4,"[2, 512, 15]",15360,64,f16,8160,61440,0.1328125,14590708,7680,14598388,480
+413,encoder.encoders.3.encoder.layers.0.conv_module2.depthwise_conv.causal_conv.bias,encoder_stack_3,conv_module,f32,[512],512,0,f32,2048,2048,1.0,14598956,2048,0,0
+414,encoder.encoders.3.encoder.layers.0.conv_module2.depthwise_conv.causal_conv.weight,encoder_stack_3,conv_module,int4,"[512, 1, 8]",4096,64,f16,17408,16384,1.0625,14601108,16384,14617492,1024
+415,encoder.encoders.3.encoder.layers.0.conv_module2.depthwise_conv.chunkwise_conv.bias,encoder_stack_3,conv_module,f32,[512],512,0,f32,2048,2048,1.0,14618608,2048,0,0
+416,encoder.encoders.3.encoder.layers.0.conv_module2.depthwise_conv.chunkwise_conv.weight,encoder_stack_3,conv_module,int4,"[512, 1, 15]",7680,64,f16,17408,30720,0.5666666666666667,14620764,16384,14637148,1024
+417,encoder.encoders.3.encoder.layers.0.conv_module2.out_proj.bias,encoder_stack_3,conv_module,f32,[512],512,0,f32,2048,2048,1.0,14638244,2048,0,0
+418,encoder.encoders.3.encoder.layers.0.conv_module2.out_proj.weight,encoder_stack_3,conv_module,int4,"[512, 512]",262144,64,f16,139264,1048576,0.1328125,14640376,131072,14771448,8192
+419,encoder.encoders.3.encoder.layers.0.norm.log_scale,encoder_stack_3,norm,f32,[],1,0,f32,4,4,1.0,14779696,4,0,0
+420,encoder.encoders.3.encoder.layers.0.norm.bias,encoder_stack_3,norm,f32,[512],512,0,f32,2048,2048,1.0,14779756,2048,0,0
+421,encoder.encoders.3.encoder.layers.1.bypass_scale,encoder_stack_3,bypass,f32,[512],512,0,f32,2048,2048,1.0,14781860,2048,0,0
+422,encoder.encoders.3.encoder.layers.1.bypass.bypass_scale,encoder_stack_3,bypass,f32,[512],512,0,f32,2048,2048,1.0,14783972,2048,0,0
+423,encoder.encoders.3.encoder.layers.1.bypass_mid.bypass_scale,encoder_stack_3,bypass,f32,[512],512,0,f32,2048,2048,1.0,14786088,2048,0,0
+424,encoder.encoders.3.encoder.layers.1.self_attn_weights.in_proj.bias,encoder_stack_3,self_attn_weights,f32,[544],544,0,f32,2176,2176,1.0,14788212,2176,0,0
+425,encoder.encoders.3.encoder.layers.1.self_attn_weights.in_proj.weight,encoder_stack_3,self_attn_weights,int4,"[544, 512]",278528,64,f16,147968,1114112,0.1328125,14790476,139264,14929740,8704
+426,encoder.encoders.3.encoder.layers.1.self_attn_weights.linear_pos.weight,encoder_stack_3,self_attn_weights,int4,"[32, 48]",1536,64,f16,1088,6144,0.17708333333333334,14938536,1024,14939560,64
+427,encoder.encoders.3.encoder.layers.1.self_attn1.in_proj.bias,encoder_stack_3,self_attention,f32,[96],96,0,f32,384,384,1.0,14939692,384,0,0
+428,encoder.encoders.3.encoder.layers.1.self_attn1.in_proj.weight,encoder_stack_3,self_attention,int4,"[96, 512]",49152,64,f16,26112,196608,0.1328125,14940156,24576,14964732,1536
+429,encoder.encoders.3.encoder.layers.1.self_attn1.out_proj.bias,encoder_stack_3,self_attention,f32,[512],512,0,f32,2048,2048,1.0,14966336,2048,0,0
+430,encoder.encoders.3.encoder.layers.1.self_attn1.out_proj.weight,encoder_stack_3,self_attention,int4,"[512, 96]",49152,64,f16,34816,196608,0.17708333333333334,14968464,32768,15001232,2048
+431,encoder.encoders.3.encoder.layers.1.self_attn2.in_proj.bias,encoder_stack_3,self_attention,f32,[96],96,0,f32,384,384,1.0,15003348,384,0,0
+432,encoder.encoders.3.encoder.layers.1.self_attn2.in_proj.weight,encoder_stack_3,self_attention,int4,"[96, 512]",49152,64,f16,26112,196608,0.1328125,15003812,24576,15028388,1536
+433,encoder.encoders.3.encoder.layers.1.self_attn2.out_proj.bias,encoder_stack_3,self_attention,f32,[512],512,0,f32,2048,2048,1.0,15029992,2048,0,0
+434,encoder.encoders.3.encoder.layers.1.self_attn2.out_proj.weight,encoder_stack_3,self_attention,int4,"[512, 96]",49152,64,f16,34816,196608,0.17708333333333334,15032120,32768,15064888,2048
+435,encoder.encoders.3.encoder.layers.1.feed_forward1.in_proj.bias,encoder_stack_3,feed_forward,f32,[1152],1152,0,f32,4608,4608,1.0,15067008,4608,0,0
+436,encoder.encoders.3.encoder.layers.1.feed_forward1.in_proj.weight,encoder_stack_3,feed_forward,int4,"[1152, 512]",589824,64,f16,313344,2359296,0.1328125,15071700,294912,15366612,18432
+437,encoder.encoders.3.encoder.layers.1.feed_forward1.out_proj.bias,encoder_stack_3,feed_forward,f32,[512],512,0,f32,2048,2048,1.0,15385116,2048,0,0
+438,encoder.encoders.3.encoder.layers.1.feed_forward1.out_proj.weight,encoder_stack_3,feed_forward,int4,"[512, 1152]",589824,64,f16,313344,2359296,0.1328125,15387248,294912,15682160,18432
+439,encoder.encoders.3.encoder.layers.1.feed_forward2.in_proj.bias,encoder_stack_3,feed_forward,f32,[1536],1536,0,f32,6144,6144,1.0,15700664,6144,0,0
+440,encoder.encoders.3.encoder.layers.1.feed_forward2.in_proj.weight,encoder_stack_3,feed_forward,int4,"[1536, 512]",786432,64,f16,417792,3145728,0.1328125,15706892,393216,16100108,24576
+441,encoder.encoders.3.encoder.layers.1.feed_forward2.out_proj.bias,encoder_stack_3,feed_forward,f32,[512],512,0,f32,2048,2048,1.0,16124756,2048,0,0
+442,encoder.encoders.3.encoder.layers.1.feed_forward2.out_proj.weight,encoder_stack_3,feed_forward,int4,"[512, 1536]",786432,64,f16,417792,3145728,0.1328125,16126888,393216,16520104,24576
+443,encoder.encoders.3.encoder.layers.1.feed_forward3.in_proj.bias,encoder_stack_3,feed_forward,f32,[1920],1920,0,f32,7680,7680,1.0,16544752,7680,0,0
+444,encoder.encoders.3.encoder.layers.1.feed_forward3.in_proj.weight,encoder_stack_3,feed_forward,int4,"[1920, 512]",983040,64,f16,522240,3932160,0.1328125,16552516,491520,17044036,30720
+445,encoder.encoders.3.encoder.layers.1.feed_forward3.out_proj.bias,encoder_stack_3,feed_forward,f32,[512],512,0,f32,2048,2048,1.0,17074828,2048,0,0
+446,encoder.encoders.3.encoder.layers.1.feed_forward3.out_proj.weight,encoder_stack_3,feed_forward,int4,"[512, 1920]",983040,64,f16,522240,3932160,0.1328125,17076960,491520,17568480,30720
+447,encoder.encoders.3.encoder.layers.1.nonlin_attention.in_proj.bias,encoder_stack_3,nonlin_attention,f32,[1152],1152,0,f32,4608,4608,1.0,17599276,4608,0,0
+448,encoder.encoders.3.encoder.layers.1.nonlin_attention.in_proj.weight,encoder_stack_3,nonlin_attention,int4,"[1152, 512]",589824,64,f16,313344,2359296,0.1328125,17603972,294912,17898884,18432
+449,encoder.encoders.3.encoder.layers.1.nonlin_attention.out_proj.bias,encoder_stack_3,nonlin_attention,f32,[512],512,0,f32,2048,2048,1.0,17917392,2048,0,0
+450,encoder.encoders.3.encoder.layers.1.nonlin_attention.out_proj.weight,encoder_stack_3,nonlin_attention,int4,"[512, 384]",196608,64,f16,104448,786432,0.1328125,17919528,98304,18017832,6144
+451,encoder.encoders.3.encoder.layers.1.conv_module1.in_proj.bias,encoder_stack_3,conv_module,f32,[1024],1024,0,f32,4096,4096,1.0,18024048,4096,0,0
+452,encoder.encoders.3.encoder.layers.1.conv_module1.in_proj.weight,encoder_stack_3,conv_module,int4,"[1024, 512]",524288,64,f16,278528,2097152,0.1328125,18028228,262144,18290372,16384
+453,encoder.encoders.3.encoder.layers.1.conv_module1.depthwise_conv.chunkwise_conv_scale,encoder_stack_3,conv_module,int4,"[2, 512, 15]",15360,64,f16,8160,61440,0.1328125,18306864,7680,18314544,480
+454,encoder.encoders.3.encoder.layers.1.conv_module1.depthwise_conv.causal_conv.bias,encoder_stack_3,conv_module,f32,[512],512,0,f32,2048,2048,1.0,18315112,2048,0,0
+455,encoder.encoders.3.encoder.layers.1.conv_module1.depthwise_conv.causal_conv.weight,encoder_stack_3,conv_module,int4,"[512, 1, 8]",4096,64,f16,17408,16384,1.0625,18317264,16384,18333648,1024
+456,encoder.encoders.3.encoder.layers.1.conv_module1.depthwise_conv.chunkwise_conv.bias,encoder_stack_3,conv_module,f32,[512],512,0,f32,2048,2048,1.0,18334764,2048,0,0
+457,encoder.encoders.3.encoder.layers.1.conv_module1.depthwise_conv.chunkwise_conv.weight,encoder_stack_3,conv_module,int4,"[512, 1, 15]",7680,64,f16,17408,30720,0.5666666666666667,18336920,16384,18353304,1024
+458,encoder.encoders.3.encoder.layers.1.conv_module1.out_proj.bias,encoder_stack_3,conv_module,f32,[512],512,0,f32,2048,2048,1.0,18354400,2048,0,0
+459,encoder.encoders.3.encoder.layers.1.conv_module1.out_proj.weight,encoder_stack_3,conv_module,int4,"[512, 512]",262144,64,f16,139264,1048576,0.1328125,18356532,131072,18487604,8192
+460,encoder.encoders.3.encoder.layers.1.conv_module2.in_proj.bias,encoder_stack_3,conv_module,f32,[1024],1024,0,f32,4096,4096,1.0,18495868,4096,0,0
+461,encoder.encoders.3.encoder.layers.1.conv_module2.in_proj.weight,encoder_stack_3,conv_module,int4,"[1024, 512]",524288,64,f16,278528,2097152,0.1328125,18500048,262144,18762192,16384
+462,encoder.encoders.3.encoder.layers.1.conv_module2.depthwise_conv.chunkwise_conv_scale,encoder_stack_3,conv_module,int4,"[2, 512, 15]",15360,64,f16,8160,61440,0.1328125,18778684,7680,18786364,480
+463,encoder.encoders.3.encoder.layers.1.conv_module2.depthwise_conv.causal_conv.bias,encoder_stack_3,conv_module,f32,[512],512,0,f32,2048,2048,1.0,18786932,2048,0,0
+464,encoder.encoders.3.encoder.layers.1.conv_module2.depthwise_conv.causal_conv.weight,encoder_stack_3,conv_module,int4,"[512, 1, 8]",4096,64,f16,17408,16384,1.0625,18789084,16384,18805468,1024
+465,encoder.encoders.3.encoder.layers.1.conv_module2.depthwise_conv.chunkwise_conv.bias,encoder_stack_3,conv_module,f32,[512],512,0,f32,2048,2048,1.0,18806584,2048,0,0
+466,encoder.encoders.3.encoder.layers.1.conv_module2.depthwise_conv.chunkwise_conv.weight,encoder_stack_3,conv_module,int4,"[512, 1, 15]",7680,64,f16,17408,30720,0.5666666666666667,18808740,16384,18825124,1024
+467,encoder.encoders.3.encoder.layers.1.conv_module2.out_proj.bias,encoder_stack_3,conv_module,f32,[512],512,0,f32,2048,2048,1.0,18826220,2048,0,0
+468,encoder.encoders.3.encoder.layers.1.conv_module2.out_proj.weight,encoder_stack_3,conv_module,int4,"[512, 512]",262144,64,f16,139264,1048576,0.1328125,18828352,131072,18959424,8192
+469,encoder.encoders.3.encoder.layers.1.norm.log_scale,encoder_stack_3,norm,f32,[],1,0,f32,4,4,1.0,18967672,4,0,0
+470,encoder.encoders.3.encoder.layers.1.norm.bias,encoder_stack_3,norm,f32,[512],512,0,f32,2048,2048,1.0,18967732,2048,0,0
+471,encoder.encoders.3.encoder.layers.2.bypass_scale,encoder_stack_3,bypass,f32,[512],512,0,f32,2048,2048,1.0,18969836,2048,0,0
+472,encoder.encoders.3.encoder.layers.2.bypass.bypass_scale,encoder_stack_3,bypass,f32,[512],512,0,f32,2048,2048,1.0,18971948,2048,0,0
+473,encoder.encoders.3.encoder.layers.2.bypass_mid.bypass_scale,encoder_stack_3,bypass,f32,[512],512,0,f32,2048,2048,1.0,18974064,2048,0,0
+474,encoder.encoders.3.encoder.layers.2.self_attn_weights.in_proj.bias,encoder_stack_3,self_attn_weights,f32,[544],544,0,f32,2176,2176,1.0,18976188,2176,0,0
+475,encoder.encoders.3.encoder.layers.2.self_attn_weights.in_proj.weight,encoder_stack_3,self_attn_weights,int4,"[544, 512]",278528,64,f16,147968,1114112,0.1328125,18978452,139264,19117716,8704
+476,encoder.encoders.3.encoder.layers.2.self_attn_weights.linear_pos.weight,encoder_stack_3,self_attn_weights,int4,"[32, 48]",1536,64,f16,1088,6144,0.17708333333333334,19126512,1024,19127536,64
+477,encoder.encoders.3.encoder.layers.2.self_attn1.in_proj.bias,encoder_stack_3,self_attention,f32,[96],96,0,f32,384,384,1.0,19127668,384,0,0
+478,encoder.encoders.3.encoder.layers.2.self_attn1.in_proj.weight,encoder_stack_3,self_attention,int4,"[96, 512]",49152,64,f16,26112,196608,0.1328125,19128132,24576,19152708,1536
+479,encoder.encoders.3.encoder.layers.2.self_attn1.out_proj.bias,encoder_stack_3,self_attention,f32,[512],512,0,f32,2048,2048,1.0,19154312,2048,0,0
+480,encoder.encoders.3.encoder.layers.2.self_attn1.out_proj.weight,encoder_stack_3,self_attention,int4,"[512, 96]",49152,64,f16,34816,196608,0.17708333333333334,19156440,32768,19189208,2048
+481,encoder.encoders.3.encoder.layers.2.self_attn2.in_proj.bias,encoder_stack_3,self_attention,f32,[96],96,0,f32,384,384,1.0,19191324,384,0,0
+482,encoder.encoders.3.encoder.layers.2.self_attn2.in_proj.weight,encoder_stack_3,self_attention,int4,"[96, 512]",49152,64,f16,26112,196608,0.1328125,19191788,24576,19216364,1536
+483,encoder.encoders.3.encoder.layers.2.self_attn2.out_proj.bias,encoder_stack_3,self_attention,f32,[512],512,0,f32,2048,2048,1.0,19217968,2048,0,0
+484,encoder.encoders.3.encoder.layers.2.self_attn2.out_proj.weight,encoder_stack_3,self_attention,int4,"[512, 96]",49152,64,f16,34816,196608,0.17708333333333334,19220096,32768,19252864,2048
+485,encoder.encoders.3.encoder.layers.2.feed_forward1.in_proj.bias,encoder_stack_3,feed_forward,f32,[1152],1152,0,f32,4608,4608,1.0,19254984,4608,0,0
+486,encoder.encoders.3.encoder.layers.2.feed_forward1.in_proj.weight,encoder_stack_3,feed_forward,int4,"[1152, 512]",589824,64,f16,313344,2359296,0.1328125,19259676,294912,19554588,18432
+487,encoder.encoders.3.encoder.layers.2.feed_forward1.out_proj.bias,encoder_stack_3,feed_forward,f32,[512],512,0,f32,2048,2048,1.0,19573092,2048,0,0
+488,encoder.encoders.3.encoder.layers.2.feed_forward1.out_proj.weight,encoder_stack_3,feed_forward,int4,"[512, 1152]",589824,64,f16,313344,2359296,0.1328125,19575224,294912,19870136,18432
+489,encoder.encoders.3.encoder.layers.2.feed_forward2.in_proj.bias,encoder_stack_3,feed_forward,f32,[1536],1536,0,f32,6144,6144,1.0,19888640,6144,0,0
+490,encoder.encoders.3.encoder.layers.2.feed_forward2.in_proj.weight,encoder_stack_3,feed_forward,int4,"[1536, 512]",786432,64,f16,417792,3145728,0.1328125,19894868,393216,20288084,24576
+491,encoder.encoders.3.encoder.layers.2.feed_forward2.out_proj.bias,encoder_stack_3,feed_forward,f32,[512],512,0,f32,2048,2048,1.0,20312732,2048,0,0
+492,encoder.encoders.3.encoder.layers.2.feed_forward2.out_proj.weight,encoder_stack_3,feed_forward,int4,"[512, 1536]",786432,64,f16,417792,3145728,0.1328125,20314864,393216,20708080,24576
+493,encoder.encoders.3.encoder.layers.2.feed_forward3.in_proj.bias,encoder_stack_3,feed_forward,f32,[1920],1920,0,f32,7680,7680,1.0,20732728,7680,0,0
+494,encoder.encoders.3.encoder.layers.2.feed_forward3.in_proj.weight,encoder_stack_3,feed_forward,int4,"[1920, 512]",983040,64,f16,522240,3932160,0.1328125,20740492,491520,21232012,30720
+495,encoder.encoders.3.encoder.layers.2.feed_forward3.out_proj.bias,encoder_stack_3,feed_forward,f32,[512],512,0,f32,2048,2048,1.0,21262804,2048,0,0
+496,encoder.encoders.3.encoder.layers.2.feed_forward3.out_proj.weight,encoder_stack_3,feed_forward,int4,"[512, 1920]",983040,64,f16,522240,3932160,0.1328125,21264936,491520,21756456,30720
+497,encoder.encoders.3.encoder.layers.2.nonlin_attention.in_proj.bias,encoder_stack_3,nonlin_attention,f32,[1152],1152,0,f32,4608,4608,1.0,21787252,4608,0,0
+498,encoder.encoders.3.encoder.layers.2.nonlin_attention.in_proj.weight,encoder_stack_3,nonlin_attention,int4,"[1152, 512]",589824,64,f16,313344,2359296,0.1328125,21791948,294912,22086860,18432
+499,encoder.encoders.3.encoder.layers.2.nonlin_attention.out_proj.bias,encoder_stack_3,nonlin_attention,f32,[512],512,0,f32,2048,2048,1.0,22105368,2048,0,0
+500,encoder.encoders.3.encoder.layers.2.nonlin_attention.out_proj.weight,encoder_stack_3,nonlin_attention,int4,"[512, 384]",196608,64,f16,104448,786432,0.1328125,22107504,98304,22205808,6144
+501,encoder.encoders.3.encoder.layers.2.conv_module1.in_proj.bias,encoder_stack_3,conv_module,f32,[1024],1024,0,f32,4096,4096,1.0,22212024,4096,0,0
+502,encoder.encoders.3.encoder.layers.2.conv_module1.in_proj.weight,encoder_stack_3,conv_module,int4,"[1024, 512]",524288,64,f16,278528,2097152,0.1328125,22216204,262144,22478348,16384
+503,encoder.encoders.3.encoder.layers.2.conv_module1.depthwise_conv.chunkwise_conv_scale,encoder_stack_3,conv_module,int4,"[2, 512, 15]",15360,64,f16,8160,61440,0.1328125,22494840,7680,22502520,480
+504,encoder.encoders.3.encoder.layers.2.conv_module1.depthwise_conv.causal_conv.bias,encoder_stack_3,conv_module,f32,[512],512,0,f32,2048,2048,1.0,22503088,2048,0,0
+505,encoder.encoders.3.encoder.layers.2.conv_module1.depthwise_conv.causal_conv.weight,encoder_stack_3,conv_module,int4,"[512, 1, 8]",4096,64,f16,17408,16384,1.0625,22505240,16384,22521624,1024
+506,encoder.encoders.3.encoder.layers.2.conv_module1.depthwise_conv.chunkwise_conv.bias,encoder_stack_3,conv_module,f32,[512],512,0,f32,2048,2048,1.0,22522740,2048,0,0
+507,encoder.encoders.3.encoder.layers.2.conv_module1.depthwise_conv.chunkwise_conv.weight,encoder_stack_3,conv_module,int4,"[512, 1, 15]",7680,64,f16,17408,30720,0.5666666666666667,22524896,16384,22541280,1024
+508,encoder.encoders.3.encoder.layers.2.conv_module1.out_proj.bias,encoder_stack_3,conv_module,f32,[512],512,0,f32,2048,2048,1.0,22542376,2048,0,0
+509,encoder.encoders.3.encoder.layers.2.conv_module1.out_proj.weight,encoder_stack_3,conv_module,int4,"[512, 512]",262144,64,f16,139264,1048576,0.1328125,22544508,131072,22675580,8192
+510,encoder.encoders.3.encoder.layers.2.conv_module2.in_proj.bias,encoder_stack_3,conv_module,f32,[1024],1024,0,f32,4096,4096,1.0,22683844,4096,0,0
+511,encoder.encoders.3.encoder.layers.2.conv_module2.in_proj.weight,encoder_stack_3,conv_module,int4,"[1024, 512]",524288,64,f16,278528,2097152,0.1328125,22688024,262144,22950168,16384
+512,encoder.encoders.3.encoder.layers.2.conv_module2.depthwise_conv.chunkwise_conv_scale,encoder_stack_3,conv_module,int4,"[2, 512, 15]",15360,64,f16,8160,61440,0.1328125,22966660,7680,22974340,480
+513,encoder.encoders.3.encoder.layers.2.conv_module2.depthwise_conv.causal_conv.bias,encoder_stack_3,conv_module,f32,[512],512,0,f32,2048,2048,1.0,22974908,2048,0,0
+514,encoder.encoders.3.encoder.layers.2.conv_module2.depthwise_conv.causal_conv.weight,encoder_stack_3,conv_module,int4,"[512, 1, 8]",4096,64,f16,17408,16384,1.0625,22977060,16384,22993444,1024
+515,encoder.encoders.3.encoder.layers.2.conv_module2.depthwise_conv.chunkwise_conv.bias,encoder_stack_3,conv_module,f32,[512],512,0,f32,2048,2048,1.0,22994560,2048,0,0
+516,encoder.encoders.3.encoder.layers.2.conv_module2.depthwise_conv.chunkwise_conv.weight,encoder_stack_3,conv_module,int4,"[512, 1, 15]",7680,64,f16,17408,30720,0.5666666666666667,22996716,16384,23013100,1024
+517,encoder.encoders.3.encoder.layers.2.conv_module2.out_proj.bias,encoder_stack_3,conv_module,f32,[512],512,0,f32,2048,2048,1.0,23014196,2048,0,0
+518,encoder.encoders.3.encoder.layers.2.conv_module2.out_proj.weight,encoder_stack_3,conv_module,int4,"[512, 512]",262144,64,f16,139264,1048576,0.1328125,23016328,131072,23147400,8192
+519,encoder.encoders.3.encoder.layers.2.norm.log_scale,encoder_stack_3,norm,f32,[],1,0,f32,4,4,1.0,23155648,4,0,0
+520,encoder.encoders.3.encoder.layers.2.norm.bias,encoder_stack_3,norm,f32,[512],512,0,f32,2048,2048,1.0,23155708,2048,0,0
+521,encoder.encoders.3.out_combiner.bypass_scale,encoder_stack_3,bypass,f32,[512],512,0,f32,2048,2048,1.0,23157808,2048,0,0
+522,encoder.encoders.4.downsample.bias,encoder_stack_4,other,f32,[4],4,0,f32,16,16,1.0,23159900,16,0,0
+523,encoder.encoders.4.encoder.layers.0.bypass_scale,encoder_stack_4,bypass,f32,[384],384,0,f32,1536,1536,1.0,23159972,1536,0,0
+524,encoder.encoders.4.encoder.layers.0.bypass.bypass_scale,encoder_stack_4,bypass,f32,[384],384,0,f32,1536,1536,1.0,23161572,1536,0,0
+525,encoder.encoders.4.encoder.layers.0.bypass_mid.bypass_scale,encoder_stack_4,bypass,f32,[384],384,0,f32,1536,1536,1.0,23163176,1536,0,0
+526,encoder.encoders.4.encoder.layers.0.self_attn_weights.in_proj.bias,encoder_stack_4,self_attn_weights,f32,[272],272,0,f32,1088,1088,1.0,23164788,1088,0,0
+527,encoder.encoders.4.encoder.layers.0.self_attn_weights.in_proj.weight,encoder_stack_4,self_attn_weights,int4,"[272, 384]",104448,64,f16,55488,417792,0.1328125,23165964,52224,23218188,3264
+528,encoder.encoders.4.encoder.layers.0.self_attn_weights.linear_pos.weight,encoder_stack_4,self_attn_weights,int4,"[16, 48]",768,64,f16,544,3072,0.17708333333333334,23221544,512,23222056,32
+529,encoder.encoders.4.encoder.layers.0.self_attn1.in_proj.bias,encoder_stack_4,self_attention,f32,[48],48,0,f32,192,192,1.0,23222156,192,0,0
+530,encoder.encoders.4.encoder.layers.0.self_attn1.in_proj.weight,encoder_stack_4,self_attention,int4,"[48, 384]",18432,64,f16,9792,73728,0.1328125,23222428,9216,23231644,576
+531,encoder.encoders.4.encoder.layers.0.self_attn1.out_proj.bias,encoder_stack_4,self_attention,f32,[384],384,0,f32,1536,1536,1.0,23232288,1536,0,0
+532,encoder.encoders.4.encoder.layers.0.self_attn1.out_proj.weight,encoder_stack_4,self_attention,int4,"[384, 48]",18432,64,f16,13056,73728,0.17708333333333334,23233904,12288,23246192,768
+533,encoder.encoders.4.encoder.layers.0.self_attn2.in_proj.bias,encoder_stack_4,self_attention,f32,[48],48,0,f32,192,192,1.0,23247028,192,0,0
+534,encoder.encoders.4.encoder.layers.0.self_attn2.in_proj.weight,encoder_stack_4,self_attention,int4,"[48, 384]",18432,64,f16,9792,73728,0.1328125,23247300,9216,23256516,576
+535,encoder.encoders.4.encoder.layers.0.self_attn2.out_proj.bias,encoder_stack_4,self_attention,f32,[384],384,0,f32,1536,1536,1.0,23257160,1536,0,0
+536,encoder.encoders.4.encoder.layers.0.self_attn2.out_proj.weight,encoder_stack_4,self_attention,int4,"[384, 48]",18432,64,f16,13056,73728,0.17708333333333334,23258776,12288,23271064,768
+537,encoder.encoders.4.encoder.layers.0.feed_forward1.in_proj.bias,encoder_stack_4,feed_forward,f32,[768],768,0,f32,3072,3072,1.0,23271904,3072,0,0
+538,encoder.encoders.4.encoder.layers.0.feed_forward1.in_proj.weight,encoder_stack_4,feed_forward,int4,"[768, 384]",294912,64,f16,156672,1179648,0.1328125,23275060,147456,23422516,9216
+539,encoder.encoders.4.encoder.layers.0.feed_forward1.out_proj.bias,encoder_stack_4,feed_forward,f32,[384],384,0,f32,1536,1536,1.0,23431804,1536,0,0
+540,encoder.encoders.4.encoder.layers.0.feed_forward1.out_proj.weight,encoder_stack_4,feed_forward,int4,"[384, 768]",294912,64,f16,156672,1179648,0.1328125,23433424,147456,23580880,9216
+541,encoder.encoders.4.encoder.layers.0.feed_forward2.in_proj.bias,encoder_stack_4,feed_forward,f32,[1024],1024,0,f32,4096,4096,1.0,23590168,4096,0,0
+542,encoder.encoders.4.encoder.layers.0.feed_forward2.in_proj.weight,encoder_stack_4,feed_forward,int4,"[1024, 384]",393216,64,f16,208896,1572864,0.1328125,23594348,196608,23790956,12288
+543,encoder.encoders.4.encoder.layers.0.feed_forward2.out_proj.bias,encoder_stack_4,feed_forward,f32,[384],384,0,f32,1536,1536,1.0,23803316,1536,0,0
+544,encoder.encoders.4.encoder.layers.0.feed_forward2.out_proj.weight,encoder_stack_4,feed_forward,int4,"[384, 1024]",393216,64,f16,208896,1572864,0.1328125,23804936,196608,24001544,12288
+545,encoder.encoders.4.encoder.layers.0.feed_forward3.in_proj.bias,encoder_stack_4,feed_forward,f32,[1280],1280,0,f32,5120,5120,1.0,24013904,5120,0,0
+546,encoder.encoders.4.encoder.layers.0.feed_forward3.in_proj.weight,encoder_stack_4,feed_forward,int4,"[1280, 384]",491520,64,f16,261120,1966080,0.1328125,24019108,245760,24264868,15360
+547,encoder.encoders.4.encoder.layers.0.feed_forward3.out_proj.bias,encoder_stack_4,feed_forward,f32,[384],384,0,f32,1536,1536,1.0,24280300,1536,0,0
+548,encoder.encoders.4.encoder.layers.0.feed_forward3.out_proj.weight,encoder_stack_4,feed_forward,int4,"[384, 1280]",491520,64,f16,261120,1966080,0.1328125,24281920,245760,24527680,15360
+549,encoder.encoders.4.encoder.layers.0.nonlin_attention.in_proj.bias,encoder_stack_4,nonlin_attention,f32,[864],864,0,f32,3456,3456,1.0,24543116,3456,0,0
+550,encoder.encoders.4.encoder.layers.0.nonlin_attention.in_proj.weight,encoder_stack_4,nonlin_attention,int4,"[864, 384]",331776,64,f16,176256,1327104,0.1328125,24546660,165888,24712548,10368
+551,encoder.encoders.4.encoder.layers.0.nonlin_attention.out_proj.bias,encoder_stack_4,nonlin_attention,f32,[384],384,0,f32,1536,1536,1.0,24722992,1536,0,0
+552,encoder.encoders.4.encoder.layers.0.nonlin_attention.out_proj.weight,encoder_stack_4,nonlin_attention,int4,"[384, 288]",110592,64,f16,65280,442368,0.14756944444444445,24724616,61440,24786056,3840
+553,encoder.encoders.4.encoder.layers.0.conv_module1.in_proj.bias,encoder_stack_4,conv_module,f32,[768],768,0,f32,3072,3072,1.0,24789968,3072,0,0
+554,encoder.encoders.4.encoder.layers.0.conv_module1.in_proj.weight,encoder_stack_4,conv_module,int4,"[768, 384]",294912,64,f16,156672,1179648,0.1328125,24793124,147456,24940580,9216
+555,encoder.encoders.4.encoder.layers.0.conv_module1.depthwise_conv.chunkwise_conv_scale,encoder_stack_4,conv_module,int4,"[2, 384, 15]",11520,64,f16,6120,46080,0.1328125,24949904,5760,24955664,360
+556,encoder.encoders.4.encoder.layers.0.conv_module1.depthwise_conv.causal_conv.bias,encoder_stack_4,conv_module,f32,[384],384,0,f32,1536,1536,1.0,24956112,1536,0,0
+557,encoder.encoders.4.encoder.layers.0.conv_module1.depthwise_conv.causal_conv.weight,encoder_stack_4,conv_module,int4,"[384, 1, 8]",3072,64,f16,13056,12288,1.0625,24957752,12288,24970040,768
+558,encoder.encoders.4.encoder.layers.0.conv_module1.depthwise_conv.chunkwise_conv.bias,encoder_stack_4,conv_module,f32,[384],384,0,f32,1536,1536,1.0,24970900,1536,0,0
+559,encoder.encoders.4.encoder.layers.0.conv_module1.depthwise_conv.chunkwise_conv.weight,encoder_stack_4,conv_module,int4,"[384, 1, 15]",5760,64,f16,13056,23040,0.5666666666666667,24972544,12288,24984832,768
+560,encoder.encoders.4.encoder.layers.0.conv_module1.out_proj.bias,encoder_stack_4,conv_module,f32,[384],384,0,f32,1536,1536,1.0,24985672,1536,0,0
+561,encoder.encoders.4.encoder.layers.0.conv_module1.out_proj.weight,encoder_stack_4,conv_module,int4,"[384, 384]",147456,64,f16,78336,589824,0.1328125,24987292,73728,25061020,4608
+562,encoder.encoders.4.encoder.layers.0.conv_module2.in_proj.bias,encoder_stack_4,conv_module,f32,[768],768,0,f32,3072,3072,1.0,25065700,3072,0,0
+563,encoder.encoders.4.encoder.layers.0.conv_module2.in_proj.weight,encoder_stack_4,conv_module,int4,"[768, 384]",294912,64,f16,156672,1179648,0.1328125,25068856,147456,25216312,9216
+564,encoder.encoders.4.encoder.layers.0.conv_module2.depthwise_conv.chunkwise_conv_scale,encoder_stack_4,conv_module,int4,"[2, 384, 15]",11520,64,f16,6120,46080,0.1328125,25225636,5760,25231396,360
+565,encoder.encoders.4.encoder.layers.0.conv_module2.depthwise_conv.causal_conv.bias,encoder_stack_4,conv_module,f32,[384],384,0,f32,1536,1536,1.0,25231844,1536,0,0
+566,encoder.encoders.4.encoder.layers.0.conv_module2.depthwise_conv.causal_conv.weight,encoder_stack_4,conv_module,int4,"[384, 1, 8]",3072,64,f16,13056,12288,1.0625,25233484,12288,25245772,768
+567,encoder.encoders.4.encoder.layers.0.conv_module2.depthwise_conv.chunkwise_conv.bias,encoder_stack_4,conv_module,f32,[384],384,0,f32,1536,1536,1.0,25246632,1536,0,0
+568,encoder.encoders.4.encoder.layers.0.conv_module2.depthwise_conv.chunkwise_conv.weight,encoder_stack_4,conv_module,int4,"[384, 1, 15]",5760,64,f16,13056,23040,0.5666666666666667,25248276,12288,25260564,768
+569,encoder.encoders.4.encoder.layers.0.conv_module2.out_proj.bias,encoder_stack_4,conv_module,f32,[384],384,0,f32,1536,1536,1.0,25261404,1536,0,0
+570,encoder.encoders.4.encoder.layers.0.conv_module2.out_proj.weight,encoder_stack_4,conv_module,int4,"[384, 384]",147456,64,f16,78336,589824,0.1328125,25263024,73728,25336752,4608
+571,encoder.encoders.4.encoder.layers.0.norm.log_scale,encoder_stack_4,norm,f32,[],1,0,f32,4,4,1.0,25341416,4,0,0
+572,encoder.encoders.4.encoder.layers.0.norm.bias,encoder_stack_4,norm,f32,[384],384,0,f32,1536,1536,1.0,25341476,1536,0,0
+573,encoder.encoders.4.encoder.layers.1.bypass_scale,encoder_stack_4,bypass,f32,[384],384,0,f32,1536,1536,1.0,25343068,1536,0,0
+574,encoder.encoders.4.encoder.layers.1.bypass.bypass_scale,encoder_stack_4,bypass,f32,[384],384,0,f32,1536,1536,1.0,25344668,1536,0,0
+575,encoder.encoders.4.encoder.layers.1.bypass_mid.bypass_scale,encoder_stack_4,bypass,f32,[384],384,0,f32,1536,1536,1.0,25346272,1536,0,0
+576,encoder.encoders.4.encoder.layers.1.self_attn_weights.in_proj.bias,encoder_stack_4,self_attn_weights,f32,[272],272,0,f32,1088,1088,1.0,25347884,1088,0,0
+577,encoder.encoders.4.encoder.layers.1.self_attn_weights.in_proj.weight,encoder_stack_4,self_attn_weights,int4,"[272, 384]",104448,64,f16,55488,417792,0.1328125,25349060,52224,25401284,3264
+578,encoder.encoders.4.encoder.layers.1.self_attn_weights.linear_pos.weight,encoder_stack_4,self_attn_weights,int4,"[16, 48]",768,64,f16,544,3072,0.17708333333333334,25404640,512,25405152,32
+579,encoder.encoders.4.encoder.layers.1.self_attn1.in_proj.bias,encoder_stack_4,self_attention,f32,[48],48,0,f32,192,192,1.0,25405252,192,0,0
+580,encoder.encoders.4.encoder.layers.1.self_attn1.in_proj.weight,encoder_stack_4,self_attention,int4,"[48, 384]",18432,64,f16,9792,73728,0.1328125,25405524,9216,25414740,576
+581,encoder.encoders.4.encoder.layers.1.self_attn1.out_proj.bias,encoder_stack_4,self_attention,f32,[384],384,0,f32,1536,1536,1.0,25415384,1536,0,0
+582,encoder.encoders.4.encoder.layers.1.self_attn1.out_proj.weight,encoder_stack_4,self_attention,int4,"[384, 48]",18432,64,f16,13056,73728,0.17708333333333334,25417000,12288,25429288,768
+583,encoder.encoders.4.encoder.layers.1.self_attn2.in_proj.bias,encoder_stack_4,self_attention,f32,[48],48,0,f32,192,192,1.0,25430124,192,0,0
+584,encoder.encoders.4.encoder.layers.1.self_attn2.in_proj.weight,encoder_stack_4,self_attention,int4,"[48, 384]",18432,64,f16,9792,73728,0.1328125,25430396,9216,25439612,576
+585,encoder.encoders.4.encoder.layers.1.self_attn2.out_proj.bias,encoder_stack_4,self_attention,f32,[384],384,0,f32,1536,1536,1.0,25440256,1536,0,0
+586,encoder.encoders.4.encoder.layers.1.self_attn2.out_proj.weight,encoder_stack_4,self_attention,int4,"[384, 48]",18432,64,f16,13056,73728,0.17708333333333334,25441872,12288,25454160,768
+587,encoder.encoders.4.encoder.layers.1.feed_forward1.in_proj.bias,encoder_stack_4,feed_forward,f32,[768],768,0,f32,3072,3072,1.0,25455000,3072,0,0
+588,encoder.encoders.4.encoder.layers.1.feed_forward1.in_proj.weight,encoder_stack_4,feed_forward,int4,"[768, 384]",294912,64,f16,156672,1179648,0.1328125,25458156,147456,25605612,9216
+589,encoder.encoders.4.encoder.layers.1.feed_forward1.out_proj.bias,encoder_stack_4,feed_forward,f32,[384],384,0,f32,1536,1536,1.0,25614900,1536,0,0
+590,encoder.encoders.4.encoder.layers.1.feed_forward1.out_proj.weight,encoder_stack_4,feed_forward,int4,"[384, 768]",294912,64,f16,156672,1179648,0.1328125,25616520,147456,25763976,9216
+591,encoder.encoders.4.encoder.layers.1.feed_forward2.in_proj.bias,encoder_stack_4,feed_forward,f32,[1024],1024,0,f32,4096,4096,1.0,25773264,4096,0,0
+592,encoder.encoders.4.encoder.layers.1.feed_forward2.in_proj.weight,encoder_stack_4,feed_forward,int4,"[1024, 384]",393216,64,f16,208896,1572864,0.1328125,25777444,196608,25974052,12288
+593,encoder.encoders.4.encoder.layers.1.feed_forward2.out_proj.bias,encoder_stack_4,feed_forward,f32,[384],384,0,f32,1536,1536,1.0,25986412,1536,0,0
+594,encoder.encoders.4.encoder.layers.1.feed_forward2.out_proj.weight,encoder_stack_4,feed_forward,int4,"[384, 1024]",393216,64,f16,208896,1572864,0.1328125,25988032,196608,26184640,12288
+595,encoder.encoders.4.encoder.layers.1.feed_forward3.in_proj.bias,encoder_stack_4,feed_forward,f32,[1280],1280,0,f32,5120,5120,1.0,26197000,5120,0,0
+596,encoder.encoders.4.encoder.layers.1.feed_forward3.in_proj.weight,encoder_stack_4,feed_forward,int4,"[1280, 384]",491520,64,f16,261120,1966080,0.1328125,26202204,245760,26447964,15360
+597,encoder.encoders.4.encoder.layers.1.feed_forward3.out_proj.bias,encoder_stack_4,feed_forward,f32,[384],384,0,f32,1536,1536,1.0,26463396,1536,0,0
+598,encoder.encoders.4.encoder.layers.1.feed_forward3.out_proj.weight,encoder_stack_4,feed_forward,int4,"[384, 1280]",491520,64,f16,261120,1966080,0.1328125,26465016,245760,26710776,15360
+599,encoder.encoders.4.encoder.layers.1.nonlin_attention.in_proj.bias,encoder_stack_4,nonlin_attention,f32,[864],864,0,f32,3456,3456,1.0,26726212,3456,0,0
+600,encoder.encoders.4.encoder.layers.1.nonlin_attention.in_proj.weight,encoder_stack_4,nonlin_attention,int4,"[864, 384]",331776,64,f16,176256,1327104,0.1328125,26729756,165888,26895644,10368
+601,encoder.encoders.4.encoder.layers.1.nonlin_attention.out_proj.bias,encoder_stack_4,nonlin_attention,f32,[384],384,0,f32,1536,1536,1.0,26906088,1536,0,0
+602,encoder.encoders.4.encoder.layers.1.nonlin_attention.out_proj.weight,encoder_stack_4,nonlin_attention,int4,"[384, 288]",110592,64,f16,65280,442368,0.14756944444444445,26907712,61440,26969152,3840
+603,encoder.encoders.4.encoder.layers.1.conv_module1.in_proj.bias,encoder_stack_4,conv_module,f32,[768],768,0,f32,3072,3072,1.0,26973064,3072,0,0
+604,encoder.encoders.4.encoder.layers.1.conv_module1.in_proj.weight,encoder_stack_4,conv_module,int4,"[768, 384]",294912,64,f16,156672,1179648,0.1328125,26976220,147456,27123676,9216
+605,encoder.encoders.4.encoder.layers.1.conv_module1.depthwise_conv.chunkwise_conv_scale,encoder_stack_4,conv_module,int4,"[2, 384, 15]",11520,64,f16,6120,46080,0.1328125,27133000,5760,27138760,360
+606,encoder.encoders.4.encoder.layers.1.conv_module1.depthwise_conv.causal_conv.bias,encoder_stack_4,conv_module,f32,[384],384,0,f32,1536,1536,1.0,27139208,1536,0,0
+607,encoder.encoders.4.encoder.layers.1.conv_module1.depthwise_conv.causal_conv.weight,encoder_stack_4,conv_module,int4,"[384, 1, 8]",3072,64,f16,13056,12288,1.0625,27140848,12288,27153136,768
+608,encoder.encoders.4.encoder.layers.1.conv_module1.depthwise_conv.chunkwise_conv.bias,encoder_stack_4,conv_module,f32,[384],384,0,f32,1536,1536,1.0,27153996,1536,0,0
+609,encoder.encoders.4.encoder.layers.1.conv_module1.depthwise_conv.chunkwise_conv.weight,encoder_stack_4,conv_module,int4,"[384, 1, 15]",5760,64,f16,13056,23040,0.5666666666666667,27155640,12288,27167928,768
+610,encoder.encoders.4.encoder.layers.1.conv_module1.out_proj.bias,encoder_stack_4,conv_module,f32,[384],384,0,f32,1536,1536,1.0,27168768,1536,0,0
+611,encoder.encoders.4.encoder.layers.1.conv_module1.out_proj.weight,encoder_stack_4,conv_module,int4,"[384, 384]",147456,64,f16,78336,589824,0.1328125,27170388,73728,27244116,4608
+612,encoder.encoders.4.encoder.layers.1.conv_module2.in_proj.bias,encoder_stack_4,conv_module,f32,[768],768,0,f32,3072,3072,1.0,27248796,3072,0,0
+613,encoder.encoders.4.encoder.layers.1.conv_module2.in_proj.weight,encoder_stack_4,conv_module,int4,"[768, 384]",294912,64,f16,156672,1179648,0.1328125,27251952,147456,27399408,9216
+614,encoder.encoders.4.encoder.layers.1.conv_module2.depthwise_conv.chunkwise_conv_scale,encoder_stack_4,conv_module,int4,"[2, 384, 15]",11520,64,f16,6120,46080,0.1328125,27408732,5760,27414492,360
+615,encoder.encoders.4.encoder.layers.1.conv_module2.depthwise_conv.causal_conv.bias,encoder_stack_4,conv_module,f32,[384],384,0,f32,1536,1536,1.0,27414940,1536,0,0
+616,encoder.encoders.4.encoder.layers.1.conv_module2.depthwise_conv.causal_conv.weight,encoder_stack_4,conv_module,int4,"[384, 1, 8]",3072,64,f16,13056,12288,1.0625,27416580,12288,27428868,768
+617,encoder.encoders.4.encoder.layers.1.conv_module2.depthwise_conv.chunkwise_conv.bias,encoder_stack_4,conv_module,f32,[384],384,0,f32,1536,1536,1.0,27429728,1536,0,0
+618,encoder.encoders.4.encoder.layers.1.conv_module2.depthwise_conv.chunkwise_conv.weight,encoder_stack_4,conv_module,int4,"[384, 1, 15]",5760,64,f16,13056,23040,0.5666666666666667,27431372,12288,27443660,768
+619,encoder.encoders.4.encoder.layers.1.conv_module2.out_proj.bias,encoder_stack_4,conv_module,f32,[384],384,0,f32,1536,1536,1.0,27444500,1536,0,0
+620,encoder.encoders.4.encoder.layers.1.conv_module2.out_proj.weight,encoder_stack_4,conv_module,int4,"[384, 384]",147456,64,f16,78336,589824,0.1328125,27446120,73728,27519848,4608
+621,encoder.encoders.4.encoder.layers.1.norm.log_scale,encoder_stack_4,norm,f32,[],1,0,f32,4,4,1.0,27524512,4,0,0
+622,encoder.encoders.4.encoder.layers.1.norm.bias,encoder_stack_4,norm,f32,[384],384,0,f32,1536,1536,1.0,27524572,1536,0,0
+623,encoder.encoders.4.encoder.layers.2.bypass_scale,encoder_stack_4,bypass,f32,[384],384,0,f32,1536,1536,1.0,27526164,1536,0,0
+624,encoder.encoders.4.encoder.layers.2.bypass.bypass_scale,encoder_stack_4,bypass,f32,[384],384,0,f32,1536,1536,1.0,27527764,1536,0,0
+625,encoder.encoders.4.encoder.layers.2.bypass_mid.bypass_scale,encoder_stack_4,bypass,f32,[384],384,0,f32,1536,1536,1.0,27529368,1536,0,0
+626,encoder.encoders.4.encoder.layers.2.self_attn_weights.in_proj.bias,encoder_stack_4,self_attn_weights,f32,[272],272,0,f32,1088,1088,1.0,27530980,1088,0,0
+627,encoder.encoders.4.encoder.layers.2.self_attn_weights.in_proj.weight,encoder_stack_4,self_attn_weights,int4,"[272, 384]",104448,64,f16,55488,417792,0.1328125,27532156,52224,27584380,3264
+628,encoder.encoders.4.encoder.layers.2.self_attn_weights.linear_pos.weight,encoder_stack_4,self_attn_weights,int4,"[16, 48]",768,64,f16,544,3072,0.17708333333333334,27587736,512,27588248,32
+629,encoder.encoders.4.encoder.layers.2.self_attn1.in_proj.bias,encoder_stack_4,self_attention,f32,[48],48,0,f32,192,192,1.0,27588348,192,0,0
+630,encoder.encoders.4.encoder.layers.2.self_attn1.in_proj.weight,encoder_stack_4,self_attention,int4,"[48, 384]",18432,64,f16,9792,73728,0.1328125,27588620,9216,27597836,576
+631,encoder.encoders.4.encoder.layers.2.self_attn1.out_proj.bias,encoder_stack_4,self_attention,f32,[384],384,0,f32,1536,1536,1.0,27598480,1536,0,0
+632,encoder.encoders.4.encoder.layers.2.self_attn1.out_proj.weight,encoder_stack_4,self_attention,int4,"[384, 48]",18432,64,f16,13056,73728,0.17708333333333334,27600096,12288,27612384,768
+633,encoder.encoders.4.encoder.layers.2.self_attn2.in_proj.bias,encoder_stack_4,self_attention,f32,[48],48,0,f32,192,192,1.0,27613220,192,0,0
+634,encoder.encoders.4.encoder.layers.2.self_attn2.in_proj.weight,encoder_stack_4,self_attention,int4,"[48, 384]",18432,64,f16,9792,73728,0.1328125,27613492,9216,27622708,576
+635,encoder.encoders.4.encoder.layers.2.self_attn2.out_proj.bias,encoder_stack_4,self_attention,f32,[384],384,0,f32,1536,1536,1.0,27623352,1536,0,0
+636,encoder.encoders.4.encoder.layers.2.self_attn2.out_proj.weight,encoder_stack_4,self_attention,int4,"[384, 48]",18432,64,f16,13056,73728,0.17708333333333334,27624968,12288,27637256,768
+637,encoder.encoders.4.encoder.layers.2.feed_forward1.in_proj.bias,encoder_stack_4,feed_forward,f32,[768],768,0,f32,3072,3072,1.0,27638096,3072,0,0
+638,encoder.encoders.4.encoder.layers.2.feed_forward1.in_proj.weight,encoder_stack_4,feed_forward,int4,"[768, 384]",294912,64,f16,156672,1179648,0.1328125,27641252,147456,27788708,9216
+639,encoder.encoders.4.encoder.layers.2.feed_forward1.out_proj.bias,encoder_stack_4,feed_forward,f32,[384],384,0,f32,1536,1536,1.0,27797996,1536,0,0
+640,encoder.encoders.4.encoder.layers.2.feed_forward1.out_proj.weight,encoder_stack_4,feed_forward,int4,"[384, 768]",294912,64,f16,156672,1179648,0.1328125,27799616,147456,27947072,9216
+641,encoder.encoders.4.encoder.layers.2.feed_forward2.in_proj.bias,encoder_stack_4,feed_forward,f32,[1024],1024,0,f32,4096,4096,1.0,27956360,4096,0,0
+642,encoder.encoders.4.encoder.layers.2.feed_forward2.in_proj.weight,encoder_stack_4,feed_forward,int4,"[1024, 384]",393216,64,f16,208896,1572864,0.1328125,27960540,196608,28157148,12288
+643,encoder.encoders.4.encoder.layers.2.feed_forward2.out_proj.bias,encoder_stack_4,feed_forward,f32,[384],384,0,f32,1536,1536,1.0,28169508,1536,0,0
+644,encoder.encoders.4.encoder.layers.2.feed_forward2.out_proj.weight,encoder_stack_4,feed_forward,int4,"[384, 1024]",393216,64,f16,208896,1572864,0.1328125,28171128,196608,28367736,12288
+645,encoder.encoders.4.encoder.layers.2.feed_forward3.in_proj.bias,encoder_stack_4,feed_forward,f32,[1280],1280,0,f32,5120,5120,1.0,28380096,5120,0,0
+646,encoder.encoders.4.encoder.layers.2.feed_forward3.in_proj.weight,encoder_stack_4,feed_forward,int4,"[1280, 384]",491520,64,f16,261120,1966080,0.1328125,28385300,245760,28631060,15360
+647,encoder.encoders.4.encoder.layers.2.feed_forward3.out_proj.bias,encoder_stack_4,feed_forward,f32,[384],384,0,f32,1536,1536,1.0,28646492,1536,0,0
+648,encoder.encoders.4.encoder.layers.2.feed_forward3.out_proj.weight,encoder_stack_4,feed_forward,int4,"[384, 1280]",491520,64,f16,261120,1966080,0.1328125,28648112,245760,28893872,15360
+649,encoder.encoders.4.encoder.layers.2.nonlin_attention.in_proj.bias,encoder_stack_4,nonlin_attention,f32,[864],864,0,f32,3456,3456,1.0,28909308,3456,0,0
+650,encoder.encoders.4.encoder.layers.2.nonlin_attention.in_proj.weight,encoder_stack_4,nonlin_attention,int4,"[864, 384]",331776,64,f16,176256,1327104,0.1328125,28912852,165888,29078740,10368
+651,encoder.encoders.4.encoder.layers.2.nonlin_attention.out_proj.bias,encoder_stack_4,nonlin_attention,f32,[384],384,0,f32,1536,1536,1.0,29089184,1536,0,0
+652,encoder.encoders.4.encoder.layers.2.nonlin_attention.out_proj.weight,encoder_stack_4,nonlin_attention,int4,"[384, 288]",110592,64,f16,65280,442368,0.14756944444444445,29090808,61440,29152248,3840
+653,encoder.encoders.4.encoder.layers.2.conv_module1.in_proj.bias,encoder_stack_4,conv_module,f32,[768],768,0,f32,3072,3072,1.0,29156160,3072,0,0
+654,encoder.encoders.4.encoder.layers.2.conv_module1.in_proj.weight,encoder_stack_4,conv_module,int4,"[768, 384]",294912,64,f16,156672,1179648,0.1328125,29159316,147456,29306772,9216
+655,encoder.encoders.4.encoder.layers.2.conv_module1.depthwise_conv.chunkwise_conv_scale,encoder_stack_4,conv_module,int4,"[2, 384, 15]",11520,64,f16,6120,46080,0.1328125,29316096,5760,29321856,360
+656,encoder.encoders.4.encoder.layers.2.conv_module1.depthwise_conv.causal_conv.bias,encoder_stack_4,conv_module,f32,[384],384,0,f32,1536,1536,1.0,29322304,1536,0,0
+657,encoder.encoders.4.encoder.layers.2.conv_module1.depthwise_conv.causal_conv.weight,encoder_stack_4,conv_module,int4,"[384, 1, 8]",3072,64,f16,13056,12288,1.0625,29323944,12288,29336232,768
+658,encoder.encoders.4.encoder.layers.2.conv_module1.depthwise_conv.chunkwise_conv.bias,encoder_stack_4,conv_module,f32,[384],384,0,f32,1536,1536,1.0,29337092,1536,0,0
+659,encoder.encoders.4.encoder.layers.2.conv_module1.depthwise_conv.chunkwise_conv.weight,encoder_stack_4,conv_module,int4,"[384, 1, 15]",5760,64,f16,13056,23040,0.5666666666666667,29338736,12288,29351024,768
+660,encoder.encoders.4.encoder.layers.2.conv_module1.out_proj.bias,encoder_stack_4,conv_module,f32,[384],384,0,f32,1536,1536,1.0,29351864,1536,0,0
+661,encoder.encoders.4.encoder.layers.2.conv_module1.out_proj.weight,encoder_stack_4,conv_module,int4,"[384, 384]",147456,64,f16,78336,589824,0.1328125,29353484,73728,29427212,4608
+662,encoder.encoders.4.encoder.layers.2.conv_module2.in_proj.bias,encoder_stack_4,conv_module,f32,[768],768,0,f32,3072,3072,1.0,29431892,3072,0,0
+663,encoder.encoders.4.encoder.layers.2.conv_module2.in_proj.weight,encoder_stack_4,conv_module,int4,"[768, 384]",294912,64,f16,156672,1179648,0.1328125,29435048,147456,29582504,9216
+664,encoder.encoders.4.encoder.layers.2.conv_module2.depthwise_conv.chunkwise_conv_scale,encoder_stack_4,conv_module,int4,"[2, 384, 15]",11520,64,f16,6120,46080,0.1328125,29591828,5760,29597588,360
+665,encoder.encoders.4.encoder.layers.2.conv_module2.depthwise_conv.causal_conv.bias,encoder_stack_4,conv_module,f32,[384],384,0,f32,1536,1536,1.0,29598036,1536,0,0
+666,encoder.encoders.4.encoder.layers.2.conv_module2.depthwise_conv.causal_conv.weight,encoder_stack_4,conv_module,int4,"[384, 1, 8]",3072,64,f16,13056,12288,1.0625,29599676,12288,29611964,768
+667,encoder.encoders.4.encoder.layers.2.conv_module2.depthwise_conv.chunkwise_conv.bias,encoder_stack_4,conv_module,f32,[384],384,0,f32,1536,1536,1.0,29612824,1536,0,0
+668,encoder.encoders.4.encoder.layers.2.conv_module2.depthwise_conv.chunkwise_conv.weight,encoder_stack_4,conv_module,int4,"[384, 1, 15]",5760,64,f16,13056,23040,0.5666666666666667,29614468,12288,29626756,768
+669,encoder.encoders.4.encoder.layers.2.conv_module2.out_proj.bias,encoder_stack_4,conv_module,f32,[384],384,0,f32,1536,1536,1.0,29627596,1536,0,0
+670,encoder.encoders.4.encoder.layers.2.conv_module2.out_proj.weight,encoder_stack_4,conv_module,int4,"[384, 384]",147456,64,f16,78336,589824,0.1328125,29629216,73728,29702944,4608
+671,encoder.encoders.4.encoder.layers.2.norm.log_scale,encoder_stack_4,norm,f32,[],1,0,f32,4,4,1.0,29707608,4,0,0
+672,encoder.encoders.4.encoder.layers.2.norm.bias,encoder_stack_4,norm,f32,[384],384,0,f32,1536,1536,1.0,29707668,1536,0,0
+673,encoder.encoders.4.out_combiner.bypass_scale,encoder_stack_4,bypass,f32,[384],384,0,f32,1536,1536,1.0,29709256,1536,0,0
+674,encoder.encoders.5.downsample.bias,encoder_stack_5,other,f32,[2],2,0,f32,8,8,1.0,29710836,8,0,0
+675,encoder.encoders.5.encoder.layers.0.bypass_scale,encoder_stack_5,bypass,f32,[256],256,0,f32,1024,1024,1.0,29710900,1024,0,0
+676,encoder.encoders.5.encoder.layers.0.bypass.bypass_scale,encoder_stack_5,bypass,f32,[256],256,0,f32,1024,1024,1.0,29711988,1024,0,0
+677,encoder.encoders.5.encoder.layers.0.bypass_mid.bypass_scale,encoder_stack_5,bypass,f32,[256],256,0,f32,1024,1024,1.0,29713080,1024,0,0
+678,encoder.encoders.5.encoder.layers.0.self_attn_weights.in_proj.bias,encoder_stack_5,self_attn_weights,f32,[272],272,0,f32,1088,1088,1.0,29714180,1088,0,0
+679,encoder.encoders.5.encoder.layers.0.self_attn_weights.in_proj.weight,encoder_stack_5,self_attn_weights,int4,"[272, 256]",69632,64,f16,36992,278528,0.1328125,29715356,34816,29750172,2176
+680,encoder.encoders.5.encoder.layers.0.self_attn_weights.linear_pos.weight,encoder_stack_5,self_attn_weights,int4,"[16, 48]",768,64,f16,544,3072,0.17708333333333334,29752440,512,29752952,32
+681,encoder.encoders.5.encoder.layers.0.self_attn1.in_proj.bias,encoder_stack_5,self_attention,f32,[48],48,0,f32,192,192,1.0,29753052,192,0,0
+682,encoder.encoders.5.encoder.layers.0.self_attn1.in_proj.weight,encoder_stack_5,self_attention,int4,"[48, 256]",12288,64,f16,6528,49152,0.1328125,29753324,6144,29759468,384
+683,encoder.encoders.5.encoder.layers.0.self_attn1.out_proj.bias,encoder_stack_5,self_attention,f32,[256],256,0,f32,1024,1024,1.0,29759920,1024,0,0
+684,encoder.encoders.5.encoder.layers.0.self_attn1.out_proj.weight,encoder_stack_5,self_attention,int4,"[256, 48]",12288,64,f16,8704,49152,0.17708333333333334,29761024,8192,29769216,512
+685,encoder.encoders.5.encoder.layers.0.self_attn2.in_proj.bias,encoder_stack_5,self_attention,f32,[48],48,0,f32,192,192,1.0,29769796,192,0,0
+686,encoder.encoders.5.encoder.layers.0.self_attn2.in_proj.weight,encoder_stack_5,self_attention,int4,"[48, 256]",12288,64,f16,6528,49152,0.1328125,29770068,6144,29776212,384
+687,encoder.encoders.5.encoder.layers.0.self_attn2.out_proj.bias,encoder_stack_5,self_attention,f32,[256],256,0,f32,1024,1024,1.0,29776664,1024,0,0
+688,encoder.encoders.5.encoder.layers.0.self_attn2.out_proj.weight,encoder_stack_5,self_attention,int4,"[256, 48]",12288,64,f16,8704,49152,0.17708333333333334,29777768,8192,29785960,512
+689,encoder.encoders.5.encoder.layers.0.feed_forward1.in_proj.bias,encoder_stack_5,feed_forward,f32,[576],576,0,f32,2304,2304,1.0,29786544,2304,0,0
+690,encoder.encoders.5.encoder.layers.0.feed_forward1.in_proj.weight,encoder_stack_5,feed_forward,int4,"[576, 256]",147456,64,f16,78336,589824,0.1328125,29788932,73728,29862660,4608
+691,encoder.encoders.5.encoder.layers.0.feed_forward1.out_proj.bias,encoder_stack_5,feed_forward,f32,[256],256,0,f32,1024,1024,1.0,29867340,1024,0,0
+692,encoder.encoders.5.encoder.layers.0.feed_forward1.out_proj.weight,encoder_stack_5,feed_forward,int4,"[256, 576]",147456,64,f16,78336,589824,0.1328125,29868448,73728,29942176,4608
+693,encoder.encoders.5.encoder.layers.0.feed_forward2.in_proj.bias,encoder_stack_5,feed_forward,f32,[768],768,0,f32,3072,3072,1.0,29946856,3072,0,0
+694,encoder.encoders.5.encoder.layers.0.feed_forward2.in_proj.weight,encoder_stack_5,feed_forward,int4,"[768, 256]",196608,64,f16,104448,786432,0.1328125,29950012,98304,30048316,6144
+695,encoder.encoders.5.encoder.layers.0.feed_forward2.out_proj.bias,encoder_stack_5,feed_forward,f32,[256],256,0,f32,1024,1024,1.0,30054532,1024,0,0
+696,encoder.encoders.5.encoder.layers.0.feed_forward2.out_proj.weight,encoder_stack_5,feed_forward,int4,"[256, 768]",196608,64,f16,104448,786432,0.1328125,30055640,98304,30153944,6144
+697,encoder.encoders.5.encoder.layers.0.feed_forward3.in_proj.bias,encoder_stack_5,feed_forward,f32,[960],960,0,f32,3840,3840,1.0,30160160,3840,0,0
+698,encoder.encoders.5.encoder.layers.0.feed_forward3.in_proj.weight,encoder_stack_5,feed_forward,int4,"[960, 256]",245760,64,f16,130560,983040,0.1328125,30164084,122880,30286964,7680
+699,encoder.encoders.5.encoder.layers.0.feed_forward3.out_proj.bias,encoder_stack_5,feed_forward,f32,[256],256,0,f32,1024,1024,1.0,30294716,1024,0,0
+700,encoder.encoders.5.encoder.layers.0.feed_forward3.out_proj.weight,encoder_stack_5,feed_forward,int4,"[256, 960]",245760,64,f16,130560,983040,0.1328125,30295824,122880,30418704,7680
+701,encoder.encoders.5.encoder.layers.0.nonlin_attention.in_proj.bias,encoder_stack_5,nonlin_attention,f32,[576],576,0,f32,2304,2304,1.0,30426460,2304,0,0
+702,encoder.encoders.5.encoder.layers.0.nonlin_attention.in_proj.weight,encoder_stack_5,nonlin_attention,int4,"[576, 256]",147456,64,f16,78336,589824,0.1328125,30428852,73728,30502580,4608
+703,encoder.encoders.5.encoder.layers.0.nonlin_attention.out_proj.bias,encoder_stack_5,nonlin_attention,f32,[256],256,0,f32,1024,1024,1.0,30507264,1024,0,0
+704,encoder.encoders.5.encoder.layers.0.nonlin_attention.out_proj.weight,encoder_stack_5,nonlin_attention,int4,"[256, 192]",49152,64,f16,26112,196608,0.1328125,30508376,24576,30532952,1536
+705,encoder.encoders.5.encoder.layers.0.conv_module1.in_proj.bias,encoder_stack_5,conv_module,f32,[512],512,0,f32,2048,2048,1.0,30534560,2048,0,0
+706,encoder.encoders.5.encoder.layers.0.conv_module1.in_proj.weight,encoder_stack_5,conv_module,int4,"[512, 256]",131072,64,f16,69632,524288,0.1328125,30536692,65536,30602228,4096
+707,encoder.encoders.5.encoder.layers.0.conv_module1.depthwise_conv.chunkwise_conv_scale,encoder_stack_5,conv_module,int4,"[2, 256, 31]",15872,64,f16,8432,63488,0.1328125,30606432,7936,30614368,496
+708,encoder.encoders.5.encoder.layers.0.conv_module1.depthwise_conv.causal_conv.bias,encoder_stack_5,conv_module,f32,[256],256,0,f32,1024,1024,1.0,30614952,1024,0,0
+709,encoder.encoders.5.encoder.layers.0.conv_module1.depthwise_conv.causal_conv.weight,encoder_stack_5,conv_module,int4,"[256, 1, 16]",4096,64,f16,8704,16384,0.53125,30616080,8192,30624272,512
+710,encoder.encoders.5.encoder.layers.0.conv_module1.depthwise_conv.chunkwise_conv.bias,encoder_stack_5,conv_module,f32,[256],256,0,f32,1024,1024,1.0,30624876,1024,0,0
+711,encoder.encoders.5.encoder.layers.0.conv_module1.depthwise_conv.chunkwise_conv.weight,encoder_stack_5,conv_module,int4,"[256, 1, 31]",7936,64,f16,8704,31744,0.27419354838709675,30626008,8192,30634200,512
+712,encoder.encoders.5.encoder.layers.0.conv_module1.out_proj.bias,encoder_stack_5,conv_module,f32,[256],256,0,f32,1024,1024,1.0,30634784,1024,0,0
+713,encoder.encoders.5.encoder.layers.0.conv_module1.out_proj.weight,encoder_stack_5,conv_module,int4,"[256, 256]",65536,64,f16,34816,262144,0.1328125,30635892,32768,30668660,2048
+714,encoder.encoders.5.encoder.layers.0.conv_module2.in_proj.bias,encoder_stack_5,conv_module,f32,[512],512,0,f32,2048,2048,1.0,30670780,2048,0,0
+715,encoder.encoders.5.encoder.layers.0.conv_module2.in_proj.weight,encoder_stack_5,conv_module,int4,"[512, 256]",131072,64,f16,69632,524288,0.1328125,30672912,65536,30738448,4096
+716,encoder.encoders.5.encoder.layers.0.conv_module2.depthwise_conv.chunkwise_conv_scale,encoder_stack_5,conv_module,int4,"[2, 256, 31]",15872,64,f16,8432,63488,0.1328125,30742652,7936,30750588,496
+717,encoder.encoders.5.encoder.layers.0.conv_module2.depthwise_conv.causal_conv.bias,encoder_stack_5,conv_module,f32,[256],256,0,f32,1024,1024,1.0,30751172,1024,0,0
+718,encoder.encoders.5.encoder.layers.0.conv_module2.depthwise_conv.causal_conv.weight,encoder_stack_5,conv_module,int4,"[256, 1, 16]",4096,64,f16,8704,16384,0.53125,30752300,8192,30760492,512
+719,encoder.encoders.5.encoder.layers.0.conv_module2.depthwise_conv.chunkwise_conv.bias,encoder_stack_5,conv_module,f32,[256],256,0,f32,1024,1024,1.0,30761096,1024,0,0
+720,encoder.encoders.5.encoder.layers.0.conv_module2.depthwise_conv.chunkwise_conv.weight,encoder_stack_5,conv_module,int4,"[256, 1, 31]",7936,64,f16,8704,31744,0.27419354838709675,30762228,8192,30770420,512
+721,encoder.encoders.5.encoder.layers.0.conv_module2.out_proj.bias,encoder_stack_5,conv_module,f32,[256],256,0,f32,1024,1024,1.0,30771004,1024,0,0
+722,encoder.encoders.5.encoder.layers.0.conv_module2.out_proj.weight,encoder_stack_5,conv_module,int4,"[256, 256]",65536,64,f16,34816,262144,0.1328125,30772112,32768,30804880,2048
+723,encoder.encoders.5.encoder.layers.0.norm.log_scale,encoder_stack_5,norm,f32,[],1,0,f32,4,4,1.0,30806984,4,0,0
+724,encoder.encoders.5.encoder.layers.0.norm.bias,encoder_stack_5,norm,f32,[256],256,0,f32,1024,1024,1.0,30807044,1024,0,0
+725,encoder.encoders.5.encoder.layers.1.bypass_scale,encoder_stack_5,bypass,f32,[256],256,0,f32,1024,1024,1.0,30808124,1024,0,0
+726,encoder.encoders.5.encoder.layers.1.bypass.bypass_scale,encoder_stack_5,bypass,f32,[256],256,0,f32,1024,1024,1.0,30809212,1024,0,0
+727,encoder.encoders.5.encoder.layers.1.bypass_mid.bypass_scale,encoder_stack_5,bypass,f32,[256],256,0,f32,1024,1024,1.0,30810304,1024,0,0
+728,encoder.encoders.5.encoder.layers.1.self_attn_weights.in_proj.bias,encoder_stack_5,self_attn_weights,f32,[272],272,0,f32,1088,1088,1.0,30811404,1088,0,0
+729,encoder.encoders.5.encoder.layers.1.self_attn_weights.in_proj.weight,encoder_stack_5,self_attn_weights,int4,"[272, 256]",69632,64,f16,36992,278528,0.1328125,30812580,34816,30847396,2176
+730,encoder.encoders.5.encoder.layers.1.self_attn_weights.linear_pos.weight,encoder_stack_5,self_attn_weights,int4,"[16, 48]",768,64,f16,544,3072,0.17708333333333334,30849664,512,30850176,32
+731,encoder.encoders.5.encoder.layers.1.self_attn1.in_proj.bias,encoder_stack_5,self_attention,f32,[48],48,0,f32,192,192,1.0,30850276,192,0,0
+732,encoder.encoders.5.encoder.layers.1.self_attn1.in_proj.weight,encoder_stack_5,self_attention,int4,"[48, 256]",12288,64,f16,6528,49152,0.1328125,30850548,6144,30856692,384
+733,encoder.encoders.5.encoder.layers.1.self_attn1.out_proj.bias,encoder_stack_5,self_attention,f32,[256],256,0,f32,1024,1024,1.0,30857144,1024,0,0
+734,encoder.encoders.5.encoder.layers.1.self_attn1.out_proj.weight,encoder_stack_5,self_attention,int4,"[256, 48]",12288,64,f16,8704,49152,0.17708333333333334,30858248,8192,30866440,512
+735,encoder.encoders.5.encoder.layers.1.self_attn2.in_proj.bias,encoder_stack_5,self_attention,f32,[48],48,0,f32,192,192,1.0,30867020,192,0,0
+736,encoder.encoders.5.encoder.layers.1.self_attn2.in_proj.weight,encoder_stack_5,self_attention,int4,"[48, 256]",12288,64,f16,6528,49152,0.1328125,30867292,6144,30873436,384
+737,encoder.encoders.5.encoder.layers.1.self_attn2.out_proj.bias,encoder_stack_5,self_attention,f32,[256],256,0,f32,1024,1024,1.0,30873888,1024,0,0
+738,encoder.encoders.5.encoder.layers.1.self_attn2.out_proj.weight,encoder_stack_5,self_attention,int4,"[256, 48]",12288,64,f16,8704,49152,0.17708333333333334,30874992,8192,30883184,512
+739,encoder.encoders.5.encoder.layers.1.feed_forward1.in_proj.bias,encoder_stack_5,feed_forward,f32,[576],576,0,f32,2304,2304,1.0,30883768,2304,0,0
+740,encoder.encoders.5.encoder.layers.1.feed_forward1.in_proj.weight,encoder_stack_5,feed_forward,int4,"[576, 256]",147456,64,f16,78336,589824,0.1328125,30886156,73728,30959884,4608
+741,encoder.encoders.5.encoder.layers.1.feed_forward1.out_proj.bias,encoder_stack_5,feed_forward,f32,[256],256,0,f32,1024,1024,1.0,30964564,1024,0,0
+742,encoder.encoders.5.encoder.layers.1.feed_forward1.out_proj.weight,encoder_stack_5,feed_forward,int4,"[256, 576]",147456,64,f16,78336,589824,0.1328125,30965672,73728,31039400,4608
+743,encoder.encoders.5.encoder.layers.1.feed_forward2.in_proj.bias,encoder_stack_5,feed_forward,f32,[768],768,0,f32,3072,3072,1.0,31044080,3072,0,0
+744,encoder.encoders.5.encoder.layers.1.feed_forward2.in_proj.weight,encoder_stack_5,feed_forward,int4,"[768, 256]",196608,64,f16,104448,786432,0.1328125,31047236,98304,31145540,6144
+745,encoder.encoders.5.encoder.layers.1.feed_forward2.out_proj.bias,encoder_stack_5,feed_forward,f32,[256],256,0,f32,1024,1024,1.0,31151756,1024,0,0
+746,encoder.encoders.5.encoder.layers.1.feed_forward2.out_proj.weight,encoder_stack_5,feed_forward,int4,"[256, 768]",196608,64,f16,104448,786432,0.1328125,31152864,98304,31251168,6144
+747,encoder.encoders.5.encoder.layers.1.feed_forward3.in_proj.bias,encoder_stack_5,feed_forward,f32,[960],960,0,f32,3840,3840,1.0,31257384,3840,0,0
+748,encoder.encoders.5.encoder.layers.1.feed_forward3.in_proj.weight,encoder_stack_5,feed_forward,int4,"[960, 256]",245760,64,f16,130560,983040,0.1328125,31261308,122880,31384188,7680
+749,encoder.encoders.5.encoder.layers.1.feed_forward3.out_proj.bias,encoder_stack_5,feed_forward,f32,[256],256,0,f32,1024,1024,1.0,31391940,1024,0,0
+750,encoder.encoders.5.encoder.layers.1.feed_forward3.out_proj.weight,encoder_stack_5,feed_forward,int4,"[256, 960]",245760,64,f16,130560,983040,0.1328125,31393048,122880,31515928,7680
+751,encoder.encoders.5.encoder.layers.1.nonlin_attention.in_proj.bias,encoder_stack_5,nonlin_attention,f32,[576],576,0,f32,2304,2304,1.0,31523684,2304,0,0
+752,encoder.encoders.5.encoder.layers.1.nonlin_attention.in_proj.weight,encoder_stack_5,nonlin_attention,int4,"[576, 256]",147456,64,f16,78336,589824,0.1328125,31526076,73728,31599804,4608
+753,encoder.encoders.5.encoder.layers.1.nonlin_attention.out_proj.bias,encoder_stack_5,nonlin_attention,f32,[256],256,0,f32,1024,1024,1.0,31604488,1024,0,0
+754,encoder.encoders.5.encoder.layers.1.nonlin_attention.out_proj.weight,encoder_stack_5,nonlin_attention,int4,"[256, 192]",49152,64,f16,26112,196608,0.1328125,31605600,24576,31630176,1536
+755,encoder.encoders.5.encoder.layers.1.conv_module1.in_proj.bias,encoder_stack_5,conv_module,f32,[512],512,0,f32,2048,2048,1.0,31631784,2048,0,0
+756,encoder.encoders.5.encoder.layers.1.conv_module1.in_proj.weight,encoder_stack_5,conv_module,int4,"[512, 256]",131072,64,f16,69632,524288,0.1328125,31633916,65536,31699452,4096
+757,encoder.encoders.5.encoder.layers.1.conv_module1.depthwise_conv.chunkwise_conv_scale,encoder_stack_5,conv_module,int4,"[2, 256, 31]",15872,64,f16,8432,63488,0.1328125,31703656,7936,31711592,496
+758,encoder.encoders.5.encoder.layers.1.conv_module1.depthwise_conv.causal_conv.bias,encoder_stack_5,conv_module,f32,[256],256,0,f32,1024,1024,1.0,31712176,1024,0,0
+759,encoder.encoders.5.encoder.layers.1.conv_module1.depthwise_conv.causal_conv.weight,encoder_stack_5,conv_module,int4,"[256, 1, 16]",4096,64,f16,8704,16384,0.53125,31713304,8192,31721496,512
+760,encoder.encoders.5.encoder.layers.1.conv_module1.depthwise_conv.chunkwise_conv.bias,encoder_stack_5,conv_module,f32,[256],256,0,f32,1024,1024,1.0,31722100,1024,0,0
+761,encoder.encoders.5.encoder.layers.1.conv_module1.depthwise_conv.chunkwise_conv.weight,encoder_stack_5,conv_module,int4,"[256, 1, 31]",7936,64,f16,8704,31744,0.27419354838709675,31723232,8192,31731424,512
+762,encoder.encoders.5.encoder.layers.1.conv_module1.out_proj.bias,encoder_stack_5,conv_module,f32,[256],256,0,f32,1024,1024,1.0,31732008,1024,0,0
+763,encoder.encoders.5.encoder.layers.1.conv_module1.out_proj.weight,encoder_stack_5,conv_module,int4,"[256, 256]",65536,64,f16,34816,262144,0.1328125,31733116,32768,31765884,2048
+764,encoder.encoders.5.encoder.layers.1.conv_module2.in_proj.bias,encoder_stack_5,conv_module,f32,[512],512,0,f32,2048,2048,1.0,31768004,2048,0,0
+765,encoder.encoders.5.encoder.layers.1.conv_module2.in_proj.weight,encoder_stack_5,conv_module,int4,"[512, 256]",131072,64,f16,69632,524288,0.1328125,31770136,65536,31835672,4096
+766,encoder.encoders.5.encoder.layers.1.conv_module2.depthwise_conv.chunkwise_conv_scale,encoder_stack_5,conv_module,int4,"[2, 256, 31]",15872,64,f16,8432,63488,0.1328125,31839876,7936,31847812,496
+767,encoder.encoders.5.encoder.layers.1.conv_module2.depthwise_conv.causal_conv.bias,encoder_stack_5,conv_module,f32,[256],256,0,f32,1024,1024,1.0,31848396,1024,0,0
+768,encoder.encoders.5.encoder.layers.1.conv_module2.depthwise_conv.causal_conv.weight,encoder_stack_5,conv_module,int4,"[256, 1, 16]",4096,64,f16,8704,16384,0.53125,31849524,8192,31857716,512
+769,encoder.encoders.5.encoder.layers.1.conv_module2.depthwise_conv.chunkwise_conv.bias,encoder_stack_5,conv_module,f32,[256],256,0,f32,1024,1024,1.0,31858320,1024,0,0
+770,encoder.encoders.5.encoder.layers.1.conv_module2.depthwise_conv.chunkwise_conv.weight,encoder_stack_5,conv_module,int4,"[256, 1, 31]",7936,64,f16,8704,31744,0.27419354838709675,31859452,8192,31867644,512
+771,encoder.encoders.5.encoder.layers.1.conv_module2.out_proj.bias,encoder_stack_5,conv_module,f32,[256],256,0,f32,1024,1024,1.0,31868228,1024,0,0
+772,encoder.encoders.5.encoder.layers.1.conv_module2.out_proj.weight,encoder_stack_5,conv_module,int4,"[256, 256]",65536,64,f16,34816,262144,0.1328125,31869336,32768,31902104,2048
+773,encoder.encoders.5.encoder.layers.1.norm.log_scale,encoder_stack_5,norm,f32,[],1,0,f32,4,4,1.0,31904208,4,0,0
+774,encoder.encoders.5.encoder.layers.1.norm.bias,encoder_stack_5,norm,f32,[256],256,0,f32,1024,1024,1.0,31904268,1024,0,0
+775,encoder.encoders.5.out_combiner.bypass_scale,encoder_stack_5,bypass,f32,[256],256,0,f32,1024,1024,1.0,31905344,1024,0,0
+776,encoder.downsample_output.bias,encoder_other,other,f32,[2],2,0,f32,8,8,1.0,31906408,8,0,0
+777,decoder.embedding.weight,decoder,embedding,int8,"[3104, 512]",1589248,512,f32,1601664,6356992,0.251953125,31906460,1589248,33495708,12416
+778,decoder.conv.weight,decoder,other,int8,"[512, 4, 2]",4096,8,f32,6144,16384,0.375,33508168,4096,33512264,2048
+779,decoder.lstm.weight_ih_l0,decoder,lstm,int8,"[2048, 512]",1048576,512,f32,1056768,4194304,0.251953125,33514356,1048576,34562932,8192
+780,decoder.lstm.weight_hh_l0,decoder,lstm,int8,"[2048, 512]",1048576,512,f32,1056768,4194304,0.251953125,34571168,1048576,35619744,8192
+781,decoder.lstm.bias_ih_l0,decoder,lstm,f32,[2048],2048,0,f32,8192,8192,1.0,35627968,8192,0,0
+782,decoder.lstm.bias_hh_l0,decoder,lstm,f32,[2048],2048,0,f32,8192,8192,1.0,35636192,8192,0,0
+783,decoder.lstm_proj.weight,decoder,lstm,int8,"[512, 512]",262144,512,f32,264192,1048576,0.251953125,35644428,262144,35906572,2048
+784,decoder.lstm_gate_m.g,decoder,lstm,f32,[],1,0,f32,4,4,1.0,35908648,4,0,0
+785,joiner.encoder_proj.bias,joiner,joiner_projection,f32,[512],512,0,f32,2048,2048,1.0,35908684,2048,0,0
+786,joiner.encoder_proj.weight,joiner,joiner_projection,int8,"[512, 512]",262144,512,f32,264192,1048576,0.251953125,35910776,262144,36172920,2048
+787,joiner.decoder_proj.bias,joiner,joiner_projection,f32,[512],512,0,f32,2048,2048,1.0,36175000,2048,0,0
+788,joiner.decoder_proj.weight,joiner,joiner_projection,int8,"[512, 512]",262144,512,f32,264192,1048576,0.251953125,36177092,262144,36439236,2048
+789,joiner.output_linear.bias,joiner,output_projection,f32,[3104],3104,0,f32,12416,12416,1.0,36441320,12416,0,0
+790,joiner.output_linear.weight,joiner,output_projection,int8,"[3104, 512]",1589248,512,f32,1601664,6356992,0.251953125,36453784,1589248,38043032,12416
+791,joiner.duration_linear.bias,joiner,duration_head,f32,[5],5,0,f32,20,20,1.0,38055484,20,0,0
+792,joiner.duration_linear.weight,joiner,duration_head,int8,"[5, 512]",2560,512,f32,2580,10240,0.251953125,38055552,2560,38058112,20
+793,lang_embed.weight,lang_embed,other,int4,"[16, 192]",3072,64,f16,1632,12288,0.1328125,38058168,1536,38059704,96
+794,eou_head.pos,eou_head,other,f32,"[50, 192]",9600,0,f32,38400,38400,1.0,38059824,38400,0,0
+795,eou_head.e.0.weight,eou_head,other,int4,"[192, 512]",98304,64,f16,52224,393216,0.1328125,38098264,49152,38147416,3072
+796,eou_head.e.0.bias,eou_head,other,f32,[192],192,0,f32,768,768,1.0,38150516,768,0,0
+797,eou_head.att.weight,eou_head,other,int4,"[1, 192]",192,64,f16,102,768,0.1328125,38151324,96,38151420,6
+798,eou_head.att.bias,eou_head,other,f32,[1],1,0,f32,4,4,1.0,38151452,4,0,0
+799,eou_head.d.0.weight,eou_head,other,int4,"[96, 512]",49152,64,f16,26112,196608,0.1328125,38151496,24576,38176072,1536
+800,eou_head.d.0.bias,eou_head,other,f32,[96],96,0,f32,384,384,1.0,38177636,384,0,0
+801,eou_head.out.0.weight,eou_head,other,int4,"[192, 480]",92160,64,f16,52224,368640,0.14166666666666666,38178060,49152,38227212,3072
+802,eou_head.out.0.bias,eou_head,other,f32,[192],192,0,f32,768,768,1.0,38230312,768,0,0
+803,eou_head.out.2.weight,eou_head,other,int4,"[1, 192]",192,64,f16,102,768,0.1328125,38231120,96,38231216,6
+804,eou_head.out.2.bias,eou_head,other,f32,[1],1,0,f32,4,4,1.0,38231252,4,0,0

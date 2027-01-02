@@ -1,0 +1,68 @@
+namespace tiny
+
+pub fn shutdown_child(move child: Option<std.sys.IoChild>) needs { std.sys.Process } {
+    match move child {
+        .Some(c) => {
+            let cancel = simple_json("cancel", 0u64)
+            cancel.push("\n")
+            let shutdown = simple_json("shutdown", 0u64)
+            shutdown.push("\n")
+            cancel.push(shutdown)
+            let wrote = try { c.write_all(cancel)?; true } catch { std.sys.IoError { .. } => false }
+            if wrote {
+                let _ = try { c.close()?; true } catch { std.sys.IoError { .. } => false }
+            } else {
+                c.abort()
+            }
+        }
+        .None => ()
+    }
+}
+
+pub fn main() -> u8 {
+    let cli = provide { std.sys.SystemEnv } {
+        match std.sys.Env.arg(0u64) {
+            .Some(a) => a == "transcribe" || a == "--help" || a == "help",
+            .None => false,
+        }
+    }
+    if cli {
+        provide { std.sys.SystemEnv, std.sys.SystemStdio, std.sys.SystemProcess, std.sys.SystemFs } {
+            cli_main()
+        }
+    } else {
+        provide { ui.WindowHost, std.sys.SystemProcess, std.sys.SystemEnv, std.sys.SystemFs } {
+            let child: Option<std.sys.IoChild> = .None
+            let r = ui.app.Runner.open<Win, Msg>()
+            defer r.close()
+            let s = load_settings()
+            while r.next(mut s,
+                { state, mut sh => {
+                    sh.window_with(.Main, "Tiny", ui.app.WindowSpec {
+                        kind: .Standard { initial_size: ui.Size.new(760.0, 720.0) },
+                        theme: theme_kind(state),
+                    })
+                    sh.on_close(.WindowClose)
+                    if state.overlay_open {
+                        sh.window_with(.Hud, "Tiny Live", ui.app.WindowSpec {
+                            kind: .Standard {
+                                initial_size: ui.Size.new(540.0, 150.0),
+                                initial_origin: .Some(ui.app.Point.new(24.0, 24.0)),
+                                visible: true,
+                            },
+                            theme: theme_kind(state),
+                        })
+                        sh.on_close(.ToggleOverlay)
+                    }
+                    sh.on_quit(.WindowClose) } },
+                { win, state, mut v => {
+                    if win is .Main { draw(state, mut v) } else { draw_overlay(state, mut v) }
+                } },
+                |mut state, move m, mut cmds| { on(mut state, move m, mut cmds, mut child) }) {
+                apply_clipboard_requests(mut s, r.window_handle(.Main))
+            }
+            shutdown_child(move child)
+            0u8
+        }
+    }
+}

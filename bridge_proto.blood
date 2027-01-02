@@ -1,0 +1,151 @@
+namespace tiny
+
+@derive(std.Json)
+pub struct LoadCmd {
+    pub type: str = "load"
+    pub model: str = ""
+    pub vad: str = ""
+    pub para: str = ""
+    pub model_sha256: str = ""
+    pub vad_sha256: str = ""
+    pub para_sha256: str = ""
+    pub threads: u64 = 0u64
+    pub vad_on: f32 = 0.08
+    pub vad_off: f32 = 0.04
+    pub vad_dynamic: bool = false
+}
+
+@derive(std.Json)
+pub struct FileCmd {
+    pub type: str = "file"
+    pub request: u64
+    pub path: str = ""
+    pub lang: str = "ru"
+    pub beam: u64 = 4u64
+    pub hotwords: Vec<str> = []
+    pub context_score: f32 = 3.0
+    pub include_confidence: bool = false
+}
+
+@derive(std.Json)
+pub struct LiveCmd {
+    pub type: str = "live_start"
+    pub request: u64
+    pub device: str = "default"
+    pub lang: str = "ru"
+    pub beam: u64 = 4u64
+    pub hotwords: Vec<str> = []
+    pub context_score: f32 = 3.0
+    pub low_cpu: bool = false
+    pub include_confidence: bool = false
+    pub silence_stop_ms: u64 = 0u64
+    pub vad_on: f32 = 0.08
+    pub vad_off: f32 = 0.04
+}
+
+@derive(std.Json)
+pub struct SimpleCmd {
+    pub type: str
+    pub request: u64 = 0u64
+}
+
+@derive(std.Json)
+pub struct WordJ {
+    pub text: str = ""
+    pub start: f64 = 0.0
+    pub end: f64 = 0.0
+    pub join: bool = false
+    pub token_logp: Option<f64> = .None
+}
+
+@derive(std.Json)
+pub struct EventJ {
+    pub type: str = ""
+    pub request: u64 = 0u64
+    pub bridge: str = ""
+    pub tinyasr: u64 = 0u64
+    pub protocol: u64 = 0u64
+    pub languages: Vec<str> = []
+    pub model_sha256: str = ""
+    pub vad_sha256: str = ""
+    pub para_sha256: str = ""
+    pub threads: u64 = 0u64
+    pub devices: Vec<DeviceJ> = []
+    pub mode: str = ""
+    pub device: str = ""
+    pub simulated_input: bool = false
+    pub sample_rate: u64 = 0u64
+    pub channels: u64 = 0u64
+    pub at: f64 = 0.0
+    pub rms: f64 = 0.0
+    pub peak: f64 = 0.0
+    pub dropped: u64 = 0u64
+    pub p: f64 = 0.0
+    pub open: Vec<WordJ> = []
+    pub tail: Vec<WordJ> = []
+    pub words: Vec<WordJ> = []
+    pub done: f64 = 0.0
+    pub total: f64 = 0.0
+    pub stage: str = ""
+    pub audio: f64 = 0.0
+    pub elapsed: f64 = 0.0
+    pub realtime_factor: f64 = 0.0
+    pub cancelled: bool = false
+    pub stop_reason: str = ""
+    pub message: str = ""
+}
+
+@derive(std.Json)
+pub struct AgentRecordJ {
+    pub type: str = "agent_send"
+    pub id: u64 = 0u64
+    pub lang: str = "ru"
+    pub edited: bool = false
+    pub bytes: u64 = 0u64
+    pub words: u64 = 0u64
+    pub text: str = ""
+}
+
+@derive(std.Json)
+pub struct DeviceJ {
+    pub id: str = ""
+    pub name: str = ""
+    pub is_default: bool = false
+    pub sample_rate: u64 = 0u64
+    pub channels: u64 = 0u64
+}
+
+pub fn parse_event(line: str) -> Option<EventJ> {
+    try { .Some(std.json.decode<EventJ>(line)?) } catch { std.json.Bad { .. } => .None }
+}
+
+pub fn load_json(model: str, vad: str, para: str, threads: u64) -> str {
+    load_json_vad(model, vad, para, threads, 0.08, 0.04, false)
+}
+
+priv fn load_json_vad(model: str, vad: str, para: str, threads: u64, vad_on: f32, vad_off: f32, vad_dynamic: bool) -> str {
+    std.json.encode(LoadCmd {
+        model: model.clone(),
+        vad: vad.clone(),
+        para: para.clone(),
+        model_sha256: "78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69",
+        vad_sha256: "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+        para_sha256: "0a1d94dd4580a67ba3a38946ff66681e2640bf02e411604410a12b6103896ac9",
+        threads,
+        vad_on,
+        vad_off,
+        vad_dynamic,
+    })
+}
+
+pub fn file_json(request: u64, path: str, lang: str, beam: u64, hotwords: Vec<str>, include_confidence: bool) -> str {
+    std.json.encode(FileCmd { request, path: path.clone(), lang: lang.clone(), beam, hotwords: hotwords.clone(), include_confidence })
+}
+
+priv fn live_json(request: u64, device: str, lang: str, beam: u64, hotwords: Vec<str>, low_cpu: bool, include_confidence: bool, silence_stop_ms: u64, vad_on: f32, vad_off: f32) -> str {
+    std.json.encode(LiveCmd { request, device: device.clone(), lang: lang.clone(), beam, hotwords: hotwords.clone(), low_cpu, include_confidence, silence_stop_ms, vad_on, vad_off })
+}
+
+pub fn simple_json(kind: str, request: u64) -> str {
+    std.json.encode(SimpleCmd { type: kind.clone(), request })
+}

@@ -1,0 +1,12 @@
+{
+  "out": "/tmp/msw-teacher-traces-distinct50-train80/beam1/train80",
+  "rows_requested": 4000,
+  "rows": 4000,
+  "errors": 0,
+  "per_label": 80,
+  "beam": 1,
+  "wall_seconds": 327.15334129333496,
+  "model_sha256": "78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69",
+  "production_path_changed": false,
+  "index": "/tmp/msw-teacher-traces-distinct50-train80/beam1/train80/index.jsonl"
+}

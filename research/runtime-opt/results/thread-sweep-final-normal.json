@@ -1,0 +1,73 @@
+{
+  "generated_by": "research/runtime-opt/scripts/thread_sweep.py",
+  "audio": "/home/ubuntu/repos/Tiny/fixtures/piper-ru-paragraphs.flac",
+  "audio_sha256": "35afef2ab583b66044c4cd2f0ed3289a9785bc2cc67fd3b12cefdc1ecfa7bd7d",
+  "host": {
+    "cpus": 8,
+    "platform": "linux",
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "avx2": true,
+    "fma": true,
+    "avx512": false,
+    "vnni": false
+  },
+  "reps": 1,
+  "thread_rows": [
+    {
+      "threads": 4,
+      "rows": [
+        {
+          "rep": 1,
+          "wall_s": 0.6393625736236572,
+          "audio_s": 30.582,
+          "rtf": 47.866264,
+          "engine_elapsed_s": 0.6389051,
+          "cpu_s": 1.5,
+          "rss_end_kib": 83572,
+          "output_sha256": "4b119024ed73ff986f9d5f13c96bf4ac400329b7300ab9d5e8dcae7ccdd99907",
+          "word_count": 63
+        }
+      ],
+      "peak_rss_kib": 88760,
+      "max_threads": 6,
+      "idle_cpu_s_over_2s": 0.0,
+      "wall_s_summary": {
+        "n": 1,
+        "mean": 0.6393625736236572,
+        "p50": 0.6393625736236572,
+        "p95": 0.6393625736236572,
+        "min": 0.6393625736236572,
+        "max": 0.6393625736236572
+      },
+      "cpu_s_summary": {
+        "n": 1,
+        "mean": 1.5,
+        "p50": 1.5,
+        "p95": 1.5,
+        "min": 1.5,
+        "max": 1.5
+      },
+      "rtf_summary": {
+        "n": 1,
+        "mean": 47.866264,
+        "p50": 47.866264,
+        "p95": 47.866264,
+        "min": 47.866264,
+        "max": 47.866264
+      },
+      "distinct_output_hashes": [
+        "4b119024ed73ff986f9d5f13c96bf4ac400329b7300ab9d5e8dcae7ccdd99907"
+      ],
+      "stderr_tail": "",
+      "vs_threads4": {
+        "cpu_s_mean_ratio": 1.0,
+        "wall_p95_ratio": 1.0
+      }
+    }
+  ],
+  "all_output_hashes_equal": true,
+  "output_hashes": [
+    "4b119024ed73ff986f9d5f13c96bf4ac400329b7300ab9d5e8dcae7ccdd99907"
+  ],
+  "note": "same audio and process-level CPU ticks; output hash equality is necessary but not sufficient for full WER equality"
+}

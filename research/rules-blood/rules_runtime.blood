@@ -1,0 +1,1407 @@
+namespace tiny_rules
+
+@derive(std.Json)
+pub struct RuleLabelJ {
+    pub id: str = ""
+    pub text: str = ""
+    pub phonemes: Vec<str> = []
+}
+
+@derive(std.Json)
+pub struct RuleTemplateJ {
+    pub label: str = ""
+    pub source: str = ""
+    pub sources: Vec<str> = []
+    pub frames: Vec<Vec<f64>> = []
+    pub variance: Vec<Vec<f64>> = []
+}
+
+@derive(std.Json, Copy)
+pub struct RuleRejectJ {
+    pub max_distance: f64 = 1000000000.0
+    pub min_margin: f64 = 0.0
+}
+
+@derive(std.Json)
+pub struct RuleTreeNodeJ {
+    pub feature: u64 = 0u64
+    pub threshold: f64 = 0.0
+    pub left: u64 = 0u64
+    pub right: u64 = 0u64
+    pub label: str = ""
+}
+
+@derive(std.Json)
+pub struct RuleSegmentalUnitJ {
+    pub frames: Vec<Vec<f64>> = []
+    pub duration_mean: f64 = 1.0
+    pub duration_std: f64 = 1.0
+}
+
+@derive(std.Json)
+pub struct RulesArtifactJ {
+    pub format: str = ""
+    pub mode: str = "dtw"
+    pub license: str = ""
+    pub attribution: str = ""
+    pub frontend: str = ""
+    pub feature_weights: Vec<f64> = []
+    pub feature_weighting: str = "legacy-repeated"
+    pub dtw_band: u64 = 0u64
+    pub speech_cascade_prefix_dims: u64 = 0u64
+    pub speech_cascade_full_topk: u64 = 0u64
+    pub speech_gate_max_distance: f64 = 1.0e100
+    pub speech_gate_min_margin: f64 = 0.0
+    pub tempo_cascade_threshold: f64 = 0.0
+    pub stable_repeat_margin: f64 = 0.0
+    pub stable_single_margin: f64 = 0.0
+    pub stable_min_completion: f64 = 0.0
+    pub stable_max_distance: f64 = 0.0
+    pub max_duration_ratio: f64 = 1000.0
+    pub min_duration_ratio: f64 = 0.0
+    pub duration_compensation_min_ratio: f64 = 0.0
+    pub duration_compensation_margin: f64 = 1.0e100
+    pub duration_compensation_distance: f64 = -1.0e100
+    pub stable_partial_enabled: bool = true
+    pub context_pre_silence_ms: u64 = 0u64
+    pub context_short_speech_max_distance: f64 = 1.0e100
+    pub context_long_speech_max_distance: f64 = 1.0e100
+    pub context_min_speech_margin: f64 = 0.0
+    pub partial_interval_ms: u64 = 80u64
+    pub partial_speech_only: bool = false
+    pub partial_max_distance: f64 = 3.664392950465579
+    pub partial_min_margin: f64 = 0.06
+    pub frontend_trim_rel: f64 = 0.08
+    pub frontend_trim_pad_frames: u64 = 3u64
+    pub frontend_average_frames: u64 = 1u64
+    pub frontend_delta: bool = true
+    pub frontend_energy_zcr: bool = false
+    pub frontend_backward_delta: bool = false
+    pub frontend_normalization: str = "uv"
+    pub frontend_ema_alpha: f64 = 0.05
+    pub frontend_train_mean: Vec<f64> = []
+    pub frontend_train_scales: Vec<f64> = []
+    pub speech_variance_floor: f64 = 0.3
+    pub teacher_variance_floor: f64 = 0.7
+    pub hybrid_teacher_weight: f64 = 0.0
+    pub teacher_trim_rel: f64 = 0.02
+    pub teacher_trim_pad_frames: u64 = 6u64
+    pub teacher_average_frames: u64 = 1u64
+    pub teacher_delta: bool = false
+    pub teacher_energy_zcr: bool = true
+    pub teacher_dtw_band: u64 = 0u64
+    pub hybrid_fixed_normalization: bool = false
+    pub hybrid_fixed_speech_mean: f64 = 4.861054610298964
+    pub hybrid_fixed_speech_scale: f64 = 0.7224973599033726
+    pub hybrid_fixed_teacher_mean: f64 = 3.9547931837062658
+    pub hybrid_fixed_teacher_scale: f64 = 0.5831499603379584
+    pub hybrid_teacher_topk: u64 = 0u64
+    pub hybrid_teacher_fill_z: f64 = 3.0
+    pub segmental_units: Vec<RuleSegmentalUnitJ> = []
+    pub segmental_lexicon: Vec<Vec<u64>> = []
+    pub continuous_units: Vec<RuleSegmentalUnitJ> = []
+    pub continuous_lexicon: Vec<Vec<u64>> = []
+    pub segmental_duration_weight: f64 = 0.3
+    pub segmental_duration_deviation: f64 = 2.0
+    pub accept_feature_mean: Vec<f64> = []
+    pub accept_feature_scale: Vec<f64> = []
+    pub accept_linear_coef: Vec<f64> = []
+    pub accept_linear_intercept: f64 = 0.0
+    pub accept_linear_threshold_logit: f64 = 0.0
+    pub stable_accept_feature_mean: Vec<f64> = []
+    pub stable_accept_feature_scale: Vec<f64> = []
+    pub stable_accept_linear_coef: Vec<f64> = []
+    pub stable_accept_linear_intercept: f64 = 0.0
+    pub stable_accept_linear_threshold_logit: f64 = 0.0
+    pub context_activity_window_ms: u64 = 4000u64
+    pub context_activity_max: f64 = 1.0
+    pub stable_endpoint_silence_chunks: u64 = 3u64
+    pub gaussian_context_radius: u64 = 0u64
+    pub gaussian_mixtures: u64 = 0u64
+    pub gaussian_dims: u64 = 0u64
+    pub gaussian_class_names: Vec<str> = []
+    pub gaussian_payload_encoding: str = ""
+    pub gaussian_payload_layout: str = ""
+    pub gaussian_payload_scale: f64 = 1000.0
+    pub gaussian_payload: str = ""
+    pub gaussian_lexicon: Vec<Vec<u64>> = []
+    pub labels: Vec<RuleLabelJ> = []
+    pub templates: Vec<RuleTemplateJ> = []
+    pub teacher_templates: Vec<RuleTemplateJ> = []
+    pub tree_nodes: Vec<RuleTreeNodeJ> = []
+    pub reject: RuleRejectJ
+}
+
+pub struct RuleMatch {
+    pub label: str = ""
+    pub text: str = ""
+    pub distance: f64 = 0.0
+    pub margin: f64 = 0.0
+    pub template_frames: u64 = 0u64
+    pub accepted: bool = false
+    pub rejected: bool = false
+    pub speech_distance: f64 = 0.0
+    pub speech_margin: f64 = 0.0
+    pub speech_label: str = ""
+    pub teacher_label: str = ""
+    pub teacher_distance: f64 = 0.0
+    pub teacher_margin: f64 = 0.0
+    pub teacher_agree: bool = false
+    pub input_frames: u64 = 0u64
+    pub segmental_score: f64 = 1.0e100
+    pub continuous_score: f64 = 1.0e100
+    pub onset_ratio: f64 = 0.0
+    pub offset_ratio: f64 = 0.0
+    pub onset_slope: f64 = 0.0
+    pub offset_slope: f64 = 0.0
+    pub segmental_frames: u64 = 0u64
+}
+
+pub fn parse_rules_artifact(data: [u8]) -> Option<RulesArtifactJ> {
+    let text = std.text.from_utf8_lossy(data)
+    try { .Some(std.json.decode<RulesArtifactJ>(text)?) } catch { std.json.Bad { .. } => .None }
+}
+
+fn base64_value(c: u8) -> u64 {
+    if c >= 65u8 && c <= 90u8 { return (c - 65u8).to_u64() }
+    if c >= 97u8 && c <= 122u8 { return (c - 97u8).to_u64() + 26u64 }
+    if c >= 48u8 && c <= 57u8 { return (c - 48u8).to_u64() + 52u64 }
+    if c == 43u8 { return 62u64 }
+    if c == 47u8 { return 63u64 }
+    0u64
+}
+
+fn base64_decode(text: str) -> Vec<u8> {
+    let src = std.bytes.of_str(text).view_of()
+    let out: Vec<u8> = []
+    let i = 0u64
+    while i + 3u64 < src.len() {
+        let v0 = base64_value(src[i])
+        let v1 = base64_value(src[i + 1u64])
+        let v2 = base64_value(src[i + 2u64])
+        let v3 = base64_value(src[i + 3u64])
+        out.push((((v0 << 2u64) | (v1 >> 4u64)) & 255u64).to_u8())
+        if src[i + 2u64] != 61u8 {
+            out.push((((v1 << 4u64) | (v2 >> 2u64)) & 255u64).to_u8())
+        }
+        if src[i + 3u64] != 61u8 {
+            out.push((((v2 << 6u64) | v3) & 255u64).to_u8())
+        }
+        i += 4u64
+    }
+    move out
+}
+
+pub struct GaussianModel {
+    pub classes: u64 = 0u64
+    pub mixtures: u64 = 0u64
+    pub dims: u64 = 0u64
+    pub linear_coeffs: Vec<f64> = []
+    pub quadratic_coeffs: Vec<f64> = []
+    pub constants: Vec<f64> = []
+}
+
+fn signed_i16le(data: Vec<u8>, at: u64) -> f64 {
+    if at + 1u64 >= data.len() { return 0.0 }
+    let v = data[at].to_u64() + data[at + 1u64].to_u64() * 256u64
+    if v >= 32768u64 { v.to_f64() - 65536.0 } else { v.to_f64() }
+}
+
+pub fn gaussian_model_from_rules(rules: RulesArtifactJ) -> Option<GaussianModel> {
+    if rules.gaussian_payload_encoding != "base64-int16le-v1" { return .None }
+    let k = rules.gaussian_class_names.len()
+    let mix = rules.gaussian_mixtures
+    let dims = rules.gaussian_dims
+    if k == 0u64 || mix == 0u64 || dims == 0u64 { return .None }
+    let n = k * mix * dims
+    let nw = k * mix
+    let packed = base64_decode(rules.gaussian_payload)
+    if packed.len() < (n + n + nw) * 2u64 { return .None }
+    let scale = rules.gaussian_payload_scale
+    let linear_coeffs: Vec<f64> = []
+    let quadratic_coeffs: Vec<f64> = []
+    let constants: Vec<f64> = []
+    for km in 0u64..nw {
+        let base = km * dims
+        let constant = 0.0
+        for d in 0u64..dims {
+            let i = base + d
+            let mean = signed_i16le(packed, i * 2u64) / scale
+            let variance = signed_i16le(packed, (n + i) * 2u64) / scale
+            linear_coeffs.push(-mean / variance)
+            quadratic_coeffs.push(1.0 / variance)
+            constant += 0.5 * (mean * mean / variance + ln_approx(variance))
+        }
+        let log_weight = signed_i16le(packed, (n + n + km) * 2u64) / scale
+        constants.push(constant - log_weight)
+    }
+    .Some(GaussianModel { classes: k, mixtures: mix, dims: dims, linear_coeffs: move linear_coeffs, quadratic_coeffs: move quadratic_coeffs, constants: move constants })
+}
+
+fn gaussian_base_vector(f: FrontendFrame) -> Vec<f64> {
+    let out: Vec<f64> = []
+    for i in 0u64..f.cepstrum.len() {
+        let weight = if i < 5u64 { 1.0 } else if i < 13u64 { 0.55 } else { 1.0 }
+        out.push(f.cepstrum[i] * weight)
+    }
+    move out
+}
+
+fn gaussian_context_vectors(frames: Vec<FrontendFrame>, radius: u64) -> Vec<Vec<f64>> {
+    let base: Vec<Vec<f64>> = []
+    for f in frames { base.push(gaussian_base_vector(f)) }
+    let out: Vec<Vec<f64>> = []
+    for i in 0u64..base.len() {
+        let row: Vec<f64> = []
+        for offset in 0u64..(radius * 2u64 + 1u64) {
+            let j0 = if i + offset < radius { 0u64 } else { i + offset - radius }
+            let j = if j0 >= base.len() { base.len() - 1u64 } else { j0 }
+            for x in base[j] { row.push(x) }
+        }
+        out.push(move row)
+    }
+    move out
+}
+
+pub fn gaussian_frame_costs(vectors: Vec<Vec<f64>>, model: GaussianModel) -> Vec<Vec<f64>> {
+    let rows: Vec<Vec<f64>> = []
+    for z in vectors {
+        let row: Vec<f64> = []
+        for k in 0u64..model.classes {
+            let best = 1.0e100
+            for q in 0u64..model.mixtures {
+                let base = (k * model.mixtures + q) * model.dims
+                let cost = 0.0
+                for d in 0u64..model.dims {
+                    let x = z[d]
+                    cost += x * model.linear_coeffs[base + d] + 0.5 * x * x * model.quadratic_coeffs[base + d]
+                }
+                let wi = (k * model.mixtures + q)
+                let total = cost + model.constants[wi]
+                if total < best { best = total }
+            }
+            row.push(best)
+        }
+        rows.push(move row)
+    }
+    move rows
+}
+
+fn gaussian_class_cost(z: Vec<f64>, model: GaussianModel, k: u64) -> f64 {
+    let best = 1.0e100
+    for q in 0u64..model.mixtures {
+        let base = (k * model.mixtures + q) * model.dims
+        let cost = 0.0
+        for d in 0u64..model.dims {
+            let x = z[d]
+            cost += x * model.linear_coeffs[base + d] + 0.5 * x * x * model.quadratic_coeffs[base + d]
+        }
+        let wi = k * model.mixtures + q
+        let total = cost + model.constants[wi]
+        if total < best { best = total }
+    }
+    best
+}
+
+struct GaussianBeamLexicon {
+    state_classes: Vec<u64> = []
+    starts: Vec<u64> = []
+    lengths: Vec<u64> = []
+    ends: Vec<u64> = []
+    owners: Vec<u64> = []
+}
+
+fn gaussian_beam_lexicon(rules: RulesArtifactJ) -> GaussianBeamLexicon {
+    let out = GaussianBeamLexicon {}
+    for wi in 0u64..rules.gaussian_lexicon.len() {
+        let seq = rules.gaussian_lexicon[wi]
+        out.starts.push(out.state_classes.len())
+        out.lengths.push(seq.len())
+        out.ends.push(out.state_classes.len() + seq.len() - 1u64)
+        for cls in seq {
+            out.state_classes.push(cls)
+            out.owners.push(wi)
+        }
+    }
+    move out
+}
+
+fn gaussian_prune_beam(mut cur: Vec<f64>, width: u64) {
+    let ranked: Vec<(f64, u64)> = []
+    for h in 0u64..cur.len() {
+        if cur[h] < 1.0e90 { ranked.push((cur[h], h)) }
+    }
+    if ranked.len() <= width { return }
+    ranked.sort_by(|x: (f64, u64), y: (f64, u64)| -> std.Ordering {
+        if x.0 < y.0 { std.Ordering.Less }
+        else if x.0 > y.0 { std.Ordering.Greater }
+        else if x.1 < y.1 { std.Ordering.Less }
+        else if x.1 > y.1 { std.Ordering.Greater }
+        else { std.Ordering.Equal }
+    })
+    for i in width..ranked.len() {
+        cur[ranked[i].1] = 1.0e100
+    }
+}
+
+pub fn gaussian_beam_recognize_frames(frames: Vec<FrontendFrame>, rules: RulesArtifactJ, model: GaussianModel, width: u64) -> Option<RuleMatch> {
+    if frames.is_empty() || rules.gaussian_lexicon.len() != rules.labels.len() { return .None }
+    let vectors = gaussian_context_vectors(frames, rules.gaussian_context_radius)
+    let lex = gaussian_beam_lexicon(rules)
+    let states = lex.state_classes.len()
+    let len = vectors.len()
+    if states == 0u64 || len == 0u64 { return .None }
+    let prev: Vec<f64> = []
+    let cur: Vec<f64> = []
+    let cache: Vec<f64> = []
+    let cached: Vec<u8> = []
+    for _ in 0u64..states { prev.push(1.0e100);cur.push(1.0e100) }
+    for _ in 0u64..model.classes { cache.push(0.0);cached.push(0u8) }
+    for wi in 0u64..lex.starts.len() {
+        let h = lex.starts[wi]
+        prev[h] = gaussian_class_cost(vectors[0], model, lex.state_classes[h])
+    }
+    for t in 1u64..len {
+        for h in 0u64..states { cur[h] = 1.0e100 }
+        for k in 0u64..model.classes { cached[k] = 0u8 }
+        for h in 0u64..states {
+            if prev[h] < 1.0e90 {
+                let cls = lex.state_classes[h]
+                if cached[cls] == 0u8 {
+                    cache[cls] = gaussian_class_cost(vectors[t], model, cls)
+                    cached[cls] = 1u8
+                }
+                let stay = prev[h] + cache[cls]
+                if stay < cur[h] { cur[h] = stay }
+                let wi = lex.owners[h]
+                if h + 1u64 < lex.starts[wi] + lex.lengths[wi] {
+                    let target = h + 1u64
+                    let next_cls = lex.state_classes[target]
+                    if cached[next_cls] == 0u8 {
+                        cache[next_cls] = gaussian_class_cost(vectors[t], model, next_cls)
+                        cached[next_cls] = 1u8
+                    }
+                    let advance = prev[h] + cache[next_cls]
+                    if advance < cur[target] { cur[target] = advance }
+                }
+            }
+        }
+        gaussian_prune_beam(mut cur, width)
+        for h in 0u64..states { prev[h] = cur[h] }
+    }
+    let best = 1.0e100
+    let second = 1.0e100
+    let bi = 0u64
+    for wi in 0u64..lex.ends.len() {
+        let score = prev[lex.ends[wi]] / len.to_f64()
+        if score < best {
+            second = best
+            best = score
+            bi = wi
+        } else if score < second {
+            second = score
+        }
+    }
+    if best >= 1.0e90 { return .None }
+    let margin = second - best
+    let accepted = best <= rules.reject.max_distance && margin >= rules.reject.min_margin
+    .Some(RuleMatch { label: rules.labels[bi].id.clone(), text: rules.labels[bi].text.clone(), distance: best, margin: margin, template_frames: frames.len(), accepted: accepted, rejected: !accepted, input_frames: frames.len() })
+}
+
+fn gaussian_segmental_cost(costs: Vec<Vec<f64>>, seq: Vec<u64>) -> f64 {
+    let len = costs.len()
+    let states = seq.len()
+    if len == 0u64 || states == 0u64 { return 1.0e100 }
+    let pref: Vec<Vec<f64>> = []
+    for u in 0u64..states {
+        let row: Vec<f64> = [0.0]
+        let acc = 0.0
+        for t in 0u64..len {
+            acc += costs[t][seq[u]]
+            row.push(acc)
+        }
+        pref.push(move row)
+    }
+    let width = len + 1u64
+    let prev: Vec<f64> = []
+    let cur: Vec<f64> = []
+    for _ in 0u64..width { prev.push(1.0e100);cur.push(1.0e100) }
+    prev[0u64] = 0.0
+    for u in 1u64..=states {
+        for j in 0u64..width { cur[j] = 1.0e100 }
+        let uu = u - 1u64
+        for t in u..=len {
+            let best = 1.0e100
+            for s in (u - 1u64)..t {
+                let cost = prev[s] + pref[uu][t] - pref[uu][s]
+                if cost < best { best = cost }
+            }
+            cur[t] = best
+        }
+        for j in 0u64..width { prev[j] = cur[j] }
+    }
+    prev[len] / len.to_f64()
+}
+
+pub fn gaussian_recognize_frames(frames: Vec<FrontendFrame>, rules: RulesArtifactJ, model: GaussianModel) -> Option<RuleMatch> {
+    gaussian_beam_recognize_frames(frames, rules, model, 500u64)
+}
+
+fn dtw_cost(a: Vec<f64>, b: Vec<f64>) -> f64 {
+    if a.len() != b.len() { return 1.0e100 }
+    let cost = 0.0
+    for k in 0u64..a.len() {
+        let d = a[k] - b[k]
+        cost += d * d
+    }
+    cost
+}
+
+fn dtw_cost_prefix(a: Vec<f64>, b: Vec<f64>, dims: u64) -> f64 {
+    if a.len() != b.len() { return 1.0e100 }
+    let cost = 0.0
+    let n = if dims < a.len() { dims } else { a.len() }
+    for k in 0u64..n {
+        let d = a[k] - b[k]
+        cost += d * d
+    }
+    cost
+}
+
+pub fn dtw_frames(a: Vec<Vec<f64>>, b: Vec<Vec<f64>>) -> f64 {
+    if a.is_empty() || b.is_empty() { return 1.0e100 }
+    let width = b.len() + 1u64
+    let prev: Vec<f64> = []
+    let cur: Vec<f64> = []
+    for _ in 0u64..width { prev.push(1.0e100); cur.push(1.0e100) }
+    prev[0u64] = 0.0
+    for i in 1u64..=a.len() {
+        cur[0u64] = 1.0e100
+        for j in 1u64..=b.len() {
+            let cost = dtw_cost(a[i - 1u64], b[j - 1u64])
+            let best = prev[j].min(prev[j - 1u64]).min(cur[j - 1u64])
+            cur[j] = cost + best
+        }
+        for j in 0u64..width { prev[j] = cur[j] }
+    }
+    prev[b.len()] / (a.len() + b.len()).to_f64()
+}
+
+fn segmental_unit_cost(frames: Vec<FrontendFrame>, start: u64, end: u64, proto: Vec<Vec<f64>>, feature_weights: Vec<f64>) -> f64 {
+    let len = end - start
+    let klen = proto.len()
+    if len == 0u64 || klen == 0u64 { return 1000000000.0 }
+    if len == 1u64 {
+        let c1 = 0.0
+        for d in 0u64..proto[0u64].len() {
+            let weight = if d < feature_weights.len() { feature_weights[d] } else { 1.0 }
+            let z = frames[start].cepstrum[d] * weight - proto[0u64][d]
+            c1 += z * z
+        }
+        return c1 / proto[0u64].len().to_f64()
+    }
+    let cost = 0.0
+    for k in 0u64..klen {
+        let pos = if klen > 1u64 { k.to_f64() * (len - 1u64).to_f64() / (klen - 1u64).to_f64() } else { 0.0 }
+        let lo = pos.floor().to_u64()
+        let hi0 = lo + 1u64
+        let hi = if hi0 < len { hi0 } else { len - 1u64 }
+        let frac = pos - lo.to_f64()
+        for d in 0u64..proto[k].len() {
+            let weight = if d < feature_weights.len() { feature_weights[d] } else { 1.0 }
+            let xv = (frames[start + lo].cepstrum[d] * (1.0 - frac) + frames[start + hi].cepstrum[d] * frac) * weight
+            let z = xv - proto[k][d]
+            cost += z * z
+        }
+    }
+    cost / (klen * proto[0u64].len()).to_f64()
+}
+
+fn segmental_score_units(frames: Vec<FrontendFrame>, seq: Vec<u64>, units: Vec<RuleSegmentalUnitJ>, duration_weight: f64, duration_deviation: f64, feature_weights: Vec<f64>) -> f64 {
+    let tlen = frames.len()
+    let ulen = seq.len()
+    if tlen == 0u64 || ulen == 0u64 || units.is_empty() { return 1.0e100 }
+    let width = tlen + 1u64
+    let dp: Vec<f64> = []
+    for _ in 0u64..((ulen + 1u64) * width) { dp.push(1.0e18) }
+    dp[0u64] = 0.0
+    for ui in 1u64..=ulen {
+        let unit_index = seq[ui - 1u64]
+        if unit_index >= units.len() { return 1.0e100 }
+        let unit = units[unit_index].clone()
+        let mean = unit.duration_mean
+        let sd = unit.duration_std
+        let lo0 = (mean - duration_deviation * sd).floor().to_i64()
+        let lo1 = if lo0 > 1i64 { lo0.to_u64() } else { 1u64 }
+        let hi = (mean + duration_deviation * sd).ceil().to_u64() + 1u64
+        for t in 1u64..=tlen {
+            let best = 1.0e18
+            let maxd = if hi < t { hi } else { t }
+            if lo1 <= maxd {
+                for dur in lo1..=maxd {
+                    let prev = t - dur
+                    let prev_score = dp[(ui - 1u64) * width + prev]
+                    if prev_score < 1.0e17 {
+                        let cost = segmental_unit_cost(frames, prev, t, unit.frames, feature_weights)
+                        let dz = (dur.to_f64() - mean) / sd
+                        let total = prev_score + cost + duration_weight * dz * dz
+                        if total < best { best = total }
+                    }
+                }
+            }
+            dp[ui * width + t] = best
+        }
+    }
+    dp[ulen * width + tlen] / ulen.to_f64()
+}
+
+pub fn segmental_score_frames(frames: Vec<FrontendFrame>, seq: Vec<u64>, rules: RulesArtifactJ) -> f64 {
+    segmental_score_units(frames, seq, rules.segmental_units, rules.segmental_duration_weight, rules.segmental_duration_deviation, rules.feature_weights)
+}
+
+pub fn continuous_score_frames(frames: Vec<FrontendFrame>, seq: Vec<u64>, rules: RulesArtifactJ) -> f64 {
+    segmental_score_units(frames, seq, rules.continuous_units, rules.segmental_duration_weight, rules.segmental_duration_deviation, rules.feature_weights)
+}
+
+fn attach_segmental_score(m0: RuleMatch, segmental_frames: Vec<FrontendFrame>, rules: RulesArtifactJ) -> RuleMatch {
+    let m = m0.clone()
+    if !rules.segmental_units.is_empty() && m.input_frames > 0u64 {
+        let li = label_index(rules.labels, m.label)
+        if li is .Some(i) && i < rules.segmental_lexicon.len() {
+            m.segmental_score = segmental_score_frames(segmental_frames, rules.segmental_lexicon[i], rules)
+            if !rules.continuous_units.is_empty() && i < rules.continuous_lexicon.len() {
+                m.continuous_score = continuous_score_frames(segmental_frames, rules.continuous_lexicon[i], rules)
+            }
+            m.segmental_frames = segmental_frames.len()
+        }
+    }
+    move m
+}
+
+fn wave_boundary_shape(samples: Vec<i64>) -> Vec<f64> {
+    let hop = 160u64
+    let n = samples.len() / hop
+    if n < 4u64 { return [0.0, 0.0, 0.0, 0.0] }
+    let ms: Vec<f64> = []
+    for i in 0u64..n {
+        let sum = 0.0
+        for j in (i * hop)..((i + 1u64) * hop) {
+            let x = samples[j].to_f64() / 32768.0
+            sum += x * x
+        }
+        ms.push(sum / hop.to_f64() + 1.0e-12)
+    }
+    let k0 = n / 3u64
+    let k = if k0 < 8u64 { if k0 > 0u64 { k0 } else { 1u64 } } else { 8u64 }
+    let maxall = 0.0
+    let maxstart = 0.0
+    let maxend = 0.0
+    for v in ms {
+        if v > maxall { maxall = v }
+    }
+    for i in 0u64..k {
+        if ms[i] > maxstart { maxstart = ms[i] }
+    }
+    for i in (n - k)..n {
+        if ms[i] > maxend { maxend = ms[i] }
+    }
+    let onset_ratio = sqrt_approx(maxstart / maxall)
+    let offset_ratio = sqrt_approx(maxend / maxall)
+    let log0 = 0.5 * ln_approx(ms[0])
+    let logk = 0.5 * ln_approx(ms[k])
+    let loglast = 0.5 * ln_approx(ms[n - 1u64])
+    let logbeforeend = 0.5 * ln_approx(ms[n - 1u64 - k])
+    [onset_ratio, offset_ratio, (logk - log0) / k.to_f64(), (loglast - logbeforeend) / k.to_f64()]
+}
+
+pub fn with_wave_boundary_shape(samples: Vec<i64>, m0: RuleMatch) -> RuleMatch {
+    let m = m0.clone()
+    let shape = wave_boundary_shape(samples)
+    m.onset_ratio = shape[0u64]
+    m.offset_ratio = shape[1u64]
+    m.onset_slope = shape[2u64]
+    m.offset_slope = shape[3u64]
+    move m
+}
+
+pub fn apply_acceptance_rule(m0: RuleMatch, pre_activity: f64, pre_activity_long: f64, pre_silence_ms: u64, rules: RulesArtifactJ) -> RuleMatch {
+    let m = m0.clone()
+    if m.accepted && !rules.accept_linear_coef.is_empty() && (rules.accept_linear_coef.len() == 7u64 || rules.accept_linear_coef.len() == 10u64 || rules.accept_linear_coef.len() == 14u64 || rules.accept_linear_coef.len() == 16u64 || rules.accept_linear_coef.len() == 20u64) {
+        let ratio0 = m.input_frames.to_f64() / m.template_frames.to_f64()
+        let ratio = if ratio0 > 3.0 { 3.0 } else { ratio0 }
+        let seg = if m.segmental_score > 2.0 { 2.0 } else { m.segmental_score }
+        let sd = if m.speech_distance > 10.0 { 10.0 } else { m.speech_distance }
+        let sm = if m.speech_margin > 5.0 { 5.0 } else { m.speech_margin }
+        let features: Vec<f64> = [seg, sd, sm, ratio, pre_activity, m.input_frames.to_f64(), m.template_frames.to_f64()]
+        if rules.accept_linear_coef.len() >= 10u64 {
+            features.push(if m.teacher_distance < -10.0 { -10.0 } else { m.teacher_distance })
+            features.push(if m.teacher_margin > 5.0 { 5.0 } else { m.teacher_margin })
+            features.push(if m.teacher_agree { 1.0 } else { 0.0 })
+        }
+        if rules.accept_linear_coef.len() >= 14u64 {
+            features.push(pre_activity_long)
+            features.push(pre_silence_ms.to_f64() / 1000.0)
+            features.push(if m.distance < -10.0 { -10.0 } else { m.distance })
+            features.push(if m.margin > 5.0 { 5.0 } else { m.margin })
+        }
+        if rules.accept_linear_coef.len() >= 16u64 {
+            let cs = if m.continuous_score > 2.0 { 2.0 } else { m.continuous_score }
+            let delta0 = cs - seg
+            let delta = if delta0 < -2.0 { -2.0 } else if delta0 > 2.0 { 2.0 } else { delta0 }
+            features.push(cs)
+            features.push(delta)
+        }
+        if rules.accept_linear_coef.len() == 20u64 {
+            features.push(m.onset_ratio)
+            features.push(m.offset_ratio)
+            features.push(m.onset_slope)
+            features.push(m.offset_slope)
+        }
+        let logit = rules.accept_linear_intercept
+        for i in 0u64..rules.accept_linear_coef.len() {
+            logit += rules.accept_linear_coef[i] * (features[i] - rules.accept_feature_mean[i]) / rules.accept_feature_scale[i]
+        }
+        if logit < rules.accept_linear_threshold_logit {
+            m.accepted = false
+            m.rejected = true
+        }
+    }
+    move m
+}
+
+pub fn apply_stable_acceptance_rule(m0: RuleMatch, pre_activity: f64, pre_activity_long: f64, pre_silence_ms: u64, rules: RulesArtifactJ) -> RuleMatch {
+    let m = m0.clone()
+    if m.accepted && !rules.stable_accept_linear_coef.is_empty() && (rules.stable_accept_linear_coef.len() == 7u64 || rules.stable_accept_linear_coef.len() == 10u64 || rules.stable_accept_linear_coef.len() == 14u64 || rules.stable_accept_linear_coef.len() == 16u64 || rules.stable_accept_linear_coef.len() == 20u64) {
+        let ratio0 = m.input_frames.to_f64() / m.template_frames.to_f64()
+        let ratio = if ratio0 > 3.0 { 3.0 } else { ratio0 }
+        let seg = if m.segmental_score > 2.0 { 2.0 } else { m.segmental_score }
+        let sd = if m.speech_distance > 10.0 { 10.0 } else { m.speech_distance }
+        let sm = if m.speech_margin > 5.0 { 5.0 } else { m.speech_margin }
+        let features: Vec<f64> = [seg, sd, sm, ratio, pre_activity, m.input_frames.to_f64(), m.template_frames.to_f64()]
+        if rules.stable_accept_linear_coef.len() >= 10u64 {
+            features.push(if m.teacher_distance < -10.0 { -10.0 } else { m.teacher_distance })
+            features.push(if m.teacher_margin > 5.0 { 5.0 } else { m.teacher_margin })
+            features.push(if m.teacher_agree { 1.0 } else { 0.0 })
+        }
+        if rules.stable_accept_linear_coef.len() >= 14u64 {
+            features.push(pre_activity_long)
+            features.push(pre_silence_ms.to_f64() / 1000.0)
+            features.push(if m.distance < -10.0 { -10.0 } else { m.distance })
+            features.push(if m.margin > 5.0 { 5.0 } else { m.margin })
+        }
+        if rules.stable_accept_linear_coef.len() >= 16u64 {
+            let cs = if m.continuous_score > 2.0 { 2.0 } else { m.continuous_score }
+            let delta0 = cs - seg
+            let delta = if delta0 < -2.0 { -2.0 } else if delta0 > 2.0 { 2.0 } else { delta0 }
+            features.push(cs)
+            features.push(delta)
+        }
+        if rules.stable_accept_linear_coef.len() == 20u64 {
+            features.push(m.onset_ratio)
+            features.push(m.offset_ratio)
+            features.push(m.onset_slope)
+            features.push(m.offset_slope)
+        }
+        let logit = rules.stable_accept_linear_intercept
+        for i in 0u64..rules.stable_accept_linear_coef.len() {
+            logit += rules.stable_accept_linear_coef[i] * (features[i] - rules.stable_accept_feature_mean[i]) / rules.stable_accept_feature_scale[i]
+        }
+        if logit < rules.stable_accept_linear_threshold_logit {
+            m.accepted = false
+            m.rejected = true
+        }
+    }
+    move m
+}
+
+fn segmental_teacher_frontend(samples: Vec<i64>, rules: RulesArtifactJ) -> Vec<FrontendFrame> {
+    frontend_sequence_uv_configured_energy(move frontend_frames(samples), rules.teacher_trim_rel, rules.teacher_trim_pad_frames, rules.teacher_average_frames, rules.teacher_delta, rules.teacher_energy_zcr)
+}
+
+pub fn with_segmental_score(samples: Vec<i64>, m0: RuleMatch, rules: RulesArtifactJ) -> RuleMatch {
+    if rules.segmental_units.is_empty() { return m0.clone() }
+    attach_segmental_score(m0, segmental_teacher_frontend(samples, rules), rules)
+}
+
+pub fn with_segmental_score_frames(base_frames: Vec<FrontendFrame>, m0: RuleMatch, rules: RulesArtifactJ) -> RuleMatch {
+    if rules.segmental_units.is_empty() { return m0.clone() }
+    let frames = frontend_sequence_uv_configured_energy(base_frames.clone(), rules.teacher_trim_rel, rules.teacher_trim_pad_frames, rules.teacher_average_frames, rules.teacher_delta, rules.teacher_energy_zcr)
+    attach_segmental_score(m0, frames, rules)
+}
+
+fn label_index(labels: Vec<RuleLabelJ>, id: str) -> Option<u64> {
+    for i in 0u64..labels.len() {
+        if labels[i].id == id { return .Some(i) }
+    }
+    .None
+}
+
+fn dtw_frames_reuse(a: Vec<Vec<f64>>, b: Vec<Vec<f64>>, mut prev: Vec<f64>, mut cur: Vec<f64>, cutoff: f64, band: u64) -> f64 {
+    if a.is_empty() || b.is_empty() { return 1.0e100 }
+    let width = b.len() + 1u64
+    for j in 0u64..width { prev[j] = 1.0e100;cur[j] = 1.0e100 }
+    prev[0u64] = 0.0
+    let norm = (a.len() + b.len()).to_f64()
+    for i in 1u64..=a.len() {
+        cur[0u64] = 1.0e100
+        if band > 0u64 {
+            for j in 1u64..=b.len() { cur[j] = 1.0e100 }
+        }
+        let center = (i * b.len()) / a.len()
+        let lo = if band == 0u64 { 1u64 } else if center > band { center - band } else { 1u64 }
+        let hi0 = if band == 0u64 { b.len() } else { center + band + 1u64 }
+        let hi = if hi0 < b.len() { hi0 } else { b.len() }
+        for j in lo..=hi {
+            let cost = dtw_cost(a[i - 1u64], b[j - 1u64])
+            let best = prev[j].min(prev[j - 1u64]).min(cur[j - 1u64])
+            cur[j] = cost + best
+        }
+        if cutoff < 1.0e90 {
+            let lower = cur[lo]
+            for j in (lo + 1u64)..=hi { if cur[j] < lower { lower = cur[j] } }
+            if lower / norm > cutoff { return cutoff + 1.0 }
+        }
+        for j in 0u64..width { prev[j] = cur[j] }
+    }
+    prev[b.len()] / norm
+}
+
+fn dtw_cost_weighted(a: Vec<f64>, b: Vec<f64>, variance: Vec<f64>, floor: f64) -> f64 {
+    if a.len() != b.len() || variance.len() != b.len() { return 1.0e100 }
+    let cost = 0.0
+    for k in 0u64..a.len() {
+        let d = a[k] - b[k]
+        cost += d * d / (variance[k] + floor)
+    }
+    cost / a.len().to_f64()
+}
+
+fn dtw_frames_weighted_reuse(a: Vec<Vec<f64>>, b: Vec<Vec<f64>>, variance: Vec<Vec<f64>>, variance_floor: f64, mut prev: Vec<f64>, mut cur: Vec<f64>, cutoff: f64, band: u64) -> f64 {
+    if a.is_empty() || b.is_empty() || variance.len() != b.len() { return 1.0e100 }
+    let width = b.len() + 1u64
+    for j in 0u64..width { prev[j] = 1.0e100;cur[j] = 1.0e100 }
+    prev[0u64] = 0.0
+    let norm = (a.len() + b.len()).to_f64()
+    for i in 1u64..=a.len() {
+        cur[0u64] = 1.0e100
+        if band > 0u64 {
+            for j in 1u64..=b.len() { cur[j] = 1.0e100 }
+        }
+        let center = (i * b.len()) / a.len()
+        let lo = if band == 0u64 { 1u64 } else if center > band { center - band } else { 1u64 }
+        let hi0 = if band == 0u64 { b.len() } else { center + band + 1u64 }
+        let hi = if hi0 < b.len() { hi0 } else { b.len() }
+        for j in lo..=hi {
+            let cost = dtw_cost_weighted(a[i - 1u64], b[j - 1u64], variance[j - 1u64], variance_floor)
+            let best = prev[j].min(prev[j - 1u64]).min(cur[j - 1u64])
+            cur[j] = cost + best
+        }
+        if cutoff < 1.0e90 {
+            let lower = cur[lo]
+            for j in (lo + 1u64)..=hi { if cur[j] < lower { lower = cur[j] } }
+            if lower / norm > cutoff { return cutoff + 1.0 }
+        }
+        for j in 0u64..width { prev[j] = cur[j] }
+    }
+    prev[b.len()] / norm
+}
+
+fn dtw_template_score(input: Vec<Vec<f64>>, template: RuleTemplateJ, variance_floor: f64, mut prev: Vec<f64>, mut cur: Vec<f64>, cutoff: f64, band: u64) -> f64 {
+    if template.variance.is_empty() {
+        dtw_frames_reuse(input, template.frames, mut prev, mut cur, cutoff, band)
+    } else {
+        dtw_frames_weighted_reuse(input, template.frames, template.variance, variance_floor, mut prev, mut cur, cutoff, band)
+    }
+}
+
+fn second_smallest(values: Vec<f64>) -> f64 {
+    if values.len() < 2u64 { return 1.0e100 }
+    let first = 1.0e100
+    let second = 1.0e100
+    for x in values {
+        if x < first {
+            second = first
+            first = x
+        } else if x < second {
+            second = x
+        }
+    }
+    second
+}
+
+fn duration_shape_ok(duration_ratio: f64, speech_distance: f64, speech_margin: f64, rules: RulesArtifactJ) -> bool {
+    if duration_ratio < rules.duration_compensation_min_ratio { return false }
+    speech_margin >= rules.duration_compensation_margin || speech_distance <= rules.duration_compensation_distance
+}
+
+pub fn recognize_frames(input: Vec<Vec<f64>>, rules: RulesArtifactJ) -> Option<RuleMatch> {
+    if input.is_empty() || input.len() > 100u64 || rules.templates.is_empty() { return .None }
+    let best: Vec<f64> = []
+    let best_i: Vec<u64> = []
+    for _ in 0u64..rules.labels.len() { best.push(1.0e100);best_i.push(0u64) }
+    let maxlen = 1u64
+    for t in rules.templates { if t.frames.len() >= maxlen { maxlen = t.frames.len() + 1u64 } }
+    let prev: Vec<f64> = []
+    let cur: Vec<f64> = []
+    for _ in 0u64..maxlen { prev.push(1.0e100);cur.push(1.0e100) }
+    let seen_labels = 0u64
+    let ti = 0u64
+    for t in rules.templates {
+        // Once every label has at least one candidate, the second-best label
+        // distance is a safe exact cutoff: non-negative future DTW cost can
+        // never make an already-worse template enter the top two labels.
+        let cutoff = if seen_labels == rules.labels.len() { second_smallest(best) } else { 1.0e100 }
+        let d = dtw_template_score(input, t, rules.speech_variance_floor, mut prev, mut cur, cutoff, rules.dtw_band)
+        if label_index(rules.labels, t.label) is .Some(li) {
+            if best[li] >= 1.0e90 { seen_labels += 1u64 }
+            if d < best[li] {
+                best[li] = d
+                best_i[li] = ti
+            }
+        }
+        ti += 1u64
+    }
+    let bi = 0u64
+    let bv = 1.0e100
+    let b2 = 1.0e100
+    for i in 0u64..best.len() {
+        if best[i] < bv {
+            b2 = bv
+            bv = best[i]
+            bi = i
+        } else if best[i] < b2 {
+            b2 = best[i]
+        }
+    }
+    if best[bi] >= 1.0e90 { return .None }
+    let template = rules.templates[best_i[bi]].clone()
+    let margin = b2 - best[bi]
+    let label = rules.labels[bi].clone()
+    let duration_ratio = input.len().to_f64() / template.frames.len().to_f64()
+    let accepted = best[bi] <= rules.reject.max_distance && margin >= rules.reject.min_margin && ((duration_ratio <= rules.max_duration_ratio && duration_ratio >= rules.min_duration_ratio) || duration_shape_ok(duration_ratio, best[bi], margin, rules))
+    .Some(RuleMatch {
+        label: template.label.clone(),
+        text: label.text,
+        distance: best[bi],
+        margin,
+        template_frames: template.frames.len(),
+        input_frames: input.len(),
+        accepted,
+        rejected: !accepted,
+        speech_distance: best[bi],
+        speech_margin: margin,
+        speech_label: template.label.clone(),
+        teacher_label: template.label.clone(),
+        teacher_distance: best[bi],
+        teacher_margin: margin,
+        teacher_agree: true,
+    })
+}
+
+pub fn aggregate_raw_features(frames: Vec<FrontendFrame>) -> Vec<f64> {
+    let out: Vec<f64> = []
+    if frames.is_empty() {
+        for _ in 0u64..54u64 { out.push(0.0) }
+        return move out
+    }
+    out.push(frames.len().to_f64())
+    let peak = frames[0u64].log_mean_square
+    for i in 1u64..frames.len() { if frames[i].log_mean_square > peak { peak = frames[i].log_mean_square } }
+    out.push(exp_approx(peak))
+    let means: Vec<f64> = []
+    let vars: Vec<f64> = []
+    let mins: Vec<f64> = []
+    let maxs: Vec<f64> = []
+    for i in 0u64..FE_CEP {
+        means.push(0.0);vars.push(0.0);mins.push(frames[0u64].cepstrum[i]);maxs.push(frames[0u64].cepstrum[i])
+    }
+    for f in frames {
+        for i in 0u64..FE_CEP {
+            let x = f.cepstrum[i]
+            means[i] += x
+            if x < mins[i] { mins[i] = x }
+            if x > maxs[i] { maxs[i] = x }
+        }
+    }
+    for i in 0u64..FE_CEP { means[i] /= frames.len().to_f64() }
+    for f in frames {
+        for i in 0u64..FE_CEP {
+            let d = f.cepstrum[i] - means[i]
+            vars[i] += d * d
+        }
+    }
+    for i in 0u64..FE_CEP { out.push(means[i]) }
+    for i in 0u64..FE_CEP { out.push(sqrt_approx(vars[i] / frames.len().to_f64())) }
+    for i in 0u64..FE_CEP { out.push(mins[i]) }
+    for i in 0u64..FE_CEP { out.push(maxs[i]) }
+    move out
+}
+
+pub fn eval_tree_rules(features: Vec<f64>, rules: RulesArtifactJ) -> Option<RuleMatch> {
+    if rules.tree_nodes.is_empty() { return .None }
+    let node_i = 0u64
+    let steps = 0u64
+    while steps < 128u64 {
+        let n = rules.tree_nodes[node_i].clone()
+        if !n.label.is_empty() {
+            let text = if label_index(rules.labels, n.label) is .Some(li) { rules.labels[li].text.clone() } else { n.label.clone() }
+            return .Some(RuleMatch { label: n.label.clone(), text, distance: 0.0, margin: 0.0, template_frames: 0u64, accepted: true, rejected: false })
+        }
+        if n.feature >= features.len() { return .None }
+        node_i = if features[n.feature] <= n.threshold { n.left } else { n.right }
+        if node_i >= rules.tree_nodes.len() { return .None }
+        steps += 1u64
+    }
+    .None
+}
+
+pub fn frontend_vectors(frames: Vec<FrontendFrame>) -> Vec<Vec<f64>> {
+    let out: Vec<Vec<f64>> = []
+    for f in frames { out.push(f.cepstrum.clone()) }
+    move out
+}
+
+pub fn frontend_vectors_weighted(frames: Vec<FrontendFrame>, rules: RulesArtifactJ) -> Vec<Vec<f64>> {
+    if rules.feature_weights.is_empty() { return frontend_vectors(frames) }
+    let out: Vec<Vec<f64>> = []
+    for f in frames {
+        let v: Vec<f64> = []
+        for i in 0u64..f.cepstrum.len() {
+            let weight = if rules.feature_weighting == "cepstral-blocks" {
+                // Modern artifacts store unweighted cepstra. Apply the static
+                // lifter once to base and delta cepstral blocks, never to the
+                // normalized energy/ZCR dimensions inserted between them.
+                if f.cepstrum.len() == 28u64 {
+                    if i < 13u64 { rules.feature_weights[i] } else if i < 15u64 { 1.0 } else { rules.feature_weights[(i - 15u64) % rules.feature_weights.len()] }
+                } else if f.cepstrum.len() == 15u64 {
+                    if i < 13u64 { rules.feature_weights[i] } else { 1.0 }
+                } else {
+                    rules.feature_weights[i % rules.feature_weights.len()]
+                }
+            } else {
+                // Legacy artifacts were induced with liftered cepstra but still
+                // used this repeated runtime weighting. Preserve their frozen
+                // behavior exactly for regression comparability.
+                let wi = if i < rules.feature_weights.len() { i } else { i % rules.feature_weights.len() }
+                rules.feature_weights[wi]
+            }
+            v.push(f.cepstrum[i] * weight)
+        }
+        out.push(move v)
+    }
+    move out
+}
+
+pub fn frontend_for_rules(samples: Vec<i64>, rules: RulesArtifactJ) -> Vec<FrontendFrame> {
+    if rules.frontend_normalization == "ema-causal" {
+        return frontend_sequence_ema_configured_energy(move frontend_frames(samples), rules.frontend_trim_rel, rules.frontend_trim_pad_frames, rules.frontend_average_frames, rules.frontend_delta, rules.frontend_energy_zcr, rules.frontend_train_mean, rules.frontend_train_scales, rules.frontend_ema_alpha, rules.frontend_backward_delta)
+    }
+    frontend_sequence_uv_rule_config_energy(samples, rules.frontend_trim_rel, rules.frontend_trim_pad_frames, rules.frontend_average_frames, rules.frontend_delta, rules.frontend_energy_zcr)
+}
+
+pub fn incremental_frontend_for_rules(st: IncrementalFrontend, rules: RulesArtifactJ) -> Vec<FrontendFrame> {
+    if rules.frontend_normalization == "ema-causal" {
+        return frontend_sequence_ema_configured_energy(st.frames.clone(), rules.frontend_trim_rel, rules.frontend_trim_pad_frames, rules.frontend_average_frames, rules.frontend_delta, rules.frontend_energy_zcr, rules.frontend_train_mean, rules.frontend_train_scales, rules.frontend_ema_alpha, rules.frontend_backward_delta)
+    }
+    incremental_frontend_sequence_uv_configured_energy(st, rules.frontend_trim_rel, rules.frontend_trim_pad_frames, rules.frontend_average_frames, rules.frontend_delta, rules.frontend_energy_zcr)
+}
+
+
+
+fn zero_crossing_rate_stddev(frames: Vec<FrontendFrame>) -> f64 {
+    if frames.len() < 2u64 { return 0.0 }
+    let mean = 0.0
+    for f in frames { mean += f.zero_crossing_rate }
+    mean /= frames.len().to_f64()
+    let var = 0.0
+    for f in frames {
+        let d = f.zero_crossing_rate - mean
+        var += d * d
+    }
+    sqrt_approx(var / frames.len().to_f64())
+}
+
+fn mean_cepstral_frame_jump(frames: Vec<FrontendFrame>) -> f64 {
+    if frames.len() < 2u64 { return 0.0 }
+    let total = 0.0
+    for i in 1u64..frames.len() {
+        let ss = 0.0
+        for k in 0u64..FE_CEP {
+            let d = frames[i].cepstrum[k] - frames[i - 1u64].cepstrum[k]
+            ss += d * d
+        }
+        total += sqrt_approx(ss)
+    }
+    total / (frames.len() - 1u64).to_f64()
+}
+
+fn zero_crossing_rate_mean(frames: Vec<FrontendFrame>) -> f64 {
+    if frames.is_empty() { return 0.0 }
+    let total = 0.0
+    for f in frames { total += f.zero_crossing_rate }
+    total / frames.len().to_f64()
+}
+
+fn apply_constant_spectrum_guard(frames: Vec<FrontendFrame>, move m: RuleMatch) -> RuleMatch {
+    // A constant pure tone has almost no cepstral trajectory after normalization.
+    // Speech prefixes in the licensed command corpus stay above 1.0; 0.8 is a
+    // conservative non-speech guard, not a learned classifier. Broadband white
+    // noise has mean zero-crossing rate near 0.5, while validation speech stays
+    // below 0.30 in the full-file diagnostic; 0.45 is an explicit anti-noise rejection boundary with margin below the noise floor near 0.49.
+    if mean_cepstral_frame_jump(frames) < 0.8 || zero_crossing_rate_stddev(frames) < 0.0001 || zero_crossing_rate_mean(frames) > 0.45 {
+        m.accepted = false
+        m.rejected = true
+    }
+    move m
+}
+
+
+fn dtw_frames_prefix_reuse(a: Vec<Vec<f64>>, b: Vec<Vec<f64>>, mut prev: Vec<f64>, mut cur: Vec<f64>, band: u64, dims: u64) -> f64 {
+    if a.is_empty() || b.is_empty() { return 1.0e100 }
+    let width = b.len() + 1u64
+    for j in 0u64..width { prev[j] = 1.0e100;cur[j] = 1.0e100 }
+    prev[0u64] = 0.0
+    let norm = (a.len() + b.len()).to_f64()
+    for i in 1u64..=a.len() {
+        cur[0u64] = 1.0e100
+        if band > 0u64 { for j in 1u64..=b.len() { cur[j] = 1.0e100 } }
+        let center = (i * b.len()) / a.len()
+        let lo = if band == 0u64 { 1u64 } else if center > band { center - band } else { 1u64 }
+        let hi0 = if band == 0u64 { b.len() } else { center + band + 1u64 }
+        let hi = if hi0 < b.len() { hi0 } else { b.len() }
+        for j in lo..=hi {
+            let cost = dtw_cost_prefix(a[i - 1u64], b[j - 1u64], dims)
+            let best = prev[j].min(prev[j - 1u64]).min(cur[j - 1u64])
+            cur[j] = cost + best
+        }
+        for j in 0u64..width { prev[j] = cur[j] }
+    }
+    prev[b.len()] / norm
+}
+
+fn score_label_distances_speech(input: Vec<Vec<f64>>, templates: Vec<RuleTemplateJ>, rules: RulesArtifactJ, band: u64) -> Vec<f64> {
+    if rules.speech_cascade_prefix_dims == 0u64 || rules.speech_cascade_full_topk == 0u64 {
+        return score_label_distances(input, templates, rules, band, rules.speech_variance_floor)
+    }
+    let maxlen = 1u64
+    for t in templates { if t.frames.len() >= maxlen { maxlen = t.frames.len() + 1u64 } }
+    let prev: Vec<f64> = []
+    let cur: Vec<f64> = []
+    for _ in 0u64..maxlen { prev.push(1.0e100);cur.push(1.0e100) }
+    let prefix_best: Vec<f64> = []
+    for _ in 0u64..rules.labels.len() { prefix_best.push(1.0e100) }
+    for t in templates {
+        let d = dtw_frames_prefix_reuse(input, t.frames, mut prev, mut cur, band, rules.speech_cascade_prefix_dims)
+        if label_index(rules.labels, t.label) is .Some(li) {
+            if d < prefix_best[li] { prefix_best[li] = d }
+        }
+    }
+    let allowed0 = top_indices_by_score(prefix_best, rules.speech_cascade_full_topk)
+    let best: Vec<f64> = []
+    for _ in 0u64..rules.labels.len() { best.push(1.0e100) }
+    for t in templates {
+        if label_index(rules.labels, t.label) is .Some(li) {
+            if vec_contains_u64(allowed0, li) {
+                let d = dtw_template_score(input, t, rules.speech_variance_floor, mut prev, mut cur, 1.0e100, band)
+                if d < best[li] { best[li] = d }
+            }
+        }
+    }
+    move best
+}
+
+fn score_label_distances(input: Vec<Vec<f64>>, templates: Vec<RuleTemplateJ>, rules: RulesArtifactJ, band: u64, variance_floor: f64) -> Vec<f64> {
+    let best: Vec<f64> = []
+    for _ in rules.labels { best.push(1.0e100) }
+    let maxlen = 1u64
+    for t in templates { if t.frames.len() >= maxlen { maxlen = t.frames.len() + 1u64 } }
+    let prev: Vec<f64> = []
+    let cur: Vec<f64> = []
+    for _ in 0u64..maxlen { prev.push(1.0e100);cur.push(1.0e100) }
+    let seen_labels = 0u64
+    for t in templates {
+        // Exact nonnegative-DTW cutoff: once every label has a candidate, a
+        // template already worse than the second-best label cannot affect the
+        // top-two label distances. This preserves scores while skipping most
+        // of the DP lattice for poor candidates.
+        let cutoff = if seen_labels == rules.labels.len() { second_smallest(best) } else { 1.0e100 }
+        let d = dtw_template_score(input, t, variance_floor, mut prev, mut cur, cutoff, band)
+        if label_index(rules.labels, t.label) is .Some(li) {
+            if best[li] >= 1.0e90 { seen_labels += 1u64 }
+            if d < best[li] { best[li] = d }
+        }
+    }
+    move best
+}
+
+fn vec_contains_u64(values: Vec<u64>, needle: u64) -> bool {
+    for x in values { if x == needle { return true } }
+    false
+}
+
+fn top_indices_by_score(scores: Vec<f64>, count: u64) -> Vec<u64> {
+    let out: Vec<u64> = []
+    if count == 0u64 { return out }
+    for i in 0u64..scores.len() {
+        if out.len() < count {
+            out.push(i)
+        } else if scores[i] < scores[out[out.len() - 1u64]] {
+            out[out.len() - 1u64] = i
+        } else {
+            continue
+        }
+        let pos = out.len() - 1u64
+        while pos > 0u64 && scores[out[pos]] < scores[out[pos - 1u64]] {
+            let tmp = out[pos - 1u64]
+            out[pos - 1u64] = out[pos]
+            out[pos] = tmp
+            pos -= 1u64
+        }
+    }
+    move out
+}
+
+fn score_label_distances_pruned(input: Vec<Vec<f64>>, templates: Vec<RuleTemplateJ>, rules: RulesArtifactJ, band: u64, allowed: Vec<u64>, variance_floor: f64) -> Vec<f64> {
+    let best: Vec<f64> = []
+    for _ in 0u64..rules.labels.len() { best.push(1.0e100) }
+    let maxlen = 1u64
+    for t in templates { if t.frames.len() >= maxlen { maxlen = t.frames.len() + 1u64 } }
+    let prev: Vec<f64> = []
+    let cur: Vec<f64> = []
+    for _ in 0u64..maxlen { prev.push(1.0e100);cur.push(1.0e100) }
+    for t in templates {
+        if label_index(rules.labels, t.label) is .Some(li) {
+            if vec_contains_u64(allowed, li) {
+                let d = dtw_template_score(input, t, variance_floor, mut prev, mut cur, 1.0e100, band)
+                if d < best[li] { best[li] = d }
+            }
+        }
+    }
+    move best
+}
+
+fn zscore_distances(move d: Vec<f64>) -> Vec<f64> {
+    if d.is_empty() { return d }
+    let mean = 0.0
+    for x in d { mean += x }
+    mean /= d.len().to_f64()
+    let var = 0.0
+    for x in d {
+        let q = x - mean
+        var += q * q
+    }
+    let sd = sqrt_approx(var / d.len().to_f64()) + 0.000000001
+    for i in 0u64..d.len() { d[i] = (d[i] - mean) / sd }
+    move d
+}
+
+fn recognize_hybrid_frame_sequences(speech_frames: Vec<FrontendFrame>, teacher_frames: Vec<FrontendFrame>, rules: RulesArtifactJ) -> Option<RuleMatch> {
+    if rules.teacher_templates.is_empty() || rules.hybrid_teacher_weight <= 0.0 { return .None }
+    let raw_speech = score_label_distances_speech(frontend_vectors_weighted(speech_frames, rules), rules.templates, rules, rules.dtw_band)
+    let speech_best = 1.0e100
+    let speech_second = 1.0e100
+    for x in raw_speech {
+        if x < speech_best {
+            speech_second = speech_best
+            speech_best = x
+        } else if x < speech_second {
+            speech_second = x
+        }
+    }
+    let speech_gate_ok = speech_best <= rules.speech_gate_max_distance && (speech_second - speech_best) >= rules.speech_gate_min_margin
+    let ds: Vec<f64> = []
+    let dt: Vec<f64> = []
+    if rules.hybrid_fixed_normalization {
+        for x in raw_speech { ds.push((x - rules.hybrid_fixed_speech_mean) / rules.hybrid_fixed_speech_scale) }
+        let topk = if rules.hybrid_teacher_topk == 0u64 { rules.labels.len() } else { rules.hybrid_teacher_topk }
+        let allowed = top_indices_by_score(ds, topk)
+        for _ in 0u64..rules.labels.len() { dt.push(rules.hybrid_teacher_fill_z) }
+        let raw_teacher = score_label_distances_pruned(frontend_vectors_weighted(teacher_frames, rules), rules.teacher_templates, rules, rules.teacher_dtw_band, allowed, rules.teacher_variance_floor)
+        for i in 0u64..rules.labels.len() {
+            if raw_teacher[i] < 1.0e90 { dt[i] = (raw_teacher[i] - rules.hybrid_fixed_teacher_mean) / rules.hybrid_fixed_teacher_scale }
+        }
+    } else {
+        ds = zscore_distances(move raw_speech)
+        dt = zscore_distances(score_label_distances(frontend_vectors_weighted(teacher_frames, rules), rules.teacher_templates, rules, rules.teacher_dtw_band, rules.teacher_variance_floor))
+    }
+    let speech_pred_i = 0u64
+    let teacher_pred_i = 0u64
+    for i in 1u64..ds.len() {
+        if ds[i] < ds[speech_pred_i] { speech_pred_i = i }
+        if dt[i] < dt[teacher_pred_i] { teacher_pred_i = i }
+    }
+    let teacher_best = dt[teacher_pred_i]
+    let teacher_second = 1.0e100
+    for x in dt {
+        if x > teacher_best && x < teacher_second { teacher_second = x }
+    }
+    let combined: Vec<f64> = []
+    let tw = rules.hybrid_teacher_weight
+    for i in 0u64..ds.len() { combined.push((1.0 - tw) * ds[i] + tw * dt[i]) }
+    let bi = 0u64
+    let bv = 1.0e100
+    let b2 = 1.0e100
+    for i in 0u64..combined.len() {
+        if combined[i] < bv {
+            b2 = bv
+            bv = combined[i]
+            bi = i
+        } else if combined[i] < b2 {
+            b2 = combined[i]
+        }
+    }
+    if bv >= 1.0e90 { return .None }
+    let margin = b2 - bv
+    let label = rules.labels[bi].clone()
+    let duration_ratio = speech_frames.len().to_f64() / rules.templates[bi].frames.len().to_f64()
+    let accepted = bv <= rules.reject.max_distance && margin >= rules.reject.min_margin && ((duration_ratio <= rules.max_duration_ratio && duration_ratio >= rules.min_duration_ratio) || duration_shape_ok(duration_ratio, speech_best, speech_second - speech_best, rules)) && speech_gate_ok
+    .Some(RuleMatch { label: label.id.clone(), text: label.text.clone(), distance: bv, margin, template_frames: rules.templates[bi].frames.len(), input_frames: speech_frames.len(), accepted, rejected: !accepted, speech_distance: speech_best, speech_margin: speech_second - speech_best, speech_label: rules.labels[speech_pred_i].id.clone(), teacher_label: rules.labels[teacher_pred_i].id.clone(), teacher_distance: teacher_best, teacher_margin: teacher_second - teacher_best, teacher_agree: speech_pred_i == teacher_pred_i })
+}
+
+pub fn recognize_hybrid_samples(samples: Vec<i64>, rules: RulesArtifactJ) -> Option<RuleMatch> {
+    let base = frontend_frames(samples)
+    let speech_frames = if rules.frontend_normalization == "ema-causal" {
+        frontend_sequence_ema_configured_energy(base.clone(), rules.frontend_trim_rel, rules.frontend_trim_pad_frames, rules.frontend_average_frames, rules.frontend_delta, rules.frontend_energy_zcr, rules.frontend_train_mean, rules.frontend_train_scales, rules.frontend_ema_alpha, rules.frontend_backward_delta)
+    } else {
+        frontend_sequence_uv_configured_energy(base.clone(), rules.frontend_trim_rel, rules.frontend_trim_pad_frames, rules.frontend_average_frames, rules.frontend_delta, rules.frontend_energy_zcr)
+    }
+    let teacher_frames = frontend_sequence_uv_configured_energy(base, rules.teacher_trim_rel, rules.teacher_trim_pad_frames, rules.teacher_average_frames, rules.teacher_delta, rules.teacher_energy_zcr)
+    recognize_hybrid_frame_sequences(speech_frames, teacher_frames, rules)
+}
+
+pub fn recognize_hybrid_stream_frames(speech_frames: Vec<FrontendFrame>, base_frames: Vec<FrontendFrame>, rules: RulesArtifactJ) -> Option<RuleMatch> {
+    if rules.teacher_templates.is_empty() || rules.hybrid_teacher_weight <= 0.0 { return .None }
+    let teacher_frames = frontend_sequence_uv_configured_energy(base_frames.clone(), rules.teacher_trim_rel, rules.teacher_trim_pad_frames, rules.teacher_average_frames, rules.teacher_delta, rules.teacher_energy_zcr)
+    if recognize_hybrid_frame_sequences(speech_frames, teacher_frames, rules) is .Some(m) {
+        .Some(move apply_constant_spectrum_guard(speech_frames, move m))
+    } else {
+        .None
+    }
+}
+
+pub fn recognize_partial_frames(frames: Vec<FrontendFrame>, rules: RulesArtifactJ) -> Option<RuleMatch> {
+    // Partial hypotheses are deliberately cheap/indicative: use only the explicit
+    // speech-only DTW rules with their own validated raw distance thresholds.
+    // Endpoint/stable/final recognition still uses the full hybrid rule system.
+    if recognize_frames(frontend_vectors_weighted(frames, rules), rules) is .Some(m0) {
+        let m = move m0
+        m.accepted = m.distance <= rules.partial_max_distance && m.margin >= rules.partial_min_margin
+        m.rejected = !m.accepted
+        .Some(move apply_constant_spectrum_guard(frames, move m))
+    } else {
+        .None
+    }
+}
+
+pub fn recognize_samples(samples: Vec<i64>, rules: RulesArtifactJ) -> Option<RuleMatch> {
+    if rules.hybrid_teacher_weight > 0.0 && !rules.teacher_templates.is_empty() {
+        return recognize_hybrid_samples(samples, rules)
+    }
+    let frames = frontend_for_rules(samples, rules)
+    recognize_frames(frontend_vectors_weighted(frames, rules), rules)
+}
+
+pub fn recognize_samples_prefetched(samples: Vec<i64>, frames: Vec<FrontendFrame>, rules: RulesArtifactJ) -> Option<RuleMatch> {
+    // Absolute-energy VAD/reject gate. UV normalization intentionally removes
+    // recording gain, so without this gate digital silence could acquire a
+    // meaningless cepstral shape. Threshold is mean-square 1e-6 (~1 mRMS).
+    let ms = 0.0
+    for x in samples {
+        let v = x.to_f64() / 32768.0
+        ms += v * v
+    }
+    if samples.is_empty() || ms / samples.len().to_f64() < 0.000001 { return .None }
+    if rules.mode == "tree" {
+        let raw = frontend_sequence_raw(samples)
+        eval_tree_rules(aggregate_raw_features(raw), rules)
+    } else if rules.hybrid_teacher_weight > 0.0 && !rules.teacher_templates.is_empty() {
+        // Teacher/frontend frames use the same deterministic FFT frames but a different
+        // validated averaging/delta/energy pipeline. This is an explicit ensemble of
+        // two symbolic rule systems, not a neural or teacher runtime.
+        if recognize_hybrid_samples(samples, rules) is .Some(m) {
+            .Some(move apply_constant_spectrum_guard(frames, m))
+        } else {
+            .None
+        }
+    } else {
+        if recognize_frames(frontend_vectors_weighted(frames, rules), rules) is .Some(m) {
+            .Some(move apply_constant_spectrum_guard(frames, m))
+        } else {
+            .None
+        }
+    }
+}
+
+fn stretch_samples_linear(samples: Vec<i64>, mul: u64, div: u64) -> Vec<i64> {
+    if samples.len() < 2u64 { return samples.clone() }
+    let n = (samples.len() * mul + div / 2u64) / div
+    if n < 2u64 { return samples.clone() }
+    let out: Vec<i64> = []
+    let src_max = samples.len() - 1u64
+    let den = n - 1u64
+    for i in 0u64..n {
+        let pos = i * src_max
+        let lo = pos / den
+        let rem = pos % den
+        let hi = if lo + 1u64 < samples.len() { lo + 1u64 } else { lo }
+        let a = samples[lo].to_f64()
+        let b = samples[hi].to_f64()
+        let frac = rem.to_f64() / den.to_f64()
+        let x = a + (b - a) * frac
+        out.push(x.to_i64())
+    }
+    move out
+}
+
+/// Direct DTW recognition with an explicit validation-selected digital-tempo
+/// cascade. Normal-speed audio is scored first; only poor matches trigger two
+/// deterministic stretched reanalyses (1.2x and 1.4x inverse speed). This is a
+/// DSP hypothesis test, not neural inference or hidden teacher fallback.
+pub fn recognize_samples_any(samples: Vec<i64>, rules: RulesArtifactJ) -> Option<RuleMatch> {
+    if rules.mode == "tree" {
+        return recognize_samples_prefetched(samples, [], rules)
+    }
+    let frames = frontend_for_rules(samples, rules)
+    let .Some(m) = recognize_samples_prefetched(samples, frames, rules) else { return .None }
+    if rules.tempo_cascade_threshold <= 0.0 || m.distance <= rules.tempo_cascade_threshold {
+        return .Some(move m)
+    }
+    let best = move m
+    for pair in [[6u64, 5u64], [7u64, 5u64]] {
+        let stretched = stretch_samples_linear(samples, pair[0u64], pair[1u64])
+        let frames2 = frontend_for_rules(stretched, rules)
+        if recognize_frames(frontend_vectors_weighted(frames2, rules), rules) is .Some(c0) {
+            let c = apply_constant_spectrum_guard(frames2, move c0)
+            if c.distance < best.distance { best = move c }
+        }
+    }
+    .Some(move best)
+}
+
+test "json artifact parser accepts nested templates" {
+    let text = "{\"format\":\"tiny-rules-v1\",\"license\":\"x\",\"attribution\":\"y\",\"frontend\":\"uv\",\"labels\":[{\"id\":\"yes\",\"text\":\"да\",\"phonemes\":[\"d\",\"a\"]}],\"templates\":[{\"label\":\"yes\",\"source\":\"fixture\",\"frames\":[[1.0,2.0],[1.1,2.1]]}],\"reject\":{\"max_distance\":1.0,\"min_margin\":0.0}}"
+    let assert .Some(r) = parse_rules_artifact(std.bytes.of_str(text).view_of())
+    assert r.labels.len() == 1u64
+    assert r.templates.len() == 1u64
+    assert r.templates[0u64].frames.len() == 2u64
+}
+
+test "dtw exact nested frames wins correct label" {
+    let text = "{\"format\":\"tiny-rules-v1\",\"license\":\"x\",\"attribution\":\"y\",\"frontend\":\"uv\",\"labels\":[{\"id\":\"yes\",\"text\":\"да\",\"phonemes\":[]},{\"id\":\"no\",\"text\":\"нет\",\"phonemes\":[]}],\"templates\":[{\"label\":\"yes\",\"source\":\"fixture\",\"frames\":[[1.0,2.0],[1.1,2.1]]},{\"label\":\"no\",\"source\":\"fixture\",\"frames\":[[9.0,8.0],[9.1,8.1]]}],\"reject\":{\"max_distance\":1.0,\"min_margin\":0.0}}"
+    let assert .Some(r) = parse_rules_artifact(std.bytes.of_str(text).view_of())
+    let input: Vec<Vec<f64>> = [[1.0,2.0],[1.1,2.1]]
+    let .Some(m) = recognize_frames(input, r) else { return }
+    assert m.label == "yes"
+    assert m.accepted
+}
+
+test "frontend weighted vectors repeat static lifter across delta block" {
+    let text = "{\"format\":\"tiny-rules-v1\",\"license\":\"x\",\"attribution\":\"y\",\"frontend\":\"uv\",\"feature_weights\":[2.0],\"labels\":[{\"id\":\"yes\",\"text\":\"да\",\"phonemes\":[]}],\"templates\":[{\"label\":\"yes\",\"source\":\"fixture\",\"frames\":[[2.0]]}],\"reject\":{\"max_distance\":1.0,\"min_margin\":0.0}}"
+    let assert .Some(r) = parse_rules_artifact(std.bytes.of_str(text).view_of())
+    let frames: Vec<FrontendFrame> = [FrontendFrame { cepstrum: [3.0, 99.0], ..FrontendFrame {} }]
+    let v = frontend_vectors_weighted(frames, r)
+    assert v.len() == 1u64
+    assert v[0u64].len() == 2u64
+    assert v[0u64][0u64] == 6.0
+    assert v[0u64][1u64] == 198.0
+}

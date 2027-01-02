@@ -1,0 +1,34 @@
+{
+  "artifact": "fleurs-ru-exact-speaker-manifest-v1",
+  "audio_vendored": false,
+  "correction": "older Tiny benchmark labels saying CC-BY-SA-4.0 are wrong; upstream metadata says CC-BY-4.0",
+  "license": "CC-BY-4.0",
+  "license_verification": {
+    "date": "2026-12-30",
+    "hf_api_card_license": [
+      "cc-by-4.0"
+    ],
+    "readme": "license: cc-by-4.0"
+  },
+  "manifest_sha256": "d9c5bb9c23ea88ba912e2d51fdbe352db6e834c8b6ac8fb9ee1c92a7ea84efc4",
+  "rows": 356,
+  "speakers": 150,
+  "split_rule": "sha256(fleurs-ru-speaker-split-v1:speaker) uniform hash <.60 train, <.80 validation, else heldout",
+  "stats": {
+    "heldout": {
+      "rows": 69,
+      "seconds": 735.5400000000001,
+      "speakers": 30
+    },
+    "train": {
+      "rows": 199,
+      "seconds": 2284.380000000002,
+      "speakers": 83
+    },
+    "validation": {
+      "rows": 88,
+      "seconds": 863.6400000000004,
+      "speakers": 37
+    }
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "generated_by": "research/runtime-opt/scripts/thread_sweep.py",
+  "audio": "/tmp/tiny-forensic-5min.flac",
+  "audio_sha256": "081a04194599d782c6d8b869f31699b5575b7b133117fb2be798523b9474cdbd",
+  "host": {
+    "cpus": 8,
+    "platform": "linux",
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "avx2": true,
+    "fma": true,
+    "avx512": false,
+    "vnni": false
+  },
+  "reps": 3,
+  "thread_rows": [
+    {
+      "threads": 1,
+      "rows": [
+        {
+          "rep": 1,
+          "wall_s": 10.46535062789917,
+          "audio_s": 305.82,
+          "rtf": 29.231937,
+          "engine_elapsed_s": 10.461845,
+          "cpu_s": 10.46,
+          "rss_end_kib": 61504,
+          "output_sha256": "e585fa2559f31aa1fce8a5627447d6c7512b020f0ce6bc6351b24bf66aad00ca",
+          "word_count": 625
+        },
+        {
+          "rep": 2,
+          "wall_s": 14.141285181045532,
+          "audio_s": 305.82,
+          "rtf": 21.634241,
+          "engine_elapsed_s": 14.135924,
+          "cpu_s": 14.15,
+          "rss_end_kib": 61504,
+          "output_sha256": "e585fa2559f31aa1fce8a5627447d6c7512b020f0ce6bc6351b24bf66aad00ca",
+          "word_count": 625
+        },
+        {
+          "rep": 3,
+          "wall_s": 9.422746896743774,
+          "audio_s": 305.82,
+          "rtf": 32.47367,
+          "engine_elapsed_s": 9.417476,
+          "cpu_s": 9.42,
+          "rss_end_kib": 61504,
+          "output_sha256": "e585fa2559f31aa1fce8a5627447d6c7512b020f0ce6bc6351b24bf66aad00ca",
+          "word_count": 625
+        }
+      ],
+      "peak_rss_kib": 80124,
+      "max_threads": 3,
+      "idle_cpu_s_over_2s": 0.0,
+      "wall_s_summary": {
+        "n": 3,
+        "mean": 11.343127568562826,
+        "p50": 10.46535062789917,
+        "p95": 13.773691725730895,
+        "min": 9.422746896743774,
+        "max": 14.141285181045532
+      },
+      "cpu_s_summary": {
+        "n": 3,
+        "mean": 11.343333333333334,
+        "p50": 10.46,
+        "p95": 13.781,
+        "min": 9.42,
+        "max": 14.15
+      },
+      "rtf_summary": {
+        "n": 3,
+        "mean": 27.77994933333333,
+        "p50": 29.231937,
+        "p95": 32.1494967,
+        "min": 21.634241,
+        "max": 32.47367
+      },
+      "distinct_output_hashes": [
+        "e585fa2559f31aa1fce8a5627447d6c7512b020f0ce6bc6351b24bf66aad00ca"
+      ],
+      "stderr_tail": "",
+      "vs_threads4": {
+        "cpu_s_mean_ratio": 0.8198024572392195,
+        "wall_p95_ratio": 2.256428588589035
+      }
+    },
+    {
+      "threads": 4,
+      "rows": [
+        {
+          "rep": 1,
+          "wall_s": 6.142676115036011,
+          "audio_s": 305.82,
+          "rtf": 49.81163,
+          "engine_elapsed_s": 6.13953,
+          "cpu_s": 14.22,
+          "rss_end_kib": 78420,
+          "output_sha256": "e585fa2559f31aa1fce8a5627447d6c7512b020f0ce6bc6351b24bf66aad00ca",
+          "word_count": 625
+        },
+        {
+          "rep": 2,
+          "wall_s": 5.757916450500488,
+          "audio_s": 305.82,
+          "rtf": 53.166855,
+          "engine_elapsed_s": 5.75208,
+          "cpu_s": 13.87,
+          "rss_end_kib": 75240,
+          "output_sha256": "e585fa2559f31aa1fce8a5627447d6c7512b020f0ce6bc6351b24bf66aad00ca",
+          "word_count": 625
+        },
+        {
+          "rep": 3,
+          "wall_s": 5.711885929107666,
+          "audio_s": 305.82,
+          "rtf": 53.57647,
+          "engine_elapsed_s": 5.708103,
+          "cpu_s": 13.42,
+          "rss_end_kib": 76180,
+          "output_sha256": "e585fa2559f31aa1fce8a5627447d6c7512b020f0ce6bc6351b24bf66aad00ca",
+          "word_count": 625
+        }
+      ],
+      "peak_rss_kib": 92656,
+      "max_threads": 6,
+      "idle_cpu_s_over_2s": 0.0,
+      "wall_s_summary": {
+        "n": 3,
+        "mean": 5.870826164881389,
+        "p50": 5.757916450500488,
+        "p95": 6.104200148582459,
+        "min": 5.711885929107666,
+        "max": 6.142676115036011
+      },
+      "cpu_s_summary": {
+        "n": 3,
+        "mean": 13.836666666666666,
+        "p50": 13.87,
+        "p95": 14.185,
+        "min": 13.42,
+        "max": 14.22
+      },
+      "rtf_summary": {
+        "n": 3,
+        "mean": 52.184985,
+        "p50": 53.166855,
+        "p95": 53.5355085,
+        "min": 49.81163,
+        "max": 53.57647
+      },
+      "distinct_output_hashes": [
+        "e585fa2559f31aa1fce8a5627447d6c7512b020f0ce6bc6351b24bf66aad00ca"
+      ],
+      "stderr_tail": "",
+      "vs_threads4": {
+        "cpu_s_mean_ratio": 1.0,
+        "wall_p95_ratio": 1.0
+      }
+    }
+  ],
+  "all_output_hashes_equal": true,
+  "output_hashes": [
+    "e585fa2559f31aa1fce8a5627447d6c7512b020f0ce6bc6351b24bf66aad00ca"
+  ],
+  "note": "same audio and process-level CPU ticks; output hash equality is necessary but not sufficient for full WER equality"
+}

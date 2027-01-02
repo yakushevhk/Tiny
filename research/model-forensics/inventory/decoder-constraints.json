@@ -1,0 +1,63 @@
+{
+  "generated_by": "manual audit backed by exact source reads; audit-only",
+  "model": "en-ru-uk.tzf TZF3",
+  "decoder": {
+    "type": "Zipformer transducer with TDT durations; not CTC and not an external-LM decoder",
+    "context_tokens": 2,
+    "lstm": {
+      "present": true,
+      "hidden": 512,
+      "gate_value_measured_in_prior_reverse": 0.15478265,
+      "evidence": "research/tinyasr-reverse/docs/REVERSE_RU.md section 4.4; vendor/tinyasr/src/model.rs:1753-1765"
+    },
+    "joiner": {
+      "dimension": 512,
+      "token_projection": "joiner.output_linear.weight [3104,512], int8",
+      "duration_projection": "joiner.duration_linear.weight [5,512], durations 0,1,2,3,4 encoder frames",
+      "evidence": "research/model-forensics/inventory/tzf-tensors.csv; vendor/tinyasr/src/model.rs:1696-1750"
+    },
+    "blank": 0,
+    "sos_eos_piece_id": 1,
+    "eou_piece_id": 12,
+    "output_frame_seconds": 0.04,
+    "token_struct": "id + output frame + logp; vendor/tinyasr/src/model.rs:1127-1133",
+    "word_timestamp_rule": "pieces are grouped at SentencePiece ▁ boundaries; 40 ms emissions are shifted by measured LAG=0.32 s, trimmed by VAD, adjacent short gaps joined; vendor/tinyasr/src/text.rs:28-49,167-220"
+  },
+  "search": {
+    "default_beam": 4,
+    "beam1": "greedy",
+    "beam_gt1": "TDT beam over token and duration hypotheses",
+    "tdt_max_zero_duration_symbols_per_frame": 5,
+    "duration_jump_max_seconds": 0.16,
+    "evidence": "vendor/tinyasr/src/lib.rs:78-79; vendor/tinyasr/src/model.rs:1304,2139-2365,2408-2449",
+    "language_constraint": "each language emits only shared ids + English block + its own block, with other-language owned characters filtered; Russian therefore can emit English pieces for code-switching but not Ukrainian-owned ґ pieces",
+    "language_constraint_evidence": "vendor/tinyasr/src/model.rs:1696-1748"
+  },
+  "hotwords": {
+    "algorithm": "shallow-fusion Aho-Corasick context graph over BPE token ids",
+    "max_extracted_phrases": 32,
+    "max_explicit_encoded_tokens_per_phrase": 12,
+    "default_score_upstream": 1.3,
+    "tiny_benchmark_selected_score": 3.0,
+    "failure_refund": "partial matches are refunded on failure fallback and finalized at end of beam",
+    "evidence": "vendor/tinyasr/src/context.rs:1-20,50-86,88-160; benchmark/results/edge-hotword-*"
+  },
+  "tokenizer": {
+    "vocab": 3104,
+    "ranges": {
+      "shared": [0, 31],
+      "en": [32, 1055],
+      "ru": [1056, 2079],
+      "uk": [2080, 3103]
+    },
+    "russian_code_switch_rule": "Latin runs are encoded with the English SentencePiece block; mixed-script words are split by script run in v5 mixed mode",
+    "unicode_unknown_behavior": "characters absent from SentencePiece models can become <unk>; curated probes show curly apostrophe/soft hyphen/emoji/combining-mark inputs produce <unk> positions in segmentation probes",
+    "evidence": "research/tinyasr-reverse/reference/train/support/v5tok.py; research/model-forensics/results/tokenizer-probes.json"
+  },
+  "explicit_nonfindings": [
+    "No CTC blank/pad/EOS decoding path is active for this TZF3 Zipformer/TDT model.",
+    "No external n-gram or neural LM is part of runtime decoding; hotword biasing is shallow-fusion only.",
+    "No automatic language identification is performed inside Session/Transcription; exactly one language must be selected before recognition.",
+    "Token logp exists per token but is not exposed through the current bridge JSON Word events, so confidence analysis is currently blocked without a bridge/protocol change."
+  ]
+}

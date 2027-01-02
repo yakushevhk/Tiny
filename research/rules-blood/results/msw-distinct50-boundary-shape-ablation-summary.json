@@ -1,0 +1,151 @@
+{
+  "ablations": [
+    {
+      "features": 14,
+      "name": "whole-word/context linear evidence only",
+      "train_strict_trainlike_1.5pct": {
+        "continuous_false_rate": 0.01507537688442211,
+        "continuous_false_rows": 3,
+        "iso_correct_rate": 0.8368776582436828,
+        "iso_correct_rows": 3345,
+        "iso_wrong_rate": 0.011758819114335751,
+        "iso_wrong_rows": 47,
+        "threshold": 0.875
+      },
+      "train_target_5pct": {
+        "continuous_false_rate": 0.04522613065326633,
+        "continuous_false_rows": 9,
+        "iso_correct_rate": 0.8844133099824869,
+        "iso_correct_rows": 3535,
+        "iso_wrong_rate": 0.03302476857643232,
+        "iso_wrong_rows": 132,
+        "threshold": -0.1499999999999999
+      },
+      "validation_strict_trainlike_1.5pct": {
+        "continuous_false_rate": 0.011363636363636364,
+        "continuous_false_rows": 1,
+        "iso_correct_rate": 0.84,
+        "iso_correct_rows": 336,
+        "iso_wrong_rate": 0.0225,
+        "iso_wrong_rows": 9,
+        "threshold": 0.6750000000000003
+      },
+      "validation_target_5pct": {
+        "continuous_false_rate": 0.045454545454545456,
+        "continuous_false_rows": 4,
+        "iso_correct_rate": 0.865,
+        "iso_correct_rows": 346,
+        "iso_wrong_rate": 0.0425,
+        "iso_wrong_rows": 17,
+        "threshold": -0.17499999999999982
+      }
+    },
+    {
+      "features": 16,
+      "name": "+ teacher-guided continuous-context phone-unit competition",
+      "train_strict_trainlike_1.5pct": {
+        "continuous_false_rate": 0.01507537688442211,
+        "continuous_false_rows": 3,
+        "iso_correct_rate": 0.8388791593695272,
+        "iso_correct_rows": 3353,
+        "iso_wrong_rate": 0.0120090067550663,
+        "iso_wrong_rows": 48,
+        "threshold": 0.8500000000000001
+      },
+      "train_target_5pct": {
+        "continuous_false_rate": 0.04522613065326633,
+        "continuous_false_rows": 9,
+        "iso_correct_rate": 0.8926695021265949,
+        "iso_correct_rows": 3568,
+        "iso_wrong_rate": 0.03627720790592945,
+        "iso_wrong_rows": 145,
+        "threshold": -0.34999999999999987
+      },
+      "validation_strict_trainlike_1.5pct": {
+        "continuous_false_rate": 0.011363636363636364,
+        "continuous_false_rows": 1,
+        "iso_correct_rate": 0.8575,
+        "iso_correct_rows": 343,
+        "iso_wrong_rate": 0.0325,
+        "iso_wrong_rows": 13,
+        "threshold": 0.3250000000000002
+      },
+      "validation_target_5pct": {
+        "continuous_false_rate": 0.045454545454545456,
+        "continuous_false_rows": 4,
+        "iso_correct_rate": 0.87,
+        "iso_correct_rows": 348,
+        "iso_wrong_rate": 0.05,
+        "iso_wrong_rows": 20,
+        "threshold": -0.25
+      }
+    },
+    {
+      "features": 20,
+      "name": "+ explicit waveform boundary onset/offset shape",
+      "train_strict_trainlike_1.5pct": {
+        "continuous_false_rate": 0.01507537688442211,
+        "continuous_false_rows": 3,
+        "iso_correct_rate": 0.898173630222667,
+        "iso_correct_rows": 3590,
+        "iso_wrong_rate": 0.03852889667250438,
+        "iso_wrong_rows": 154,
+        "threshold": -0.3999999999999999
+      },
+      "train_target_5pct": {
+        "continuous_false_rate": 0.03015075376884422,
+        "continuous_false_rows": 6,
+        "iso_correct_rate": 0.9066800100075056,
+        "iso_correct_rows": 3624,
+        "iso_wrong_rate": 0.049537152864648486,
+        "iso_wrong_rows": 198,
+        "threshold": -0.825
+      },
+      "validation_strict_trainlike_1.5pct": {
+        "continuous_false_rate": 0.0,
+        "continuous_false_rows": 0,
+        "iso_correct_rate": 0.87,
+        "iso_correct_rows": 348,
+        "iso_wrong_rate": 0.05,
+        "iso_wrong_rows": 20,
+        "threshold": -0.125
+      },
+      "validation_target_5pct": {
+        "continuous_false_rate": 0.0,
+        "continuous_false_rows": 0,
+        "iso_correct_rate": 0.87,
+        "iso_correct_rows": 348,
+        "iso_wrong_rate": 0.05,
+        "iso_wrong_rows": 20,
+        "threshold": -0.125
+      }
+    }
+  ],
+  "continuous_train_rows": 199,
+  "continuous_validation_rows": 88,
+  "feature_names": [
+    "segmental_score_capped",
+    "speech_distance",
+    "speech_margin",
+    "duration_ratio",
+    "pre_activity",
+    "input_frames",
+    "template_frames",
+    "teacher_distance",
+    "teacher_margin",
+    "teacher_agree",
+    "pre_activity_long",
+    "pre_silence_seconds",
+    "hybrid_distance",
+    "hybrid_margin",
+    "continuous_score_capped",
+    "continuous_minus_isolated",
+    "onset_ratio",
+    "offset_ratio",
+    "onset_slope",
+    "offset_slope"
+  ],
+  "selection": "maximize isolated correct subject to isolated wrong rows <=5% and continuous false rows <= stated limit",
+  "train_rows": 3997,
+  "validation_rows": 400
+}

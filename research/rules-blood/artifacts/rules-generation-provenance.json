@@ -1,0 +1,104 @@
+{
+  "format": "tiny-rules-generation-provenance-v1",
+  "licenses": {
+    "msc_audio": "CC-BY-4.0 metadata on rehost artur-muratov/multilingual-speech-commands-3lang-raw revision 0a1e90d8c6783dc5376ecc9089d32dd75f44ed99",
+    "tinyasr_source": "Apache-2.0 upstream source used for mathematical audit only",
+    "tinyasr_weights": "TelegramMessenger/TinyASR public model artifact audited locally; not embedded in rule runtime artifacts"
+  },
+  "inputs": {
+    "msc_manifest": {
+      "path": "/home/ubuntu/repos/Tiny/research/rules-blood/data/msc-ru-manifest.jsonl",
+      "sha256": "1c46989de4fe49db9dace0aa855125d72e5bdee482bd264ee03821f63aa0100f",
+      "bytes": 1127290
+    },
+    "rules_c": {
+      "path": "/home/ubuntu/repos/Tiny/research/rules-blood/artifacts/rules-c-dtw.json",
+      "sha256": "3130e6a965c5541acd0576812d341bd3ba5b1d66b9d9386ae4501d5bdc727782",
+      "bytes": 797205
+    },
+    "rules_b": {
+      "path": "/home/ubuntu/repos/Tiny/research/rules-blood/artifacts/rules-b-tree.json",
+      "sha256": "38a5f2481c1381aaad166e74970327520668e06ec94ff78104edf1236de41627",
+      "bytes": 20748
+    },
+    "rules_c_fsm_plain": {
+      "path": "/home/ubuntu/repos/Tiny/research/rules-blood/artifacts/rules-c-phoneme-fsm-plain.json",
+      "sha256": "e67a6dcb09a8f3c9607fd226268f1769f267fed7d401b5e370d97ca69084df7d",
+      "bytes": 60646
+    },
+    "rules_c_fsm_positioned": {
+      "path": "/home/ubuntu/repos/Tiny/research/rules-blood/artifacts/rules-c-phoneme-fsm-positioned.json",
+      "sha256": "ce82b233e2c93ec7cfce9c238dc2b564edaeda48bc804f3183f822cc4641eb3c",
+      "bytes": 105001
+    },
+    "tensor_operation_map": {
+      "path": "/home/ubuntu/repos/Tiny/research/rules-blood/inventory/tensor-operation-map.json",
+      "sha256": "f488a040f095b2f25d8898e2222be657bb063c6f7078721208e20c3791cc061f",
+      "bytes": 641094
+    },
+    "weight_rule_examples": {
+      "path": "/home/ubuntu/repos/Tiny/research/rules-blood/inventory/weight-rule-examples.json",
+      "sha256": "1d839ce3230a660671b1ed8401c64bb9f587ce58ccb7eb63fe1fa620c2a5e0fb",
+      "bytes": 33773
+    },
+    "joiner_margin_feasibility": {
+      "path": "/home/ubuntu/repos/Tiny/research/rules-blood/inventory/joiner-margin-feasibility.json",
+      "sha256": "c44aa4777f7ab5f908e46bbed0e46272dc0301dbc8ee80deac6cb13c960892bb",
+      "bytes": 14153
+    },
+    "induction_script": {
+      "path": "/home/ubuntu/repos/Tiny/research/rules-blood/scripts/build_rule_artifacts.py",
+      "sha256": "8f9b89659f1d7e377e99198b3c4ebc46f8a8d9dde8452097c579e7d4b33c7943",
+      "bytes": 16395
+    },
+    "weight_map_script": {
+      "path": "/home/ubuntu/repos/Tiny/research/rules-blood/scripts/build_weight_rule_map.py",
+      "sha256": "b3066468a41fd79ab480a6fd59d5bbb210ee06a67ecf075ffbe9b10488cb40a2",
+      "bytes": 14171
+    },
+    "joiner_analysis_script": {
+      "path": "/home/ubuntu/repos/Tiny/research/rules-blood/scripts/analyze_joiner_rules.py",
+      "sha256": "8e6a22e510fdf61fd4629d2c757a2ad040788e0069fcd179094e8b1d807c63c1",
+      "bytes": 4056
+    },
+    "phoneme_fsm_script": {
+      "path": "/home/ubuntu/repos/Tiny/research/rules-blood/scripts/evaluate_phoneme_fsm.py",
+      "sha256": "09c1c81a6efc9158a97144cd13baf30ad20afe1b70ace12f2210ab5e73762f05",
+      "bytes": 5707
+    },
+    "msc_corpus_script": {
+      "path": "/home/ubuntu/repos/Tiny/research/rules-blood/scripts/build_msc_corpus.py",
+      "sha256": "214c58f062ef3de5d404862ddaa26534b71a5fdc76c25c0ccf172eaee53d6693",
+      "bytes": 6061
+    }
+  },
+  "runtime_rule_derivation": {
+    "rules_c_dtw": "explicit speech-derived acoustic templates from licensed train split; no TinyASR tensor weights are embedded or executed",
+    "rules_b_tree": "explicit sklearn-induced sparse thresholds over aggregate acoustic statistics from licensed train split; retained as negative baseline",
+    "joiner_weight_rules": "exact tensor-derived inequalities are in inventory artifacts only; they require neural hidden activations and therefore are not part of Pure Blood runtime",
+    "orthographic_fsm": "offline concatenative unit composition retained as negative evidence; not validated phonetic WFST and not used by the selected Pure Blood runtime"
+  },
+  "teacher_boundary": "TinyASR may be run only in offline research harnesses for comparison/error analysis; generated runtime artifacts do not invoke or depend on it.",
+  "outputs": {
+    "rules_c": {
+      "path": "/home/ubuntu/repos/Tiny/research/rules-blood/artifacts/rules-c-dtw.json",
+      "sha256": "3130e6a965c5541acd0576812d341bd3ba5b1d66b9d9386ae4501d5bdc727782",
+      "bytes": 797205
+    },
+    "rules_b": {
+      "path": "/home/ubuntu/repos/Tiny/research/rules-blood/artifacts/rules-b-tree.json",
+      "sha256": "38a5f2481c1381aaad166e74970327520668e06ec94ff78104edf1236de41627",
+      "bytes": 20748
+    },
+    "rules_c_fsm_plain": {
+      "path": "/home/ubuntu/repos/Tiny/research/rules-blood/artifacts/rules-c-phoneme-fsm-plain.json",
+      "sha256": "e67a6dcb09a8f3c9607fd226268f1769f267fed7d401b5e370d97ca69084df7d",
+      "bytes": 60646
+    },
+    "rules_c_fsm_positioned": {
+      "path": "/home/ubuntu/repos/Tiny/research/rules-blood/artifacts/rules-c-phoneme-fsm-positioned.json",
+      "sha256": "ce82b233e2c93ec7cfce9c238dc2b564edaeda48bc804f3183f822cc4641eb3c",
+      "bytes": 105001
+    }
+  }
+}

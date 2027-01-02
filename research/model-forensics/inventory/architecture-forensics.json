@@ -1,0 +1,98 @@
+{
+  "generated_by": "manual audit backed by tensor inventory and exact source reads; audit-only",
+  "artifact": "models/en-ru-uk.tzf",
+  "format": "TZF3",
+  "architectural_class": "causal Zipformer2 encoder + stateless/context-2 transducer decoder with optional LSTM correction + TDT joiner",
+  "config": {
+    "shared": 32,
+    "lang_size": 1024,
+    "n_langs": 3,
+    "vocab": 3104,
+    "pos_dim": 48,
+    "decoder_dim": 512,
+    "joiner_dim": 512,
+    "context": 2,
+    "blank": 0,
+    "left_context": 128,
+    "chunk": 16,
+    "encoder_layers": [2,2,3,3,3,2],
+    "encoder_dims": [192,256,384,512,384,256],
+    "downsampling_factors": [1,2,4,8,4,2],
+    "feedforward_dims": [512,768,1024,1536,1024,768],
+    "num_heads": [4,4,4,8,4,4],
+    "query_head_dim": 32,
+    "value_head_dim": 12,
+    "pos_head_dim": 4,
+    "cnn_module_kernel": [31,31,15,15,15,31]
+  },
+  "rates": {
+    "audio_hz": 16000,
+    "fbank_window_ms": 25,
+    "fbank_hop_ms": 10,
+    "fbank_feature_rate_hz": 100,
+    "frontend_subsampling": "T -> (T - 7) // 2",
+    "frontend_output_hz": 50,
+    "final_encoder_output_hz": 25,
+    "encoder_output_frame_ms": 40,
+    "evidence": "vendor/tinyasr/src/fbank.rs:1-4; reference/train/zipformer_v9a/train.py:665-673; vendor/tinyasr/src/model.rs:2532-2533,2673-2695"
+  },
+  "frontend_receptive_field": {
+    "derived_input_feature_frame_span": 21,
+    "approximate_window_coverage_ms": 225,
+    "derivation": "three 3x3 time convolutions before subsampling span 9 input feature frames; one 7x7 ConvNeXt time kernel adds 3 frontend rows on each side, equivalent to 6 input feature frames in each direction; union is 21 input frame positions. At 10 ms hop the centers span 200 ms and the 25 ms analysis windows cover approximately 225 ms.",
+    "important_limit": "this is only the fixed frontend receptive field. Full-context Zipformer attention can use the whole finished segment; streaming attention uses bounded left context, so there is no single fixed end-to-end receptive field.",
+    "evidence": "reference/train/zipformer_v9a/subsampling.py:237-267; vendor/tinyasr/src/model.rs:1020-1116"
+  },
+  "streaming_state": {
+    "cfg_chunk": 16,
+    "feature_frames_per_window": 45,
+    "feature_frames_advanced_per_step": 32,
+    "step_ms": 320,
+    "frontend_rows_per_step": 16,
+    "final_output_frames_per_step": 8,
+    "left_context_rows_at_frontend_rate": 128,
+    "left_context_seconds_at_frontend_rate": 2.56,
+    "carried_state": [
+      "attention keys/values per layer",
+      "nonlinear attention inputs per layer",
+      "depthwise convolution tails per layer",
+      "decoder state",
+      "3 frontend ConvNeXt cache rows"
+    ],
+    "source_discrepancy": "model.rs:1-8 comments describe 32-frame/640 ms chunks, but executable chunk() logic plus this artifact cfg chunk=16 gives a 320 ms step. Treat the executable path and tensor config as evidence for this artifact.",
+    "evidence": "vendor/tinyasr/src/model.rs:2532-2574,2596-2639,2673-2695"
+  },
+  "decoder": {
+    "embedding": "decoder.embedding.weight [3104,512] int8",
+    "context": 2,
+    "grouped_conv": true,
+    "optional_lstm": true,
+    "lstm_hidden": 512,
+    "lstm_gate_measured": 0.15478265,
+    "joiner_dim": 512,
+    "output_projection": "[3104,512] int8",
+    "duration_projection": "[5,512] int8",
+    "tdt_durations_output_frames": [0,1,2,3,4]
+  },
+  "eou_head": {
+    "present": true,
+    "last_encoder_frames": 50,
+    "shape_evidence": "eou_head.pos [50,192]; e.0 [192,512]; att [1,192]; d.0 [96,512]; out.0 [192,480]; out.2 [1,192]"
+  },
+  "parameter_totals": {
+    "values": 63260574,
+    "stored_bytes": 38167728,
+    "float32_equivalent_bytes": 253042296,
+    "storage_ratio_vs_f32": 0.15083536864524816,
+    "int4_values": 56391808,
+    "int8_values": 6679496,
+    "f32_values": 189270,
+    "source": "research/model-forensics/inventory/tzf-module-summary.csv group ALL"
+  },
+  "language_conditioning": {
+    "lang_embed_shape": [16,192],
+    "rows_used": 3,
+    "mechanism": "first three 192-value rows for en/ru/uk are added to frontend encoder input rows; no direct decoder language vector in this TZF3 artifact",
+    "evidence": "vendor/tinyasr/src/model.rs:1626-1630,2684-2686"
+  }
+}

@@ -1,0 +1,1099 @@
+{
+  "token_margin_examples": [
+    {
+      "id": "vremya-vs-da",
+      "type": "pairwise_joiner_token_margin",
+      "token_a": {
+        "id": 1570,
+        "piece": "▁время"
+      },
+      "token_b": {
+        "id": 1167,
+        "piece": "▁да"
+      },
+      "exact_rule": "token_a_beats_b iff sum_i weight_delta[i] * joiner_hidden[i] + bias_delta > 0; joiner_hidden=tanh(encoder_projection+decoder_projection), so each component is in (-1,1)",
+      "bias_delta": -0.06612038612365723,
+      "margin_bound_if_hidden_in_unit_box": [
+        -157.7779998779297,
+        157.64576721191406
+      ],
+      "always_decisive_under_unit_box": false,
+      "l1_mass": 157.71188354492188,
+      "coefficients_for_90pct_l1_mass": 316,
+      "residual_l1_after_top12": 144.15036010742188,
+      "top_components": [
+        {
+          "hidden_index": 206,
+          "weight_delta": -1.527968168258667,
+          "l1_share": 0.009688351303339005,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 1167,
+          "flat_index_a": 804046,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 385,
+          "weight_delta": -1.3469488620758057,
+          "l1_share": 0.008540567010641098,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 1167,
+          "flat_index_a": 804225,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 287,
+          "weight_delta": -1.1954760551452637,
+          "l1_share": 0.007580126635730267,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 1167,
+          "flat_index_a": 804127,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 131,
+          "weight_delta": -1.1890232563018799,
+          "l1_share": 0.007539211772382259,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 1167,
+          "flat_index_a": 803971,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 256,
+          "weight_delta": -1.1163439750671387,
+          "l1_share": 0.007078375667333603,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 1167,
+          "flat_index_a": 804096,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 236,
+          "weight_delta": 1.082041621208191,
+          "l1_share": 0.006860875524580479,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 1167,
+          "flat_index_a": 804076,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 31,
+          "weight_delta": -1.075589895248413,
+          "l1_share": 0.006819967180490494,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 1167,
+          "flat_index_a": 803871,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 480,
+          "weight_delta": 1.039928913116455,
+          "l1_share": 0.006593852769583464,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 1167,
+          "flat_index_a": 804320,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 286,
+          "weight_delta": 1.034155249595642,
+          "l1_share": 0.006557243876159191,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 1167,
+          "flat_index_a": 804126,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 405,
+          "weight_delta": -1.0294004678726196,
+          "l1_share": 0.006527095101773739,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 1167,
+          "flat_index_a": 804245,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 38,
+          "weight_delta": -0.9737024307250977,
+          "l1_share": 0.006173931993544102,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 1167,
+          "flat_index_a": 803878,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 503,
+          "weight_delta": 0.9509475231170654,
+          "l1_share": 0.006029650568962097,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 1167,
+          "flat_index_a": 804343,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        }
+      ],
+      "provenance": {
+        "tensor": "joiner.output_linear.weight",
+        "shape": [
+          3104,
+          512
+        ],
+        "kind": "int8",
+        "group": 512,
+        "raw_offset": 36453784,
+        "scale_offset": 38043032,
+        "bias_tensor": "joiner.output_linear.bias"
+      }
+    },
+    {
+      "id": "chto-vs-na",
+      "type": "pairwise_joiner_token_margin",
+      "token_a": {
+        "id": 1109,
+        "piece": "▁что"
+      },
+      "token_b": {
+        "id": 1085,
+        "piece": "▁на"
+      },
+      "exact_rule": "token_a_beats_b iff sum_i weight_delta[i] * joiner_hidden[i] + bias_delta > 0; joiner_hidden=tanh(encoder_projection+decoder_projection), so each component is in (-1,1)",
+      "bias_delta": -0.09290804713964462,
+      "margin_bound_if_hidden_in_unit_box": [
+        -135.1389923095703,
+        134.9531707763672
+      ],
+      "always_decisive_under_unit_box": false,
+      "l1_mass": 135.04608154296875,
+      "coefficients_for_90pct_l1_mass": 332,
+      "residual_l1_after_top12": 123.11357116699219,
+      "top_components": [
+        {
+          "hidden_index": 334,
+          "weight_delta": 1.3304048776626587,
+          "l1_share": 0.009851488284766674,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1109,
+          "row_b": 1085,
+          "flat_index_a": 568142,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 5,
+          "weight_delta": 1.2558906078338623,
+          "l1_share": 0.009299718774855137,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1109,
+          "row_b": 1085,
+          "flat_index_a": 567813,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 474,
+          "weight_delta": -1.0826866626739502,
+          "l1_share": 0.008017164655029774,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1109,
+          "row_b": 1085,
+          "flat_index_a": 568282,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 397,
+          "weight_delta": 1.0631898641586304,
+          "l1_share": 0.007872792892158031,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1109,
+          "row_b": 1085,
+          "flat_index_a": 568205,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 503,
+          "weight_delta": 1.0264310836791992,
+          "l1_share": 0.007600598968565464,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1109,
+          "row_b": 1085,
+          "flat_index_a": 568311,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 15,
+          "weight_delta": 0.9680694937705994,
+          "l1_share": 0.007168438285589218,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1109,
+          "row_b": 1085,
+          "flat_index_a": 567823,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 337,
+          "weight_delta": -0.9353300929069519,
+          "l1_share": 0.006926007103174925,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1109,
+          "row_b": 1085,
+          "flat_index_a": 568145,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 24,
+          "weight_delta": -0.9035286903381348,
+          "l1_share": 0.0066905212588608265,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1109,
+          "row_b": 1085,
+          "flat_index_a": 567832,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 119,
+          "weight_delta": 0.861266016960144,
+          "l1_share": 0.006377571262419224,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1109,
+          "row_b": 1085,
+          "flat_index_a": 567927,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 127,
+          "weight_delta": -0.8440790772438049,
+          "l1_share": 0.006250304169952869,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1109,
+          "row_b": 1085,
+          "flat_index_a": 567935,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 427,
+          "weight_delta": 0.8403598070144653,
+          "l1_share": 0.006222763564437628,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1109,
+          "row_b": 1085,
+          "flat_index_a": 568235,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 382,
+          "weight_delta": -0.8212757110595703,
+          "l1_share": 0.006081447936594486,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1109,
+          "row_b": 1085,
+          "flat_index_a": 568190,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        }
+      ],
+      "provenance": {
+        "tensor": "joiner.output_linear.weight",
+        "shape": [
+          3104,
+          512
+        ],
+        "kind": "int8",
+        "group": 512,
+        "raw_offset": 36453784,
+        "scale_offset": 38043032,
+        "bias_tensor": "joiner.output_linear.bias"
+      }
+    },
+    {
+      "id": "vremya-vs-blank",
+      "type": "pairwise_joiner_token_margin",
+      "token_a": {
+        "id": 1570,
+        "piece": "▁время"
+      },
+      "token_b": {
+        "id": 0,
+        "piece": "<blk>"
+      },
+      "exact_rule": "token_a_beats_b iff sum_i weight_delta[i] * joiner_hidden[i] + bias_delta > 0; joiner_hidden=tanh(encoder_projection+decoder_projection), so each component is in (-1,1)",
+      "bias_delta": -0.0340719148516655,
+      "margin_bound_if_hidden_in_unit_box": [
+        -200.97994995117188,
+        200.91180419921875
+      ],
+      "always_decisive_under_unit_box": false,
+      "l1_mass": 200.9458770751953,
+      "coefficients_for_90pct_l1_mass": 320,
+      "residual_l1_after_top12": 181.5568389892578,
+      "top_components": [
+        {
+          "hidden_index": 218,
+          "weight_delta": 1.9379222393035889,
+          "l1_share": 0.00964400079101324,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 0,
+          "flat_index_a": 804058,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 24,
+          "weight_delta": 1.9253222942352295,
+          "l1_share": 0.009581297636032104,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 0,
+          "flat_index_a": 803864,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 384,
+          "weight_delta": 1.834540605545044,
+          "l1_share": 0.00912952609360218,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 0,
+          "flat_index_a": 804224,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 34,
+          "weight_delta": 1.7814576625823975,
+          "l1_share": 0.008865360170602798,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 0,
+          "flat_index_a": 803874,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 502,
+          "weight_delta": -1.726982831954956,
+          "l1_share": 0.008594268932938576,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 0,
+          "flat_index_a": 804342,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 102,
+          "weight_delta": 1.596327781677246,
+          "l1_share": 0.007944067940115929,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 0,
+          "flat_index_a": 803942,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 317,
+          "weight_delta": 1.5442308187484741,
+          "l1_share": 0.007684809621423483,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 0,
+          "flat_index_a": 804157,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 206,
+          "weight_delta": -1.510373592376709,
+          "l1_share": 0.007516320329159498,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 0,
+          "flat_index_a": 804046,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 7,
+          "weight_delta": -1.5024574995040894,
+          "l1_share": 0.007476926315575838,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 0,
+          "flat_index_a": 803847,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 425,
+          "weight_delta": 1.4102838039398193,
+          "l1_share": 0.007018227130174637,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 0,
+          "flat_index_a": 804265,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 273,
+          "weight_delta": -1.3141372203826904,
+          "l1_share": 0.006539756897836924,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 0,
+          "flat_index_a": 804113,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 338,
+          "weight_delta": -1.305002212524414,
+          "l1_share": 0.006494297180324793,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1570,
+          "row_b": 0,
+          "flat_index_a": 804178,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        }
+      ],
+      "provenance": {
+        "tensor": "joiner.output_linear.weight",
+        "shape": [
+          3104,
+          512
+        ],
+        "kind": "int8",
+        "group": 512,
+        "raw_offset": 36453784,
+        "scale_offset": 38043032,
+        "bias_tensor": "joiner.output_linear.bias"
+      }
+    },
+    {
+      "id": "da-vs-blank",
+      "type": "pairwise_joiner_token_margin",
+      "token_a": {
+        "id": 1167,
+        "piece": "▁да"
+      },
+      "token_b": {
+        "id": 0,
+        "piece": "<blk>"
+      },
+      "exact_rule": "token_a_beats_b iff sum_i weight_delta[i] * joiner_hidden[i] + bias_delta > 0; joiner_hidden=tanh(encoder_projection+decoder_projection), so each component is in (-1,1)",
+      "bias_delta": 0.03204847872257233,
+      "margin_bound_if_hidden_in_unit_box": [
+        -154.39752197265625,
+        154.46160888671875
+      ],
+      "always_decisive_under_unit_box": false,
+      "l1_mass": 154.4295654296875,
+      "coefficients_for_90pct_l1_mass": 296,
+      "residual_l1_after_top12": 135.56004333496094,
+      "top_components": [
+        {
+          "hidden_index": 34,
+          "weight_delta": 1.9305535554885864,
+          "l1_share": 0.012501191347837448,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1167,
+          "row_b": 0,
+          "flat_index_a": 597538,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 102,
+          "weight_delta": 1.8673478364944458,
+          "l1_share": 0.012091906741261482,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1167,
+          "row_b": 0,
+          "flat_index_a": 597606,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 24,
+          "weight_delta": 1.8054356575012207,
+          "l1_share": 0.011690997518599033,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1167,
+          "row_b": 0,
+          "flat_index_a": 597528,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 502,
+          "weight_delta": -1.7792860269546509,
+          "l1_share": 0.011521667242050171,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1167,
+          "row_b": 0,
+          "flat_index_a": 598006,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 384,
+          "weight_delta": 1.7696728706359863,
+          "l1_share": 0.011459417641162872,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1167,
+          "row_b": 0,
+          "flat_index_a": 597888,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 218,
+          "weight_delta": 1.668940544128418,
+          "l1_share": 0.010807131417095661,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1167,
+          "row_b": 0,
+          "flat_index_a": 597722,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 317,
+          "weight_delta": 1.5900803804397583,
+          "l1_share": 0.010296476073563099,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1167,
+          "row_b": 0,
+          "flat_index_a": 597821,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 7,
+          "weight_delta": -1.5027977228164673,
+          "l1_share": 0.009731282480061054,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1167,
+          "row_b": 0,
+          "flat_index_a": 597511,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 425,
+          "weight_delta": 1.4775300025939941,
+          "l1_share": 0.009567663073539734,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1167,
+          "row_b": 0,
+          "flat_index_a": 597929,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 3,
+          "weight_delta": -1.1941477060317993,
+          "l1_share": 0.007732636760920286,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1167,
+          "row_b": 0,
+          "flat_index_a": 597507,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 474,
+          "weight_delta": 1.1747891902923584,
+          "l1_share": 0.007607281673699617,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1167,
+          "row_b": 0,
+          "flat_index_a": 597978,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        },
+        {
+          "hidden_index": 52,
+          "weight_delta": -1.1089376211166382,
+          "l1_share": 0.0071808635257184505,
+          "tensor": "joiner.output_linear.weight",
+          "row_a": 1167,
+          "row_b": 0,
+          "flat_index_a": 597556,
+          "stored_representation": "int8 code times one f32 row scale; decoded value shown",
+          "raw_offset": 36453784,
+          "scale_offset": 38043032,
+          "group": 512
+        }
+      ],
+      "provenance": {
+        "tensor": "joiner.output_linear.weight",
+        "shape": [
+          3104,
+          512
+        ],
+        "kind": "int8",
+        "group": 512,
+        "raw_offset": 36453784,
+        "scale_offset": 38043032,
+        "bias_tensor": "joiner.output_linear.bias"
+      }
+    }
+  ],
+  "duration_margin_examples": [
+    {
+      "type": "duration0_margin",
+      "duration_a": 0,
+      "duration_b": 1,
+      "bias_delta": 0.41170167922973633,
+      "bound": [
+        -92.80152130126953,
+        93.62493133544922
+      ],
+      "l1_mass": 93.21322631835938,
+      "top5_indices": [
+        102,
+        338,
+        436,
+        425,
+        375
+      ],
+      "top5_weights": [
+        1.4506986141204834,
+        -1.4236167669296265,
+        1.1405560970306396,
+        0.9678076505661011,
+        0.8399253487586975
+      ]
+    },
+    {
+      "type": "duration0_margin",
+      "duration_a": 0,
+      "duration_b": 2,
+      "bias_delta": 0.5723310708999634,
+      "bound": [
+        -141.6631317138672,
+        142.8077850341797
+      ],
+      "l1_mass": 142.23545837402344,
+      "top5_indices": [
+        338,
+        102,
+        502,
+        425,
+        3
+      ],
+      "top5_weights": [
+        -1.9000641107559204,
+        1.7885079383850098,
+        -1.2390857934951782,
+        1.1499991416931152,
+        -1.1489317417144775
+      ]
+    },
+    {
+      "type": "duration0_margin",
+      "duration_a": 0,
+      "duration_b": 3,
+      "bias_delta": 5.034182548522949,
+      "bound": [
+        -215.01217651367188,
+        225.08053588867188
+      ],
+      "l1_mass": 220.04635620117188,
+      "top5_indices": [
+        338,
+        502,
+        102,
+        410,
+        3
+      ],
+      "top5_weights": [
+        -2.4655542373657227,
+        -2.038633346557617,
+        1.9501557350158691,
+        1.880394458770752,
+        -1.7773144245147705
+      ]
+    },
+    {
+      "type": "duration0_margin",
+      "duration_a": 0,
+      "duration_b": 4,
+      "bias_delta": 6.521646499633789,
+      "bound": [
+        -296.4084167480469,
+        309.4516906738281
+      ],
+      "l1_mass": 302.9300537109375,
+      "top5_indices": [
+        338,
+        102,
+        502,
+        410,
+        361
+      ],
+      "top5_weights": [
+        -2.763354778289795,
+        2.6886329650878906,
+        -2.5937156677246094,
+        2.547696352005005,
+        -2.24086332321167
+      ]
+    }
+  ],
+  "token_embedding_neighborhood_examples": [
+    {
+      "token": {
+        "id": 1570,
+        "piece": "▁время"
+      },
+      "nearest_ru_or_shared": [
+        {
+          "id": 1794,
+          "piece": "▁тогда",
+          "cosine": 0.3920660614967346
+        },
+        {
+          "id": 2583,
+          "piece": "▁сьогодні",
+          "cosine": 0.3381440043449402
+        },
+        {
+          "id": 1827,
+          "piece": "вания",
+          "cosine": 0.3360760807991028
+        },
+        {
+          "id": 1943,
+          "piece": "ением",
+          "cosine": 0.3192445933818817
+        },
+        {
+          "id": 2369,
+          "piece": "ції",
+          "cosine": 0.31137415766716003
+        },
+        {
+          "id": 1663,
+          "piece": "цию",
+          "cosine": 0.30119991302490234
+        },
+        {
+          "id": 1396,
+          "piece": "▁которые",
+          "cosine": 0.2979675531387329
+        }
+      ]
+    },
+    {
+      "token": {
+        "id": 1167,
+        "piece": "▁да"
+      },
+      "nearest_ru_or_shared": [
+        {
+          "id": 1261,
+          "piece": "▁Да",
+          "cosine": 0.5958396196365356
+        },
+        {
+          "id": 1913,
+          "piece": "▁зада",
+          "cosine": 0.4707043468952179
+        },
+        {
+          "id": 1111,
+          "piece": "да",
+          "cosine": 0.39743080735206604
+        },
+        {
+          "id": 1876,
+          "piece": "▁созда",
+          "cosine": 0.36690157651901245
+        },
+        {
+          "id": 462,
+          "piece": "▁yeah",
+          "cosine": 0.29762205481529236
+        },
+        {
+          "id": 1725,
+          "piece": "зда",
+          "cosine": 0.2925317883491516
+        },
+        {
+          "id": 2281,
+          "piece": "▁да",
+          "cosine": 0.2923295199871063
+        }
+      ]
+    },
+    {
+      "token": {
+        "id": 1109,
+        "piece": "▁что"
+      },
+      "nearest_ru_or_shared": [
+        {
+          "id": 1468,
+          "piece": "▁Что",
+          "cosine": 0.6237210631370544
+        },
+        {
+          "id": 1371,
+          "piece": "▁когда",
+          "cosine": 0.5441197156906128
+        },
+        {
+          "id": 1482,
+          "piece": "▁где",
+          "cosine": 0.5149015784263611
+        },
+        {
+          "id": 1908,
+          "piece": "▁почему",
+          "cosine": 0.48116445541381836
+        },
+        {
+          "id": 2127,
+          "piece": "▁що",
+          "cosine": 0.46547937393188477
+        },
+        {
+          "id": 1510,
+          "piece": "▁кто",
+          "cosine": 0.4305562973022461
+        },
+        {
+          "id": 1635,
+          "piece": "▁какой",
+          "cosine": 0.40944671630859375
+        }
+      ]
+    },
+    {
+      "token": {
+        "id": 1085,
+        "piece": "▁на"
+      },
+      "nearest_ru_or_shared": [
+        {
+          "id": 1317,
+          "piece": "▁На",
+          "cosine": 0.7109066843986511
+        },
+        {
+          "id": 1068,
+          "piece": "▁в",
+          "cosine": 0.5191492438316345
+        },
+        {
+          "id": 1817,
+          "piece": "▁через",
+          "cosine": 0.5167931318283081
+        },
+        {
+          "id": 1134,
+          "piece": "▁за",
+          "cosine": 0.4763863682746887
+        },
+        {
+          "id": 1161,
+          "piece": "▁от",
+          "cosine": 0.4494042992591858
+        },
+        {
+          "id": 1122,
+          "piece": "▁про",
+          "cosine": 0.4475908577442169
+        },
+        {
+          "id": 1157,
+          "piece": "▁при",
+          "cosine": 0.440513014793396
+        }
+      ]
+    },
+    {
+      "token": {
+        "id": 1637,
+        "piece": "▁один"
+      },
+      "nearest_ru_or_shared": [
+        {
+          "id": 1222,
+          "piece": "ный",
+          "cosine": 0.4368341565132141
+        },
+        {
+          "id": 1456,
+          "piece": "▁этот",
+          "cosine": 0.42464181780815125
+        },
+        {
+          "id": 1662,
+          "piece": "ний",
+          "cosine": 0.4153951406478882
+        },
+        {
+          "id": 1929,
+          "piece": "льный",
+          "cosine": 0.40795469284057617
+        },
+        {
+          "id": 1604,
+          "piece": "вый",
+          "cosine": 0.3990200459957123
+        },
+        {
+          "id": 1450,
+          "piece": "дин",
+          "cosine": 0.39060279726982117
+        },
+        {
+          "id": 1859,
+          "piece": "кий",
+          "cosine": 0.37039870023727417
+        }
+      ]
+    }
+  ],
+  "scalar_rules": {
+    "decoder_lstm_gate": 0.15478265285491943,
+    "encoder_downsample_output_softmax": [
+      0.009267890351764903,
+      0.9907321096482351
+    ]
+  },
+  "extraction_boundary": "These are exact algebra over stored weights where stated, but joiner_hidden/encoder activations are still produced by the neural network in the teacher. They are not standalone non-neural ASR rules."
+}

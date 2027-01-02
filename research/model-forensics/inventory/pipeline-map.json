@@ -1,0 +1,127 @@
+{
+  "generated_by": "manual audit backed by exact source reads; audit-only",
+  "code_revision": "0093b34717d16de8556c602a4f9ec266c86831c5",
+  "upstream_base": "c2e03f26442ab2e4b9e14c3919a85eede2f86d84",
+  "stages": [
+    {
+      "stage": "file input validation and container decode",
+      "mode": "file",
+      "source": "bridge/src/decode.rs:27-180",
+      "details": "extension whitelist, size/time/output caps, Symphonia probe/decode, controlled argv-only ffmpeg fallback for codecs Symphonia lacks"
+    },
+    {
+      "stage": "file mono downmix and sample-rate conversion",
+      "mode": "file",
+      "source": "bridge/src/decode.rs:168-180; bridge/src/resample.rs:9-17,49-100,104-131",
+      "details": "interleaved PCM is averaged to mono and streaming sinc-resampled to 16 kHz; resampler delay is trimmed; tail is zero-padded only on flush"
+    },
+    {
+      "stage": "microphone capture",
+      "mode": "live",
+      "source": "bridge/src/live.rs:393-489",
+      "details": "cpal default/named input device, native sample format converted to f32, bounded SyncSender queue, dropped chunks counted rather than unbounded memory growth"
+    },
+    {
+      "stage": "capture mono/resample/chunking/backpressure",
+      "mode": "live",
+      "source": "bridge/src/live.rs:183-289,291-313,361-390",
+      "details": "mono average, sinc resample to 16 kHz, 100 ms level events, inference chunks of INFER_CHUNK samples, cancellation/stop/disconnect flush"
+    },
+    {
+      "stage": "session framing",
+      "mode": "live",
+      "source": "vendor/tinyasr/src/session.rs:23-45,171-187",
+      "details": "16 kHz float32 audio is processed in 640-sample (40 ms) frames; finish flushes pending partial frame"
+    },
+    {
+      "stage": "streaming encoder frame acceptance",
+      "mode": "live",
+      "source": "vendor/tinyasr/src/session.rs:500-538; vendor/tinyasr/src/model.rs:2600-2639",
+      "details": "each 40 ms frame is passed to Stream.accept; streaming computes ready log-mel frames and bounded windows; finish uses silence padding"
+    },
+    {
+      "stage": "Silero VAD hysteresis",
+      "mode": "live+file",
+      "source": "vendor/tinyasr/src/session.rs:540-551; vendor/tinyasr/src/vad.rs:1-170; models/silero_vad.onnx",
+      "details": "32 ms Silero chunks, p > vad_on starts speech and p <= vad_off ends it; default TZF3 thresholds are 0.5/0.35, Tiny currently selects 0.08/0.04 through runtime settings; optional dynamic quiet-frame experiment exists but is not selected as final evidence winner"
+    },
+    {
+      "stage": "log-mel feature extraction",
+      "mode": "live+file",
+      "source": "vendor/tinyasr/src/fbank.rs:1-4,12-15,32-78,94-130",
+      "details": "Kaldi-style 25 ms povey window every 10 ms, 512-point FFT, 80 mel bins 20-7600 Hz, DC removal, pre-emphasis 0.97, no dither, snip_edges=false"
+    },
+    {
+      "stage": "convolutional frontend and language embedding",
+      "mode": "live+file",
+      "source": "vendor/tinyasr/src/model.rs:1845-1863,2673-2690",
+      "details": "encoder_embed conv/ConvNeXt frontend subsamples 50 Hz log-mel to 25 Hz encoder frames; language vector is added to frontend output"
+    },
+    {
+      "stage": "Zipformer encoder full context",
+      "mode": "file+second pass",
+      "source": "vendor/tinyasr/src/model.rs:1845-1863,2408-2428",
+      "details": "full-context encode_audio then search; no attention mask and depthwise convolutions see the whole segment"
+    },
+    {
+      "stage": "Zipformer streaming recurrent/KV state",
+      "mode": "live first pass",
+      "source": "vendor/tinyasr/src/model.rs:1-8,2532-2574,2673-2695",
+      "details": "for this artifact cfg chunk=16: each accepted streaming step advances 32 feature frames (320 ms), produces 16 frontend/encoder-input rows at 50 Hz and 8 final output frames at 25 Hz; 128 rows of left context are carried per encoder input rate. Attention keys/values, nonlinear attention input, convolution tails and decoder state are carried across chunks. Note: model.rs header says 32-frame/640 ms chunks, which does not match this artifact's cfg chunk=16; the executable control flow above is authoritative for en-ru-uk.tzf."
+    },
+    {
+      "stage": "greedy first-pass decode",
+      "mode": "live first pass",
+      "source": "vendor/tinyasr/src/model.rs:2673-2695,2368-2404",
+      "details": "streaming emits greedy TDT tokens with duration-dependent frame jumps"
+    },
+    {
+      "stage": "full-context re-decode and beam search",
+      "mode": "live second pass+file",
+      "source": "vendor/tinyasr/src/session.rs:613-624; vendor/tinyasr/src/model.rs:2408-2449; vendor/tinyasr/src/file.rs:330-343",
+      "details": "live periodically re-decodes open audio; beam>1 uses TDT beam search over tokens/durations, beam=1 greedy; Tiny default beam=4"
+    },
+    {
+      "stage": "language-constrained output vocabulary",
+      "mode": "live+file",
+      "source": "vendor/tinyasr/src/model.rs:1696-1748",
+      "details": "allowed ids are shared punctuation/symbols + English block + selected language own block; characters owned by other languages are filtered out"
+    },
+    {
+      "stage": "end-of-turn head and sentence freeze",
+      "mode": "live+file segmentation",
+      "source": "vendor/tinyasr/src/session.rs:552-602; vendor/tinyasr/src/model.rs:2452-2463",
+      "details": "EOU probability is evaluated after silence using encoder/decoder state; p>0.5 can end a turn; fallback silence timing remains"
+    },
+    {
+      "stage": "word timestamps and text postprocessing",
+      "mode": "live+file",
+      "source": "vendor/tinyasr/src/text.rs:167-220,222-315",
+      "details": "transducer emission lag is compensated with a measured 0.32 s default, VAD-trimmed spans, capitalization, quote balancing and sentence-close logic"
+    },
+    {
+      "stage": "tinypar paragraphing",
+      "mode": "live+file",
+      "source": "vendor/tinyasr/src/session.rs:214-220; vendor/tinyasr/src/file.rs:45-47; vendor/tinyasr/src/tinypar.rs:1-23",
+      "details": "optional 790 KB q4g64 multilingual paragraph/line-break model, used only after minimum length/piece constraints"
+    },
+    {
+      "stage": "bridge JSON events",
+      "mode": "live+file",
+      "source": "bridge/src/transcribe.rs:170-190; bridge/src/live.rs:291-313; bridge/src/protocol.rs",
+      "details": "Word arrays with text/start/end/join plus partial/commit/replace/progress/done events cross the local JSON-lines IPC boundary"
+    },
+    {
+      "stage": "Blood UI transcript state",
+      "mode": "desktop UI",
+      "source": "app.blood apply_event/start_live_job; transcript.blood append/export helpers",
+      "details": "UI remains native Blood; transcript state adjusts commit/replace timestamps and exports TXT/SRT/VTT/JSON locally"
+    }
+  ],
+  "unknowns_or_limits": [
+    "Exact proprietary training corpus composition, speaker/domain split, and original augmentation mixture are not published in the model card/training README inspected here.",
+    "Per-op runtime profiler timings inside tinyasr are not exposed by the public API; this audit separates static/kernel evidence from coarse end-to-end measurements.",
+    "Silero ONNX has 8k and 16k graph branches; Tiny always feeds 16 kHz after wrapper resampling, so the 8k branch is inventory evidence rather than active runtime evidence.",
+    "CPAL capture rate conversion is unit-tested but not hardware-validated in this VM."
+  ]
+}

@@ -1,0 +1,107 @@
+namespace tiny_rules
+
+const PI: f64 = 3.14159265358979323846
+const LN2: f64 = 0.69314718055994530942
+
+fn sin_approx(x0: f64) -> f64 {
+    let x = x0
+    while x > PI { x -= 2.0 * PI }
+    while x < -PI { x += 2.0 * PI }
+    let term = x
+    let sum = x
+    for n in 1u64..10u64 {
+        let dn = (2u64 * n).to_f64()
+        term *= -x * x / (dn * (dn + 1.0))
+        sum += term
+    }
+    sum
+}
+
+fn cos_approx(x0: f64) -> f64 {
+    let x = x0
+    while x > PI { x -= 2.0 * PI }
+    while x < -PI { x += 2.0 * PI }
+    let term = 1.0
+    let sum = 1.0
+    for n in 1u64..10u64 {
+        let dn = (2u64 * n).to_f64()
+        term *= -x * x / ((dn - 1.0) * dn)
+        sum += term
+    }
+    sum
+}
+
+fn ln_approx(x0: f64) -> f64 {
+    if x0 <= 0.0 { return -745.0 }
+    let x = x0
+    let twos = 0i64
+    while x > 2.0 {
+        x /= 2.0
+        twos += 1i64
+    }
+    while x < 0.5 {
+        x *= 2.0
+        twos -= 1i64
+    }
+    let y = (x - 1.0) / (x + 1.0)
+    let yy = y * y
+    let term = y
+    let sum = y
+    for n in 1u64..24u64 {
+        term *= yy
+        sum += term / (2u64 * n + 1u64).to_f64()
+    }
+    2.0 * sum + twos.to_f64() * LN2
+}
+
+fn exp_approx(x0: f64) -> f64 {
+    if x0 == 0.0 { return 1.0 }
+    let neg = x0 < 0.0
+    let x = if neg { -x0 } else { x0 } / 16.0
+    let term = 1.0
+    let sum = 1.0
+    for n in 1u64..18u64 {
+        term *= x / n.to_f64()
+        sum += term
+    }
+    for _ in 0u64..4u64 { sum *= sum }
+    if neg { 1.0 / sum } else { sum }
+}
+
+fn mel(freq: f64) -> f64 {
+    2595.0 * ln_approx(1.0 + freq / 700.0) / 2.30258509299404568402
+}
+
+fn inverse_mel(m: f64) -> f64 {
+    700.0 * (exp_approx(m * 2.30258509299404568402 / 2595.0) - 1.0)
+}
+
+fn reverse_index(x0: u64, bits: u64) -> u64 {
+    let x = x0
+    let r = 0u64
+    for _ in 0u64..bits {
+        r = r * 2u64 + x % 2u64
+        x = x / 2u64
+    }
+    r
+}
+
+fn abs_math_f64(x: f64) -> f64 {
+    if x < 0.0 { -x } else { x }
+}
+
+test "sin and cos approximations are close at quadrants" {
+    assert abs_math_f64(sin_approx(PI / 2.0) - 1.0) < 0.000001
+    assert abs_math_f64(cos_approx(PI) + 1.0) < 0.000001
+}
+
+test "natural log approximation handles powers of two" {
+    assert abs_math_f64(ln_approx(1.0)) < 0.0000001
+    assert abs_math_f64(ln_approx(2.0) - LN2) < 0.0000001
+    assert abs_math_f64(ln_approx(0.5) + LN2) < 0.0000001
+}
+
+test "exp approximation round-trips log around one" {
+    assert abs_math_f64(exp_approx(ln_approx(2.0)) - 2.0) < 0.000001
+    assert abs_math_f64(exp_approx(ln_approx(0.5)) - 0.5) < 0.000001
+}

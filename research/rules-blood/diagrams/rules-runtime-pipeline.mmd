@@ -1,0 +1,16 @@
+flowchart LR
+  A[WAV/PCM16 mono 16 kHz] --> B[absolute-energy gate]
+  B --> C[pre-emphasis 0.97]
+  C --> D[25 ms frames / 10 ms hop]
+  D --> E[explicit radix-2 FFT 512]
+  E --> F[26 triangular mel filters]
+  F --> G[13 MFCC-style cepstral coefficients]
+  G --> H[utterance mean/variance normalization]
+  H --> I[first-order deltas appended: 26 dims]
+  I --> J[finite DTW prototypes: 70 templates / 35 Russian commands]
+  J --> K[nearest distance + margin]
+  K --> L{reject thresholds}
+  L -->|accept| M[partial/stable/final Russian label]
+  L -->|reject| N[unknown/no output]
+  O[streaming input chunks 10/20/40 ms] --> P[VAD + endpoint 100 ms default]
+  P --> I

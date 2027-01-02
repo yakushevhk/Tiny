@@ -1,0 +1,20 @@
+{
+  "artifact": "/tmp/rules-msw100-alltrain-hybrid-variance.json",
+  "artifact_sha256": "26bb3ef1a3c7d254696b7e8dcd571b878eb3c8f86a56e19d50e81111250ce12f",
+  "artifact_bytes": 2837269,
+  "seconds": 43.944902658462524,
+  "validation": {
+    "raw_accuracy": 0.7775,
+    "top5_truth_coverage": 0.93875,
+    "reject_scan": {
+      "coverage": 1.0,
+      "accepted_correct_all": 0.7775,
+      "false_accept_rate_of_accepted": 0.2225,
+      "raw_accuracy": 0.7775
+    },
+    "max_distance": -1.5071599335589991,
+    "min_margin": 0.00044218637883686185
+  },
+  "speech_validation_accuracy": 0.76625,
+  "teacher_validation_accuracy": 0.72125
+}

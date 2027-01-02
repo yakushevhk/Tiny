@@ -1,0 +1,304 @@
+{
+  "paired_ids": 216,
+  "valid_pairs": 216,
+  "baseline_wer": 0.2183554952195305,
+  "candidate_wer": 0.14407792094195593,
+  "wer_delta_candidate_minus_baseline": -0.07427757427757424,
+  "wer_delta_ci95": [
+    -0.09335571835571832,
+    -0.05626780626780627
+  ],
+  "better": 54,
+  "worse": 0,
+  "same": 162,
+  "by_bucket": {
+    "en|code_switch|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|code_switch|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|code_switch|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|code_switch|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|code_switch|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|code_switch|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|connected|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|connected|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|connected|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|connected|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|connected|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|connected|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|digits_money|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|digits_money|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|digits_money|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|digits_money|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|digits_money|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|digits_money|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "en|hotword|clean": {
+      "n": 3,
+      "wer_delta": -0.3095238095238095
+    },
+    "en|hotword|fast135": {
+      "n": 3,
+      "wer_delta": -0.2619047619047619
+    },
+    "en|hotword|noise20db": {
+      "n": 3,
+      "wer_delta": -0.2857142857142857
+    },
+    "en|hotword|quiet24": {
+      "n": 3,
+      "wer_delta": -0.3333333333333333
+    },
+    "en|hotword|quiet36": {
+      "n": 3,
+      "wer_delta": -0.3095238095238095
+    },
+    "en|hotword|quiet48": {
+      "n": 3,
+      "wer_delta": -0.30952380952380953
+    },
+    "ru|code_switch|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|code_switch|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|code_switch|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|code_switch|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|code_switch|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|code_switch|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|connected|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|connected|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|connected|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|connected|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|connected|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|connected|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|digits_money|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|digits_money|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|digits_money|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|digits_money|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|digits_money|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|digits_money|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "ru|hotword|clean": {
+      "n": 3,
+      "wer_delta": -0.4102564102564103
+    },
+    "ru|hotword|fast135": {
+      "n": 3,
+      "wer_delta": -0.38461538461538464
+    },
+    "ru|hotword|noise20db": {
+      "n": 3,
+      "wer_delta": -0.4615384615384615
+    },
+    "ru|hotword|quiet24": {
+      "n": 3,
+      "wer_delta": -0.4102564102564103
+    },
+    "ru|hotword|quiet36": {
+      "n": 3,
+      "wer_delta": -0.4102564102564103
+    },
+    "ru|hotword|quiet48": {
+      "n": 3,
+      "wer_delta": -0.4102564102564103
+    },
+    "uk|code_switch|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|code_switch|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|code_switch|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|code_switch|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|code_switch|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|code_switch|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|connected|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|connected|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|connected|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|connected|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|connected|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|connected|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|digits_money|clean": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|digits_money|fast135": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|digits_money|noise20db": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|digits_money|quiet24": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|digits_money|quiet36": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|digits_money|quiet48": {
+      "n": 3,
+      "wer_delta": 0.0
+    },
+    "uk|hotword|clean": {
+      "n": 3,
+      "wer_delta": -0.15384615384615385
+    },
+    "uk|hotword|fast135": {
+      "n": 3,
+      "wer_delta": -0.1794871794871795
+    },
+    "uk|hotword|noise20db": {
+      "n": 3,
+      "wer_delta": -0.17948717948717952
+    },
+    "uk|hotword|quiet24": {
+      "n": 3,
+      "wer_delta": -0.15384615384615385
+    },
+    "uk|hotword|quiet36": {
+      "n": 3,
+      "wer_delta": -0.17948717948717952
+    },
+    "uk|hotword|quiet48": {
+      "n": 3,
+      "wer_delta": -0.20512820512820515
+    }
+  }
+}

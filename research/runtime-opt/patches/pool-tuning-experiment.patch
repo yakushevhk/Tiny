@@ -1,0 +1,127 @@
+diff --git a/vendor/tinyasr/src/kernels.rs b/vendor/tinyasr/src/kernels.rs
+index 3d3684f..3d731a3 100644
+--- a/vendor/tinyasr/src/kernels.rs
++++ b/vendor/tinyasr/src/kernels.rs
+@@ -1699,7 +1699,7 @@ impl Quant {
+             // few rows (streaming chunks, decoding): groups of output panels instead, one task each, into their own
+             // columns
+             let act = if wide { pack_act16(a, m / 2, k, g) } else { pack_act(a, m, k, g) };
+-            let pg = np.div_ceil(4 * threads);
++            let pg = np.div_ceil(crate::par::tasks_per_thread() * threads);
+             let parts = crate::par::map(np.div_ceil(pg), work, |grp| {
+                 let (jp0, jp1) = (grp * pg, (grp * pg + pg).min(np));
+                 let w = (jp1 - jp0) * 8;
+@@ -1792,7 +1792,7 @@ impl Quant {
+         let threads = crate::par::threads();
+         if threads > 1 && m.div_ceil(mb) < 2 * threads && np >= 2 * threads && work >= crate::par::MIN_WORK {
+             let act = ActX::new(a, m, k, g);
+-            let pg = np.div_ceil(4 * threads);
++            let pg = np.div_ceil(crate::par::tasks_per_thread() * threads);
+             assert!(out.len() >= m * n);
+             // every task writes its own columns of out
+             struct Out(*mut f32);
+@@ -1994,7 +1994,7 @@ impl Quant {
+         let threads = crate::par::threads();
+         if threads > 1 && m.div_ceil(mb) < 2 * threads && np >= 2 * threads && work >= crate::par::MIN_WORK {
+             let (q, sa) = if wide { pack_rows16(a, m / 2, k, g) } else { pack_rows(a, m, k, g) };
+-            let pg = np.div_ceil(4 * threads);
++            let pg = np.div_ceil(crate::par::tasks_per_thread() * threads);
+             let parts = crate::par::map(np.div_ceil(pg), work, |grp| {
+                 let (jp0, jp1) = (grp * pg, (grp * pg + pg).min(np));
+                 let w = (jp1 - jp0) * 8;
+diff --git a/vendor/tinyasr/src/par.rs b/vendor/tinyasr/src/par.rs
+index d76c87d..9b06a11 100644
+--- a/vendor/tinyasr/src/par.rs
++++ b/vendor/tinyasr/src/par.rs
+@@ -13,6 +13,36 @@ pub use imp::*;
+ /// spinning workers costs ~1-2 us, waking sleeping ones 5-20.
+ pub const MIN_WORK: usize = 1 << 19;
+ 
++/// Effective serial/parallel cutoff. `TINYASR_MIN_WORK` is an experimental host-tuning
++/// override; when unset the upstream deterministic default `MIN_WORK` is used.
++#[cfg(feature = "std")]
++pub fn min_work() -> usize {
++    static V: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
++    *V.get_or_init(|| std::env::var("TINYASR_MIN_WORK").ok().and_then(|s| s.parse().ok()).filter(|v| *v > 0).unwrap_or(MIN_WORK))
++}
++
++#[cfg(not(feature = "std"))]
++pub fn min_work() -> usize { MIN_WORK }
++
++/// Tasks per worker target used for row/column granularity. `TINYASR_TASKS_PER_THREAD`
++/// is an experimental host-tuning override; unset keeps the upstream value 4.
++#[cfg(feature = "std")]
++pub fn tasks_per_thread() -> usize {
++    static V: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
++    *V.get_or_init(|| std::env::var("TINYASR_TASKS_PER_THREAD").ok().and_then(|s| s.parse().ok()).filter(|v| *v > 0).unwrap_or(4))
++}
++
++#[cfg(not(feature = "std"))]
++pub fn tasks_per_thread() -> usize { 4 }
++
++/// Experimental spin duration override in nanoseconds. `TINYASR_SPIN_NS` is for host
++/// measurements only; unset keeps adaptive wake-time spinning.
++#[cfg(feature = "std")]
++fn spin_override_ns() -> Option<u64> {
++    static V: std::sync::OnceLock<Option<u64>> = std::sync::OnceLock::new();
++    *V.get_or_init(|| std::env::var("TINYASR_SPIN_NS").ok().and_then(|s| s.parse().ok()))
++}
++
+ /// Rows per task for `rows` rows: `max` on one thread; with more, about 4 tasks per thread (whole multiples of 8 rows,
+ /// at least 16) so they balance. How rows are grouped never changes a result.
+ pub fn block_rows(rows: usize, max: usize) -> usize {
+@@ -20,7 +50,7 @@ pub fn block_rows(rows: usize, max: usize) -> usize {
+     if t < 2 {
+         return max;
+     }
+-    rows.div_ceil(4 * t).div_ceil(8).saturating_mul(8).clamp(16, max)
++    rows.div_ceil(tasks_per_thread() * t).div_ceil(8).saturating_mul(8).clamp(16, max)
+ }
+ 
+ #[cfg(feature = "std")]
+@@ -48,6 +78,9 @@ mod imp {
+ 
+     /// Spins until done() (timed: for about ns, else `SPIN` checks); whether it is done.
+     fn spin_for(ns: u64, timed: bool, mut done: impl FnMut() -> bool) -> bool {
++        if ns == 0 {
++            return done();
++        }
+         if timed {
+             let t = std::time::Instant::now();
+             loop {
+@@ -189,7 +222,7 @@ mod imp {
+     /// f(i, chunk i) for the chunks of `out` (`len` values each, the last one shorter), in parallel when the current
+     /// executor has threads and the step (`work` in all) is worth it.
+     pub fn chunks_mut<T: Send>(out: &mut [T], len: usize, work: usize, f: impl Fn(usize, &mut [T]) + Sync) {
+-        if work < super::MIN_WORK || out.len() <= len || threads() < 2 {
++        if work < super::min_work() || out.len() <= len || threads() < 2 {
+             out.chunks_mut(len.max(1)).enumerate().for_each(|(i, c)| f(i, c));
+             return;
+         }
+@@ -201,7 +234,7 @@ mod imp {
+     /// [f(0), .., f(n - 1)], in parallel when the current executor has threads and the step (`work` in all) is
+     /// worth it.
+     pub fn map<T: Send>(n: usize, work: usize, f: impl Fn(usize) -> T + Sync) -> Vec<T> {
+-        if work < super::MIN_WORK || n < 2 || threads() < 2 {
++        if work < super::min_work() || n < 2 || threads() < 2 {
+             return (0..n).map(f).collect();
+         }
+         let slots: Vec<Mutex<Option<T>>> = (0..n).map(|_| Mutex::new(None)).collect();
+@@ -324,7 +357,7 @@ mod imp {
+                     if st.active > 0 {
+                         drop(st);
+                         let sh = &self.0.sh;
+-                        spin_for(sh.wake_ns.load(Ordering::Relaxed), sh.timed.load(Ordering::Relaxed), || sh.active.load(Ordering::Acquire) == 0);
++                        spin_for(super::spin_override_ns().unwrap_or_else(|| sh.wake_ns.load(Ordering::Relaxed)), sh.timed.load(Ordering::Relaxed), || sh.active.load(Ordering::Acquire) == 0);
+                         st = self.0.lock();
+                     }
+                     if st.active > 0 {
+@@ -372,7 +405,7 @@ mod imp {
+     fn worker(sh: &Shared) {
+         let mut seen = 0;
+         loop {
+-            spin_for(sh.wake_ns.load(Ordering::Relaxed), sh.timed.load(Ordering::Relaxed), || sh.epoch.load(Ordering::Acquire) != seen);
++            spin_for(super::spin_override_ns().unwrap_or_else(|| sh.wake_ns.load(Ordering::Relaxed)), sh.timed.load(Ordering::Relaxed), || sh.epoch.load(Ordering::Acquire) != seen);
+             let job = {
+                 let mut st = sh.st.lock().unwrap_or_else(|e| e.into_inner());
+                 let mut slept = false;

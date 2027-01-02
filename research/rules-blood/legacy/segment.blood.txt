@@ -1,0 +1,74 @@
+namespace tiny_rules
+
+pub struct SegmentBoundary {
+    pub start_frame: u64 = 0u64
+    /// Exclusive end frame index.
+    pub end_frame: u64 = 0u64
+}
+
+/// Offline deterministic energy/ZCR segmentation. Frames are already extracted;
+/// no neural VAD or learned endpoint model is used. A segment opens after a
+/// voiced frame and closes only after `min_silence` consecutive unvoiced frames.
+pub fn detect_segments(frames: Vec<SpectralFrame>, energy_threshold: f64, max_zcr: f64, min_speech: u64, min_silence: u64) -> Vec<SegmentBoundary> {
+    let out: Vec<SegmentBoundary> = []
+    let open = false
+    let start = 0u64
+    let voiced_count = 0u64
+    let silence_count = 0u64
+    for i in 0u64..frames.len() {
+        let voiced = deterministic_voiced(frames[i], energy_threshold, max_zcr)
+        if voiced {
+            if !open {
+                open = true
+                start = i
+                voiced_count = 0u64
+            }
+            voiced_count += 1u64
+            silence_count = 0u64
+        } else if open {
+            silence_count += 1u64
+            if silence_count >= min_silence {
+                let end = i + 1u64 - min_silence
+                if end > start && end - start >= min_speech {
+                    out.push(SegmentBoundary { start_frame: start, end_frame: end })
+                }
+                open = false
+                silence_count = 0u64
+            }
+        }
+    }
+    if open {
+        let end = frames.len() - silence_count
+        if end > start && end - start >= min_speech {
+            out.push(SegmentBoundary { start_frame: start, end_frame: end })
+        }
+    }
+    move out
+}
+
+fn sf(e: f64, z: u64) -> SpectralFrame {
+    SpectralFrame { mean_square: e, zero_crossings: z }
+}
+
+test "deterministic segmentation closes after bounded silence" {
+    let frames: Vec<SpectralFrame> = []
+    frames.push(sf(0.0, 0u64))
+    frames.push(sf(0.02, 4u64))
+    frames.push(sf(0.02, 4u64))
+    frames.push(sf(0.0, 0u64))
+    frames.push(sf(0.0, 0u64))
+    frames.push(sf(0.0, 0u64))
+    let segs = detect_segments(frames, 0.01, 0.2, 1u64, 2u64)
+    assert segs.len() == 1u64
+    assert segs[0u64].start_frame == 1u64
+    assert segs[0u64].end_frame == 3u64
+}
+
+test "deterministic segmentation rejects short noise blip" {
+    let frames: Vec<SpectralFrame> = []
+    frames.push(sf(0.02, 4u64))
+    frames.push(sf(0.0, 0u64))
+    frames.push(sf(0.0, 0u64))
+    let segs = detect_segments(frames, 0.01, 0.2, 2u64, 1u64)
+    assert segs.is_empty()
+}

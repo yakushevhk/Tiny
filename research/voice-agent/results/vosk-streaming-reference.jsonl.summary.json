@@ -1,0 +1,18 @@
+{
+  "engine": "vosk-model-small-ru-0.22",
+  "engine_version": "vosk python local / model 0.22",
+  "license": "Apache-2.0 per public Vosk model table",
+  "availability_note": "small local reference only; not a claim about other Vosk models or all streaming ASR",
+  "rows": 20,
+  "wer": 0.5025587606837607,
+  "ttfp_p50": 0.6662732362747192,
+  "ttfp_p95": 0.8919421911239623,
+  "ttfp_onset_p50": 0.5754560470581055,
+  "ttfp_onset_p95": 0.791495943069458,
+  "ttfa_p50": 0.016912436485290616,
+  "ttfa_p95": 0.050587656497955186,
+  "ttfsw_onset_p50": 5.38024868965149,
+  "ttfsw_onset_p95": 6.920301342010498,
+  "ttfsw_coverage": 19,
+  "normalization_note": "corrected post-run normalization/onset arithmetic; absolute event timings unchanged"
+}

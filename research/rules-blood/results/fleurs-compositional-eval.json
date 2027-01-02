@@ -1,0 +1,64 @@
+{
+  "summary": {
+    "composed": 23,
+    "missing_texts": 12,
+    "missing_examples": [
+      [
+        "вверх",
+        [
+          "<w>|vʲː|e r",
+          "vʲː|e r|x"
+        ]
+      ],
+      [
+        "визуальный",
+        [
+          "<w>|vʲ|ɪ",
+          "ɪ|z̪ ʊ|a ʎ",
+          "z̪ ʊ|a ʎ|n̪ ɨ j",
+          "a ʎ|n̪ ɨ j|</w>"
+        ]
+      ],
+      [
+        "восемь",
+        [
+          "v o|sʲ ɪ mʲ|",
+          "sʲ ɪ mʲ||</w>"
+        ]
+      ],
+      [
+        "вперед",
+        [
+          "<w>|fʲ|pʲ ɪ",
+          "fʲ|pʲ ɪ|rʲ ɪ t̪",
+          "pʲ ɪ|rʲ ɪ t̪|</w>"
+        ]
+      ],
+      [
+        "дерево",
+        [
+          "dʲ|e rʲ ɪ|v ə"
+        ]
+      ]
+    ],
+    "splits": {
+      "validation": {
+        "rows": 359,
+        "correct": 3,
+        "accuracy": 0.008356545961002786,
+        "covered_rows": 236,
+        "covered_correct": 3,
+        "covered_accuracy": 0.012711864406779662
+      },
+      "heldout": {
+        "rows": 256,
+        "correct": 3,
+        "accuracy": 0.01171875,
+        "covered_rows": 170,
+        "covered_correct": 3,
+        "covered_accuracy": 0.01764705882352941
+      }
+    }
+  },
+  "note": "Negative cross-corpus compositional generalization evidence; not a production runtime result."
+}

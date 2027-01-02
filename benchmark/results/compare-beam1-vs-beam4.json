@@ -1,0 +1,400 @@
+{
+  "paired_ids": 720,
+  "valid_pairs": 720,
+  "baseline_wer": 0.16863146883980262,
+  "candidate_wer": 0.1777437685771024,
+  "wer_delta_candidate_minus_baseline": 0.009112299737299736,
+  "wer_delta_ci95": [
+    0.0038272761189427863,
+    0.014712448045781383
+  ],
+  "better": 39,
+  "worse": 66,
+  "same": 615,
+  "by_bucket": {
+    "en|code|clean16k": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "en|code|noise20db": {
+      "n": 7,
+      "wer_delta": -0.012987012987012988
+    },
+    "en|code|opus32k": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "en|code|rate441 stereo": {
+      "n": 7,
+      "wer_delta": -0.012987012987012988
+    },
+    "en|date|clean16k": {
+      "n": 8,
+      "wer_delta": 0.0
+    },
+    "en|date|noise20db": {
+      "n": 8,
+      "wer_delta": 0.0
+    },
+    "en|date|opus32k": {
+      "n": 8,
+      "wer_delta": 0.0
+    },
+    "en|date|rate441 stereo": {
+      "n": 8,
+      "wer_delta": 0.0
+    },
+    "en|digits|clean16k": {
+      "n": 8,
+      "wer_delta": 0.024999999999999998
+    },
+    "en|digits|noise20db": {
+      "n": 8,
+      "wer_delta": -0.02499999999999999
+    },
+    "en|digits|opus32k": {
+      "n": 8,
+      "wer_delta": -6.938893903907228e-18
+    },
+    "en|digits|rate441 stereo": {
+      "n": 8,
+      "wer_delta": 0.024999999999999994
+    },
+    "en|filler|clean16k": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "en|filler|noise20db": {
+      "n": 7,
+      "wer_delta": 0.012987012987012983
+    },
+    "en|filler|opus32k": {
+      "n": 7,
+      "wer_delta": 0.05194805194805195
+    },
+    "en|filler|rate441 stereo": {
+      "n": 7,
+      "wer_delta": 0.025974025974025972
+    },
+    "en|money|clean16k": {
+      "n": 8,
+      "wer_delta": 3.469446951953614e-18
+    },
+    "en|money|noise20db": {
+      "n": 8,
+      "wer_delta": 0.008928571428571432
+    },
+    "en|money|opus32k": {
+      "n": 8,
+      "wer_delta": -0.008928571428571428
+    },
+    "en|money|rate441 stereo": {
+      "n": 8,
+      "wer_delta": -0.008928571428571425
+    },
+    "en|name|clean16k": {
+      "n": 8,
+      "wer_delta": 0.012500000000000004
+    },
+    "en|name|noise20db": {
+      "n": 8,
+      "wer_delta": 0.0625
+    },
+    "en|name|opus32k": {
+      "n": 8,
+      "wer_delta": -0.025
+    },
+    "en|name|rate441 stereo": {
+      "n": 8,
+      "wer_delta": -0.025
+    },
+    "en|pause|clean16k": {
+      "n": 7,
+      "wer_delta": 3.96508223080413e-18
+    },
+    "en|pause|noise20db": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "en|pause|opus32k": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "en|pause|rate441 stereo": {
+      "n": 7,
+      "wer_delta": 0.03571428571428571
+    },
+    "en|short|clean16k": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "en|short|noise20db": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "en|short|opus32k": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "en|short|rate441 stereo": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "ru|code|clean16k": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "ru|code|noise20db": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "ru|code|opus32k": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "ru|code|rate441 stereo": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "ru|date|clean16k": {
+      "n": 8,
+      "wer_delta": 0.028846153846153848
+    },
+    "ru|date|noise20db": {
+      "n": 8,
+      "wer_delta": 0.04807692307692308
+    },
+    "ru|date|opus32k": {
+      "n": 8,
+      "wer_delta": 0.019230769230769232
+    },
+    "ru|date|rate441 stereo": {
+      "n": 8,
+      "wer_delta": 0.009615384615384616
+    },
+    "ru|digits|clean16k": {
+      "n": 8,
+      "wer_delta": 0.0
+    },
+    "ru|digits|noise20db": {
+      "n": 8,
+      "wer_delta": -0.027777777777777776
+    },
+    "ru|digits|opus32k": {
+      "n": 8,
+      "wer_delta": 0.04166666666666667
+    },
+    "ru|digits|rate441 stereo": {
+      "n": 8,
+      "wer_delta": 0.013888888888888888
+    },
+    "ru|filler|clean16k": {
+      "n": 7,
+      "wer_delta": -0.014285714285714287
+    },
+    "ru|filler|noise20db": {
+      "n": 7,
+      "wer_delta": -0.014285714285714287
+    },
+    "ru|filler|opus32k": {
+      "n": 7,
+      "wer_delta": -0.014285714285714287
+    },
+    "ru|filler|rate441 stereo": {
+      "n": 7,
+      "wer_delta": -0.014285714285714287
+    },
+    "ru|money|clean16k": {
+      "n": 8,
+      "wer_delta": -0.027777777777777776
+    },
+    "ru|money|noise20db": {
+      "n": 8,
+      "wer_delta": 0.013888888888888888
+    },
+    "ru|money|opus32k": {
+      "n": 8,
+      "wer_delta": -0.027777777777777776
+    },
+    "ru|money|rate441 stereo": {
+      "n": 8,
+      "wer_delta": -0.027777777777777776
+    },
+    "ru|name|clean16k": {
+      "n": 8,
+      "wer_delta": 0.0
+    },
+    "ru|name|noise20db": {
+      "n": 8,
+      "wer_delta": 0.013888888888888888
+    },
+    "ru|name|opus32k": {
+      "n": 8,
+      "wer_delta": 0.0
+    },
+    "ru|name|rate441 stereo": {
+      "n": 8,
+      "wer_delta": 0.0
+    },
+    "ru|pause|clean16k": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "ru|pause|noise20db": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "ru|pause|opus32k": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "ru|pause|rate441 stereo": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "ru|short|clean16k": {
+      "n": 7,
+      "wer_delta": 0.14285714285714285
+    },
+    "ru|short|noise20db": {
+      "n": 7,
+      "wer_delta": 0.1142857142857143
+    },
+    "ru|short|opus32k": {
+      "n": 7,
+      "wer_delta": 0.17142857142857143
+    },
+    "ru|short|rate441 stereo": {
+      "n": 7,
+      "wer_delta": 0.14285714285714285
+    },
+    "uk|code|clean16k": {
+      "n": 7,
+      "wer_delta": 0.012987012987012983
+    },
+    "uk|code|noise20db": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "uk|code|opus32k": {
+      "n": 7,
+      "wer_delta": 0.025974025974025965
+    },
+    "uk|code|rate441 stereo": {
+      "n": 7,
+      "wer_delta": 0.012987012987012983
+    },
+    "uk|date|clean16k": {
+      "n": 8,
+      "wer_delta": -0.009615384615384616
+    },
+    "uk|date|noise20db": {
+      "n": 8,
+      "wer_delta": -1.3877787807814457e-17
+    },
+    "uk|date|opus32k": {
+      "n": 8,
+      "wer_delta": 0.03846153846153846
+    },
+    "uk|date|rate441 stereo": {
+      "n": 8,
+      "wer_delta": 0.019230769230769225
+    },
+    "uk|digits|clean16k": {
+      "n": 8,
+      "wer_delta": 0.0
+    },
+    "uk|digits|noise20db": {
+      "n": 8,
+      "wer_delta": -0.027777777777777776
+    },
+    "uk|digits|opus32k": {
+      "n": 8,
+      "wer_delta": 0.041666666666666664
+    },
+    "uk|digits|rate441 stereo": {
+      "n": 8,
+      "wer_delta": 0.05555555555555555
+    },
+    "uk|filler|clean16k": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "uk|filler|noise20db": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "uk|filler|opus32k": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "uk|filler|rate441 stereo": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "uk|money|clean16k": {
+      "n": 8,
+      "wer_delta": 0.0
+    },
+    "uk|money|noise20db": {
+      "n": 8,
+      "wer_delta": 0.0
+    },
+    "uk|money|opus32k": {
+      "n": 8,
+      "wer_delta": 0.0
+    },
+    "uk|money|rate441 stereo": {
+      "n": 8,
+      "wer_delta": 0.0
+    },
+    "uk|name|clean16k": {
+      "n": 8,
+      "wer_delta": 0.0
+    },
+    "uk|name|noise20db": {
+      "n": 8,
+      "wer_delta": 0.013888888888888888
+    },
+    "uk|name|opus32k": {
+      "n": 8,
+      "wer_delta": 0.0
+    },
+    "uk|name|rate441 stereo": {
+      "n": 8,
+      "wer_delta": 0.0
+    },
+    "uk|pause|clean16k": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "uk|pause|noise20db": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "uk|pause|opus32k": {
+      "n": 7,
+      "wer_delta": -0.015873015873015872
+    },
+    "uk|pause|rate441 stereo": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "uk|short|clean16k": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "uk|short|noise20db": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "uk|short|opus32k": {
+      "n": 7,
+      "wer_delta": 0.0
+    },
+    "uk|short|rate441 stereo": {
+      "n": 7,
+      "wer_delta": 0.0
+    }
+  }
+}

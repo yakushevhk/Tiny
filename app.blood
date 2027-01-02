@@ -1,0 +1,1470 @@
+namespace tiny
+
+@derive(Copy)
+pub enum Mode { Live, File, Agent }
+
+@derive(Copy, Eq, Show)
+pub enum Win { Main, Hud }
+
+pub enum Msg {
+    ToggleOverlay
+    PickMode { ix: u64 }
+    PickLanguage { ix: u64 }
+    ToggleTheme
+    ToggleMenu
+    MenuPick { ix: u64 }
+    WindowClose
+    ToggleHistory
+    DeleteHistory
+    EditText { text: str }
+    CopyParagraph
+    CopyAll
+    PathText { text: str }
+    HotwordsText { text: str }
+    DictionaryProfileText { text: str }
+    ToggleDictionary
+    ToggleLowCpu
+    ToggleConfidence
+    ToggleVadDynamic
+    VadOnText { text: str }
+    VadOffText { text: str }
+    SilenceStopText { text: str }
+    PrepareAgentSend
+    ConfirmAgentSend
+    CancelAgentSend
+    UndoDraft
+    Rerecord
+    PttDown
+    PttUp
+    TogglePtt
+    SaveDictionary
+    LoadDictionary
+    SearchText { text: str }
+    ToggleDeviceMenu
+    PickDevice { ix: u64 }
+    RefreshDevices
+    StartFile
+    StartLive
+    PauseLive
+    ResumeLive
+    StopLive
+    CancelJob
+    ClearTranscript
+    Tick
+    ExportTxt
+    ExportSrt
+    ExportVtt
+    ExportJson
+    QueueRemove { ix: u64 }
+    QueueMoveUp { ix: u64 }
+    QueueMoveDown { ix: u64 }
+    QueueRetry { ix: u64 }
+}
+
+pub struct FailedInput {
+    pub path: str = ""
+    pub queue_index: u64 = 0u64
+    pub generation: u64 = 0u64
+}
+
+pub struct State {
+    pub mode: Mode = .File
+    pub dark: bool = true
+    pub input_path: str = ""
+    pub hotwords: str = ""
+    pub dict_enabled: bool = false
+    pub dict_profile: str = "default"
+    pub low_cpu: bool = false
+    pub include_confidence: bool = false
+    pub vad_on_text: str = "0.08"
+    pub vad_off_text: str = "0.04"
+    pub vad_dynamic: bool = false
+    pub silence_stop_text: str = "0"
+    pub loaded_vad_key: str = ""
+    pub agent_confirming: bool = false
+    pub agent_sent_count: u64 = 0u64
+    pub agent_last_response: str = ""
+    pub undo_stack: Vec<str> = []
+    pub pending_rerecord: bool = false
+    pub ptt_active: bool = false
+    pub search: str = ""
+    pub lang_choice: u64 = 0u64
+    pub device_choice: Option<u64> = .None
+    pub device_menu_open: bool = false
+    pub menu_open: bool = false
+    pub transcript: str = ""
+    pub partial: str = ""
+    pub status: str = "Choose a file or start the microphone. Offline only."
+    pub error: str = ""
+    pub running: bool = false
+    pub paused: bool = false
+    pub level: f32 = 0.0
+    pub elapsed: f32 = 0.0
+    pub progress: f32 = 0.0
+    pub words: Vec<WordJ> = []
+    pub devices: Vec<DeviceJ> = []
+    pub outbuf: std.bytes.Bytes = std.bytes.Bytes.new()
+    pub bridge_loaded: bool = false
+    pub request: u64 = 0u64
+    pub queue: Vec<str> = []
+    pub queue_pos: u64 = 0u64
+    pub queue_done: u64 = 0u64
+    pub queue_active: bool = false
+    pub advance_queue: bool = false
+    pub poll_flush: u64 = 0u64
+    pub poll_count: u64 = 0u64
+    pub queue_failed: Vec<FailedInput> = []
+    pub queue_generation: u64 = 0u64
+    pub time_offset: f64 = 0.0
+    pub current_commit_words: u64 = 0u64
+    pub current_transcript_prefix: str = ""
+    pub current_edit_prefix: str = ""
+    pub live_started_at: f64 = 0.0
+    pub live_simulated: bool = false
+    pub overlay_open: bool = false
+    pub history_enabled: bool = false
+    pub edit_text: str = ""
+    pub edit_dirty: bool = false
+    pub copy_paragraph_request: bool = false
+    pub copy_all_request: bool = false
+}
+
+pub fn theme_kind(s: State) -> ui.tokens.Theme {
+    if s.dark { .Dark } else { .Light }
+}
+
+priv fn mode_index(s: State) -> u64 {
+    match s.mode { .File => 0u64, .Live => 1u64, .Agent => 2u64 }
+}
+
+pub fn lang_code(ix: u64) -> str {
+    if ix == 1u64 { "en" } else if ix == 2u64 { "uk" } else { "ru" }
+}
+
+pub fn State.device_names(s: State) -> Vec<str> {
+    let out: Vec<str> = []
+    for d in s.devices {
+        out.push(if d.is_default { "${d.name} (default)" } else { d.name.clone() })
+    }
+    move out
+}
+
+pub fn settings_dir() -> str needs { std.sys.Env } {
+    let xdg = std.sys.Env.var("XDG_CONFIG_HOME") ?? ""
+    if !xdg.is_empty() {
+        if !xdg.ends_with("/") { xdg.push("/") }
+        xdg.push("tiny")
+        return xdg
+    }
+    let home = std.sys.Env.var("HOME") ?? ""
+    if home.is_empty() { return "" }
+    if !home.ends_with("/") { home.push("/") }
+    home.push(".config/tiny")
+    home
+}
+
+pub fn settings_path() -> str needs { std.sys.Env } {
+    let d = settings_dir()
+    if d.is_empty() { return "" }
+    d.push("/settings.txt")
+    d
+}
+
+pub fn load_settings() -> State needs { std.sys.Env, std.sys.Fs } {
+    let s = State {}
+    let path = settings_path()
+    if path.is_empty() { return s }
+    let text = try { std.sys.Fs.read_text(path)? } catch {
+        std.sys.IoError { .. } => return s,
+        std.Malformed { .. } => return s,
+    }
+    for line in text.split("\n") {
+        if line == "dark=0" { s.dark = false }
+        if line == "dark=1" { s.dark = true }
+        if line == "lang=ru" { s.lang_choice = 0u64 }
+        if line == "lang=en" { s.lang_choice = 1u64 }
+        if line == "lang=uk" { s.lang_choice = 2u64 }
+        if line == "mode=file" { s.mode = .File }
+        if line == "mode=live" { s.mode = .Live }
+        if line == "mode=agent" { s.mode = .Agent }
+        if line == "history=0" { s.history_enabled = false }
+        if line == "history=1" { s.history_enabled = true }
+        if line == "panel=0" { s.overlay_open = false }
+        if line == "panel=1" { s.overlay_open = true }
+        if line == "dictenabled=0" { s.dict_enabled = false }
+        if line == "dictenabled=1" { s.dict_enabled = true }
+        if line == "lowcpu=0" { s.low_cpu = false }
+        if line == "lowcpu=1" { s.low_cpu = true }
+        if line == "confidence=0" { s.include_confidence = false }
+        if line == "confidence=1" { s.include_confidence = true }
+        if line == "vaddynamic=0" { s.vad_dynamic = false }
+        if line == "vaddynamic=1" { s.vad_dynamic = true }
+        if line.starts_with("vadon=") { s.vad_on_text = line[6u64..].clone() }
+        if line.starts_with("vadoff=") { s.vad_off_text = line[7u64..].clone() }
+        if line.starts_with("silencestop=") { s.silence_stop_text = line[12u64..].clone() }
+        if line.starts_with("dictprofile=") { s.dict_profile = line[12u64..].clone() }
+        if line.starts_with("agentcount=") { s.agent_sent_count = std.num.parse_u64(line[11u64..]) ?? 0u64 }
+    }
+    if valid_dict_profile(s.dict_profile) {
+        let path = dictionary_path(s.dict_profile)
+        if !path.is_empty() {
+            let text = try { std.sys.Fs.read_text(path)? } catch {
+                std.sys.IoError { .. } => { s.error = "Saved dictionary could not be read; starting with an empty dictionary."; "" },
+                std.Malformed { .. } => { s.error = "Saved dictionary is not valid UTF-8; starting with an empty dictionary."; "" },
+            }
+            if !text.is_empty() { s.hotwords = text.clone() }
+        }
+    }
+    let agent_path = agent_log_path()
+    if !agent_path.is_empty() && (std.sys.Fs.exists(agent_path) ?? false) {
+        let text = try { std.sys.Fs.read_text(agent_path)? } catch {
+            std.sys.IoError { .. } => { s.error = "Saved mock-agent log could not be read; persisted send count is kept."; "" },
+            std.Malformed { .. } => { s.error = "Saved mock-agent log is not valid UTF-8; persisted send count is kept."; "" },
+        }
+        let log_count = 0u64
+        for line in text.split("\n") {
+            if !line.trim().is_empty() { log_count += 1u64 }
+        }
+        if log_count > s.agent_sent_count { s.agent_sent_count = log_count }
+    }
+    s
+}
+
+pub fn ensure_private_dir(dir: str) -> bool needs { std.sys.Fs } {
+    if dir.is_empty() { return false }
+    let made = try { std.sys.Fs.make_dir_all(dir)?; true } catch { std.sys.IoError { .. } => false }
+    if !made { return false }
+    let st = try { std.sys.Fs.lstat(dir)? } catch {
+        std.sys.IoError { .. } => return false,
+    }
+    if st.kind is .Symlink { return false }
+    let fd = try { std.sys.Fs.open(dir, .Read)? } catch {
+        std.sys.IoError { .. } => return false,
+    }
+    let chmod = try { std.sys.set_file_mode(fd, 448u32)?; true } catch { std.sys.IoError { .. } => false }
+    let closed = try { std.sys.Fs.close(move fd)?; true } catch { std.sys.IoError { .. } => false }
+    chmod && closed
+}
+
+pub fn save_settings(s: State) needs { std.sys.Env, std.sys.Fs } {
+    let dir = settings_dir()
+    let path = settings_path()
+    if dir.is_empty() || path.is_empty() { return }
+    if !ensure_private_dir(dir) { return }
+    let text = if s.dark { "dark=1\n" } else { "dark=0\n" }
+    text.push("lang=")
+    text.push(lang_code(s.lang_choice))
+    text.push("\nmode=")
+    text.push(if s.mode is .File { "file" } else if s.mode is .Agent { "agent" } else { "live" })
+    text.push("\nhistory=")
+    text.push(if s.history_enabled { "1" } else { "0" })
+    text.push("\npanel=")
+    text.push(if s.overlay_open { "1" } else { "0" })
+    text.push("\ndictenabled=")
+    text.push(if s.dict_enabled { "1" } else { "0" })
+    text.push("\nlowcpu=")
+    text.push(if s.low_cpu { "1" } else { "0" })
+    text.push("\nconfidence=")
+    text.push(if s.include_confidence { "1" } else { "0" })
+    text.push("\nvaddynamic=")
+    text.push(if s.vad_dynamic { "1" } else { "0" })
+    text.push("\nvadon=")
+    text.push(s.vad_on_text.trim())
+    text.push("\nvadoff=")
+    text.push(s.vad_off_text.trim())
+    text.push("\nsilencestop=")
+    text.push(s.silence_stop_text.trim())
+    text.push("\ndictprofile=")
+    text.push(s.dict_profile.trim())
+    text.push("\nagentcount=")
+    text.push("${s.agent_sent_count}")
+    text.push("\n")
+    let _ = write_text_atomic(path, text, 384u32)
+}
+
+
+@derive(Copy)
+pub struct VadPrefs {
+    pub on: f32 = 0.08
+    pub off: f32 = 0.04
+    pub dynamic: bool = false
+    pub silence_ms: u64 = 0u64
+}
+
+pub fn vad_validation_error(s: State) -> str {
+    let on64 = std.num.parse_f64(s.vad_on_text.trim()) ?? -1.0
+    let off64 = std.num.parse_f64(s.vad_off_text.trim()) ?? -1.0
+    if !on64.is_finite() || !off64.is_finite() { return "VAD thresholds must be finite numbers." }
+    if on64 < 0.0 || on64 > 1.0 || off64 < 0.0 || off64 > 1.0 { return "VAD thresholds must be probabilities in [0, 1]." }
+    if off64 > on64 { return "VAD off threshold must be less than or equal to the on threshold." }
+    let silence = std.num.parse_u64(s.silence_stop_text.trim()) ?? 999999u64
+    if silence != 0u64 && (silence < 500u64 || silence > 10000u64) { return "Silence stop must be 0 (disabled) or 500..10000 ms." }
+    ""
+}
+
+pub fn vad_prefs(s: State) -> VadPrefs {
+    let on64 = std.num.parse_f64(s.vad_on_text.trim()) ?? 0.08
+    let off64 = std.num.parse_f64(s.vad_off_text.trim()) ?? 0.04
+    let silence = std.num.parse_u64(s.silence_stop_text.trim()) ?? 0u64
+    VadPrefs { on: on64.to_f32(), off: off64.to_f32(), dynamic: s.vad_dynamic, silence_ms: silence }
+}
+
+pub fn vad_key(p: VadPrefs) -> str {
+    "${p.on}/${p.off}/${p.dynamic}/${p.silence_ms}"
+}
+
+pub fn agent_dir() -> str needs { std.sys.Env } {
+    let d = settings_dir()
+    if d.is_empty() { return "" }
+    d.push("/agent")
+    d
+}
+
+pub fn agent_log_path() -> str needs { std.sys.Env } {
+    let d = agent_dir()
+    if d.is_empty() { return "" }
+    d.push("/mock-agent.jsonl")
+    d
+}
+
+pub fn capped_jsonl(existing: str, line: str, max_lines: u64) -> str {
+    let rows: Vec<str> = []
+    for row in existing.split("\n") {
+        if !row.trim().is_empty() { rows.push(row.clone()) }
+    }
+    rows.push(line.clone())
+    let start = if rows.len() > max_lines { rows.len() - max_lines } else { 0u64 }
+    let out = ""
+    for row in rows.slice(start, rows.len()) {
+        out.push(row)
+        out.push("\n")
+    }
+    out
+}
+
+pub fn draft_word_count(text: str) -> u64 {
+    let n = 0u64
+    for part in text.split(" ") {
+        if !part.trim().is_empty() { n += 1u64 }
+    }
+    n
+}
+
+pub fn push_undo(mut s: State) {
+    let cur = s.edit_text.clone()
+    let n = s.undo_stack.len()
+    if n > 0u64 && s.undo_stack[n - 1u64] == cur { return }
+    s.undo_stack.push(cur)
+    while s.undo_stack.len() > 32u64 {
+        let _ = s.undo_stack.try_remove(0u64)
+    }
+}
+
+pub fn restore_undo(mut s: State) -> bool {
+    let n = s.undo_stack.len()
+    if n == 0u64 { return false }
+    let ix = n - 1u64
+    let text = s.undo_stack[ix].clone()
+    let _ = s.undo_stack.try_remove(ix)
+    s.edit_text = text
+    s.edit_dirty = true
+    s.agent_confirming = false
+    true
+}
+
+pub fn clear_voice_draft(mut s: State) {
+    s.transcript = ""
+    s.partial = ""
+    s.words.clear()
+    s.edit_text = ""
+    s.edit_dirty = false
+    s.current_commit_words = 0u64
+    s.current_transcript_prefix = ""
+    s.current_edit_prefix = ""
+    s.agent_confirming = false
+}
+
+pub fn send_agent_mock(mut s: State) -> bool needs { std.sys.Env, std.sys.Fs } {
+    let text = s.edit_text.trim()
+    if text.is_empty() { return false }
+    let dir = agent_dir()
+    let path = agent_log_path()
+    if dir.is_empty() || path.is_empty() || !ensure_private_dir(dir) { return false }
+    let existing = try { std.sys.Fs.read_text(path)? } catch {
+        std.sys.IoError { .. } => {
+            // First explicit send normally creates the capped local log. If the file
+            // cannot be created either, the write failure below is treated as no-send.
+            if !write_text_atomic(path, "", 384u32) { return false }
+            ""
+        },
+        std.Malformed { .. } => return false,
+    }
+    let id = s.agent_sent_count + 1u64
+    let rec = AgentRecordJ {
+        id,
+        lang: lang_code(s.lang_choice).clone(),
+        edited: s.edit_dirty,
+        bytes: text.len(),
+        words: draft_word_count(text),
+        text: text.clone(),
+    }
+    let body = capped_jsonl(existing, std.json.encode(rec), 100u64)
+    if !write_text_atomic(path, body, 384u32) { return false }
+    push_undo(mut s)
+    s.agent_sent_count = id
+    s.agent_last_response = "Mock agent accepted local request #$id; no network, no real action, text stored only in the local mock log."
+    s.edit_text = ""
+    s.edit_dirty = false
+    s.agent_confirming = false
+    true
+}
+
+pub fn history_dir() -> str needs { std.sys.Env } {
+    let d = settings_dir()
+    if d.is_empty() { return "" }
+    d.push("/history")
+    d
+}
+
+pub fn save_history(s: State) -> bool needs { std.sys.Env, std.sys.Fs } {
+    if !s.history_enabled || s.words.is_empty() { return false }
+    let dir = history_dir()
+    if dir.is_empty() { return false }
+    if !ensure_private_dir(dir) { return false }
+    let base = "$dir/transcript-${s.request}"
+    let path = unique_path("$base.json")
+    write_text_atomic(path, export_json(s.words), 384u32)
+}
+
+pub fn delete_history() -> bool needs { std.sys.Env, std.sys.Fs } {
+    let dir = history_dir()
+    if dir.is_empty() { return false }
+    try {
+        std.sys.Fs.remove_tree(dir)?
+        true
+    } catch {
+        std.sys.IoError { .. } => false,
+    }
+}
+
+pub fn transcript_paragraph(s: State) -> str {
+    let query = s.search.trim()
+    let needle = std.text.lower(query)
+    let chosen = ""
+    let found = false
+    for line in s.transcript.split("\n") {
+        let row = line.trim()
+        if row.is_empty() { continue }
+        if query.is_empty() {
+            chosen = row.clone()
+        } else if !found {
+            let hay = std.text.lower(row)
+            if (std.text.find_from(hay, needle, 0u64) ?? hay.len()) < hay.len() {
+                chosen = row.clone()
+                found = true
+            }
+        }
+    }
+    chosen
+}
+
+pub fn apply_clipboard_requests(mut s: State, host: u64) needs { ui.WindowHost } {
+    if !s.copy_paragraph_request && !s.copy_all_request { return }
+    let all = s.copy_all_request
+    s.copy_paragraph_request = false
+    s.copy_all_request = false
+    let text = if all { if s.edit_dirty { s.edit_text.clone() } else { s.transcript.clone() } } else { transcript_paragraph(s) }
+    if text.trim().is_empty() {
+        s.error = if all { "Nothing to copy yet." } else { "No paragraph matches the search yet." }
+        return
+    }
+    if text.len >= 4u64 * 1024u64 * 1024u64 {
+        s.error = "Transcript is too large for the native clipboard backend; export JSON/TXT instead."
+        return
+    }
+    if ui.engine.host_clipboard_write(host, text) {
+        s.error = ""
+        s.status = if all { "Full transcript copied to clipboard." } else { "Paragraph copied to clipboard." }
+    } else {
+        s.error = "Native clipboard write failed."
+    }
+}
+
+
+pub fn valid_dict_profile(profile: str) -> bool {
+    let p = profile.trim()
+    !p.is_empty() && p.len() <= 64u64 && p != "." && p != ".." && !p.contains("/") && !p.contains("\\")
+}
+
+pub fn dictionary_dir() -> str needs { std.sys.Env } {
+    let d = settings_dir()
+    if d.is_empty() { return "" }
+    d.push("/dictionaries")
+    d
+}
+
+pub fn dictionary_path(profile: str) -> str needs { std.sys.Env } {
+    if !valid_dict_profile(profile) { return "" }
+    let d = dictionary_dir()
+    if d.is_empty() { return "" }
+    d.push("/")
+    d.push(profile.trim())
+    d.push(".txt")
+    d
+}
+
+pub fn save_dictionary(s: State) -> bool needs { std.sys.Env, std.sys.Fs } {
+    if !valid_dict_profile(s.dict_profile) { return false }
+    let dir = dictionary_dir()
+    let path = dictionary_path(s.dict_profile)
+    if dir.is_empty() || path.is_empty() { return false }
+    if !ensure_private_dir(dir) { return false }
+    write_text_atomic(path, s.hotwords, 384u32)
+}
+
+pub fn load_dictionary(mut s: State) -> bool needs { std.sys.Env, std.sys.Fs } {
+    if !valid_dict_profile(s.dict_profile) { return false }
+    let path = dictionary_path(s.dict_profile)
+    if path.is_empty() { return false }
+    let text = try { std.sys.Fs.read_text(path)? } catch {
+        std.sys.IoError { .. } => return false,
+        std.Malformed { .. } => return false,
+    }
+    s.hotwords = text.clone()
+    true
+}
+
+
+pub fn hotword_phrase_count(text: str) -> u64 {
+    parse_hotwords(text).len()
+}
+
+pub fn hotword_token_count(phrase: str) -> u64 {
+    let n = 0u64
+    for part in phrase.split(" ") {
+        if !part.trim().is_empty() { n += 1u64 }
+    }
+    n
+}
+
+pub fn hotwords_validation_error(text: str) -> str {
+    let phrases = parse_hotwords(text)
+    if phrases.len() > 32u64 { return "Too many dictionary phrases: upstream keeps at most 32." }
+    for phrase in phrases {
+        if hotword_token_count(phrase) > 12u64 { return "A dictionary phrase is too long for the local whitespace-word guard; upstream also enforces its exact 12-BPE-token limit." }
+    }
+    ""
+}
+
+pub fn active_hotwords(s: State) -> Vec<str> {
+    if s.dict_enabled { parse_hotwords(s.hotwords) } else { [] }
+}
+
+pub fn parse_hotwords(text: str) -> Vec<str> {
+    let out: Vec<str> = []
+    for part in text.split(",") {
+        let x = part.trim()
+        if !x.is_empty() { out.push(x.clone()) }
+    }
+    move out
+}
+
+pub fn parse_paths(text: str) -> Vec<str> {
+    let out: Vec<str> = []
+    for part in text.split(";") {
+        let x = part.trim()
+        if !x.is_empty() { out.push(x.clone()) }
+    }
+    move out
+}
+
+pub fn queue_row_failed(s: State, ix: u64) -> bool {
+    for f in s.queue_failed {
+        if f.generation == s.queue_generation && f.queue_index == ix { return true }
+    }
+    false
+}
+
+pub fn queue_first_pending(s: State) -> u64 {
+    if s.queue_active {
+        s.queue_pos + 1u64
+    } else if s.queue_done >= s.queue.len() {
+        s.queue.len()
+    } else {
+        s.queue_pos
+    }
+}
+
+pub fn sync_queue_input(mut s: State) {
+    let text = ""
+    for i in 0u64..s.queue.len() {
+        if i > 0u64 { text.push("; ") }
+        text.push(s.queue[i])
+    }
+    s.input_path = text
+}
+
+pub fn search_count(text: str, query: str) -> u64 {
+    let q = query.trim()
+    if q.is_empty() { return 0u64 }
+    let hay = std.text.lower(text)
+    let needle = std.text.lower(q)
+    let count = 0u64
+    let at = 0u64
+    loop {
+        let pos = std.text.find_from(hay, needle, at) ?? hay.len()
+        if pos >= hay.len() { break }
+        count += 1u64
+        at = pos + std.num.max(needle.len(), 1u64)
+        if count > 9999u64 { break }
+    }
+    count
+}
+
+priv fn one_decimal(x: f64) -> str {
+    std.text.fmt_f64_fixed(x, 1u64)
+}
+
+pub fn draw_ptt_control(s: State, mut v: ui.View<Msg>, width: f32) {
+    let ink = if s.dark { ui.Color.from_rgb(0xffffffu32, 1.0) } else { ui.Color.from_rgb(0x000000u32, 1.0) }
+    let idle = if s.dark { ui.Color.from_rgb(0x182638u32, 1.0) } else { ui.Color.from_rgb(0xdceaffu32, 1.0) }
+    let active = if s.dark { ui.Color.from_rgb(0x4a1616u32, 1.0) } else { ui.Color.from_rgb(0xffd2d2u32, 1.0) }
+    let border = if s.dark { ui.Color.from_rgb(0x7ea7d8u32, 1.0) } else { ui.Color.from_rgb(0x275d94u32, 1.0) }
+    let bg = if s.running { active } else { idle }
+    let st = v.style(ui.Style { bg: .Some(bg), hover_bg: .Some(bg), pressed_bg: .Some(active), color: .Some(ink), border: .Some(border), border_w: 1.0, radius: 7.0, pad: ui.Insets.xy(9.0, 6.0), font: ui.Font.sized(12.0, ui.FACE_SEMIBOLD) })
+    let txt = v.style(ui.Style { color: .Some(ink), font: ui.Font.sized(12.0, ui.FACE_SEMIBOLD) })
+    v.col("ptt${width}", ui.Box { w: ui.Sizing.Fixed { pt: width }, h: ui.Sizing.Fixed { pt: 34.0 }, style: st }) { mut v =>
+        v.text("pttlabel${width}", if s.running { "Hold active · release to stop" } else { "Hold to talk" }, txt)
+    }
+    v.on_input { move e => match e.kind {
+        .Down { button: .Left, .. } => .Send(.PttDown),
+        .Up { button: .Left, .. } => .Send(.PttUp),
+        .Cancel => .Send(.PttUp),
+        _ => .Pass,
+    } }
+}
+
+pub fn draw_overlay(s: State, mut v: ui.View<Msg>) {
+    let tk = theme_kind(s)
+    let base = if s.dark { ui.Color.from_rgb(0x000000u32, 1.0) } else { ui.Color.from_rgb(0xffffffu32, 1.0) }
+    let ink = if s.dark { ui.Color.from_rgb(0xffffffu32, 1.0) } else { ui.Color.from_rgb(0x000000u32, 1.0) }
+    let muted = if s.dark { ui.Color.from_rgb(0xadadadu32, 1.0) } else { ui.Color.from_rgb(0x474747u32, 1.0) }
+    let root = v.style(ui.Style { bg: .Some(base), pad: ui.Insets.all(10.0), radius: 10.0, border: .Some(muted), border_w: 1.0 })
+    let title = v.style(ui.Style { color: .Some(ink), font: ui.Font.sized(13.0, ui.FACE_SEMIBOLD) })
+    let small = v.style(ui.Style { color: .Some(muted), font: ui.Font.sized(10.0, ui.FACE_REGULAR) })
+    let body = v.style(ui.Style { color: .Some(ink), font: ui.Font.sized(12.0, ui.FACE_REGULAR) })
+    v.col("hudroot", ui.Box { h: .Fill, gap: 5.0, style: root }) { mut v =>
+        v.key(ui.KeyIn.Char { ch: 111u32 }, ui.Mods { cmd: true }, .ToggleOverlay)
+        v.key(ui.KeyIn.Space, ui.Mods { cmd: true }, .TogglePtt)
+        v.row("hudhead", ui.Box { align: .Center, gap: 7.0 }) { mut v =>
+            v.text("hudtitle", if s.running { "Tiny · recording" } else { "Tiny · idle" }, title)
+            v.space()
+            v.text("hudtime", "${one_decimal(s.elapsed.to_f64())}s", small)
+        }
+        ui.kit.progress_bar(mut v, "hudlevel", s.level, 0.0, tk)
+        v.row("hudpttrow", ui.Box { align: .Center, gap: 7.0 }) { mut v =>
+            draw_ptt_control(s, mut v, 176.0)
+            v.text("hudkey", "Ctrl+Space toggle", small)
+        }
+        v.text("hudpartial", if s.partial.is_empty() { s.status.clone() } else { s.partial.clone() }, body)
+        v.text("hudhint", "Compact local standard window, not a compositor overlay · Ctrl+O closes · no upload", small)
+    }
+}
+
+pub fn draw(s: State, mut v: ui.View<Msg>) {
+    let tk = theme_kind(s)
+    let base = if s.dark { ui.Color.from_rgb(0x000000u32, 1.0) } else { ui.Color.from_rgb(0xffffffu32, 1.0) }
+    let ink = if s.dark { ui.Color.from_rgb(0xffffffu32, 1.0) } else { ui.Color.from_rgb(0x000000u32, 1.0) }
+    let muted = if s.dark { ui.Color.from_rgb(0xadadadu32, 1.0) } else { ui.Color.from_rgb(0x474747u32, 1.0) }
+    let root = v.style(ui.Style { bg: .Some(base), pad: ui.Insets.all(14.0) })
+    let title = v.style(ui.Style { color: .Some(ink), font: ui.Font.sized(20.0, ui.FACE_SEMIBOLD) })
+    let small = v.style(ui.Style { color: .Some(muted), font: ui.Font.sized(11.0, ui.FACE_REGULAR) })
+    let body = v.style(ui.Style { color: .Some(ink), font: ui.Font.sized(13.0, ui.FACE_REGULAR) })
+    let fieldbg = if s.dark { ui.Color.from_rgb(0x101010u32, 1.0) } else { ui.Color.from_rgb(0xffffffu32, 1.0) }
+    let fieldst = v.style(ui.Style { bg: .Some(fieldbg), hover_bg: .Some(fieldbg), pressed_bg: .Some(fieldbg), color: .Some(ink), caret_ink: .Some(ink), border: .Some(muted), border_w: 1.0, radius: 5.0, pad: ui.Insets.xy(7.0, 3.0), font: ui.Font.sized(12.0, ui.FACE_REGULAR) })
+    let errst = v.style(ui.Style { color: .Some(if s.dark { ui.Color.from_rgb(0xff8a8au32, 1.0) } else { ui.Color.from_rgb(0x8f0000u32, 1.0) }), font: ui.Font.sized(12.0, ui.FACE_MEDIUM) })
+    v.col("root", ui.Box { h: .Fill, gap: 10.0, style: root }) { mut v =>
+        v.key(ui.KeyIn.Enter, ui.Mods { cmd: true }, if s.mode is .File { .StartFile } else { .StartLive })
+        v.key(ui.KeyIn.Char { ch: 49u32 }, ui.Mods { cmd: true }, .PickMode { ix: 0u64 })
+        v.key(ui.KeyIn.Char { ch: 50u32 }, ui.Mods { cmd: true }, .PickMode { ix: 1u64 })
+        v.key(ui.KeyIn.Char { ch: 51u32 }, ui.Mods { cmd: true }, .PickMode { ix: 2u64 })
+        v.key(ui.KeyIn.Space, ui.Mods { cmd: true }, .TogglePtt)
+        v.key(ui.KeyIn.Enter, ui.Mods { cmd: true, shift: true }, .PrepareAgentSend)
+        v.key(ui.KeyIn.Char { ch: 115u32 }, ui.Mods { cmd: true, shift: true }, .ConfirmAgentSend)
+        v.key(ui.KeyIn.Char { ch: 117u32 }, ui.Mods { cmd: true }, .UndoDraft)
+        v.key(ui.KeyIn.Char { ch: 114u32 }, ui.Mods { cmd: true, shift: true }, .Rerecord)
+        if s.agent_confirming { v.key(ui.KeyIn.Escape, ui.Mods {}, .CancelAgentSend) }
+        v.key(ui.KeyIn.Char { ch: 111u32 }, ui.Mods { cmd: true }, .ToggleOverlay)
+        v.key(ui.KeyIn.Char { ch: 116u32 }, ui.Mods { cmd: true }, .ToggleTheme)
+        v.key(ui.KeyIn.Char { ch: 120u32 }, ui.Mods { cmd: true }, .ExportTxt)
+        v.key(ui.KeyIn.Char { ch: 113u32 }, ui.Mods { cmd: true }, .WindowClose)
+        if s.menu_open { v.key(ui.KeyIn.Escape, ui.Mods {}, .ToggleMenu) }
+        v.row("head", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+            v.text("title", "Tiny", title)
+            v.text("subtitle", "offline speech transcription · Ctrl+1/2/3 modes · Ctrl+Space talk · Ctrl+Shift+Enter review · Ctrl+Shift+S send", small)
+            v.space()
+            ui.kit.button(mut v, "menu", "Menu", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .ToggleMenu)
+            ui.kit.button(mut v, "theme", if s.dark { "White" } else { "Black" }, ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .ToggleTheme)
+            ui.kit.button(mut v, "quit", "Quit", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .WindowClose)
+        }
+        if s.menu_open {
+            v.row("menupop", ui.Box { align: .Start, gap: 0.0 }) { mut v =>
+                v.space()
+                v.col("menuwrap", ui.Box { w: ui.Sizing.Fixed { pt: 240.0 }, h: .Hug }) { mut v =>
+                    ui.kit.menu(mut v, "mainmenu", ["Copy all", "Copy paragraph", "Export TXT (Ctrl+X)", "Export JSON", "Clear transcript", "Switch theme (Ctrl+T)", "Quit (Ctrl+Q)"], tk, |ix| .MenuPick { ix })
+                }
+            }
+        }
+        v.row("settingsbar", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+            ui.kit.segments(mut v, "modes", ["File", "Live", "Agent"], mode_index(s), 225.0, tk, |ix| .PickMode { ix })
+            ui.kit.segments(mut v, "langs", ["RU", "EN", "UK"], s.lang_choice, 150.0, tk, |ix| .PickLanguage { ix })
+            v.field("hotwords", "Dictionary phrases, comma-separated", s.hotwords, ui.FieldSpec { w: .Fill, h: .Fixed(30.0), style: fieldst }, |move text| .HotwordsText { text: move text })
+        }
+        v.row("dictbar", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+            ui.kit.button(mut v, "dicton", if s.dict_enabled { "Dictionary on" } else { "Dictionary off" }, ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .ToggleDictionary)
+            v.field("dictprofile", "Profile", s.dict_profile, ui.FieldSpec { w: ui.Sizing.Fixed { pt: 130.0 }, h: .Fixed(30.0), style: fieldst }, |move text| .DictionaryProfileText { text: move text })
+            ui.kit.button(mut v, "dictload", "Load", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .LoadDictionary)
+            ui.kit.button(mut v, "dictsave", "Save", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .SaveDictionary)
+        }
+        v.row("runtimebar", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+            ui.kit.button(mut v, "lowcpu", if s.low_cpu { "Fast live on" } else { "Fast live off" }, ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .ToggleLowCpu)
+            ui.kit.button(mut v, "conf", if s.include_confidence { "Token logp on" } else { "Token logp off" }, ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .ToggleConfidence)
+            v.text("dictnote", if s.dict_enabled { "Local opt-in biasing for next recognition; upstream phrase count is limited. Fast is low-CPU streaming; logp is diagnostic, not calibrated confidence." } else { "Dictionary off: neutral recognition. Fast is low-CPU streaming; logp is diagnostic, not calibrated confidence." }, small)
+        }
+        v.row("vadbar", ui.Box { align: .Center, gap: 6.0 }) { mut v =>
+            ui.kit.button(mut v, "vaddyn", if s.vad_dynamic { "Dynamic VAD on" } else { "Dynamic VAD off" }, ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .ToggleVadDynamic)
+            v.field("vadon", "VAD on", s.vad_on_text, ui.FieldSpec { w: ui.Sizing.Fixed { pt: 70.0 }, h: .Fixed(28.0), style: fieldst }, |move text| .VadOnText { text: move text })
+            v.field("vadoff", "VAD off", s.vad_off_text, ui.FieldSpec { w: ui.Sizing.Fixed { pt: 70.0 }, h: .Fixed(28.0), style: fieldst }, |move text| .VadOffText { text: move text })
+            v.field("silencestop", "Silence stop ms, 0 off", s.silence_stop_text, ui.FieldSpec { w: ui.Sizing.Fixed { pt: 110.0 }, h: .Fixed(28.0), style: fieldst }, |move text| .SilenceStopText { text: move text })
+            v.text("vadnote", "Applied on next recognition; silence auto-stop uses local standalone VAD after speech.", small)
+        }
+        if s.mode is .File {
+            v.row("filebar", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+                v.field("path", "Audio file path", s.input_path, ui.FieldSpec { w: .Fill, h: .Fixed(30.0), style: fieldst }, |move text| .PathText { text: move text })
+                ui.kit.button(mut v, "open", "Transcribe", ui.kit.ButtonStyle { kind: .Primary, size: .Md, fill: true, disabled: s.running || s.input_path.trim().is_empty() }, tk, .StartFile)
+                ui.kit.button(mut v, "cancelfile", "Cancel", ui.kit.ButtonStyle { kind: .Secondary, size: .Md, fill: false, disabled: !s.running }, tk, .CancelJob)
+            }
+            v.text("formats", "WAV, FLAC, MP3, M4A/AAC, OGG/Opus when decodable. Separate multiple paths with semicolons. No upload.", small)
+            if s.queue.len() > 0u64 {
+                v.text("queuehead", "Queue: ${s.queue_done} finished or skipped / ${s.queue.len()} total. Active/completed rows are locked; pending rows can move or be removed.", small)
+                for ix in 0u64..s.queue.len() {
+                    let item_state = if ix < s.queue_done { if queue_row_failed(s, ix) { "skipped" } else { "done" } } else if ix == s.queue_pos && s.queue_active { "active" } else { "pending" }
+                    v.row("queueitem${ix}", ui.Box { align: .Center, gap: 5.0 }) { mut v =>
+                        v.text("queuepath${ix}", "${ix + 1u64} · ${item_state} · ${s.queue[ix]}", small)
+                        ui.kit.button(mut v, "qup${ix}", "↑", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: ix <= queue_first_pending(s) }, tk, .QueueMoveUp { ix })
+                        ui.kit.button(mut v, "qdown${ix}", "↓", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: ix < queue_first_pending(s) || ix + 1u64 >= s.queue.len() }, tk, .QueueMoveDown { ix })
+                        ui.kit.button(mut v, "qremove${ix}", "Remove", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: ix < queue_first_pending(s) }, tk, .QueueRemove { ix })
+                    }
+                }
+            }
+            if s.queue_failed.len() > 0u64 {
+                v.text("queuefailedhead", "Failed inputs are kept for explicit retry; they are never retried automatically.", errst)
+                for ix in 0u64..s.queue_failed.len() {
+                    v.row("failedrow${ix}", ui.Box { align: .Center, gap: 5.0 }) { mut v =>
+                        v.text("failedpath${ix}", s.queue_failed[ix].path, small)
+                        ui.kit.button(mut v, "qretry${ix}", "Retry", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .QueueRetry { ix })
+                    }
+                }
+            }
+        } else {
+            v.row("devicerow", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+                ui.kit.button(mut v, "refreshdev", "Devices", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.running }, tk, .RefreshDevices)
+                if s.devices.len() == 0u64 {
+                    v.text("nodevices", if s.running { "Capture active" } else { "No device list yet. Press Devices." }, small)
+                } else {
+                    ui.kit.select(mut v, "device", "Select input", s.device_names(), s.device_choice, s.device_menu_open, tk, .ToggleDeviceMenu, |ix| .PickDevice { ix })
+                }
+            }
+            v.row("livebar", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+                draw_ptt_control(s, mut v, 150.0)
+                if !s.running {
+                    ui.kit.button(mut v, "startlive", "Start", ui.kit.ButtonStyle { kind: .Primary, size: .Md, fill: true }, tk, .StartLive)
+                } else {
+                    if s.paused {
+                        ui.kit.button(mut v, "resume", "Resume", ui.kit.ButtonStyle { kind: .Primary, size: .Md, fill: true }, tk, .ResumeLive)
+                    } else {
+                        ui.kit.button(mut v, "pause", "Pause", ui.kit.ButtonStyle { kind: .Secondary, size: .Md, fill: false }, tk, .PauseLive)
+                    }
+                    ui.kit.button(mut v, "stop", "Stop", ui.kit.ButtonStyle { kind: .Danger, size: .Md, fill: true }, tk, .StopLive)
+                }
+                ui.kit.button(mut v, "cancel", "Cancel", ui.kit.ButtonStyle { kind: .Secondary, size: .Md, fill: false, disabled: !s.running }, tk, .CancelJob)
+                v.text("elapsed", "${one_decimal(s.elapsed.to_f64())}s", small)
+            }
+            ui.kit.progress_bar(mut v, "level", s.level, 0.0, tk)
+            v.text("micnote", if s.live_simulated { if s.running { "Injected fixture input is active; this is not a microphone." } else { "Injected fixture mode; this is not a microphone." } } else { "Microphone starts only after Start. No background capture." }, small)
+            if s.mode is .Agent {
+                let agenttitlest = v.style(ui.Style { color: .Some(ink), font: ui.Font.sized(14.0, ui.FACE_SEMIBOLD) })
+                v.col("agentpanel", ui.Box { gap: 6.0, style: v.style(ui.Style { border: .Some(muted), border_w: 1.0, radius: 8.0, pad: ui.Insets.all(8.0) }) }) { mut v =>
+                    v.text("agenttitle", "Voice to local mock agent", agenttitlest)
+                    v.text("agentnote", "Nothing is sent automatically. Hold push-to-talk or Ctrl+Space, review/edit, then confirm explicitly (Ctrl+Shift+Enter review, Ctrl+Shift+S send, Esc back).", small)
+                    if !s.partial.is_empty() { v.text("agentpartial", "Live partial: ${s.partial}", small) }
+                    v.field("agentdraft", "Draft for mock agent", s.edit_text, ui.FieldSpec { w: .Fill, h: .Fixed(30.0), style: fieldst }, |move text| .EditText { text: move text })
+                    v.row("agentactions", ui.Box { align: .Center, gap: 6.0 }) { mut v =>
+                        ui.kit.button(mut v, "rerecord", "Re-record (Ctrl+Shift+R)", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .Rerecord)
+                        ui.kit.button(mut v, "undo", "Undo (Ctrl+U)", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.undo_stack.len() == 0u64 }, tk, .UndoDraft)
+                        v.space()
+                        ui.kit.button(mut v, "reviewsend", "Review send", ui.kit.ButtonStyle { kind: .Primary, size: .Sm, fill: false, disabled: s.running || s.edit_text.trim().is_empty() }, tk, .PrepareAgentSend)
+                    }
+                    if s.agent_confirming {
+                        v.text("confirmtext", "Confirm exact text to send locally: ${s.edit_text}", body)
+                        v.row("confirmrow", ui.Box { align: .Center, gap: 6.0 }) { mut v =>
+                            ui.kit.button(mut v, "confirmagent", "Confirm send to mock agent", ui.kit.ButtonStyle { kind: .Primary, size: .Sm, fill: true }, tk, .ConfirmAgentSend)
+                            ui.kit.button(mut v, "cancelagent", "Back to edit", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .CancelAgentSend)
+                        }
+                    }
+                    if !s.agent_last_response.is_empty() { v.text("agentresponse", s.agent_last_response, small) }
+                    v.text("agentstorage", "Mock log: local config only, capped at 100 JSONL records. It is not a real agent and performs no action.", small)
+                }
+            }
+        }
+        v.row("statusrow", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+            v.text("status", s.status, small)
+            v.space()
+            if s.progress > 0.0 && s.progress < 1.0 { ui.kit.progress_bar(mut v, "jobprogress", s.progress, 100.0, tk) }
+        }
+        if !s.error.is_empty() { v.text("error", s.error, errst) }
+        v.row("searchrow", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+            v.field("search", "Search transcript", s.search, ui.FieldSpec { w: .Fill, h: .Fixed(28.0), style: fieldst }, |move text| .SearchText { text: move text })
+            if !s.search.trim().is_empty() {
+                let n = search_count(s.transcript, s.search)
+                v.text("matches", "$n matches", small)
+            }
+        }
+        v.row("privacyrow", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+            ui.kit.switch_compact(mut v, "history", "Save local history", s.history_enabled, .ToggleHistory, tk)
+            ui.kit.button(mut v, "deletehistory", "Delete history", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false }, tk, .DeleteHistory)
+            v.text("historynote", "Off by default; local config only.", small)
+        }
+        v.row("actions", ui.Box { align: .Center, gap: 6.0 }) { mut v =>
+            ui.kit.button(mut v, "clear", "Clear", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() && s.partial.is_empty() }, tk, .ClearTranscript)
+            v.space()
+            ui.kit.button(mut v, "copypar", "Copy paragraph", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() }, tk, .CopyParagraph)
+            ui.kit.button(mut v, "copyall", "Copy all", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() }, tk, .CopyAll)
+            ui.kit.button(mut v, "txt", "TXT", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() }, tk, .ExportTxt)
+            ui.kit.button(mut v, "srt", "SRT", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() }, tk, .ExportSrt)
+            ui.kit.button(mut v, "vtt", "VTT", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() }, tk, .ExportVtt)
+            ui.kit.button(mut v, "json", "JSON", ui.kit.ButtonStyle { kind: .Secondary, size: .Sm, fill: false, disabled: s.transcript.is_empty() }, tk, .ExportJson)
+        }
+        if !s.transcript.is_empty() && !(s.mode is .Agent) {
+            v.field("edittranscript", "Edit transcript (single-line; timed raw stays below)", s.edit_text, ui.FieldSpec { w: .Fill, h: .Fixed(30.0), style: fieldst }, |move text| .EditText { text: move text })
+            v.text("editnote", if s.edit_dirty { "Edited text is used for Copy all and TXT export; SRT/VTT/JSON/history keep the raw timed transcript." } else { "Editing stops automatic updates; raw timed text stays below." }, small)
+        }
+        v.scroll("transcriptscroll", ui.Box { h: .Fill, style: v.style(ui.Style { border_w: 1.0, border: .Some(muted), radius: 8.0, pad: ui.Insets.all(10.0) }) }) { mut v =>
+            if s.transcript.is_empty() && s.partial.is_empty() {
+                v.text("empty", "Transcript will appear here.", small)
+            } else {
+                v.text("final", s.transcript, body)
+                if !s.partial.is_empty() { v.text("partial", s.partial, small) }
+            }
+        }
+    }
+}
+
+pub fn spawn_bridge() -> Option<std.sys.IoChild> needs { std.sys.Process, std.sys.Env } {
+    let path = bridge_default()
+    let cmd: std.sys.Command = std.sys.command(path)
+    try {
+        .Some(std.sys.spawn_io(cmd, std.sys.SpawnOptions.piped())?)
+    } catch {
+        std.sys.IoError { .. } => .None,
+    }
+}
+
+pub fn ensure_bridge(mut child: Option<std.sys.IoChild>) -> bool needs { std.sys.Process, std.sys.Env } {
+    if child is .Some(_) { return true }
+    let old = move child
+    child = spawn_bridge()
+    match move old {
+        .Some(c) => c.abort()
+        .None => ()
+    }
+    child is .Some(_)
+}
+
+pub fn send_bridge_line(mut child: Option<std.sys.IoChild>, line: str) -> bool needs { std.sys.Process, std.sys.Env } {
+    if !ensure_bridge(mut child) { return false }
+    match move child {
+        .Some(c) => {
+            let payload = line.clone()
+            payload.push("\n")
+            let ok = try { c.write_all(payload)?; true } catch { std.sys.IoError { .. } => false }
+            child = .Some(move c)
+            ok
+        }
+        .None => { child = .None; false }
+    }
+}
+
+pub fn send_load(mut s: State, mut child: Option<std.sys.IoChild>) -> bool needs { std.sys.Process, std.sys.Env } {
+    let prefs = vad_prefs(s)
+    let key = vad_key(prefs)
+    if s.bridge_loaded && s.loaded_vad_key == key { return true }
+    let dir = model_dir_default()
+    let ok = send_bridge_line(mut child, load_json_vad(join_path(dir, "en-ru-uk.tzf"), join_path(dir, "silero_vad.onnx"), join_path(dir, "tinypar.tpar"), 4u64, prefs.on, prefs.off, prefs.dynamic))
+    if ok { s.loaded_vad_key = key }
+    ok
+}
+
+pub fn apply_event(mut s: State, move ev: EventJ) needs { std.sys.Env, std.sys.Fs } {
+    if ev.type == "ready" {
+        s.status = "Bridge ready. Models load locally before recognition."
+    } else if ev.type == "loaded" {
+        s.bridge_loaded = true
+        s.status = "Models verified and loaded: ${ev.languages.len()} languages, ${ev.threads} threads."
+    } else if ev.type == "devices" {
+        s.devices = move ev.devices
+    } else if ev.type == "started" {
+        s.running = true
+        s.status = if ev.simulated_input { "Injected fixture running (not microphone)." } else { "Recognition running." }
+    } else if ev.type == "level" {
+        s.elapsed = ev.at.to_f32()
+        s.level = if ev.peak > 1.0 { 1.0 } else if ev.peak < 0.0 { 0.0 } else { ev.peak.to_f32() }
+    } else if ev.type == "partial" {
+        let p = ""
+        append_words(mut p, ev.open)
+        if !ev.tail.is_empty() {
+            if !p.is_empty() { p.push(" ") }
+            append_words(mut p, ev.tail)
+        }
+        s.partial = p
+        if s.running { s.agent_confirming = false }
+    } else if ev.type == "commit" {
+        s.agent_confirming = false
+        if !ev.words.is_empty() {
+            let adjusted: Vec<WordJ> = []
+            for w in ev.words {
+                let x = w.clone()
+                x.start += s.time_offset
+                x.end += s.time_offset
+                adjusted.push(x)
+            }
+            s.transcript.push("[")
+            s.transcript.push(stamp(adjusted[0].start, false))
+            s.transcript.push("] ")
+            append_words(mut s.transcript, adjusted.clone())
+            s.transcript.push("\n")
+            if !s.edit_dirty { append_words(mut s.edit_text, adjusted.clone()) }
+            s.current_commit_words += adjusted.len()
+            for w in adjusted { s.words.push(w.clone()) }
+        }
+    } else if ev.type == "replace" {
+        s.agent_confirming = false
+        let adjusted: Vec<WordJ> = []
+        for w in ev.words {
+            let x = w.clone()
+            x.start += s.time_offset
+            x.end += s.time_offset
+            adjusted.push(x)
+        }
+        let keep = if s.words.len() >= s.current_commit_words { s.words.len() - s.current_commit_words } else { 0u64 }
+        s.words = s.words.slice(0u64, keep)
+        s.current_commit_words = adjusted.len()
+        for w in adjusted.clone() { s.words.push(w.clone()) }
+        s.transcript = s.current_transcript_prefix.clone()
+        append_timestamped_transcript(mut s.transcript, adjusted.clone())
+        if !s.edit_dirty {
+            s.edit_text = s.current_edit_prefix.clone()
+            append_words(mut s.edit_text, adjusted)
+        }
+    } else if ev.type == "progress" {
+        if ev.total > 0.0 { s.progress = (ev.done / ev.total).min(1.0).to_f32() }
+        let pct = (s.progress * 100.0).to_u64()
+        s.status = "${ev.stage} ${pct}%"
+    } else if ev.type == "overflow" {
+        s.status = "Backpressure: dropped ${ev.dropped} capture chunks to bound memory."
+    } else if ev.type == "eou" {
+        s.status = "End of utterance at ${one_decimal(ev.at)}s"
+    } else if ev.type == "done" {
+        s.running = false
+        s.paused = false
+        s.ptt_active = false
+        s.progress = 1.0
+        s.partial = ""
+        s.elapsed = ev.audio.to_f32()
+        if s.queue_active && !ev.cancelled {
+            s.time_offset += ev.audio
+            s.queue_done += 1u64
+            s.advance_queue = true
+        } else if ev.cancelled {
+            s.queue_active = false
+        }
+        s.poll_flush = 3u64
+        s.status = if ev.cancelled { "Cancelled." } else { "Done: ${one_decimal(ev.audio)}s audio in ${one_decimal(ev.elapsed)}s (${one_decimal(ev.realtime_factor)}x realtime)." }
+        if ev.stop_reason == "silence" { s.status.push(" Stopped by configured VAD silence.") }
+        if !ev.cancelled && s.mode is .Agent { s.status.push(" Review the draft; nothing is sent automatically.") }
+        let queue_final = !s.queue_active || s.queue_pos + 1u64 >= s.queue.len()
+        if !ev.cancelled && queue_final && s.history_enabled {
+            if save_history(s) { s.status.push(" History saved locally.") } else { s.error = "Could not save local history." }
+        }
+    } else if ev.type == "error" {
+        if s.error.is_empty() { s.error = ev.message.clone() }
+        s.status = "Failed."
+        s.poll_flush = 3u64
+        s.running = false
+        s.paused = false
+        s.ptt_active = false
+        if s.queue_active {
+            // A bad queued input must not stall later user-selected files.
+            if s.queue_pos < s.queue.len() {
+                let failed_path = s.queue[s.queue_pos].clone()
+                s.queue_failed.push(FailedInput { path: failed_path, queue_index: s.queue_pos, generation: s.queue_generation })
+            }
+            s.queue_done += 1u64
+            s.advance_queue = true
+        }
+    } else if ev.type == "shutdown" {
+        s.running = false
+        s.paused = false
+    }
+}
+
+pub fn drain_bridge_events(mut s: State) needs { std.sys.Env, std.sys.Fs } {
+    loop {
+        let n = s.outbuf.len()
+        if n == 0u64 { break }
+        let nl = std.bytes.find_byte(s.outbuf.view_of(), 0u64, n, 10u8)
+        if nl == n { break }
+        let line = s.outbuf.to_str_range(0u64, nl) ?? ""
+        s.outbuf.consume(nl + 1u64)
+        if move parse_event(line) is .Some(ev) { apply_event(mut s, move ev) }
+    }
+}
+
+pub fn poll_bridge(mut s: State, mut child: Option<std.sys.IoChild>) needs { std.sys.Env, std.sys.Fs } {
+    match move child {
+        .Some(c) => {
+            let _ = try { c.read_stdout_within(mut s.outbuf, 0u64)?; true } catch { std.sys.IoError { .. } => false }
+            child = .Some(move c)
+        }
+        .None => { child = .None }
+    }
+    drain_bridge_events(mut s)
+}
+
+pub fn send_one_file(mut s: State, mut child: Option<std.sys.IoChild>, path: str) -> bool needs { std.sys.Process, std.sys.Env } {
+    s.request += 1u64
+    s.current_commit_words = 0u64
+    s.current_transcript_prefix = s.transcript.clone()
+    s.current_edit_prefix = s.edit_text.clone()
+    let line = file_json(s.request, path, lang_code(s.lang_choice), 4u64, active_hotwords(s), s.include_confidence)
+    send_bridge_line(mut child, line)
+}
+
+pub fn start_file_job(mut s: State, mut child: Option<std.sys.IoChild>, mut cmds: ui.Cmds<Msg>, preserve_failures: bool) needs { std.sys.Process, std.sys.Env } {
+    if s.dict_enabled {
+        let verr = hotwords_validation_error(s.hotwords)
+        if !verr.is_empty() { s.error = verr; return }
+    }
+    if !send_load(mut s, mut child) {
+        s.error = "Bridge executable not found. Build ./bridge/target/release/tiny-bridge or set TINY_BRIDGE."
+        return
+    }
+    s.queue = parse_paths(s.input_path)
+    s.queue_pos = 0u64
+    s.queue_done = 0u64
+    if !preserve_failures {
+        s.queue_failed.clear()
+    }
+    s.time_offset = 0.0
+    s.queue_generation += 1u64
+    if s.queue.len() == 0u64 {
+        s.error = "Choose an audio file first."
+        return
+    }
+    let path = s.queue[0].clone()
+    if send_one_file(mut s, mut child, path) {
+        s.error = ""
+        s.running = true
+        s.paused = false
+        s.progress = 0.0
+        s.queue_active = true
+        s.advance_queue = false
+        s.poll_count = 0u64
+        s.poll_flush = 0u64
+        s.status = if s.queue.len() > 1u64 { "Queued file 1/${s.queue.len()}." } else { "Queued file transcription." }
+        cmds.after(std.time.millis(50), .Tick)
+    } else {
+        s.error = "Could not write file command to bridge."
+    }
+}
+
+pub fn start_live_job(mut s: State, mut child: Option<std.sys.IoChild>, mut cmds: ui.Cmds<Msg>) needs { std.sys.Process, std.sys.Env } {
+    let vaderr = vad_validation_error(s)
+    if !vaderr.is_empty() { s.error = vaderr; return }
+    if s.dict_enabled {
+        let verr = hotwords_validation_error(s.hotwords)
+        if !verr.is_empty() { s.error = verr; return }
+    }
+    if !send_load(mut s, mut child) {
+        s.error = "Bridge executable not found. Build ./bridge/target/release/tiny-bridge or set TINY_BRIDGE."
+        return
+    }
+    s.request += 1u64
+    let device = std.sys.Env.var("TINY_LIVE_DEVICE") ?? if s.device_choice is .Some(ix) && ix < s.devices.len() { s.devices[ix].id.clone() } else { "default" }
+    let prefs = vad_prefs(s)
+    let line = live_json(s.request, device, lang_code(s.lang_choice), 4u64, active_hotwords(s), s.low_cpu, s.include_confidence, prefs.silence_ms, prefs.on, prefs.off)
+    if send_bridge_line(mut child, line) {
+        s.error = ""
+        s.running = true
+        s.paused = false
+        s.progress = 0.0
+        s.live_simulated = device.starts_with("inject:") || device.starts_with("injectrt:") || device.starts_with("mock")
+        s.poll_count = 0u64
+        s.poll_flush = 0u64
+        s.time_offset = 0.0
+        s.current_commit_words = 0u64
+        s.current_transcript_prefix = s.transcript.clone()
+        s.current_edit_prefix = s.edit_text.clone()
+        s.status = if s.live_simulated { "Injected fixture running; this is not a microphone." } else { "Microphone requested. Speak now." }
+        cmds.after(std.time.millis(50), .Tick)
+    } else {
+        s.error = "Could not write live command to bridge."
+    }
+}
+
+pub fn control_job(mut s: State, mut child: Option<std.sys.IoChild>, kind: str) -> bool needs { std.sys.Process, std.sys.Env } {
+    send_bridge_line(mut child, simple_json(kind, s.request))
+}
+
+pub fn export_current(mut s: State, ext: str) needs { std.sys.Fs } {
+    if s.words.is_empty() {
+        s.error = "Nothing to export."
+        return
+    }
+    if !monotonic(s.words) {
+        s.error = "Refusing export: timestamps are not monotonic."
+        return
+    }
+    let body = if ext == "txt" { if s.edit_dirty { if s.edit_text.trim().is_empty() { "" } else { "${s.edit_text.trim()}\n" } } else { export_txt(s.words) } } else if ext == "srt" { export_srt(s.words) } else if ext == "vtt" { export_vtt(s.words) } else { export_json(s.words) }
+    let stem = if s.queue.len() > 1u64 {
+        "${s.queue[0]}.queue"
+    } else if !s.queue.is_empty() && s.queue_pos < s.queue.len() {
+        s.queue[s.queue_pos].clone()
+    } else if s.input_path.trim().is_empty() {
+        "tiny-live-transcript"
+    } else {
+        s.input_path.clone()
+    }
+    let path = unique_path("$stem.$ext")
+    if write_export(path, body) {
+        s.error = ""
+        s.status = "Exported $path"
+    } else {
+        s.error = "Could not write export."
+    }
+}
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>, mut child: Option<std.sys.IoChild>) needs { std.sys.Process, std.sys.Env, std.sys.Fs } {
+    match move msg {
+        .PickMode { ix } => {
+            if s.running {
+                s.error = "Stop or cancel the active job before switching modes."
+            } else {
+                s.mode = if ix == 0u64 { .File } else if ix == 2u64 { .Agent } else { .Live }
+                s.error = ""
+                save_settings(s)
+            }
+        }
+        .ToggleTheme => { s.dark = !s.dark; save_settings(s) }
+        .ToggleMenu => { if s.menu_open { s.menu_open = false } else { s.menu_open = true; s.device_menu_open = false } }
+        .ToggleOverlay => {
+            s.overlay_open = !s.overlay_open
+            s.status = if s.overlay_open { "Compact live window opened locally; Ctrl+O closes it. Global hotkeys are unsupported by the Linux Blood host." } else { "Compact live window closed." }
+            save_settings(s)
+        }
+        .ToggleHistory => {
+            s.history_enabled = !s.history_enabled
+            save_settings(s)
+            s.status = if s.history_enabled { "Local history enabled; completed transcripts are saved in the config directory." } else { "Local history disabled; existing files are kept until Delete history." }
+        }
+        .DeleteHistory => {
+            if delete_history() { s.status = "Local history deleted."; s.error = "" } else { s.error = "Could not delete local history." }
+        }
+        .PickLanguage { ix } => { s.lang_choice = std.num.min(ix, 2u64); save_settings(s) }
+        .PathText { text } => s.input_path = move text
+        .HotwordsText { text } => s.hotwords = move text
+        .DictionaryProfileText { text } => s.dict_profile = move text
+        .ToggleDictionary => {
+            s.dict_enabled = !s.dict_enabled
+            save_settings(s)
+            s.status = if s.dict_enabled { "Local dictionary enabled for the next recognition; text stays on this machine." } else { "Local dictionary disabled; neutral recognition." }
+        }
+        .SaveDictionary => {
+            let verr = hotwords_validation_error(s.hotwords)
+            if !verr.is_empty() {
+                s.error = verr
+            } else if save_dictionary(s) {
+                save_settings(s)
+                s.error = ""
+                s.status = "Dictionary profile saved locally with owner-only permissions (${hotword_phrase_count(s.hotwords)}/32 phrases)."
+            } else {
+                s.error = "Could not save dictionary; use a profile name without slashes."
+            }
+        }
+        .LoadDictionary => {
+            if load_dictionary(mut s) {
+                let verr = hotwords_validation_error(s.hotwords)
+                save_settings(s)
+                if verr.is_empty() {
+                    s.error = ""
+                    s.status = "Dictionary profile loaded from local config (${hotword_phrase_count(s.hotwords)}/32 phrases)."
+                } else {
+                    s.error = verr
+                }
+            } else {
+                s.error = "No valid saved dictionary profile found."
+            }
+        }
+        .ToggleLowCpu => {
+            s.low_cpu = !s.low_cpu
+            save_settings(s)
+            s.status = if s.low_cpu { "Fast live mode enabled for the next session; it uses lower-latency scheduling and may slightly change recognition quality. Turn it off for conservative decoding." } else { "Conservative live decode mode restored." }
+        }
+        .ToggleConfidence => {
+            s.include_confidence = !s.include_confidence
+            save_settings(s)
+            s.status = if s.include_confidence { "Raw token logp requested in JSON output; it is not calibrated confidence." } else { "Raw token logp output disabled." }
+        }
+        .SearchText { text } => s.search = move text
+        .ToggleDeviceMenu => { s.device_menu_open = !s.device_menu_open; s.menu_open = false }
+        .PickDevice { ix } => { s.device_choice = .Some(ix); s.device_menu_open = false }
+        .RefreshDevices => {
+            let _ = send_bridge_line(mut child, simple_json("devices", 0u64))
+            s.poll_flush = 10u64
+            cmds.after(std.time.millis(50), .Tick)
+        }
+        .StartFile => {
+            if s.running {
+                s.error = "A recognition job is already active; stop or cancel it first."
+            } else if s.input_path.trim().is_empty() {
+                s.error = "Choose an audio file first."
+            } else {
+                start_file_job(mut s, mut child, mut cmds, false)
+            }
+        }
+        .StartLive => {
+            if s.running {
+                s.error = "A recognition job is already active; stop or cancel it first."
+            } else {
+                start_live_job(mut s, mut child, mut cmds)
+            }
+        }
+        .PauseLive => {
+            if control_job(mut s, mut child, "live_pause") { s.paused = true; s.status = "Paused." }
+        }
+        .ResumeLive => {
+            if control_job(mut s, mut child, "live_resume") { s.paused = false; s.status = "Listening." }
+        }
+        .StopLive => {
+            s.ptt_active = false
+            if control_job(mut s, mut child, "live_stop") { s.status = "Stopping and flushing final audio…" }
+        }
+        .CancelJob => {
+            if control_job(mut s, mut child, "cancel") { s.status = "Cancelling…" }
+        }
+        .ClearTranscript => { s.transcript = ""; s.partial = ""; s.words.clear(); s.edit_text = ""; s.edit_dirty = false; s.copy_paragraph_request = false; s.copy_all_request = false }
+        .MenuPick { ix } => {
+            s.menu_open = false
+            if ix == 0u64 {
+                s.copy_all_request = true; s.copy_paragraph_request = false
+            } else if ix == 1u64 {
+                s.copy_paragraph_request = true; s.copy_all_request = false
+            } else if ix == 2u64 {
+                export_current(mut s, "txt")
+            } else if ix == 3u64 {
+                export_current(mut s, "json")
+            } else if ix == 4u64 {
+                s.transcript = ""; s.partial = ""; s.words.clear(); s.edit_text = ""; s.edit_dirty = false; s.copy_paragraph_request = false; s.copy_all_request = false
+            } else if ix == 5u64 {
+                s.dark = !s.dark; save_settings(s)
+            } else if ix == 6u64 {
+                save_settings(s)
+                shutdown_child(move child)
+                child = .None
+                cmds.quit()
+            }
+        }
+        .WindowClose => {
+            save_settings(s)
+            shutdown_child(move child)
+            child = .None
+            cmds.quit()
+        }
+        .Tick => {
+            poll_bridge(mut s, mut child)
+            if s.advance_queue {
+                s.advance_queue = false
+                if s.queue_pos + 1u64 < s.queue.len() {
+                    s.queue_pos += 1u64
+                    let path = s.queue[s.queue_pos].clone()
+                    if send_one_file(mut s, mut child, path) {
+                        s.running = true
+                        s.progress = 0.0
+                        s.status = "Queued file ${s.queue_pos + 1u64}/${s.queue.len()}."
+                    } else {
+                        s.queue_active = false
+                        s.error = "Could not write queued file command to bridge."
+                    }
+                } else {
+                    s.queue_active = false
+                }
+            }
+            if s.pending_rerecord && !s.running && !s.queue_active {
+                s.pending_rerecord = false
+                if s.mode is .File {
+                    s.error = "Re-record is available in Live or Agent mode."
+                } else {
+                    start_live_job(mut s, mut child, mut cmds)
+                }
+            }
+            if s.poll_flush > 0u64 { s.poll_flush -= 1u64 }
+            let active = s.running || s.advance_queue || s.queue_active || s.poll_flush > 0u64
+            if child is .Some(_) && active {
+                s.poll_count += 1u64
+                let delay = if s.poll_count < 20u64 { 50u64 } else { 200u64 }
+                cmds.after(std.time.millis(delay.to_i64()), .Tick)
+            }
+        }
+        .EditText { text } => {
+            if !s.edit_dirty { push_undo(mut s) }
+            s.edit_text = move text
+            s.edit_dirty = true
+            s.agent_confirming = false
+        }
+        .CopyParagraph => { s.copy_paragraph_request = true; s.copy_all_request = false }
+        .CopyAll => { s.copy_all_request = true; s.copy_paragraph_request = false }
+        .QueueRemove { ix } => {
+            if ix >= queue_first_pending(s) && ix < s.queue.len() {
+                if s.queue.try_remove(ix) is .Some(_) {
+                    sync_queue_input(mut s)
+                    s.status = "Removed pending queue item."
+                }
+            } else {
+                s.error = "Only pending queue items can be removed; use Cancel for the active item."
+            }
+        }
+        .QueueMoveUp { ix } => {
+            if ix > queue_first_pending(s) && ix < s.queue.len() {
+                s.queue.swap(ix, ix - 1u64)
+                sync_queue_input(mut s)
+                s.status = "Moved pending queue item up."
+            } else {
+                s.error = "Active and already finished queue items cannot be reordered."
+            }
+        }
+        .QueueMoveDown { ix } => {
+            if ix >= queue_first_pending(s) && ix + 1u64 < s.queue.len() {
+                s.queue.swap(ix, ix + 1u64)
+                sync_queue_input(mut s)
+                s.status = "Moved pending queue item down."
+            } else {
+                s.error = "Active and already finished queue items cannot be reordered."
+            }
+        }
+        .QueueRetry { ix } => {
+            if ix < s.queue_failed.len() {
+                let path = s.queue_failed[ix].path.clone()
+                let _ = s.queue_failed.try_remove(ix)
+                if s.running || s.queue_active {
+                    s.queue.push(path)
+                    sync_queue_input(mut s)
+                    s.status = "Failed file requeued after current queue."
+                } else {
+                    s.input_path = path
+                    start_file_job(mut s, mut child, mut cmds, true)
+                }
+            }
+        }
+        .ToggleVadDynamic => {
+            s.vad_dynamic = !s.vad_dynamic
+            save_settings(s)
+            s.status = if s.vad_dynamic { "Dynamic quiet-input VAD adjustment enabled for the next recognition." } else { "Fixed VAD thresholds restored for the next recognition." }
+        }
+        .VadOnText { text } => { s.vad_on_text = move text; save_settings(s) }
+        .VadOffText { text } => { s.vad_off_text = move text; save_settings(s) }
+        .SilenceStopText { text } => { s.silence_stop_text = move text; save_settings(s) }
+        .PrepareAgentSend => {
+            if !(s.mode is .Agent) {
+                s.error = "Mock-agent sending is available in Agent mode."
+            } else if s.running {
+                s.error = "Stop recording before reviewing the draft; nothing is sent while input is active."
+            } else if s.edit_text.trim().is_empty() {
+                s.error = "Dictate or type a draft first; empty text is never sent."
+            } else {
+                s.agent_confirming = true
+                s.error = ""
+                s.status = "Review the exact draft. Send requires one more explicit confirmation."
+            }
+        }
+        .ConfirmAgentSend => {
+            if !s.agent_confirming {
+                s.error = "Review the draft first; there is no one-click automatic send."
+            } else if send_agent_mock(mut s) {
+                save_settings(s)
+                s.error = ""
+                s.status = "Sent explicitly to the local mock agent. Use Undo to restore the draft for editing; this does not undo the mock log entry."
+            } else {
+                s.error = "Could not write the local mock-agent log; nothing was sent."
+            }
+        }
+        .CancelAgentSend => {
+            s.agent_confirming = false
+            s.status = "Send cancelled; draft kept for editing."
+        }
+        .UndoDraft => {
+            if restore_undo(mut s) {
+                s.error = ""
+                s.status = "Draft edit undone locally."
+            } else {
+                s.error = "No draft edit is available to undo."
+            }
+        }
+        .Rerecord => {
+            if s.mode is .File {
+                s.error = "Re-record is available in Live or Agent mode."
+            } else {
+                if !s.edit_text.trim().is_empty() { push_undo(mut s) }
+                clear_voice_draft(mut s)
+                if s.running {
+                    if control_job(mut s, mut child, "cancel") {
+                        s.pending_rerecord = true
+                        s.status = "Interrupting current input; recording restarts after cancellation settles."
+                    }
+                } else {
+                    start_live_job(mut s, mut child, mut cmds)
+                }
+            }
+        }
+        .PttDown => {
+            if s.mode is .File {
+                s.error = "Push-to-talk is available in Live or Agent mode."
+            } else if s.running {
+                s.ptt_active = true
+            } else {
+                s.ptt_active = true
+                start_live_job(mut s, mut child, mut cmds)
+            }
+        }
+        .PttUp => {
+            if s.ptt_active || s.running {
+                if control_job(mut s, mut child, "live_stop") { s.status = "Push-to-talk released; finalizing audio." }
+            }
+            s.ptt_active = false
+        }
+        .TogglePtt => {
+            if s.mode is .File {
+                s.error = "Push-to-talk is available in Live or Agent mode."
+            } else if s.running {
+                if control_job(mut s, mut child, "live_stop") { s.status = "Hotkey stop; finalizing audio." }
+                s.ptt_active = false
+            } else {
+                s.ptt_active = true
+                start_live_job(mut s, mut child, mut cmds)
+            }
+        }
+        .ExportTxt => export_current(mut s, "txt")
+        .ExportSrt => export_current(mut s, "srt")
+        .ExportVtt => export_current(mut s, "vtt")
+        .ExportJson => export_current(mut s, "json")
+    }
+}

@@ -1,0 +1,6 @@
+mix 8 cluster sec 28.119189977645874
+gaussian white alpha 0.05 mix 8 validation 0.65375 top5 0.87 sec 42.4388484954834
+mix 8 cluster sec 11.720431804656982
+gaussian white alpha 0.2 mix 8 validation 0.6975 top5 0.89125 sec 20.739943981170654
+mix 8 cluster sec 18.565622568130493
+gaussian white alpha 0.5 mix 8 validation 0.7225 top5 0.9175 sec 32.31516456604004

@@ -1,0 +1,105 @@
+{
+  "experiment": "MSW exact-speaker 50-word scaling and teacher-guided hybrid milestone",
+  "manifest_sha256": "f09836e44a06107b8eaa892491c012d22d069d93262204b581398412ee9b5dc6",
+  "artifact_sha256": {
+    "speech": "6e9159a0ba2e7f93a76ff237ef9490f6c56f3f47e4a2373b79804d3bdbe3695d",
+    "teacher_extraction": "e988eec7a974178fc4f93a8820d803cf4811c1ac41976701c77db350e15d3bd0",
+    "hybrid_runtime": "ca4a0a896016f5583c8b7827b0ec6e258a408391aea798c54ec4d95363eb7ec4"
+  },
+  "speaker_disjoint": {
+    "train_validation_shared": 0,
+    "train_heldout_shared": 0,
+    "validation_heldout_shared": 0,
+    "validation_rows_same_across_scaling": true,
+    "heldout_rows_same_across_scaling": true,
+    "train_rows": 4000,
+    "train_unique_speakers_per_label_min": 80
+  },
+  "validation": {
+    "rows": 400,
+    "raw_correct": 368,
+    "raw_accuracy": 0.92,
+    "coverage": 0.935,
+    "accepted_correct_all": 0.8925,
+    "accepted_accuracy": 0.9545454545454546,
+    "false_accept_rate_of_accepted": 0.045454545454545456
+  },
+  "heldout": {
+    "rows": 400,
+    "raw_correct": 361,
+    "raw_accuracy": 0.9025,
+    "coverage": 0.91,
+    "accepted_correct_all": 0.86,
+    "accepted_accuracy": 0.945054945054945,
+    "false_accept_rate_of_accepted": 0.054945054945054944
+  },
+  "hybrid_rule": "row-wise z-normalized DTW label scores; 0.8 speech-only whole-word + 0.2 teacher-guided compositional; teacher weight frozen from validation",
+  "teacher_trace": {
+    "out": "/tmp/msw-teacher-traces-distinct50-train80/beam1/train80",
+    "rows_requested": 4000,
+    "rows": 4000,
+    "errors": 0,
+    "per_label": 80,
+    "beam": 1,
+    "wall_seconds": 327.15334129333496,
+    "model_sha256": "78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69",
+    "production_path_changed": false,
+    "index": "/tmp/msw-teacher-traces-distinct50-train80/beam1/train80/index.jsonl"
+  },
+  "runtime": {
+    "binary": "/tmp/tiny-rules-hybrid",
+    "deps": {
+      "ml_runtime": false,
+      "llm": false,
+      "onnx": false,
+      "rust_asr": false,
+      "python_asr": false,
+      "network": false,
+      "teacher_runtime": false,
+      "requires_model_files": false
+    },
+    "heldout_batch_cpu_seconds": 5.66,
+    "heldout_peak_rss_kib": 13440,
+    "artifact_bytes": 1243487
+  },
+  "teacher_standalone": {
+    "validation_raw_accuracy": 0.895,
+    "heldout_raw_accuracy": 0.85
+  },
+  "speech_standalone": {
+    "validation_raw_accuracy": 0.91,
+    "heldout_raw_accuracy": 0.895
+  },
+  "python_hybrid_crosscheck": {
+    "validation_raw_accuracy": 0.92,
+    "heldout_raw_accuracy": 0.9025
+  },
+  "negative_results": {
+    "trainall2_more_clips": "validation raw 89.0-89.5%; no gain over train80 despite 9,683 train rows",
+    "nearest_neighbor_train_clips": "83% first-100 validation diagnostic vs 91% centroid; raw clips do not beat speaker averaging",
+    "mel_filterbank": "49.25% validation; feature fusion oracle only 92.25% and simple fusion did not improve",
+    "duration_model": "hurts validation monotonically; score normalization/calibration hurts",
+    "teacher_score_curation": "best70 90.0% vs all 91.0%; random70 90.5%; no teacher-curation benefit",
+    "terminal_suffix_rules": "terminal-only max 83.25%; weighted suffix fusion no improvement; final-unit alignment pair diagnostic not separable",
+    "multiple_teacher_variants": "2/3 context prototype variants 87.5% vs one prototype 89.5%; fragmentation hurts",
+    "forced_or_duration_back_alignment": "42.25%/31.0% validation vs activation-center-flux 89.5%; raw TDT transitions are not acoustic boundaries"
+  },
+  "causal_normalization_validation": {
+    "uv": 0.91,
+    "fixed_train_std_after_cmvn": 0.905,
+    "fixed_mean_std": 0.8825,
+    "cumulative_causal_mean_fixed_std": 0.9,
+    "ema05_causal_mean_fixed_std": 0.9075,
+    "note": "EMA is causal and within one validation row of noncausal UV; runtime implementation added but final hybrid artifact in this milestone remains UV until frozen causal artifact is built."
+  },
+  "streaming_validation_hybrid": {
+    "rows": 400,
+    "final_rows": 400,
+    "accepted_correct_all": 0.6625,
+    "stable_correct_all": 0.6075,
+    "stable_coverage": 0.7375,
+    "accepted_final_coverage": 0.7275,
+    "accepted_final_fa": 0.08934707903780069,
+    "note": "superseded by frozen endpoint/pre-roll streaming milestone in msw-distinct50-train80-hybrid-streaming-summary.json; earlier z-score streaming was uncalibrated"
+  }
+}

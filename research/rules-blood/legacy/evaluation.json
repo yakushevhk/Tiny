@@ -1,0 +1,34 @@
+{
+  "status": "explicit infrastructure plus synthetic finite-lexicon scaffold; no Russian recognizer",
+  "blood_check": "pass",
+  "blood_tests_passed": 25,
+  "blood_tests_failed": 0,
+  "real_word_recognition": false,
+  "recognition_coverage": "0.0 for Russian words; exact synthetic tone template is only infrastructure evidence",
+  "false_accepts": "not measurable as a rate: no recognition corpus; silence rejection only unit-tested",
+  "rejection_rate": "not measurable as a corpus rate: explicit rejection policy exists but no evaluation corpus",
+  "heldout_wer": "not measurable: no Russian recognizer output or broad lexicon",
+  "latency": "not measured: synthetic scaffold latency would not represent a Russian recognizer",
+  "exact_global_equivalence": false,
+  "exact_joiner_rule_scope": "linear argmax inequalities are exact only after neural encoder/decoder hidden state h exists; they are not a standalone non-neural recognizer",
+  "implemented_explicit_parts": [
+    "TZF3 container parser",
+    "exact joiner linear-token argmax inequality evaluator for externally supplied hidden vectors",
+    "PCM16 mono WAV parser",
+    "mean-square energy and zero-crossing frames",
+    "deterministic Taylor sin/cos and natural-log approximations",
+    "explicit radix-2 Fourier power spectrum",
+    "deterministic mel-frequency triangular filterbank log energies and DCT-II MFCC-style cepstral features",
+    "deterministic energy/ZCR voice activity and offline segmentation",
+    "explicit DTW/template matching with distance/margin rejection",
+    "finite-lexicon isolated synthetic-tone recognition scaffold",
+    "streaming partial/commit/final finite-state simulation over deterministic frames"
+  ],
+  "missing_before_quality_metrics_are_meaningful": [
+    "external MFCC reference parity corpus and parameterization for non-16 kHz inputs",
+    "licensed or owner-consented template/induction corpus",
+    "phonetic or Russian word templates with speaker/heldout coverage",
+    "coverage, false-accept, rejection, WER and latency measurement on real heldout speech including unseen words"
+  ],
+  "synthetic_tone_lexicon_test": "exact synthetic tone accepted and committed after bounded silence in streaming simulation; silence rejection unit-tested, not a corpus false-accept rate"
+}

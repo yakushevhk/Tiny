@@ -1,0 +1,8 @@
+target/
+/models/
+/.blood/
+/tiny
+*.log
+
+__pycache__/
+*.pyc
