@@ -2134,3 +2134,20 @@ Continuous OOV false accepts on this 31.75-min uninterrupted FLEURS speech strea
 ### Unseen-vocabulary rejection: measured honest limitation (2027-01-02)
 
 Owner-required unseen compounds/phrases evaluation, first measurement: 100 isolated MSW rows covering 44 distinct words that are NOT in the distinct50 vocabulary, speaker-disjoint, streamed through the boundary-shape system at 20 ms chunks. Result: 62/100 rows correctly produce no accepted output (rejected as unknown); **38/100 rows produce a false accept** of some in-vocabulary word — most frequently short/reduced words ('между' 4, 'этого' 4, 'чтобы' 4, 'права' 4). Isolated-OOV false acceptance of 38% quantifies the real rejection limitation of the scoped system on its hardest case: clean citation-form speech that is acoustically close to vocabulary items. This does not contradict the continuous-input result (1.9 FA/hour over 31.75 min): continuous FA/hour measures spontaneous false fire rate during ongoing speech, while this measurement is worst-case adversarial input consisting entirely of valid speech targeting the rejection boundary. The two numbers together characterize the operating envelope honestly: the system is safe against hallucinating during continuous speech, but cannot reliably distinguish unknown vocabulary words from known ones when presented in isolation. Practical implication, consistent with the established acoustic-distinctiveness findings: deployment vocabulary must be chosen for acoustic distinctiveness, and isolated-word rejection of arbitrary speech is out of scope by design.
+
+### OOV calibration refit: isolated false accepts halved on locked holdout (2027-01-02)
+
+OWNER-JAN02-1150 priority implemented. Root cause of the 38% isolated-OOV false-accept rate: the original acceptance logistic was fitted on train rows whose negatives were incorrect accepts and continuous-speech events — it never saw isolated out-of-vocabulary words, and its frozen threshold was 0.0 (the 50% probability point), barely filtering anything.
+
+Methodology per directive: proper speaker-disjoint OOV splits constructed from the msw-ru-100 speaker-bucketed manifest — 400 validation-bucket rows (105 speakers, 50 non-vocab words) for fitting, 400 heldout-bucket rows (72 speakers) locked for evaluation. Calibration refit on validation only: positives are correct-label final events regardless of the previous gate decision (so missed commands pull the boundary back instead of compounding), negatives are incorrect finals plus isolated-OOV finals. Logistic regression on the same 20 runtime features with the runtime-exact normalization; threshold 0.26 frozen at the validation pos-reject 0.1 operating point before any heldout look.
+
+Paired runtime before/after on locked heldout, same exact rows, end-to-end `batch-stream` verification with the new artifact `rules-msw-distinct50-train80-boundary-shape-oovcal.json` (sha256 d2821cb9…):
+
+| metric | before | after |
+|---|---|---|
+| in-vocab correct accepts /400 | 344 | 323 |
+| in-vocab wrong accepts | 18 | 12 |
+| in-vocab coverage | 0.86 | 0.807 |
+| OOV false accepts /400 | 143 (35.8%) | 73 (18.2%) |
+
+OOV false accepts reduced 49% relative at a coverage cost of 21 rows (−6.1% relative); wrong in-vocab accepts also reduced. No coverage hiding: the correct-accept counts are reported raw. Validation ROC context (not used for selection): at frozen threshold validation showed neg rejection 0.864 at pos-reject 0.1. Chunk invariance re-verified md5-identical at 10/20/40 ms with the new artifact; blood check ok, 19/19 tests pass; the change is artifact-data-only so runtime CPU/RSS/latency structure is unchanged. Remaining honest limitation: 18.2% isolated-OOV FA is still far from zero — acoustically similar short words remain confusable, consistent with the documented overlap measurements; further improvement requires better acoustic discrimination, not more threshold tuning.
